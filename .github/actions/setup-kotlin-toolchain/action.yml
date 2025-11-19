@@ -1,0 +1,104 @@
+name: 'Setup Kotlin Toolchain'
+author: 'JetBrains'
+description: 'Configures caches and environment variables for the Kotlin Toolchain'
+branding:
+  icon: settings
+  color: purple
+
+inputs:
+  bootstrap-cache-dir:
+    description: >-
+      The path to the directory where the Kotlin Toolchain distribution is downloaded. 
+      This also configures the environment so that all Kotlin CLI calls in the workflow respect this config.
+    required: false
+    default: "${{ runner.temp }}/.kotlin/boot-cache"
+
+  shared-cache-dir:
+    description: >-
+      The path to the shared cache (containing dependencies, toolchains, etc.). 
+      This also configures the environment so that all Kotlin CLI calls in the workflow respect this config.
+    required: false
+    default: "${{ runner.temp }}/.kotlin/shared-cache"
+
+  cache-kotlin-toolchain-distribution:
+    description: Whether to cache the distribution of the Kotlin Toolchain itself, so the wrapper is faster next time.
+    required: false
+    default: "true"
+
+  cache-dependencies:
+    description: Whether to cache the downloaded dependencies.
+    required: false
+    default: "true"
+
+  cache-tools:
+    description: Whether to cache the downloaded tools like compilers, JDKs, etc.
+    required: false
+    default: "true"
+
+  cache-project-build:
+    description: Whether to cache the project's build directory, with its incremental state.
+    required: false
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - name: Export Kotlin CLI env vars
+      shell: bash
+      run: |
+        echo "KOTLIN_CLI_BOOTSTRAP_CACHE_DIR=${{ inputs.bootstrap-cache-dir }}" >> "$GITHUB_ENV"
+        echo "KOTLIN_SHARED_CACHE_DIR=${{ inputs.shared-cache-dir }}" >> "$GITHUB_ENV"
+
+    - name: Cache Kotlin Toolchain distribution
+      if: ${{ inputs.cache-kotlin-toolchain-distribution == 'true' }}
+      uses: actions/cache@v4
+      with:
+        path: ${{ inputs.bootstrap-cache-dir }}
+        # The Kotlin CLI distribution and JRE depends on the Kotlin Toolchain version and is downloaded by the wrapper,
+        # so we hash wrappers. It's also OS- and architecture-specific.
+        # We don't use restore keys to avoid growing this cache. The Kotlin Toolchain version changes rarely so it's ok
+        # to redownload the JRE when the Kotlin Toolchain version changes even if the JRE version didn't change.
+        key: kotlin-toolchain-boot-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('kotlin', 'kotlin.bat') }}
+
+    - name: Cache dependencies
+      if: ${{ inputs.cache-dependencies == 'true' }}
+      uses: actions/cache@v4
+      with:
+        path: |
+          ${{ inputs.shared-cache-dir }}/.m2.cache
+          ${{ inputs.shared-cache-dir }}/kotlin
+        # The dependencies can be shared between OS-es (even if some rare deps are OS-specific).
+        # Even if we download foo-windows.jar and foo-linux.jar on different hosts, they don't step on each other's toes.
+        # These deps are rare in the Java/Maven world, so it's still worth reusing all the other deps.
+        enableCrossOsArchive: true
+        # The key depends on the wrapper because the Kotlin Toolchain version can change default versions
+        key: kotlin-toolchain-shared-dependencies-${{ hashFiles('kotlin', 'kotlin.bat', 'libs.versions.toml', 'gradle/libs.versions.toml', 'project.yaml', '**/module.yaml', '**/*.module-template.yaml', '**/plugin.yaml') }}
+        restore-keys: |
+          kotlin-toolchain-shared-dependencies-
+
+    - name: Cache tools (toolchains, JDK list, etc.)
+      if: ${{ inputs.cache-tools == 'true' }}
+      uses: actions/cache@v4
+      with:
+        path: |
+          ${{ inputs.shared-cache-dir }}/download.cache
+          ${{ inputs.shared-cache-dir }}/extract.cache
+        # The key depends on the wrapper because the Kotlin Toolchain version can change default versions
+        key: kotlin-toolchain-shared-downloads-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('kotlin', 'kotlin.bat', 'libs.versions.toml', 'gradle/libs.versions.toml', 'project.yaml', '**/module.yaml', '**/*.module-template.yaml', '**/plugin.yaml') }}
+        restore-keys: |
+          kotlin-toolchain-shared-downloads-${{ runner.os }}-${{ runner.arch }}-
+
+    - name: Cache project-specific data (incremental cache and task outputs)
+      if: ${{ inputs.cache-project-build == 'true' }}
+      uses: actions/cache@v4
+      with:
+        # We need to exclude the logs directory to avoid an ever-growing cache size.
+        # /!\ Exclusions can only work in specific ways.
+        # See https://github.com/actions/toolkit/issues/713#issuecomment-850321461
+        path: |
+          build/*
+          !build/logs
+        # The project's build cache is not portable, so we need to ensure we have the same OS and architecture
+        key: kotlin-toolchain-project-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('kotlin', 'kotlin.bat', 'libs.versions.toml', 'gradle/libs.versions.toml', 'project.yaml', '**/module.yaml', '**/*.module-template.yaml', '**/plugin.yaml') }}
+        restore-keys: |
+          kotlin-toolchain-project-${{ runner.os }}-${{ runner.arch }}-
