@@ -6,6 +6,7 @@ package org.jetbrains.amper.projectwizard
 
 import kotlinx.coroutines.runBlocking
 import org.eclipse.jgit.api.Git
+import org.jetbrains.amper.agentdetection.Agent
 import org.jetbrains.amper.templates.TemplatePlaceholder
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
@@ -418,7 +419,10 @@ class KotlinMultiplatformProjectGeneratorTest {
         )
         val files = mode.toExtractionSchema().files
         val gitignore = assertNotNull(files.singleOrNull { it.relativePath == ".gitignore" })
-        assertEquals(KotlinMultiplatformGitIgnore + mcpConfigGitIgnoreEntries(AiAgent.entries.toSet()).joinToString("") { "$it\n" }, gitignore.text())
+        assertEquals(
+            KotlinMultiplatformGitIgnore + mcpConfigGitIgnoreEntries(supportedAiAgents.toSet()).joinToString("") { "$it\n" },
+            gitignore.text(),
+        )
         assertContains(gitignore.text(), "/.mcp.json\n")
 
         assertFalse(files.any { it.relativePath.startsWith(".idea/") })
@@ -551,7 +555,7 @@ class KotlinMultiplatformProjectGeneratorTest {
 
     @Test
     fun `other agent preserves shared instructions without MCP configs`() {
-        val schema = cmpDesktopMode.toExtractionSchema(agents = [AiAgent.OTHER])
+        val schema = cmpDesktopMode.toExtractionSchema(agents = [Agent.Other])
 
         assertContains(schema.relativePaths, AgentsMdPath)
         for (mcpPath in allMcpPaths) {
@@ -571,14 +575,14 @@ class KotlinMultiplatformProjectGeneratorTest {
 
     @ParameterizedTest
     @CsvSource(value = [
-        "CLAUDE, .mcp.json",
-        "CODEX, .codex/config.toml",
-        "ANTIGRAVITY, .agents/mcp_config.json",
-        "JUNIE, .junie/mcp/mcp.json",
-        "PI, .pi/mcp.json",
-        "OPENCODE, .opencode/opencode.json",
+        "ClaudeCode, .mcp.json",
+        "Codex, .codex/config.toml",
+        "Antigravity, .agents/mcp_config.json",
+        "Junie, .junie/mcp/mcp.json",
+        "Pi, .pi/mcp.json",
+        "OpenCode, .opencode/opencode.json",
     ])
-    fun `single agent generates only its config`(agent: AiAgent, expectedPath: String) {
+    fun `single agent generates only its config`(agent: Agent, expectedPath: String) {
         val paths = cmpDesktopMode.toExtractionSchema(agents = [agent]).relativePaths
         assertContains(paths, expectedPath)
         for (mcpPath in allMcpPaths - expectedPath) {
@@ -588,12 +592,12 @@ class KotlinMultiplatformProjectGeneratorTest {
 
     @Test
     fun `Junie and Pi share claude schema content even when Claude not selected`() {
-        val juniePaths = cmpDesktopMode.toExtractionSchema(agents = [AiAgent.JUNIE, AiAgent.PI]).relativePaths
+        val juniePaths = cmpDesktopMode.toExtractionSchema(agents = [Agent.Junie, Agent.Pi]).relativePaths
         assertContains(juniePaths, ".junie/mcp/mcp.json")
         assertContains(juniePaths, ".pi/mcp.json")
         assertFalse(".mcp.json" in juniePaths)
 
-        val files = cmpDesktopMode.toExtractionSchema(agents = [AiAgent.JUNIE, AiAgent.PI]).files
+        val files = cmpDesktopMode.toExtractionSchema(agents = [Agent.Junie, Agent.Pi]).files
         val junieContent = (files.single { it.relativePath == ".junie/mcp/mcp.json" } as TextGeneratedFile).content
         val piContent = (files.single { it.relativePath == ".pi/mcp.json" } as TextGeneratedFile).content
         assertEquals(junieContent, piContent, "Junie and Pi should get identical shared-schema content")
@@ -602,7 +606,7 @@ class KotlinMultiplatformProjectGeneratorTest {
 
     @Test
     fun `Claude and Junie and Pi all share same config content`() {
-        val files = cmpDesktopMode.toExtractionSchema(agents = AiAgent.entries.toSet()).files
+        val files = cmpDesktopMode.toExtractionSchema(agents = supportedAiAgents.toSet()).files
         val claudeContent = (files.single { it.relativePath == ".mcp.json" } as TextGeneratedFile).content
         val junieContent = (files.single { it.relativePath == ".junie/mcp/mcp.json" } as TextGeneratedFile).content
         val piContent = (files.single { it.relativePath == ".pi/mcp.json" } as TextGeneratedFile).content

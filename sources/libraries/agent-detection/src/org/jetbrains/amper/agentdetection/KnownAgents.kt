@@ -10,37 +10,81 @@ package org.jetbrains.amper.agentdetection
  * @property aiAgentEnvPrefixes the possible prefixes of the `AI_AGENT` variable values that identify this agent.
  * There are several competing standards, see [AI_AGENT standard](https://github.com/vercel/detect-agent#the-ai_agent-standard)
  * or [this proposal](https://github.com/agentsmd/agents.md/issues/136).
+ * @property slug a short, stable, lowercase identifier of this agent, suitable for command-line flags.
+ * @property displayName a human-readable name of this agent.
  * @property executable the name (without extension) of the executable of this agent, used to detect whether it is
  * installed (see [detectInstalledAgents]), or null if it's not a command-line tool we can look for.
  */
 enum class Agent(
     val aiAgentEnvPrefixes: List<String>,
+    val slug: String,
+    val displayName: String,
     val executable: String? = null,
 ) {
-    Cursor(aiAgentEnvPrefixes = ["cursor"]),
-    CursorCli(aiAgentEnvPrefixes = ["cursor-cli"], executable = "cursor-agent"),
-    Kimi(aiAgentEnvPrefixes = ["kimi"], executable = "kimi"),
-    Grok(aiAgentEnvPrefixes = ["grok"], executable = "grok"),
-    GeminiCli(aiAgentEnvPrefixes = ["gemini_cli", "gemini-cli"], executable = "gemini"),
-    Cline(aiAgentEnvPrefixes = ["cline"], executable = "cline"),
-    Codex(aiAgentEnvPrefixes = ["codex", "codex_cli", "codex-cli", "openai/codex"], executable = "codex"),
-    Antigravity(aiAgentEnvPrefixes = ["antigravity"], executable = "antigravity"),
-    AugmentCli(aiAgentEnvPrefixes = ["augment-cli"], executable = "auggie"),
-    OpenCode(aiAgentEnvPrefixes = ["open_code", "opencode"], executable = "opencode"),
-    Goose(aiAgentEnvPrefixes = ["goose"], executable = "goose"),
-    Junie(aiAgentEnvPrefixes = ["junie"], executable = "junie"),
-    Pi(aiAgentEnvPrefixes = ["pi"], executable = "pi"),
+    Cursor(aiAgentEnvPrefixes = ["cursor"], slug = "cursor", displayName = "Cursor"),
+    CursorCli(
+        aiAgentEnvPrefixes = ["cursor-cli"],
+        slug = "cursor-cli",
+        displayName = "Cursor CLI",
+        executable = "cursor-agent",
+    ),
+    Kimi(aiAgentEnvPrefixes = ["kimi"], slug = "kimi", displayName = "Kimi", executable = "kimi"),
+    Grok(aiAgentEnvPrefixes = ["grok"], slug = "grok", displayName = "Grok", executable = "grok"),
+    GeminiCli(
+        aiAgentEnvPrefixes = ["gemini_cli", "gemini-cli"],
+        slug = "gemini-cli",
+        displayName = "Gemini CLI",
+        executable = "gemini",
+    ),
+    Cline(aiAgentEnvPrefixes = ["cline"], slug = "cline", displayName = "Cline", executable = "cline"),
+    Codex(
+        aiAgentEnvPrefixes = ["codex", "codex_cli", "codex-cli", "openai/codex"],
+        slug = "codex",
+        displayName = "Codex",
+        executable = "codex",
+    ),
+    Antigravity(
+        aiAgentEnvPrefixes = ["antigravity"],
+        slug = "antigravity",
+        displayName = "Antigravity",
+        executable = "antigravity",
+    ),
+    AugmentCli(
+        aiAgentEnvPrefixes = ["augment-cli"],
+        slug = "augment-cli",
+        displayName = "Augment CLI",
+        executable = "auggie",
+    ),
+    OpenCode(
+        aiAgentEnvPrefixes = ["open_code", "opencode"],
+        slug = "opencode",
+        displayName = "OpenCode",
+        executable = "opencode",
+    ),
+    Goose(aiAgentEnvPrefixes = ["goose"], slug = "goose", displayName = "Goose", executable = "goose"),
+    Junie(aiAgentEnvPrefixes = ["junie"], slug = "junie", displayName = "Junie", executable = "junie"),
+    Pi(aiAgentEnvPrefixes = ["pi"], slug = "pi", displayName = "pi", executable = "pi"),
     // AI_AGENT supported since Claude Code v2.1.120 (April 2026)
-    ClaudeCode(aiAgentEnvPrefixes = ["claude_code", "claude", "claude-code"], executable = "claude"),
-    Replit(aiAgentEnvPrefixes = ["replit"]),
-    GitHubCopilot(aiAgentEnvPrefixes = ["github-copilot", "github_copilot_vscode_agent"], executable = "copilot"),
-    Kiro(aiAgentEnvPrefixes = ["kiro"], executable = "kiro-cli"),
-    OpenClaw(aiAgentEnvPrefixes = ["openclaw"], executable = "openclaw"),
+    ClaudeCode(
+        aiAgentEnvPrefixes = ["claude_code", "claude", "claude-code"],
+        slug = "claude",
+        displayName = "Claude Code",
+        executable = "claude",
+    ),
+    Replit(aiAgentEnvPrefixes = ["replit"], slug = "replit", displayName = "Replit"),
+    GitHubCopilot(
+        aiAgentEnvPrefixes = ["github-copilot", "github_copilot_vscode_agent"],
+        slug = "github-copilot",
+        displayName = "GitHub Copilot",
+        executable = "copilot",
+    ),
+    Kiro(aiAgentEnvPrefixes = ["kiro"], slug = "kiro", displayName = "Kiro", executable = "kiro-cli"),
+    OpenClaw(aiAgentEnvPrefixes = ["openclaw"], slug = "openclaw", displayName = "OpenClaw", executable = "openclaw"),
     // AI_AGENT=devin_<version>_agent support was added in Devin CLI v3000.11.1
-    Devin(aiAgentEnvPrefixes = ["devin"], executable = "devin"),
+    Devin(aiAgentEnvPrefixes = ["devin"], slug = "devin", displayName = "Devin", executable = "devin"),
 
     /** An agent that we don't know specifically, but that identified itself via the `AI_AGENT` variable. */
-    Other(["other"]),
+    Other(aiAgentEnvPrefixes = ["other"], slug = "other", displayName = "Other AI agents"),
 }
 
 private data class AgentEnvPrefixMapping(val agent: Agent, val aiAgentEnvNamePrefix: String)

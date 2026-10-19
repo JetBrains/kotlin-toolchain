@@ -13,8 +13,9 @@ import com.github.ajalt.mordant.input.KeyboardEvent
 import com.github.ajalt.mordant.rendering.AnsiLevel
 import com.github.ajalt.mordant.terminal.Terminal
 import com.github.ajalt.mordant.terminal.TerminalRecorder
+import org.jetbrains.amper.agentdetection.Agent
 import org.jetbrains.amper.projectwizard.AgentsMdPath
-import org.jetbrains.amper.projectwizard.AiAgent
+import org.jetbrains.amper.projectwizard.supportedAiAgents
 import org.jetbrains.amper.test.runTestWithMdc
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
@@ -40,9 +41,9 @@ class NewProjectAgentSelectionTest {
         }
 
         val selected = Terminal(terminalInterface = recorder)
-            .promptForAiAgents(preselected = setOf(AiAgent.CODEX, AiAgent.JUNIE))
+            .promptForAiAgents(preselected = setOf(Agent.Codex, Agent.Junie))
 
-        assertEquals(setOf(AiAgent.CODEX, AiAgent.JUNIE), selected)
+        assertEquals(setOf(Agent.Codex, Agent.Junie), selected)
         assertEquals(Cancel, recorder.inputEvents.single())
         assertContains(recorder.output(), "Install AI agent configuration? (Y/n)")
     }
@@ -53,9 +54,9 @@ class NewProjectAgentSelectionTest {
             inputEvents.addAll([KeyboardEvent(" "), KeyboardEvent("Enter"), Cancel])
         }
 
-        val selected = Terminal(terminalInterface = recorder).promptForAiAgents(preselected = AiAgent.entries.toSet())
+        val selected = Terminal(terminalInterface = recorder).promptForAiAgents(preselected = supportedAiAgents.toSet())
 
-        assertEquals(AiAgent.entries.toSet() - AiAgent.CLAUDE, selected)
+        assertEquals(supportedAiAgents.toSet() - Agent.ClaudeCode, selected)
         assertEquals(Cancel, recorder.inputEvents.single())
     }
 
@@ -63,7 +64,7 @@ class NewProjectAgentSelectionTest {
     fun `declining installation skips the agent picker`() {
         val recorder = interactiveRecorder("n").apply { inputEvents.add(Cancel) }
 
-        val selected = Terminal(terminalInterface = recorder).promptForAiAgents(preselected = AiAgent.entries.toSet())
+        val selected = Terminal(terminalInterface = recorder).promptForAiAgents(preselected = supportedAiAgents.toSet())
 
         assertTrue(selected.isEmpty())
         assertFalse("Please select at least one AI agent" in recorder.output())
@@ -73,27 +74,27 @@ class NewProjectAgentSelectionTest {
     @Test
     fun `EOF and cancellation abort instead of accepting defaults`() {
         assertFailsWith<PrintMessage> {
-            Terminal(terminalInterface = interactiveRecorder()).promptForAiAgents(preselected = AiAgent.entries.toSet())
+            Terminal(terminalInterface = interactiveRecorder()).promptForAiAgents(preselected = supportedAiAgents.toSet())
         }
         val recorder = interactiveRecorder("y").apply { inputEvents.add(Cancel) }
         assertFailsWith<PrintMessage> {
-            Terminal(terminalInterface = recorder).promptForAiAgents(preselected = AiAgent.entries.toSet())
+            Terminal(terminalInterface = recorder).promptForAiAgents(preselected = supportedAiAgents.toSet())
         }
     }
 
     @Test
     fun `empty selection cannot be confirmed and must be retried`() {
         val recorder = interactiveRecorder("y").apply {
-            for (index in AiAgent.entries.indices) {
+            for (index in supportedAiAgents.indices) {
                 inputEvents.add(KeyboardEvent(" "))
-                if (index != AiAgent.entries.lastIndex) inputEvents.add(KeyboardEvent("ArrowDown"))
+                if (index != supportedAiAgents.lastIndex) inputEvents.add(KeyboardEvent("ArrowDown"))
             }
             inputEvents.addAll([KeyboardEvent("Enter"), KeyboardEvent(" "), KeyboardEvent("Enter"), Cancel])
         }
 
-        val selected = Terminal(terminalInterface = recorder).promptForAiAgents(preselected = AiAgent.entries.toSet())
+        val selected = Terminal(terminalInterface = recorder).promptForAiAgents(preselected = supportedAiAgents.toSet())
 
-        assertEquals(setOf(AiAgent.CLAUDE), selected)
+        assertEquals(setOf(Agent.ClaudeCode), selected)
         assertEquals(Cancel, recorder.inputEvents.single())
     }
 

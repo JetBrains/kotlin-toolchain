@@ -12,6 +12,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
+import org.jetbrains.amper.agentdetection.Agent
 import org.jetbrains.amper.system.info.OsFamily
 import org.jetbrains.amper.system.info.SystemInfo
 
@@ -32,6 +33,23 @@ private fun composeHotReloadServer(windows: Boolean) = if (windows) {
     McpServer.Stdio("compose-hot-reload", command = "./kotlin", args = ["compose-hot-reload-mcp-server"])
 }
 
+private val mcpFilePaths = mapOf(
+    Agent.ClaudeCode to ".mcp.json",
+    Agent.Codex to ".codex/config.toml",
+    Agent.Antigravity to ".agents/mcp_config.json",
+    Agent.Junie to ".junie/mcp/mcp.json",
+    Agent.Pi to ".pi/mcp.json",
+    Agent.OpenCode to ".opencode/opencode.json",
+)
+
+internal val Agent.mcpFilePath: String? get() = mcpFilePaths[this]
+
+/**
+ * The AI agents that can be configured in a new project, in the order they are offered to the user.
+ * [Agent.Other] stands for agents that don't support an MCP configuration file: it only affects AGENTS.md generation.
+ */
+val supportedAiAgents: List<Agent> = mcpFilePaths.keys.toList() + Agent.Other
+
 private val KlibsServer = McpServer.Remote("klibs", url = "https://api.klibs.io/mcp")
 
 /**
@@ -40,8 +58,8 @@ private val KlibsServer = McpServer.Remote("klibs", url = "https://api.klibs.io/
  * @param hasJvmComposeApp whether the generated project has a JVM Compose app to hot-reload
  * @param windows whether the configs are generated for Windows, where the hot-reload server is launched via `kotlin.bat`
  *
- * [AiAgent.CLAUDE], [AiAgent.JUNIE], and [AiAgent.PI] all share the same JSON schema and receive identical
- * content. The root `.mcp.json` is only written when [AiAgent.CLAUDE] is selected; the other two write to
+ * [Agent.ClaudeCode], [Agent.Junie], and [Agent.Pi] all share the same JSON schema and receive identical
+ * content. The root `.mcp.json` is only written when [Agent.ClaudeCode] is selected; the other two write to
  * their own paths regardless of whether Claude is also selected.
  *
  * We don't use symlinks here because Windows requires a privileged process to create them. To clone the git repo with
@@ -49,7 +67,7 @@ private val KlibsServer = McpServer.Remote("klibs", url = "https://api.klibs.io/
  *
  */
 fun generateMcpConfigFiles(
-    agents: Set<AiAgent>,
+    agents: Set<Agent>,
     hasJvmComposeApp: Boolean,
     windows: Boolean = SystemInfo.CurrentHost.family == OsFamily.Windows,
 ): Map<String, String> {
@@ -61,15 +79,15 @@ fun generateMcpConfigFiles(
     val sharedConfig by lazy { servers.claudeConfig() }
     return buildMap {
         for (agent in agents) {
-            if (agent.mcpFilePath == null || agent == AiAgent.OTHER) continue
-
+            val path = agent.mcpFilePath ?: continue
             val content = when (agent) {
-                AiAgent.CLAUDE, AiAgent.JUNIE, AiAgent.PI -> sharedConfig
-                AiAgent.CODEX -> servers.codexConfig()
-                AiAgent.ANTIGRAVITY -> servers.antigravityConfig()
-                AiAgent.OPENCODE -> servers.openCodeConfig()
+                Agent.ClaudeCode, Agent.Junie, Agent.Pi -> sharedConfig
+                Agent.Codex -> servers.codexConfig()
+                Agent.Antigravity -> servers.antigravityConfig()
+                Agent.OpenCode -> servers.openCodeConfig()
+                else -> error("$agent does not support MCP configuration files")
             }
-            put(agent.mcpFilePath, content)
+            put(path, content)
         }
     }
 }
@@ -77,8 +95,8 @@ fun generateMcpConfigFiles(
 /**
  * The `.gitignore` entries for the MCP config files that [generateMcpConfigFiles] writes for the given [agents].
  */
-fun mcpConfigGitIgnoreEntries(agents: Set<AiAgent>): List<String> = agents.mapNotNull {
-    agent -> agent.mcpFilePath?.let { "/${it}" }
+fun mcpConfigGitIgnoreEntries(agents: Set<Agent>): List<String> = agents.mapNotNull { agent ->
+    agent.mcpFilePath?.let { "/$it" }
 }.distinct()
 
 private fun List<McpServer>.claudeConfig(): String = jsonServers("mcpServers") { server ->

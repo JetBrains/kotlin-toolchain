@@ -4,8 +4,8 @@
 
 package org.jetbrains.amper.cli.commands
 
+import org.jetbrains.amper.agentdetection.Agent
 import org.jetbrains.amper.projectwizard.AgentsMdPath
-import org.jetbrains.amper.projectwizard.AiAgent
 import org.jetbrains.amper.projectwizard.KotlinMultiplatformApp
 import org.jetbrains.amper.projectwizard.KotlinMultiplatformTargetPlatform
 import org.jetbrains.amper.projectwizard.agentsMd
@@ -79,7 +79,7 @@ internal fun NewProjectMode.describe(highlight: (String) -> String): String = wh
 internal fun NewProjectMode.toExtractionSchema(
     generateGitFiles: Boolean,
     generateAiFiles: Boolean,
-    agents: Set<AiAgent>,
+    agents: Set<Agent>,
 ): ProjectFiles =
     when (this) {
         is NewProjectMode.FromTemplate -> template.toExtractionSchema(generateGitFiles, generateAiFiles, agents)
@@ -93,7 +93,7 @@ internal fun NewProjectMode.toExtractionSchema(
 private fun AmperProjectTemplate.toExtractionSchema(
     generateGitFiles: Boolean,
     generateAiFiles: Boolean,
-    agents: Set<AiAgent>,
+    agents: Set<Agent>,
 ): ProjectFiles {
     val files = listFiles()
     val mcpFiles = generateMcpConfigFiles(agents, hasJvmComposeApp = id in JvmComposeTemplateIds)
@@ -132,7 +132,7 @@ private class TextFile(val relativePath: String, val content: String) {
     }
 }
 
-private fun templateGitFiles(hasPngFiles: Boolean, agents: Set<AiAgent>): List<TextFile> = [
+private fun templateGitFiles(hasPngFiles: Boolean, agents: Set<Agent>): List<TextFile> = [
     TextFile(".gitignore", DefaultGitIgnore + mcpConfigGitIgnoreEntries(agents).joinToString("") { "$it\n" }),
     TextFile(".gitattributes", gitAttributes(hasPngFiles)),
 ]

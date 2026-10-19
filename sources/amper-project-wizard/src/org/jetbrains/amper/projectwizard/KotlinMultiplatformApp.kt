@@ -4,6 +4,7 @@
 
 package org.jetbrains.amper.projectwizard
 
+import org.jetbrains.amper.agentdetection.Agent
 import java.nio.file.Path
 
 /**
@@ -35,7 +36,7 @@ class ProjectExtractionSchema internal constructor(internal val files: List<Gene
 fun KotlinMultiplatformApp.toExtractionSchema(
     generateGitFiles: Boolean = true,
     generateAiFiles: Boolean = true,
-    agents: Set<AiAgent> = AiAgent.entries.toSet(),
+    agents: Set<Agent> = supportedAiAgents.toSet(),
 ): ProjectExtractionSchema =
     ProjectExtractionSchema(files = buildList {
         addAll(KotlinMultiplatformProjectGenerator.generate(targets, projectId, projectName))
