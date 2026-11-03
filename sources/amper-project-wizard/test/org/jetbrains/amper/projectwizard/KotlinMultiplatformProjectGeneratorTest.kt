@@ -10,7 +10,8 @@ import org.jetbrains.amper.agentdetection.Agent
 import org.jetbrains.amper.templates.TemplatePlaceholder
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
-import org.junit.jupiter.params.provider.CsvSource
+import org.junit.jupiter.params.provider.Arguments
+import org.junit.jupiter.params.provider.MethodSource
 import org.junit.jupiter.params.provider.ValueSource
 import java.nio.file.Path
 import kotlin.test.Test
@@ -536,14 +537,7 @@ class KotlinMultiplatformProjectGeneratorTest {
         projectName = "Sample App",
     )
 
-    private val allMcpPaths = [
-        ".mcp.json",
-        ".codex/config.toml",
-        ".agents/mcp_config.json",
-        ".junie/mcp/mcp.json",
-        ".pi/mcp.json",
-        ".opencode/opencode.json",
-    ]
+    private val allMcpPaths = supportedAiAgents.mapNotNull { it.mcpFilePath }
 
     @Test
     fun `empty agents set omits MCP configs in CMP mode`() {
@@ -574,14 +568,7 @@ class KotlinMultiplatformProjectGeneratorTest {
     }
 
     @ParameterizedTest
-    @CsvSource(value = [
-        "ClaudeCode, .mcp.json",
-        "Codex, .codex/config.toml",
-        "Antigravity, .agents/mcp_config.json",
-        "Junie, .junie/mcp/mcp.json",
-        "Pi, .pi/mcp.json",
-        "OpenCode, .opencode/opencode.json",
-    ])
+    @MethodSource("aiAgentsWithMcpPaths")
     fun `single agent generates only its config`(agent: Agent, expectedPath: String) {
         val paths = cmpDesktopMode.toExtractionSchema(agents = [agent]).relativePaths
         assertContains(paths, expectedPath)
@@ -592,27 +579,38 @@ class KotlinMultiplatformProjectGeneratorTest {
 
     @Test
     fun `Junie and Pi share claude schema content even when Claude not selected`() {
+        val juniePath = requireNotNull(Agent.Junie.mcpFilePath)
+        val piPath = requireNotNull(Agent.Pi.mcpFilePath)
+        val claudePath = requireNotNull(Agent.ClaudeCode.mcpFilePath)
         val juniePaths = cmpDesktopMode.toExtractionSchema(agents = [Agent.Junie, Agent.Pi]).relativePaths
-        assertContains(juniePaths, ".junie/mcp/mcp.json")
-        assertContains(juniePaths, ".pi/mcp.json")
-        assertFalse(".mcp.json" in juniePaths)
+        assertContains(juniePaths, juniePath)
+        assertContains(juniePaths, piPath)
+        assertFalse(claudePath in juniePaths)
 
         val files = cmpDesktopMode.toExtractionSchema(agents = [Agent.Junie, Agent.Pi]).files
-        val junieContent = (files.single { it.relativePath == ".junie/mcp/mcp.json" } as TextGeneratedFile).content
-        val piContent = (files.single { it.relativePath == ".pi/mcp.json" } as TextGeneratedFile).content
+        val junieContent = (files.single { it.relativePath == juniePath } as TextGeneratedFile).content
+        val piContent = (files.single { it.relativePath == piPath } as TextGeneratedFile).content
         assertEquals(junieContent, piContent, "Junie and Pi should get identical shared-schema content")
         assertContains(junieContent, "mcpServers")
     }
 
     @Test
     fun `Claude and Junie and Pi all share same config content`() {
+        val claudePath = requireNotNull(Agent.ClaudeCode.mcpFilePath)
+        val juniePath = requireNotNull(Agent.Junie.mcpFilePath)
+        val piPath = requireNotNull(Agent.Pi.mcpFilePath)
         val files = cmpDesktopMode.toExtractionSchema(agents = supportedAiAgents.toSet()).files
-        val claudeContent = (files.single { it.relativePath == ".mcp.json" } as TextGeneratedFile).content
-        val junieContent = (files.single { it.relativePath == ".junie/mcp/mcp.json" } as TextGeneratedFile).content
-        val piContent = (files.single { it.relativePath == ".pi/mcp.json" } as TextGeneratedFile).content
+        val claudeContent = (files.single { it.relativePath == claudePath } as TextGeneratedFile).content
+        val junieContent = (files.single { it.relativePath == juniePath } as TextGeneratedFile).content
+        val piContent = (files.single { it.relativePath == piPath } as TextGeneratedFile).content
         assertEquals(claudeContent, junieContent)
         assertEquals(claudeContent, piContent)
     }
 
-
+    companion object {
+        @JvmStatic
+        private fun aiAgentsWithMcpPaths(): List<Arguments> = supportedAiAgents.mapNotNull { agent ->
+            agent.mcpFilePath?.let { Arguments.of(agent, it) }
+        }
+    }
 }
