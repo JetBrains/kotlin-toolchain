@@ -5,6 +5,7 @@
 package org.jetbrains.amper.tasks.native.swiftpm
 
 import com.github.ajalt.mordant.terminal.Terminal
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
@@ -22,6 +23,9 @@ class IntegrateLinkagePackageIfNeededTask(
     override val taskName: TaskName,
     private val terminal: Terminal,
 ) : ArtifactTaskBase() {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
+
     private val swiftPMDependenciesArtifact by swiftPMDependenciesArtifact(module)
     private val generatedPackage by generatedPackage<XcodeWiredSwiftPMImportPackage>(module)
 

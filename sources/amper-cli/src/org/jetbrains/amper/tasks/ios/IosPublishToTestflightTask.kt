@@ -7,6 +7,7 @@ package org.jetbrains.amper.tasks.ios
 import com.github.ajalt.mordant.terminal.Terminal
 import org.jetbrains.amper.ProcessRunner
 import org.jetbrains.amper.core.AmperUserCacheRoot
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.PublishTask
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
@@ -26,6 +27,9 @@ internal class IosPublishToTestflightTask(
     private val processRunner: ProcessRunner,
     private val terminal: Terminal,
 ) : PublishTask {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
+
     override val module get() = settings.module
     override val targetRepositoryId get() = "testflight"
     override val publishesToLocalRepository get() = false

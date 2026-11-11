@@ -4,6 +4,7 @@
 
 package org.jetbrains.amper.tasks.compose
 
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
@@ -48,6 +49,9 @@ class ComposeResourcesArchiveTask(
     private val taskOutputRoot: TaskOutputRoot,
     private val incrementalCache: IncrementalCache,
 ) : ArtifactTaskBase() {
+    override val executionPool: ExecutionPool
+        // Archiving: can be either IO or CPU bound, we choose CPU to be safe.
+        get() = ExecutionPool.CpuIntensive
 
     private val platform = fragment.platform
 

@@ -12,6 +12,7 @@ import org.jetbrains.amper.cli.context.AmperBuildOutputRoot
 import org.jetbrains.amper.cli.telemetry.setAmperModule
 import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.core.AmperUserCacheRoot
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
@@ -85,6 +86,9 @@ internal class SwiftPMImportTask(
     private val userCacheRoot: AmperUserCacheRoot,
     private val terminal: Terminal,
 ): ArtifactTaskBase() {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
+
     // FIXME: Also output def file per platform?
     private fun defFileOutputPath(leafFragment: LeafFragment) = taskOutputRoot.path.resolve("${leafFragment.name}/${module.userReadableName}_swiftPMImport.def")
     private fun linkerArgumentsOutputPath(leafPlatform: Platform) = taskOutputRoot.path.resolve("${leafPlatform.name}/linkerDump")

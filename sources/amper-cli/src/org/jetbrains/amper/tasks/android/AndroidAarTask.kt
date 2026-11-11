@@ -7,6 +7,7 @@ package org.jetbrains.amper.tasks.android
 import kotlinx.serialization.json.Json
 import org.jetbrains.amper.cli.context.AmperProjectTempRoot
 import org.jetbrains.amper.engine.BuildTask
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
@@ -61,6 +62,9 @@ internal class AndroidAarTask(
     private val taskOutputRoot: TaskOutputRoot,
     private val tempRoot: AmperProjectTempRoot,
 ) : BuildTask {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
+
     override val isTest: Boolean
         get() = false
 

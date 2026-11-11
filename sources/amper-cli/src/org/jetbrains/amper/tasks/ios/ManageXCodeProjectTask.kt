@@ -29,6 +29,7 @@ import io.opentelemetry.api.trace.Span
 import org.jetbrains.amper.cli.context.ProjectCliContext
 import org.jetbrains.amper.cli.telemetry.setAmperModule
 import org.jetbrains.amper.cli.userReadableError
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
@@ -70,6 +71,9 @@ class ManageXCodeProjectTask(
     private val module: AmperModule,
     private val terminal: Terminal,
 ) : ArtifactTaskBase() {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
+
     init {
         require(module.type == ProductType.IOS_APP) { "Wrong module type: ${module.type}" }
     }

@@ -4,6 +4,7 @@
 
 package org.jetbrains.amper.tasks.custom
 
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
@@ -19,6 +20,8 @@ internal class ResolveClasspathRequestTask(
     override val taskName: TaskName,
     private val classpathRequest: TaskFromPluginDescription.ClasspathRequest,
 ) : Task {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
 
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(

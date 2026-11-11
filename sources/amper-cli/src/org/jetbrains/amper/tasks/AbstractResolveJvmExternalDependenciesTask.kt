@@ -10,6 +10,7 @@ import org.jetbrains.amper.core.AmperUserCacheRoot
 import org.jetbrains.amper.dependency.resolution.JavaVersion
 import org.jetbrains.amper.dependency.resolution.ResolutionPlatform
 import org.jetbrains.amper.dependency.resolution.ResolutionScope
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.frontend.AmperModule
@@ -39,6 +40,9 @@ internal abstract class AbstractResolveJvmExternalDependenciesTask(
     private val incrementalCache: IncrementalCache,
     private val resolutionMonikerPrefix: String,
 ): Task {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
+
     private val mavenResolver = CliReportingMavenResolver(userCacheRoot, incrementalCache)
 
     protected abstract fun getMavenCoordinatesToResolve(): List<UnscopedDependency>

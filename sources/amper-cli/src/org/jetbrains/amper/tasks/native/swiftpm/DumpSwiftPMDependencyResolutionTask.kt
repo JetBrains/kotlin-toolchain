@@ -7,6 +7,7 @@ package org.jetbrains.amper.tasks.native.swiftpm
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.encodeToStream
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
@@ -20,6 +21,9 @@ class DumpSwiftPMDependencyResolutionTask(
     val module: AmperModule,
     override val taskName: TaskName,
 ) : ArtifactTaskBase() {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
+
     val swiftPMDependenciesArtifact by swiftPMDependenciesArtifact(module)
 
     context(executionContext: TaskGraphExecutionContext)

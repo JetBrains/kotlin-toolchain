@@ -8,6 +8,7 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.decodeFromStream
 import kotlinx.serialization.json.encodeToStream
 import org.jetbrains.amper.cli.userReadableError
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
@@ -52,6 +53,9 @@ class ResolveTransitiveSwiftPMDependenciesTask(
     private val taskOutputRoot: TaskOutputRoot,
     private val transitiveSwiftPMDependenciesResolver: TransitiveSwiftPMDependenciesResolver,
 ) : ArtifactTaskBase() {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
+
     private val artifact by SwiftPMDependenciesArtifact(taskOutputRoot.path.resolve("swiftPMDependencies.json"), module)
 
     context(executionContext: TaskGraphExecutionContext)

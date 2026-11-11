@@ -7,6 +7,7 @@ package org.jetbrains.amper.tasks
 import org.jetbrains.amper.compilation.KotlinArtifactsDownloader
 import org.jetbrains.amper.compilation.compiler.KotlinCompiler
 import org.jetbrains.amper.core.AmperUserCacheRoot
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
@@ -19,6 +20,9 @@ internal class ProvideEmbeddableKotlinCompilerTask(
     userCacheRoot: AmperUserCacheRoot,
     incrementalCache: IncrementalCache,
 ) : Task {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
+
     override val taskName = kotlinCompilerEmbeddableProvisionTaskName(version)
     private val downloader = KotlinArtifactsDownloader(userCacheRoot, incrementalCache)
 

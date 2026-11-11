@@ -7,6 +7,7 @@ package org.jetbrains.amper.tasks.ios
 import com.github.ajalt.mordant.terminal.Terminal
 import org.jetbrains.amper.ProcessRunner
 import org.jetbrains.amper.core.AmperUserCacheRoot
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.engine.requireSingleDependency
@@ -35,6 +36,10 @@ internal class IosArchiveTask(
     private val buildSettingsResolution: XcodeBuildSettingsResolution,
     private val settings: IpaPackageSettings,
 ) : ArtifactTaskBase() {
+
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.CpuIntensive
+
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult = context(
         executionContext.eventSink,

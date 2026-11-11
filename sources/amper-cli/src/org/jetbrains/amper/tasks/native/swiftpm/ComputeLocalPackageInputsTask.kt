@@ -10,6 +10,7 @@ import kotlinx.serialization.json.decodeFromStream
 import kotlinx.serialization.json.encodeToStream
 import org.jetbrains.amper.cli.telemetry.setAmperModule
 import org.jetbrains.amper.cli.userReadableError
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
@@ -73,6 +74,9 @@ class ComputeLocalPackageInputsTask(
     private val incrementalCache: IncrementalCache,
     override val taskName: TaskName,
 ) : ArtifactTaskBase() {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
+
     private val output = taskOutputRoot.path.resolve("localPackageInputs.json")
 
     val swiftPMDependenciesArtifact by swiftPMDependenciesArtifact(module)

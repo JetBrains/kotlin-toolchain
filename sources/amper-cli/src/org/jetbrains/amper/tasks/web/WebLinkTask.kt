@@ -18,6 +18,7 @@ import org.jetbrains.amper.compilation.compiler.KotlinCompiler
 import org.jetbrains.amper.compilation.serializableKotlinSettings
 import org.jetbrains.amper.compilation.singleLeafFragment
 import org.jetbrains.amper.engine.BuildTask
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.engine.requireSingleDependency
@@ -71,6 +72,9 @@ internal abstract class WebLinkTask(
         require(platform.isLeaf)
         require(platform.isDescendantOf(expectedPlatform))
     }
+
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.CpuIntensive
 
     private val compiledWebArtifact by CompiledWebArtifact(
         buildOutputRoot = buildOutputRoot,

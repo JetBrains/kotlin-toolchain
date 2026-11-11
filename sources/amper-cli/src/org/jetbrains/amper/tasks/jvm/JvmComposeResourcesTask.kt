@@ -6,6 +6,7 @@ package org.jetbrains.amper.tasks.jvm
 
 import org.jetbrains.amper.BuildPrimitives
 import org.jetbrains.amper.cli.context.AmperBuildOutputRoot
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.frontend.LeafFragment
 import org.jetbrains.amper.incrementalcache.IncrementalCache
@@ -31,6 +32,9 @@ internal class JvmComposeResourcesTask(
     private val buildOutputRoot: AmperBuildOutputRoot,
     incrementalCache: IncrementalCache,
 ) : PureArtifactTaskBase(buildOutputRoot, incrementalCache, "copying JVM compose resources") {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
+
     private val mergedResources by Selectors.fromModuleOnly(
         type = MergedPreparedComposeResourcesDirArtifact::class,
         module = fragment.module,

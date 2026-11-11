@@ -5,6 +5,7 @@
 package org.jetbrains.amper.tasks.ios
 
 import kotlinx.serialization.Serializable
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.engine.requireSingleDependency
@@ -20,6 +21,9 @@ class IosPreBuildTask(
     module: AmperModule,
     override val taskName: TaskName,
 ) : ArtifactTaskBase() {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
+
     private val generatedPackage by generatedPackage<XcodeWiredSwiftPMImportPackage>(module)
 
     context(executionContext: TaskGraphExecutionContext)

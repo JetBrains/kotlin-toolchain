@@ -6,6 +6,7 @@ package org.jetbrains.amper.tasks.plugins.meta
 
 import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.engine.BuildTask
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.engine.requireSingleDependency
@@ -32,6 +33,9 @@ class BuildAmperPluginInfoTask(
     private val isRegistered: Boolean,
     override val taskName: TaskName,
 ) : BuildTask {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
+
     override val isTest: Boolean = false
     override val platform: Platform = Platform.JVM
     override val buildType: BuildType? = null

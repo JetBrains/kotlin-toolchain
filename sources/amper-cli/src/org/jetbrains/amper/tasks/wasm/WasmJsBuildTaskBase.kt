@@ -18,6 +18,7 @@ import org.jetbrains.amper.dependency.resolution.ResolutionScope
 import org.jetbrains.amper.dependency.resolution.dependencyPaths
 import org.jetbrains.amper.dependency.resolution.distinctBfsSequence
 import org.jetbrains.amper.engine.BuildTask
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.engine.requireSingleDependency
@@ -64,6 +65,9 @@ abstract class WasmJsBuildTaskBase(
     private val userCacheRoot: AmperUserCacheRoot,
     private val moduleDependencies: ModuleDependencies,
 ) : ArtifactTaskBase(), BuildTask {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
+
     init {
         require(platform.isLeaf)
         require(platform.isDescendantOf(Platform.WASM_JS))

@@ -5,6 +5,7 @@
 package org.jetbrains.amper.tasks.compose
 
 import org.jetbrains.amper.cli.context.AmperBuildOutputRoot
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.frontend.Fragment
 import org.jetbrains.amper.incrementalcache.IncrementalCache
@@ -25,6 +26,13 @@ class PrepareComposeResourcesTask(
     fragment: Fragment,
     packagingDir: String,
 ) : PureArtifactTaskBase(buildOutputRoot, incrementalCache, "compose resources > processing") {
+    override val executionPool: ExecutionPool
+        // Depends. With big resource blobs this is totally IO-bound, because such resources are just copied.
+        // With XML-heavy cases, can be CPU-bound.
+        // We put CPU-bound here per "conservativeness" guidelines;
+        // however, in practice such tasks are very fast anyway.
+        get() = ExecutionPool.CpuIntensive
+
     private val sourceDirs by Selectors.fromFragment(
         type = ComposeResourcesSourceDirArtifact::class,
         fragment = fragment,

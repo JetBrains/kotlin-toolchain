@@ -38,6 +38,7 @@ import org.jetbrains.amper.compilation.serializableCompilationSettings
 import org.jetbrains.amper.compilation.singleLeafFragment
 import org.jetbrains.amper.concurrency.mapConcurrently
 import org.jetbrains.amper.engine.BuildTask
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.engine.requireSingleDependency
@@ -136,6 +137,9 @@ internal class JvmCompileTask(
             "Illegal platform for JvmCompileTask: $platform"
         }
     }
+
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.CpuIntensive
 
     private val compiledJvmArtifact by CompiledJvmArtifact(
         buildOutputRoot = buildOutputRoot,

@@ -17,6 +17,7 @@ import org.jetbrains.amper.crypto.pgp.PgpSigningException
 import org.jetbrains.amper.crypto.pgp.PgpSigningKeyPassphraseException
 import org.jetbrains.amper.crypto.pgp.PgpSigningKeySelectionException
 import org.jetbrains.amper.crypto.pgp.SelectedKeyNotUsableException
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
@@ -47,6 +48,10 @@ class SignMavenPublishablesTask(
     private val taskOutputRoot: TaskOutputRoot,
     private val incrementalCache: IncrementalCache,
 ) : Task {
+    override val executionPool: ExecutionPool
+        // Signing is generally CPU-intensive
+        get() = ExecutionPool.CpuIntensive
+
     private val logger: Logger = LoggerFactory.getLogger(javaClass)
 
     context(executionContext: TaskGraphExecutionContext)

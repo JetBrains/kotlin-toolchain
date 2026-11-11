@@ -4,6 +4,7 @@
 
 package org.jetbrains.amper.tasks.maven
 
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
@@ -57,6 +58,8 @@ class AfterMavenPhaseTask(
     module: AmperModule,
     isTest: Boolean,
 ) : ArtifactTaskBase() {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
 
     private val targetFragment = module.leafFragments.singleOrNull {
         it.platform == Platform.JVM && it.isTest == isTest

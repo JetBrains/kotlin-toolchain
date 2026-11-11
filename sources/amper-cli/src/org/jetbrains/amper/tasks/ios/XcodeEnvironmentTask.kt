@@ -20,6 +20,7 @@ import org.apache.maven.artifact.versioning.ComparableVersion
 import org.jetbrains.amper.ProcessRunner
 import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.concurrency.AsyncConcurrentMap
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
@@ -42,6 +43,9 @@ import kotlin.io.path.absolutePathString
 internal class XcodeEnvironmentTask(
     private val processRunner: ProcessRunner,
 ) : Task {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
+
     override val taskName get() = TASK_NAME
 
     context(executionContext: TaskGraphExecutionContext)

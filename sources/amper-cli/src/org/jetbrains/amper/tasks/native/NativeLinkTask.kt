@@ -20,6 +20,7 @@ import org.jetbrains.amper.compilation.singleLeafFragment
 import org.jetbrains.amper.core.AmperUserCacheRoot
 import org.jetbrains.amper.dependency.resolution.MavenLocalRepository
 import org.jetbrains.amper.engine.BuildTask
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.engine.requireSingleDependency
@@ -83,6 +84,9 @@ internal class NativeLinkTask(
         require(platform.isDescendantOf(Platform.NATIVE))
         require(compilationType != KotlinCompilationType.LIBRARY)
     }
+
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.CpuIntensive
 
     /**
      * The directory holding the Kotlin/Native per-file incremental caches for this binary.

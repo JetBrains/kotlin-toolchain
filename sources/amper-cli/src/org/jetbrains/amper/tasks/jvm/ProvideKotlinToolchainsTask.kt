@@ -7,6 +7,7 @@ package org.jetbrains.amper.tasks.jvm
 import org.jetbrains.amper.compilation.KotlinArtifactsDownloader
 import org.jetbrains.amper.compilation.bta.loadMaybeCachedImpl
 import org.jetbrains.amper.core.AmperUserCacheRoot
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
@@ -22,6 +23,9 @@ internal class ProvideKotlinToolchainsTask(
     userCacheRoot: AmperUserCacheRoot,
     incrementalCache: IncrementalCache,
 ) : Task {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
+
     override val taskName: TaskName = kotlinToolchainsProvisionTaskName(kotlinVersion)
     private val downloader = KotlinArtifactsDownloader(userCacheRoot, incrementalCache)
 

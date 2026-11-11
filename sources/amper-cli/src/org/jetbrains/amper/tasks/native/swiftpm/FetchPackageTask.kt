@@ -10,6 +10,7 @@ import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.concurrency.FileMutexGroup
 import org.jetbrains.amper.concurrency.withDoubleLock
 import org.jetbrains.amper.core.AmperUserCacheRoot
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
@@ -60,6 +61,9 @@ class FetchPackageTask(
     private val incrementalCache: IncrementalCache,
     override val taskName: TaskName,
 ) : ArtifactTaskBase() {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
+
     private val generatedPackage by generatedPackage<InternalSwiftPMImportPackage>(module)
     private val swiftPMDependenciesArtifact by swiftPMDependenciesArtifact(module)
 

@@ -10,6 +10,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.apache.maven.artifact.versioning.ComparableVersion
 import org.jetbrains.amper.cli.userReadableError
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
@@ -32,6 +33,9 @@ class PrepareIOSPlatformTask(
     private val module: AmperModule,
     private val terminal: Terminal,
 ) : Task {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
+
     class Result(
         val destinations: List<XcodeDestination>,
     ) : TaskResult

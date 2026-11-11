@@ -10,6 +10,7 @@ import org.jetbrains.amper.ProcessRunner
 import org.jetbrains.amper.cli.context.AmperBuildOutputRoot
 import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.core.AmperUserCacheRoot
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.PackageTask
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
@@ -50,6 +51,9 @@ internal class IosPackageIpaTask(
     private val buildSettingsResolution: XcodeBuildSettingsResolution,
     private val settings: IpaPackageSettings,
 ) : PackageTask {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
+
     init {
         require(platform == Platform.IOS_ARM64) { "Only iOS device platform can be packaged into ipa, got: $platform" }
     }

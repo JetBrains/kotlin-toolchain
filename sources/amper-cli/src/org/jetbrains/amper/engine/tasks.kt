@@ -18,8 +18,32 @@ interface Task {
 
     val taskName: TaskName
 
+    val executionPool: ExecutionPool
+
     context(executionContext: TaskGraphExecutionContext)
     suspend fun run(dependenciesResult: List<TaskResult>): TaskResult
+}
+
+/**
+ * Characterizes a task in terms of the kind of work it (possibly) does.
+ *
+ * If a task does CPU-intensive work, use [CpuIntensive], if it's IO-intensive work, use [IoIntensive].
+ *
+ * If it's mixed, then it's generally advised to factor out the IO-intensive parts into a separate task.
+ * If it's mixed and can't be refactored or unknown (when execute external user code) - use [CpuIntensive] because it's
+ * more conservative.
+ */
+enum class ExecutionPool {
+    /**
+     * A task in this pool does CPU intensive work, e.g., compilation, linking, computation, etc.
+     */
+    CpuIntensive,
+
+    /**
+     * A task in this pool does IO-intensive work, e.g., downloading, uploading, copying
+     * (with some light occasional processing).
+     */
+    IoIntensive,
 }
 
 interface MaybeBuildTypeAware {
@@ -43,6 +67,12 @@ interface PlatformAware : MaybePlatformAware {
 interface RunTask : Task, MaybeBuildTypeAware, PlatformAware {
     override val platform: Platform
     val module: AmperModule
+
+    /**
+     * Doesn't really matter for a "run" task.
+     */
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.CpuIntensive
 }
 
 interface PackageTask : Task, MaybeBuildTypeAware, MaybePlatformAware {
@@ -89,6 +119,12 @@ interface PublishTask : Task {
 interface TestTask : Task, MaybeBuildTypeAware, PlatformAware {
     override val platform: Platform
     val module: AmperModule
+
+    /**
+     * We treat tests as cpu intensive conservatively.
+     */
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.CpuIntensive
 }
 
 /**

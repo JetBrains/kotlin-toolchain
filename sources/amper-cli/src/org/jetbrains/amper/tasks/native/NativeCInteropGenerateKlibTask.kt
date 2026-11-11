@@ -12,6 +12,7 @@ import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.compilation.serializableKotlinSettings
 import org.jetbrains.amper.concurrency.mapConcurrently
 import org.jetbrains.amper.engine.BuildTask
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.GenerateKlibsForIdeTask
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
@@ -57,6 +58,9 @@ internal class NativeCInteropGenerateKlibTask(
     init {
         require(platform.isLeaf) { "Expected a leaf platform, got: $platform" }
     }
+
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.CpuIntensive
 
     enum class MacroNamesCollectingMode {
         LEGACY,

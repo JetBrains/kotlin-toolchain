@@ -15,6 +15,7 @@ import org.jetbrains.amper.cli.terminal.printSuccessfulPublicationToMavenLocal
 import org.jetbrains.amper.cli.terminal.printSuccessfulPublicationToRemoteMaven
 import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.dependency.resolution.MavenLocalRepository
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.PublishTask
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
@@ -64,6 +65,8 @@ class MavenPublishTask(
     private val incrementalCache: IncrementalCache,
     private val terminal: Terminal,
 ) : PublishTask {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
 
     override val targetRepositoryId: String
         get() = targetRepository.id

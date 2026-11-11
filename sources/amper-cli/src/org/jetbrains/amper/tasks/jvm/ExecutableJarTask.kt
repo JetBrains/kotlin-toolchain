@@ -7,6 +7,7 @@ package org.jetbrains.amper.tasks.jvm
 import nl.adaptivity.xmlutil.core.impl.multiplatform.name
 import org.jetbrains.amper.core.AmperUserCacheRoot
 import org.jetbrains.amper.core.extract.extractFileToCacheLocation
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.PackageTask
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
@@ -36,6 +37,8 @@ class ExecutableJarTask(
     val userCacheRoot: AmperUserCacheRoot,
     private val taskOutputRoot: TaskOutputRoot,
 ) : PackageTask {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
 
     private val artifactsDownloader = ToolingArtifactsDownloader(userCacheRoot, incrementalCache)
 

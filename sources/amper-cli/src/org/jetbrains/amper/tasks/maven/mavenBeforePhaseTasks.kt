@@ -13,6 +13,7 @@ import org.jetbrains.amper.dependency.resolution.distinctBfsSequence
 import org.jetbrains.amper.dependency.resolution.group
 import org.jetbrains.amper.dependency.resolution.module
 import org.jetbrains.amper.dependency.resolution.version
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
@@ -63,6 +64,8 @@ class PhaseTaskParameters(
 open class BeforeMavenPhaseTask(
     protected val parameters: PhaseTaskParameters,
 ) : ArtifactTaskBase() {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
 
     protected val targetFragment = parameters.module.leafFragments.singleOrNull {
         it.platform == Platform.JVM && it.isTest == parameters.isTest

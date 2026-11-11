@@ -6,6 +6,7 @@ package org.jetbrains.amper.tasks.plugins.meta
 
 import org.jetbrains.amper.ProcessRunner
 import org.jetbrains.amper.cli.context.AmperProjectRoot
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
@@ -37,6 +38,9 @@ class PreProcessAmperPluginsTask(
     init {
         require(unregisteredPluginModules.all { it.type == ProductType.JVM_AMPER_PLUGIN })
     }
+
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.CpuIntensive
 
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(

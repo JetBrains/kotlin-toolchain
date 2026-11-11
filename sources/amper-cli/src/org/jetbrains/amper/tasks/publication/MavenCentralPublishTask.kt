@@ -7,6 +7,7 @@ package org.jetbrains.amper.tasks.publication
 import org.jetbrains.amper.cli.telemetry.setAmperModule
 import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.core.downloader.amperHttpClient
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.PublishTask
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
@@ -34,6 +35,9 @@ class MavenCentralPublishTask(
     override val taskName: TaskName,
     override val module: AmperModule,
 ) : PublishTask {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
+
     override val targetRepositoryId = MAVEN_CENTRAL_REPOSITORY_ID
 
     override val publishesToLocalRepository = false

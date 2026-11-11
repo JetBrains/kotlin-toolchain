@@ -11,6 +11,7 @@ import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.compilation.KotlinArtifactsDownloader
 import org.jetbrains.amper.compilation.KotlinNativeCompiler
 import org.jetbrains.amper.core.AmperUserCacheRoot
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.GenerateKlibsForIdeTask
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
@@ -71,6 +72,9 @@ class CommonizeCInteropKlibsTask(
     override val taskName: TaskName,
     val module: AmperModule,
 ) : ArtifactTaskBase(), GenerateKlibsForIdeTask {
+
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.CpuIntensive
 
     /**
      * Not the usual per-task output directory:

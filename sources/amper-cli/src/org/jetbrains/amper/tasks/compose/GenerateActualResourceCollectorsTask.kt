@@ -5,6 +5,7 @@
 package org.jetbrains.amper.tasks.compose
 
 import org.jetbrains.amper.cli.context.AmperBuildOutputRoot
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.frontend.LeafFragment
 import org.jetbrains.amper.frontend.aomBuilder.composeResourcesGeneratedCollectorsPath
@@ -29,6 +30,9 @@ class GenerateActualResourceCollectorsTask(
     shouldGenerateCode: Boolean,
     resClassName: String,
 ) : PureArtifactTaskBase(buildOutputRoot, incrementalCache, "compose resources > generating code > `actual` collectors") {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
+
     private val packageName by extraInput(packageName)
     private val makeAccessorsPublic by extraInput(makeAccessorsPublic)
     private val useActualModifier by extraInput(useActualModifier)

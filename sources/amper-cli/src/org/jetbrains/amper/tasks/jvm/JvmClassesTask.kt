@@ -4,6 +4,7 @@
 
 package org.jetbrains.amper.tasks.jvm
 
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
@@ -18,6 +19,9 @@ import java.nio.file.Path
 // FIXME this task seems redundant. Anything that can be done using this task could be done using the JvmCompileTask
 //   directly. No need for an extra task.
 internal class JvmClassesTask(override val taskName: TaskName): Task {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
+
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult {
         val compileTaskResults = dependenciesResult.filterIsInstance<JvmCompileTask.Result>()

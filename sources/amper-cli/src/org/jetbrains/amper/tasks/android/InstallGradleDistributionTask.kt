@@ -9,6 +9,7 @@ import org.jetbrains.amper.core.AmperUserCacheRoot
 import org.jetbrains.amper.core.downloader.Downloader
 import org.jetbrains.amper.core.extract.ExtractOptions
 import org.jetbrains.amper.core.extract.extractFileToCacheLocation
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
@@ -37,6 +38,8 @@ private const val DEFAULT_GRADLE_DISTRIBUTION_URL =
 internal class InstallGradleDistributionTask(
     private val userCacheRoot: AmperUserCacheRoot,
 ) : Task {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
 
     override val taskName: TaskName = AndroidGlobalTaskType.InstallGradleDistribution
 

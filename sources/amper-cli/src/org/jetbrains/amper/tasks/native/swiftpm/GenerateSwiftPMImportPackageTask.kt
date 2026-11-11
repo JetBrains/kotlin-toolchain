@@ -5,6 +5,7 @@
 package org.jetbrains.amper.tasks.native.swiftpm
 
 import org.jetbrains.amper.cli.telemetry.setAmperModule
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
@@ -115,6 +116,8 @@ abstract class GenerateSwiftPMImportPackageTask <T: GenerateSwiftPMImportPackage
     val incrementalCacheKey: String,
     val artifact: T
 ) : ArtifactTaskBase() {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
 
     private val outgoingPackage by artifact
     private val syntheticImportProjectRoot = outgoingPackage.path

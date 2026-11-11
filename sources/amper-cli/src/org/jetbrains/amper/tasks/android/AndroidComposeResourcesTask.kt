@@ -4,6 +4,7 @@
 
 package org.jetbrains.amper.tasks.android
 
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.LeafFragment
@@ -29,6 +30,9 @@ class AndroidComposeResourcesTask(
     override val taskName: TaskName,
     fragment: LeafFragment,
 ) : ArtifactTaskBase() {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
+
     init {
         // Assets are only packaged by the AAR, which is production-only, and Android test compilations don't even
         // get the AAR on their classpath (they get the production jar). There is nothing to prepare for them.

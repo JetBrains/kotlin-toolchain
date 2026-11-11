@@ -5,7 +5,7 @@
 package org.jetbrains.amper.tasks
 
 import kotlinx.serialization.json.Json
-import org.jetbrains.amper.engine.Task
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.incrementalcache.IncrementalCache
@@ -22,6 +22,8 @@ abstract class AbstractJarTask(
     override val taskName: TaskName,
     private val incrementalCache: IncrementalCache,
 ) : ArtifactTaskBase() {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
 
     context(_: ProblemReporter)
     protected abstract suspend fun assembleInputDirs(dependenciesResult: List<TaskResult>): List<ZipInput>

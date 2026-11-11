@@ -7,6 +7,7 @@ package org.jetbrains.amper.tasks.native
 import org.jetbrains.amper.compilation.KotlinNativeCompiler
 import org.jetbrains.amper.core.AmperUserCacheRoot
 import org.jetbrains.amper.core.downloader.Downloader
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
@@ -20,6 +21,9 @@ internal class ProvideKotlinNativeCompilerTask(
     private val kotlinVersion: KotlinVersion,
     private val userCacheRoot: AmperUserCacheRoot,
 ) : Task {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
+
     override val taskName: TaskName = kotlinNativeCompilerProvisionTaskName(kotlinVersion)
 
     context(executionContext: TaskGraphExecutionContext)

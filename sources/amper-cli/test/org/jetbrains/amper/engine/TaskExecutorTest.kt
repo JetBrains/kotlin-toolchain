@@ -287,6 +287,9 @@ class TaskExecutorTest {
         val name: String,
         val body: suspend () -> Unit = {},
     ): Task {
+        override val executionPool: ExecutionPool
+            get() = ExecutionPool.IoIntensive
+
         override val taskName: TaskName
             get() = testTaskName(name)
 

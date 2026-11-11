@@ -15,6 +15,7 @@ import org.jetbrains.amper.compilation.klibUniqueName
 import org.jetbrains.amper.compilation.serializableCompilationSettings
 import org.jetbrains.amper.compilation.singleLeafFragment
 import org.jetbrains.amper.core.AmperUserCacheRoot
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.engine.requireSingleDependency
@@ -81,6 +82,12 @@ internal class KspTask(
     private val incrementalCache: IncrementalCache,
     private val processRunner: ProcessRunner,
 ): ArtifactTaskBase() {
+
+    // Since the task runs third-party KSP processors, it's not known whether they will be CPU- or IO-intensive,
+    // so we conservatively assume they're CPU-intensive.
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.CpuIntensive
+
     private val mavenResolver = CliReportingMavenResolver(userCacheRoot, incrementalCache)
 
     private val leafFragment = fragments

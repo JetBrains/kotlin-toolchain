@@ -37,6 +37,7 @@ import org.eclipse.aether.RepositorySystemSession
 import org.eclipse.aether.repository.RemoteRepository
 import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.dependency.resolution.MavenLocalRepository
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
@@ -77,6 +78,13 @@ class ExecuteMavenMojoTask(
 ) : Task {
     private val pluginCoordinates = "${mavenPlugin.groupId}:${mavenPlugin.artifactId}:${mavenPlugin.version}"
     private val mavenBuildDir get() = Path(mavenProject.build.directory)
+
+    /**
+     * Since the task runs third-party code, it's not known whether it will be CPU- or IO-intensive, so we
+     * conservatively assume it's CPU-intensive.
+     */
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.CpuIntensive
 
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(

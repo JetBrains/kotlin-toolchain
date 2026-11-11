@@ -25,6 +25,7 @@ import org.jetbrains.amper.dependency.resolution.ResolutionPlatform
 import org.jetbrains.amper.dependency.resolution.ResolutionScope
 import org.jetbrains.amper.dependency.resolution.dependencyPaths
 import org.jetbrains.amper.engine.BuildTask
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.engine.requireSingleDependency
@@ -83,6 +84,9 @@ internal class MetadataCompileTask(
     override val buildType: BuildType get() = BuildType.Debug
     override val platform: Platform = Platform.COMMON
     override val isTest: Boolean = fragment.isTest
+
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.CpuIntensive
 
     private val additionalKotlinJavaSourceDirs by Selectors.fromFragment(
         type = KotlinJavaSourceDirArtifact::class,

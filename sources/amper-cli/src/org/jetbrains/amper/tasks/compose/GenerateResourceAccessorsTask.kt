@@ -5,6 +5,7 @@
 package org.jetbrains.amper.tasks.compose
 
 import org.jetbrains.amper.cli.context.AmperBuildOutputRoot
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.frontend.Fragment
 import org.jetbrains.amper.frontend.aomBuilder.composeResourcesGeneratedAccessorsPath
@@ -28,6 +29,9 @@ class GenerateResourceAccessorsTask(
     makeAccessorsPublic: Boolean,
     resClassName: String,
 ) : PureArtifactTaskBase(buildOutputRoot, incrementalCache, "compose resources > generating code > accessors") {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
+
     private val packageName by extraInput(packageName)
     private val makeAccessorsPublic by extraInput(makeAccessorsPublic)
     private val packagingDir by extraInput(packagingDir)

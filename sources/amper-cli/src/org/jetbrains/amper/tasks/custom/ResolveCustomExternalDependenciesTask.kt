@@ -11,6 +11,7 @@ import org.jetbrains.amper.cli.telemetry.setAmperModule
 import org.jetbrains.amper.core.AmperUserCacheRoot
 import org.jetbrains.amper.dependency.resolution.ResolutionPlatform
 import org.jetbrains.amper.dependency.resolution.ResolutionScope
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
@@ -63,6 +64,9 @@ internal class ResolveCustomExternalDependenciesTask(
     private val externalDependencies: List<MavenCoordinates>,
     private val localDependencies: List<AmperModule>,
 ) : Task {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
+
     /**
      * The task supports JVM only resolution.
      * This limitation comes from the plugins subsystem,

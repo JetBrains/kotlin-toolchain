@@ -4,6 +4,7 @@
 
 package org.jetbrains.amper.tasks.custom
 
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.Fragment
@@ -28,6 +29,9 @@ internal class ModuleSourcesResolveTask(
     private val fragmentsForSources: List<Fragment>,
     private val request: TaskFromPluginDescription.ModuleSourcesRequest,
 ) : ArtifactTaskBase() {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
+
     init {
         require(request.node.includeGenerated) { "includeGenerated must be true" }
     }

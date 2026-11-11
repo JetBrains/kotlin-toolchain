@@ -8,6 +8,7 @@ import kotlinx.coroutines.delay
 import org.apache.maven.artifact.versioning.ComparableVersion
 import org.jetbrains.amper.ProcessRunner
 import org.jetbrains.amper.cli.userReadableError
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
@@ -33,6 +34,9 @@ class IosPrepareDeviceForRunTask(
     private val processRunner: ProcessRunner,
     private val buildSettingsResolution: XcodeBuildSettingsResolution,
 ) : Task {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
+
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult = context(
         executionContext.eventSink,

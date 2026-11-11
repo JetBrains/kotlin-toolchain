@@ -5,6 +5,7 @@
 package org.jetbrains.amper.tasks.compose
 
 import org.jetbrains.amper.cli.context.AmperBuildOutputRoot
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.frontend.FragmentDependencyType
 import org.jetbrains.amper.frontend.LeafFragment
@@ -18,6 +19,9 @@ class MergePreparedComposeResourcesTask(
     incrementalCache: IncrementalCache,
     private val fragment: LeafFragment,
 ) : PureArtifactTaskBase(buildOutputRoot, incrementalCache, "compose resources > merging") {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
+
     private val packagingDir by extraInput(fragment.module.composeResourcesPackagingDir())
 
     private val preparedDirs by Selectors.fromFragmentWithDependencies(

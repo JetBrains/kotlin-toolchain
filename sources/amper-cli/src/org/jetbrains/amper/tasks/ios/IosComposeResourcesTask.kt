@@ -5,6 +5,7 @@
 package org.jetbrains.amper.tasks.ios
 
 import org.jetbrains.amper.core.AmperUserCacheRoot
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.LeafFragment
@@ -38,6 +39,9 @@ class IosComposeResourcesTask(
     private val incrementalCache: IncrementalCache,
     private val userCacheRoot: AmperUserCacheRoot,
 ) : ArtifactTaskBase() {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
+
     private val dependenciesMerged by Selectors.fromModuleWithDependencies(
         type = MergedPreparedComposeResourcesDirArtifact::class,
         leafFragment = leafFragment,

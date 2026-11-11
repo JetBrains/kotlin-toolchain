@@ -17,6 +17,7 @@ import org.jetbrains.amper.dependency.resolution.ResolutionPlatform
 import org.jetbrains.amper.dependency.resolution.ResolutionScope
 import org.jetbrains.amper.dependency.resolution.dependencyPaths
 import org.jetbrains.amper.dependency.resolution.kmpResourcesPaths
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
@@ -98,6 +99,8 @@ class ResolveExternalDependenciesTask(
     private val moduleDependencies: ModuleDependencies,
     override val taskName: TaskName,
 ) : Task {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
 
     private val mavenResolver by lazy {
         CliReportingMavenResolver(userCacheRoot, incrementalCache)

@@ -5,6 +5,7 @@
 package org.jetbrains.amper.tasks.jvm
 
 import org.jetbrains.amper.cli.userReadableError
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
@@ -23,6 +24,8 @@ internal class ProvideJdkTask(
     private val jdkSettings: JdkSettings,
     private val jdkProvider: JdkProvider,
 ) : Task {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
 
     override val taskName: TaskName = provideJdkTaskName(jdkSettings)
 

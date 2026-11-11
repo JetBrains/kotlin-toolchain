@@ -13,6 +13,8 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.slf4j.MDCContext
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import org.jetbrains.amper.cli.SoftTaskFailureException
 import org.jetbrains.amper.cli.UserReadableError
@@ -43,10 +45,33 @@ class TaskExecutor(
         val totalTasksCount: Int,
     )
 
-    private val availableProcessors = Runtime.getRuntime().availableProcessors()
-
     // TODO Should be configurable
-    private val tasksDispatcher = Dispatchers.IO.limitedParallelism(availableProcessors.coerceAtLeast(3))
+    private val cpuParallelism = Runtime.getRuntime().availableProcessors() + 1
+
+    /**
+     * This is a coroutine dispatcher that is responsible for the low-level scheduling within the tasks.
+     *
+     * 100 tasks can be *running* at the same time, but only `cpuParallelism` count can be non-suspended
+     * at the same time.
+     *
+     * @see cpuTaskSemaphore
+     */
+    private val tasksDispatcher = Dispatchers.IO.limitedParallelism(cpuParallelism)
+
+    /**
+     * Let's look at the situation where
+     * 100 tasks are *running* as in they have coroutines created and their [taskEventScope] active,
+     * but the [cpuParallelism] is much lower.
+     *
+     * This situation is somewhat undesirable because we technically report that 100 tasks are executing, but in reality
+     * only [cpuParallelism] of them are.
+     *
+     * So this semaphore is here to help to balance the number of existing task coroutines with the number of things that
+     * can actually execute at the same time.
+     *
+     * @see ExecutionPool.CpuIntensive
+     */
+    private val cpuTaskSemaphore = Semaphore(cpuParallelism)
 
     /**
      * Runs the given set of tasks, and returns the result of all tasks that were executed, including dependencies.
@@ -186,23 +211,27 @@ class TaskExecutor(
     private suspend fun runSingleTask(
         taskId: TaskId,
         dependencyResults: List<TaskResult>,
-    ): TaskResult = spanBuilder("task ${taskId.value}").use {
+    ): TaskResult {
         val task = graph.nameToTask[taskId] ?: error("Unable to find task by name: ${taskId.value}")
-        taskEventScope(
-            moniker = task.taskName.spec,
-            isInteractive = task is RunTask,
-        ) {
-            val mdcWithTaskName = MDCContext(MDC.getCopyOfContextMap() + ("amper-task-name" to taskId.value))
-            withContext(tasksDispatcher + mdcWithTaskName + CoroutineName("task:${taskId.value}")) {
-                task.run(
-                    dependenciesResult = dependencyResults,
-                    executionContext = TaskGraphExecutionContext(
-                        // TODO: Introduce a scoped event-based problem reporter?
-                        problemReporter = problemReporter,
-                        eventSink = contextOf<OperationEventSink>(),
-                        executionUtils = executionUtils,
-                    ),
-                )
+        return withTaskSemaphore(task) {
+            spanBuilder("task ${taskId.value}").use {
+                taskEventScope(
+                    moniker = task.taskName.spec,
+                    isInteractive = task is RunTask,
+                ) {
+                    val mdcWithTaskName = MDCContext(MDC.getCopyOfContextMap() + ("amper-task-name" to taskId.value))
+                    withContext(tasksDispatcher + mdcWithTaskName + CoroutineName("task:${taskId.value}")) {
+                        task.run(
+                            dependenciesResult = dependencyResults,
+                            executionContext = TaskGraphExecutionContext(
+                                // TODO: Introduce a scoped event-based problem reporter?
+                                problemReporter = problemReporter,
+                                eventSink = contextOf<OperationEventSink>(),
+                                executionUtils = executionUtils,
+                            ),
+                        )
+                    }
+                }
             }
         }
     }
@@ -215,6 +244,14 @@ class TaskExecutor(
             adjacent = { graph.dependencies[it] ?: emptyList() }
         ).onEach(::assertTaskIsKnown).count()
     )
+
+    private suspend inline fun <R> withTaskSemaphore(
+        task: Task,
+        action: () -> R,
+    ): R = when (task.executionPool) {
+        ExecutionPool.CpuIntensive -> cpuTaskSemaphore.withPermit(action)
+        ExecutionPool.IoIntensive -> action()
+    }
 
     enum class Mode {
         /**

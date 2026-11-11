@@ -14,6 +14,7 @@ import org.jetbrains.amper.cli.SoftTaskFailureAggregator
 import org.jetbrains.amper.cli.SoftTaskFailureException
 import org.jetbrains.amper.cli.UserReadableError
 import org.jetbrains.amper.cli.userReadableError
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
@@ -25,6 +26,9 @@ class GetAndroidPlatformFileFromPackageTask(
     private val androidSdkProvider: AndroidSdkProvider,
     override val taskName: TaskName,
 ) : Task {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
+
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(dependenciesResult: List<TaskResult>): Result {
         val provisionResult = context(executionContext.eventSink) {

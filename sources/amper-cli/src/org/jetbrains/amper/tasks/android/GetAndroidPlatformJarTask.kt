@@ -6,7 +6,6 @@ package org.jetbrains.amper.tasks.android
 
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.tasks.ClasspathElementType
 import org.jetbrains.amper.tasks.ClasspathProvider
 import org.jetbrains.amper.tasks.TaskResult
@@ -14,9 +13,7 @@ import java.nio.file.Path
 
 class GetAndroidPlatformJarTask(
     private val getAndroidPlatformFileFromPackageTask: GetAndroidPlatformFileFromPackageTask
-) : Task {
-    override val taskName: TaskName
-        get() = getAndroidPlatformFileFromPackageTask.taskName
+) : Task by getAndroidPlatformFileFromPackageTask {
 
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult {

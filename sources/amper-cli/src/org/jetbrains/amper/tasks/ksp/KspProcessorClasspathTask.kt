@@ -4,6 +4,7 @@
 
 package org.jetbrains.amper.tasks.ksp
 
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
@@ -18,6 +19,9 @@ class KspProcessorClasspathTask(
     private val module: AmperModule,
     private val isTest: Boolean,
 ) : Task {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
+
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult = Result(
         processorClasspath = buildRuntimeClasspath(dependenciesResult),

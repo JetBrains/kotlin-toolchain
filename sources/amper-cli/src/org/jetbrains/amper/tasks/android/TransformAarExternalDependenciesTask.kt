@@ -9,6 +9,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import org.jetbrains.amper.cli.logging.infoNoConsole
 import org.jetbrains.amper.core.extract.extractFileToLocation
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
@@ -30,6 +31,9 @@ internal class TransformAarExternalDependenciesTask(
     override val taskName: TaskName,
     private val incrementalCache: IncrementalCache,
 ) : Task {
+
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
 
     private val logger = LoggerFactory.getLogger(javaClass)
 

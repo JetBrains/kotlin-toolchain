@@ -7,6 +7,7 @@ package org.jetbrains.amper.tasks.publication
 import kotlinx.serialization.json.Json
 import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.dependency.resolution.MavenCoordinates
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.PackageTask
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
@@ -19,10 +20,10 @@ import org.jetbrains.amper.jar.ZipInput
 import org.jetbrains.amper.jar.writeZip
 import org.jetbrains.amper.tasks.MavenPublishable
 import org.jetbrains.amper.tasks.MavenPublishablesResult
-import org.jetbrains.amper.tasks.mavenFileName
 import org.jetbrains.amper.tasks.PackageTaskResult
 import org.jetbrains.amper.tasks.TaskOutputRoot
 import org.jetbrains.amper.tasks.TaskResult
+import org.jetbrains.amper.tasks.mavenFileName
 import org.jetbrains.amper.util.BuildType
 import java.nio.file.Path
 import kotlin.io.path.Path
@@ -34,6 +35,9 @@ class PrepareMavenCentralBundleTask(
     private val incrementalCache: IncrementalCache,
     private val taskOutputRoot: TaskOutputRoot,
 ) : PackageTask {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
+
     override val format: PackageTask.Format = PackageTask.Format.MavenCentralBundle
     override val platform: Platform? = null // we bundle all platforms together
     override val buildType: BuildType? = null

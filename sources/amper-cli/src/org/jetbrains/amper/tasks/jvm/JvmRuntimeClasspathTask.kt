@@ -4,6 +4,7 @@
 
 package org.jetbrains.amper.tasks.jvm
 
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
@@ -18,6 +19,8 @@ class JvmRuntimeClasspathTask(
     private val module: AmperModule,
     private val isTest: Boolean,
 ): Task {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.IoIntensive
 
 context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult {

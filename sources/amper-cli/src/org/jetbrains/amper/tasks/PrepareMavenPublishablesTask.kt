@@ -11,6 +11,7 @@ import kotlinx.serialization.json.Json
 import org.jetbrains.amper.concurrency.flatMapConcurrently
 import org.jetbrains.amper.concurrency.mapConcurrently
 import org.jetbrains.amper.dependency.resolution.MavenCoordinates
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
@@ -68,6 +69,9 @@ class PrepareMavenPublishablesTask(
     private val taskOutputRoot: TaskOutputRoot,
     private val incrementalCache: IncrementalCache,
 ) : Task {
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.CpuIntensive
+
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult {
         val depsCoordinatesOverrides = dependenciesResult

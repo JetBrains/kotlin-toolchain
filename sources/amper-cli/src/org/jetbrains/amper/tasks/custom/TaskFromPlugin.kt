@@ -9,6 +9,7 @@ import org.jetbrains.amper.cli.context.AmperBuildOutputRoot
 import org.jetbrains.amper.cli.logging.infoNoConsole
 import org.jetbrains.amper.cli.telemetry.setAmperModule
 import org.jetbrains.amper.cli.userReadableError
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
@@ -91,6 +92,10 @@ class TaskFromPlugin(
                 )
             }
         }
+
+    override val executionPool: ExecutionPool
+        // Better be conservative until we provide a way for the plugin authors to specify this
+        get() = ExecutionPool.CpuIntensive
 
     override fun injectConsumes(artifacts: Map<ArtifactSelector<*, *>, List<Artifact>>) {
         // No need to consume anything, because we match inputs by paths already

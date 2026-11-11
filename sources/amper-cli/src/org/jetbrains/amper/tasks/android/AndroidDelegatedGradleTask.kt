@@ -13,6 +13,7 @@ import org.jetbrains.amper.cli.context.AmperProjectRoot
 import org.jetbrains.amper.cli.lazyload.ExtraClasspath
 import org.jetbrains.amper.core.AmperUserCacheRoot
 import org.jetbrains.amper.dependency.resolution.MavenLocalRepository
+import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
@@ -53,6 +54,9 @@ abstract class AndroidDelegatedGradleTask<R : TaskResult>(
     private val buildLogsRoot: AmperBuildLogsRoot,
     override val taskName: TaskName,
 ) : Task {
+
+    override val executionPool: ExecutionPool
+        get() = ExecutionPool.CpuIntensive
 
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(dependenciesResult: List<TaskResult>): R {
