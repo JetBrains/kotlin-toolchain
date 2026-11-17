@@ -1,0 +1,411 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "org.jetbrains.amper.test",
+    "module": "kar-incomplete-sample",
+    "version": "1.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.8.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "iosArm64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.kar.compression.method": "xz",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.5.0-RC"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kar-incomplete-sample.kar.xz",
+          "url": "kar-incomplete-sample-1.0.kar.xz",
+          "size": 6216,
+          "sha512": "08c6f475bea97def1fc5fc8be786bb9048e5d2f1fb80b3ee0dc535eb37f0a64992900a96feb7dd1790dbc792f548cf76faad8e83c65da3c02dcbe1da98350a60",
+          "sha256": "7c34f097dbaafa832a077deb6bac2a22e865e51a42f0e5551a6d61f9ce373a36",
+          "sha1": "435f3aa5414f90f4b9eed6fdaa69fec841e9169d",
+          "md5": "e40ff93967b1c16d3f58fcf8b654f561"
+        }
+      ],
+      "capabilities": [
+        {
+          "group": "org.jetbrains.amper.test",
+          "name": "kar-incomplete-sample-iosarm64",
+          "version": "1.0"
+        },
+        {
+          "group": "org.jetbrains.amper.test",
+          "name": "kar-incomplete-sample",
+          "version": "1.0"
+        }
+      ]
+    },
+    {
+      "name": "iosArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "files": [
+        {
+          "name": "kar-incomplete-sample-kotlin-1.0-sources.jar",
+          "url": "kar-incomplete-sample-1.0-sources.jar",
+          "size": 1097,
+          "sha512": "6e83664c0f28dbc2ba1165b783e2cf41819280455a5e84966eb1035ac5440f40276b666c1760d81227586a4a93e563f0e11cb332170b0e93bbf165d994fd0c69",
+          "sha256": "c925925cb94d5ee594fff2e18ea7ca814a0ae893a7ebc9d0e89782de901355e7",
+          "sha1": "7333027e7d94a1ca9595e28c39ecc9c186d574a3",
+          "md5": "7bff2a920349023f8bd09d2f5cea6874"
+        }
+      ],
+      "capabilities": [
+        {
+          "group": "org.jetbrains.amper.test",
+          "name": "kar-incomplete-sample-iosarm64",
+          "version": "1.0"
+        },
+        {
+          "group": "org.jetbrains.amper.test",
+          "name": "kar-incomplete-sample",
+          "version": "1.0"
+        }
+      ]
+    },
+    {
+      "name": "jsApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.kar.compression.method": "xz",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-dom-api-compat",
+          "version": {
+            "requires": "2.5.0-RC"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.5.0-RC"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kar-incomplete-sample.kar.xz",
+          "url": "kar-incomplete-sample-1.0.kar.xz",
+          "size": 6216,
+          "sha512": "08c6f475bea97def1fc5fc8be786bb9048e5d2f1fb80b3ee0dc535eb37f0a64992900a96feb7dd1790dbc792f548cf76faad8e83c65da3c02dcbe1da98350a60",
+          "sha256": "7c34f097dbaafa832a077deb6bac2a22e865e51a42f0e5551a6d61f9ce373a36",
+          "sha1": "435f3aa5414f90f4b9eed6fdaa69fec841e9169d",
+          "md5": "e40ff93967b1c16d3f58fcf8b654f561"
+        }
+      ],
+      "capabilities": [
+        {
+          "group": "org.jetbrains.amper.test",
+          "name": "kar-incomplete-sample",
+          "version": "1.0"
+        },
+        {
+          "group": "org.jetbrains.amper.test",
+          "name": "kar-incomplete-sample-js",
+          "version": "1.0"
+        }
+      ]
+    },
+    {
+      "name": "jsRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.kar.compression.method": "xz",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-dom-api-compat",
+          "version": {
+            "requires": "2.5.0-RC"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.5.0-RC"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kar-incomplete-sample.kar.xz",
+          "url": "kar-incomplete-sample-1.0.kar.xz",
+          "size": 6216,
+          "sha512": "08c6f475bea97def1fc5fc8be786bb9048e5d2f1fb80b3ee0dc535eb37f0a64992900a96feb7dd1790dbc792f548cf76faad8e83c65da3c02dcbe1da98350a60",
+          "sha256": "7c34f097dbaafa832a077deb6bac2a22e865e51a42f0e5551a6d61f9ce373a36",
+          "sha1": "435f3aa5414f90f4b9eed6fdaa69fec841e9169d",
+          "md5": "e40ff93967b1c16d3f58fcf8b654f561"
+        }
+      ],
+      "capabilities": [
+        {
+          "group": "org.jetbrains.amper.test",
+          "name": "kar-incomplete-sample",
+          "version": "1.0"
+        },
+        {
+          "group": "org.jetbrains.amper.test",
+          "name": "kar-incomplete-sample-js",
+          "version": "1.0"
+        }
+      ]
+    },
+    {
+      "name": "jsSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "files": [
+        {
+          "name": "kar-incomplete-sample-kotlin-1.0-sources.jar",
+          "url": "kar-incomplete-sample-1.0-sources.jar",
+          "size": 1097,
+          "sha512": "6e83664c0f28dbc2ba1165b783e2cf41819280455a5e84966eb1035ac5440f40276b666c1760d81227586a4a93e563f0e11cb332170b0e93bbf165d994fd0c69",
+          "sha256": "c925925cb94d5ee594fff2e18ea7ca814a0ae893a7ebc9d0e89782de901355e7",
+          "sha1": "7333027e7d94a1ca9595e28c39ecc9c186d574a3",
+          "md5": "7bff2a920349023f8bd09d2f5cea6874"
+        }
+      ],
+      "capabilities": [
+        {
+          "group": "org.jetbrains.amper.test",
+          "name": "kar-incomplete-sample",
+          "version": "1.0"
+        },
+        {
+          "group": "org.jetbrains.amper.test",
+          "name": "kar-incomplete-sample-js",
+          "version": "1.0"
+        }
+      ]
+    },
+    {
+      "name": "linuxX64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.kar.compression.method": "xz",
+        "org.jetbrains.kotlin.native.target": "linux_x64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.5.0-RC"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kar-incomplete-sample.kar.xz",
+          "url": "kar-incomplete-sample-1.0.kar.xz",
+          "size": 6216,
+          "sha512": "08c6f475bea97def1fc5fc8be786bb9048e5d2f1fb80b3ee0dc535eb37f0a64992900a96feb7dd1790dbc792f548cf76faad8e83c65da3c02dcbe1da98350a60",
+          "sha256": "7c34f097dbaafa832a077deb6bac2a22e865e51a42f0e5551a6d61f9ce373a36",
+          "sha1": "435f3aa5414f90f4b9eed6fdaa69fec841e9169d",
+          "md5": "e40ff93967b1c16d3f58fcf8b654f561"
+        }
+      ],
+      "capabilities": [
+        {
+          "group": "org.jetbrains.amper.test",
+          "name": "kar-incomplete-sample",
+          "version": "1.0"
+        },
+        {
+          "group": "org.jetbrains.amper.test",
+          "name": "kar-incomplete-sample-linuxx64",
+          "version": "1.0"
+        }
+      ]
+    },
+    {
+      "name": "linuxX64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "linux_x64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "files": [
+        {
+          "name": "kar-incomplete-sample-kotlin-1.0-sources.jar",
+          "url": "kar-incomplete-sample-1.0-sources.jar",
+          "size": 1097,
+          "sha512": "6e83664c0f28dbc2ba1165b783e2cf41819280455a5e84966eb1035ac5440f40276b666c1760d81227586a4a93e563f0e11cb332170b0e93bbf165d994fd0c69",
+          "sha256": "c925925cb94d5ee594fff2e18ea7ca814a0ae893a7ebc9d0e89782de901355e7",
+          "sha1": "7333027e7d94a1ca9595e28c39ecc9c186d574a3",
+          "md5": "7bff2a920349023f8bd09d2f5cea6874"
+        }
+      ],
+      "capabilities": [
+        {
+          "group": "org.jetbrains.amper.test",
+          "name": "kar-incomplete-sample",
+          "version": "1.0"
+        },
+        {
+          "group": "org.jetbrains.amper.test",
+          "name": "kar-incomplete-sample-linuxx64",
+          "version": "1.0"
+        }
+      ]
+    },
+    {
+      "name": "metadataApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.kar.compression.method": "xz",
+        "org.jetbrains.kotlin.platform.type": "common"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.5.0-RC"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kar-incomplete-sample.kar.xz",
+          "url": "kar-incomplete-sample-1.0.kar.xz",
+          "size": 6216,
+          "sha512": "08c6f475bea97def1fc5fc8be786bb9048e5d2f1fb80b3ee0dc535eb37f0a64992900a96feb7dd1790dbc792f548cf76faad8e83c65da3c02dcbe1da98350a60",
+          "sha256": "7c34f097dbaafa832a077deb6bac2a22e865e51a42f0e5551a6d61f9ce373a36",
+          "sha1": "435f3aa5414f90f4b9eed6fdaa69fec841e9169d",
+          "md5": "e40ff93967b1c16d3f58fcf8b654f561"
+        }
+      ]
+    },
+    {
+      "name": "metadataSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.platform.type": "common"
+      },
+      "files": [
+        {
+          "name": "kar-incomplete-sample-kotlin-1.0-sources.jar",
+          "url": "kar-incomplete-sample-1.0-sources.jar",
+          "size": 1097,
+          "sha512": "6e83664c0f28dbc2ba1165b783e2cf41819280455a5e84966eb1035ac5440f40276b666c1760d81227586a4a93e563f0e11cb332170b0e93bbf165d994fd0c69",
+          "sha256": "c925925cb94d5ee594fff2e18ea7ca814a0ae893a7ebc9d0e89782de901355e7",
+          "sha1": "7333027e7d94a1ca9595e28c39ecc9c186d574a3",
+          "md5": "7bff2a920349023f8bd09d2f5cea6874"
+        }
+      ]
+    },
+    {
+      "name": "jvmApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "available-at": {
+        "url": "../../kar-incomplete-sample-jvm/1.0/kar-incomplete-sample-jvm-1.0.module",
+        "group": "org.jetbrains.amper.test",
+        "module": "kar-incomplete-sample-jvm",
+        "version": "1.0"
+      }
+    },
+    {
+      "name": "jvmRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "available-at": {
+        "url": "../../kar-incomplete-sample-jvm/1.0/kar-incomplete-sample-jvm-1.0.module",
+        "group": "org.jetbrains.amper.test",
+        "module": "kar-incomplete-sample-jvm",
+        "version": "1.0"
+      }
+    },
+    {
+      "name": "jvmSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "available-at": {
+        "url": "../../kar-incomplete-sample-jvm/1.0/kar-incomplete-sample-jvm-1.0.module",
+        "group": "org.jetbrains.amper.test",
+        "module": "kar-incomplete-sample-jvm",
+        "version": "1.0"
+      }
+    }
+  ]
+}

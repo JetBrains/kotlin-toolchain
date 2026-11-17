@@ -1,0 +1,26 @@
+product: jvm/lib
+
+description: Library to read Kotlin Archives (KAR), the publication format of KMP libraries
+  that packs the klibs of all native, JS and Wasm targets with the metadata into a single xz-compressed file.
+
+apply:
+  - //sources/common.module-template.yaml
+  - //sources/used-in-idea.module-template.yaml
+  - //sources/used-in-kotlin-notebook.module-template.yaml
+
+dependencies:
+  - $libs.xz
+  # Lists the cinterop directories; the tests also repack the described directories with it
+  - //sources/libraries/compress
+
+test-dependencies:
+  # Reads the Gradle module metadata of the test archives
+  - $kotlin.serialization.json
+
+settings:
+  jvm:
+    # Used in IDEA (max 21) and Kotlin Notebook (max 11), so we take the lowest version 11
+    release: 11
+  kotlin:
+    # Makes the serialization library catalog available to the tests
+    serialization: enabled

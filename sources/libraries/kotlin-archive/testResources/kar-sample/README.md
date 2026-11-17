@@ -1,0 +1,18 @@
+# kar-sample
+
+`kar-sample-2.0.kar.xz` is the Kotlin Archive of `org.jetbrains.amper.test:kar-sample:2.0`, published by
+the Kotlin Gradle plugin 2.5.0-RC from `gradle-project` (Gradle 9.8.1).
+The library has:
+- the targets `jvm`, `js`, `wasmJs`, `linuxX64`, `mingwX64` and `iosArm64`,
+- the cinterop `answer` for `linuxX64` and `mingwX64`, used from their shared source set `desktopMain`,
+- no cinterop for `iosArm64`, so its klib is cross-compiled on any host and the archive is complete,
+- KMP resources in `commonMain`, `nativeMain`, `mingwX64Main` and `jsMain`, published the way the
+Compose Multiplatform plugin publishes its resources.
+
+Tests use the archive as is and don't run Gradle. To regenerate it, run on any host in `gradle-project`:
+
+```
+gradle publishAllPublicationsToFixtureRepository
+```
+
+and copy `kar-sample-2.0.kar.xz` from `build/repo` here.
