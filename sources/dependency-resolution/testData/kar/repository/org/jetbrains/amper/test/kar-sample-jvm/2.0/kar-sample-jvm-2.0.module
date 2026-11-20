@@ -1,0 +1,102 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../kar-sample/2.0/kar-sample-2.0.module",
+    "group": "org.jetbrains.amper.test",
+    "module": "kar-sample",
+    "version": "2.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.8.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "jvmApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.5.0-RC"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kar-sample-jvm-2.0.jar",
+          "url": "kar-sample-jvm-2.0.jar",
+          "size": 1993,
+          "sha512": "0eb69287cc154a1296175251d827638a6479c62afd2fb38eff8335dc68bf8075edc5c2bb5cd4b50397d388036ae762af6a0d6ee3c65817007feb26919177e51a",
+          "sha256": "021846660a7b7e8d307ee4be609f4d3312e525ae72ae7349d4e46c51da5f83d8",
+          "sha1": "ef148cfa092ec84357d6d0b0f2abdfdf56f08aac",
+          "md5": "749d542d198403e71267b9acfdcf6a37"
+        }
+      ]
+    },
+    {
+      "name": "jvmRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.5.0-RC"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kar-sample-jvm-2.0.jar",
+          "url": "kar-sample-jvm-2.0.jar",
+          "size": 1993,
+          "sha512": "0eb69287cc154a1296175251d827638a6479c62afd2fb38eff8335dc68bf8075edc5c2bb5cd4b50397d388036ae762af6a0d6ee3c65817007feb26919177e51a",
+          "sha256": "021846660a7b7e8d307ee4be609f4d3312e525ae72ae7349d4e46c51da5f83d8",
+          "sha1": "ef148cfa092ec84357d6d0b0f2abdfdf56f08aac",
+          "md5": "749d542d198403e71267b9acfdcf6a37"
+        }
+      ]
+    },
+    {
+      "name": "jvmSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "files": [
+        {
+          "name": "kar-sample-jvm-2.0-sources.jar",
+          "url": "kar-sample-jvm-2.0-sources.jar",
+          "size": 655,
+          "sha512": "680fc6f2b6850a662e7c232513aa3659c4d4cecb56233e0b2636ace5dc9e5ddf112dc9fec358e818f6b19105a99639fee014ff3d9c8003a8f607577f26bd939e",
+          "sha256": "be2ab6709e87dfd4b2604d3e488e04fe882ca2bf7a2edf98243f84e44000d643",
+          "sha1": "513c22763a228642e34039ddc306ca0b96acda58",
+          "md5": "2985a59fcb6d1bdb051dd47546374924"
+        }
+      ]
+    }
+  ]
+}

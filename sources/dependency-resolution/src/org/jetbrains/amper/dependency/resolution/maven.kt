@@ -19,9 +19,11 @@ import org.jetbrains.amper.dependency.resolution.attributes.AttributeValue
 import org.jetbrains.amper.dependency.resolution.attributes.Category
 import org.jetbrains.amper.dependency.resolution.attributes.DependencyBundling
 import org.jetbrains.amper.dependency.resolution.attributes.DependencyBundling.External
+import org.jetbrains.amper.dependency.resolution.attributes.KarCompressionMethod
 import org.jetbrains.amper.dependency.resolution.attributes.KotlinNativeTarget
 import org.jetbrains.amper.dependency.resolution.attributes.KotlinPlatformType
 import org.jetbrains.amper.dependency.resolution.attributes.KotlinWasmTarget
+import org.jetbrains.amper.dependency.resolution.attributes.PUBLISHED_SUFFIX
 import org.jetbrains.amper.dependency.resolution.attributes.PluginApiVersion
 import org.jetbrains.amper.dependency.resolution.attributes.Usage
 import org.jetbrains.amper.dependency.resolution.attributes.getAttributeValue
@@ -2428,6 +2430,67 @@ class MavenDependencyImpl internal constructor(
                 && capabilities.contains(toCapability())
                 && capabilities.contains(Capability("org.hibernate", module, version.orUnspecified()))
 
+    /**
+     * By default, a KAR-based variant declares two capabilities:
+     * - the root coordinates capability,
+     * - and the platform-specific one replaced by this variant (`g:lib` next to `g:lib-iosarm64`).
+     *
+     * [capabilityMatches] accepts such a variant, because both capabilities represent the same library,
+     * the second one just describes a platform-specific module of this library
+     * that might have been published before in a legacy format.
+     *
+     * Keeping KAR-related variants with capabilities is the first part, it allows variants to be resolved.
+     * The second part is the actual alignment of versions between KAR-based root coordinates
+     * and legacy platform-specific ones.
+     * That part will be supported by attaching platform-specific constraints while adding a root KMP library dependency.
+     *
+     * Details:
+     *
+     * A Kotlin Archive (KAR) publication has no separate platform modules for its native, JS and Wasm targets.
+     * Their klibs, KMP resources and metadata are packed into a single xz-compressed archive and are defined in the
+     * root module metadata.
+     * Every variant of these target platforms (KMP resources included) declares two capabilities:
+     * - the root coordinates capability,
+     * - and the platform-specific one.
+     * The second capability makes a consumer treat the KAR root and the legacy platform-specific module as one library,
+     * not as two coexisting in the same dependency graph.
+     *
+     * The JVM and Android targets stay published as platform modules, reached through `available-at`.
+     * The root metadata variants and the `available-at` variants declare no capabilities,
+     * and hence are out of scope for this check.
+     *
+     * The replaced platform-specific module is not published separately:
+     * the capability declared by the replacing variant is the only trace of its coordinates.
+     *
+     * The variant matches when all of the following hold:
+     *  - it declares the compression attribute [KarCompressionMethod] itself (its files are stored in the archive);
+     *  - the variant declares exactly two capabilities;
+     *  - one of them is the own capability of the root module;
+     *  - the other has the same group and the same version as the own one;
+     *  - and its name starts with the root module name and a dash.
+     *
+     * The condition above allows the KAR-specific capability pair while still guarding against
+     * a third capability declared next to the KAR pair,
+     * and against a capability not derived from the root module name.
+     * Anything else is a foreign capability, and the variant is rejected.
+     *
+     * Note:
+     * 1. The sources variants of a KAR publication also declare the pair of capabilities, but store their files
+     *    in a plain jar published next to the archive, so they declare no compression attribute
+     *    and don't pass this check. They don't need to: documentation variants are exempt from
+     *    the capability check entirely (see [capabilityMatches]).
+     */
+    private fun Variant.isKotlinArchiveException(): Boolean {
+        if (getAttributeValue(KarCompressionMethod) == null) return false
+
+        val own = toCapability()
+        if (capabilities.size != 2 || own !in capabilities) return false
+        val replaced = capabilities.singleOrNull { it != own } ?: return false
+        if (replaced.group != group || replaced.version != own.version) return false
+
+        return replaced.name.startsWith("$module-")
+    }
+
     private fun isHibernate() = group == "org.hibernate.orm"
 
     private fun MavenDependency.toCapability() = Capability(group, module, version.orUnspecified())
@@ -2469,16 +2532,23 @@ class MavenDependencyImpl internal constructor(
     /**
      * Check that either dependency defines no capability, or its capability is equal to the library itself,
      * multiple capabilities are prohibited (apart from several well-known exceptional cases).
+     * Documentation variants are skipped (always match): their capabilities are not taken into account,
+     * the library is admitted (or rejected) by its non-documentation variants,
+     * and a documentation jar only accompanies them.
      *
      * Allowing libraries with multiple capabilities in a graph would lead to a potential runtime conflict
      * (when libraries with the same capabilities are added to the runtime).
      * Resolution of conflict between libraries with the same capability should be explicitly supported in Amper DR.
      * Until that, such libraries are denied.
      *
-     * todo (AB): Why filtering against capabilities, how to make it right? See https://github.com/gradlex-org/jvm-dependency-conflict-resolution
+     * todo (AB): Support Gradle capabilities (see https://github.com/gradlex-org/jvm-dependency-conflict-resolution)
      */
     private fun capabilityMatches(variant: Variant) =
-        variant.capabilities.isEmpty() || variant.capabilities == listOf(toCapability()) || variant.isOneOfExceptions()
+        variant.isDocumentation()
+                || variant.capabilities.isEmpty()
+                || variant.capabilities == listOf(toCapability())
+                || variant.isOneOfExceptions()
+                || variant.isKotlinArchiveException()
 
     private fun AvailableAt.asDependency() = Dependency(group, module, Version(version))
 
@@ -2713,13 +2783,6 @@ class MavenDependencyImpl internal constructor(
     }
 
     companion object {
-        /**
-         * Suffix is added to the Gradle Metadata variant name.
-         * It is an implementation detail and is a subject to change,
-         * see https://docs.google.com/document/d/18MsmrX2iYuoKS3HvY-_xnk_SMenLQzSPArj4yuy1Hfw/edit?tab=t.0
-         */
-        private const val PUBLISHED_SUFFIX = "-published"
-
         sealed class PomPackagingType {
             object Unspecified : PomPackagingType() {
                 const val DEFAULT: String = "jar"
