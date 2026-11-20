@@ -13,7 +13,7 @@ const val PUBLISHED_SUFFIX = "-published"
 
 /**
  * The usage kinds of the published variants.
- * The full variant name includes this part, i.e.,`iosArm64ApiElements-published`.
+ * The full variant name includes this part, e.g. `iosArm64ApiElements-published`.
  */
 enum class PublishedUsage(val variantNamePart: String) {
     API("ApiElements"),
@@ -25,26 +25,20 @@ enum class PublishedUsage(val variantNamePart: String) {
 /**
  * The full published variant name (see [PublishedUsage]).
  */
-fun publishedVariantName(targetName: String, usage: PublishedUsage): String =
-    "$targetName${usage.variantNamePart}$PUBLISHED_SUFFIX"
+fun publishedVariantName(platformName: String, usage: PublishedUsage): String =
+    "$platformName${usage.variantNamePart}$PUBLISHED_SUFFIX"
 
 /**
- * The target name a full published variant name starts with (see [PublishedUsage]),
- * or `null` if the name is not a published variant name of a target.
+ * The platform-specific suffix of the moduleId used by KTC/KGP for the publication of a platform-specific library.
+ * For a KAR publication it goes to the capabilities declared on the KAR-based variants.
+ *
+ * The decamelized Wasm names are the stable published forms, pinned by KGP's own tests:
+ * KT-89849 fixed the KAR Wasm capability from the lowercased `wasmjs` to `wasm-js`
+ * before the first release of the format, so the lowercased spelling never shipped.
  */
-fun publishedVariantTargetName(variantName: String): String? {
-    val nameWithoutSuffix = variantName.removeSuffix(PUBLISHED_SUFFIX)
-    val usage = PublishedUsage.entries.firstOrNull { nameWithoutSuffix.endsWith(it.variantNamePart) } ?: return null
-    return nameWithoutSuffix.removeSuffix(usage.variantNamePart)
-}
-
-/**
- * @return platform-specific suffix of the moduleId used by KTC/KGP for the publication of platform specific library.
- * In case of KAR publication it goes to the capabilities declared for KAR-based variants
- */
-fun platformModuleTargetName(targetName: String): String =
-    when (targetName) {
+fun platformModuleSuffix(platformName: String): String =
+    when (platformName) {
         "wasmJs" -> "wasm-js"
         "wasmWasi" -> "wasm-wasi"
-        else -> targetName.lowercase()
+        else -> platformName.lowercase()
     }
