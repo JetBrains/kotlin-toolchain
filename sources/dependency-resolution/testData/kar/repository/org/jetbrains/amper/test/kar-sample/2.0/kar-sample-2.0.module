@@ -37,11 +37,11 @@
         {
           "name": "kar-sample.kar.xz",
           "url": "kar-sample-2.0.kar.xz",
-          "size": 9016,
-          "sha512": "71ecd6ef1bed7c090e5581029e24e75228134dbf67f9d1601bc94f9e224dfde44f6de23d668688db3f69d6a1ee30d04a5a8c3d21a34bbccf0799d825c676c047",
-          "sha256": "14a7dd9568af30ac5268ca9fa97885081c0faf4cb11132c648b87e074716373e",
-          "sha1": "d71c28492eaf51b4e95093014b14fc869fdf0d9a",
-          "md5": "18a4edc7cac57a482474c01bab4797e6"
+          "size": 9644,
+          "sha512": "15da63e020f6165b2466c6aee37dda3acac7aa06f17741b9a39e56b83c305b0a3e855a3f07248e698981a4baad29ccfd342d3ec78cccead006dc65fb85218021",
+          "sha256": "930d6ac00b436e25da3027d43e6f8acb86f58bb041d49dd892b21c2f7add0a35",
+          "sha1": "ebc096558a432a8e37edb0b41c56c6aa1fde487e",
+          "md5": "84fb22d171861d7fa5e4296b3217ba1c"
         }
       ],
       "capabilities": [
@@ -72,11 +72,11 @@
         {
           "name": "kar-sample-kotlin-2.0-sources.jar",
           "url": "kar-sample-2.0-sources.jar",
-          "size": 1517,
-          "sha512": "2ead9929d1348c370158ab860814c1370e1b4792fcb123a47606fc9d656238fbef795dae2bd36dc11527930c1d7aceb8f28a28f4488c157c9c16024920e22be2",
-          "sha256": "7396b458fb63b790531cbeaf3d26716e8587ef8c030f6294c891c245451e6bb8",
-          "sha1": "db71ba7f2527266b0fd9fafb8074e002fffd582f",
-          "md5": "04505a934d6ea1898198d02cae38bca2"
+          "size": 3536,
+          "sha512": "5934d9b975c67442f3facaaf65e19ef09fb4367b04bc80d661d7f669c5dbf500c6c89f4b6d20d0757900d6a8c81fea32e8c64d1080ad5d18bb2e7eff75406db1",
+          "sha256": "e67046069a9599f499c8ffa60041ce210aa312f267559885bf239757b08251d2",
+          "sha1": "b3aab2b2a42fdb9f2657b9095b22c2a303e44000",
+          "md5": "fd574453bd641f5990fefa1e59479a77"
         }
       ],
       "capabilities": [
@@ -117,11 +117,11 @@
         {
           "name": "kar-sample.kar.xz",
           "url": "kar-sample-2.0.kar.xz",
-          "size": 9016,
-          "sha512": "71ecd6ef1bed7c090e5581029e24e75228134dbf67f9d1601bc94f9e224dfde44f6de23d668688db3f69d6a1ee30d04a5a8c3d21a34bbccf0799d825c676c047",
-          "sha256": "14a7dd9568af30ac5268ca9fa97885081c0faf4cb11132c648b87e074716373e",
-          "sha1": "d71c28492eaf51b4e95093014b14fc869fdf0d9a",
-          "md5": "18a4edc7cac57a482474c01bab4797e6"
+          "size": 9644,
+          "sha512": "15da63e020f6165b2466c6aee37dda3acac7aa06f17741b9a39e56b83c305b0a3e855a3f07248e698981a4baad29ccfd342d3ec78cccead006dc65fb85218021",
+          "sha256": "930d6ac00b436e25da3027d43e6f8acb86f58bb041d49dd892b21c2f7add0a35",
+          "sha1": "ebc096558a432a8e37edb0b41c56c6aa1fde487e",
+          "md5": "84fb22d171861d7fa5e4296b3217ba1c"
         }
       ],
       "capabilities": [
@@ -167,11 +167,11 @@
         {
           "name": "kar-sample.kar.xz",
           "url": "kar-sample-2.0.kar.xz",
-          "size": 9016,
-          "sha512": "71ecd6ef1bed7c090e5581029e24e75228134dbf67f9d1601bc94f9e224dfde44f6de23d668688db3f69d6a1ee30d04a5a8c3d21a34bbccf0799d825c676c047",
-          "sha256": "14a7dd9568af30ac5268ca9fa97885081c0faf4cb11132c648b87e074716373e",
-          "sha1": "d71c28492eaf51b4e95093014b14fc869fdf0d9a",
-          "md5": "18a4edc7cac57a482474c01bab4797e6"
+          "size": 9644,
+          "sha512": "15da63e020f6165b2466c6aee37dda3acac7aa06f17741b9a39e56b83c305b0a3e855a3f07248e698981a4baad29ccfd342d3ec78cccead006dc65fb85218021",
+          "sha256": "930d6ac00b436e25da3027d43e6f8acb86f58bb041d49dd892b21c2f7add0a35",
+          "sha1": "ebc096558a432a8e37edb0b41c56c6aa1fde487e",
+          "md5": "84fb22d171861d7fa5e4296b3217ba1c"
         }
       ],
       "capabilities": [
@@ -217,11 +217,11 @@
         {
           "name": "kar-sample.kar.xz",
           "url": "kar-sample-2.0.kar.xz",
-          "size": 9016,
-          "sha512": "71ecd6ef1bed7c090e5581029e24e75228134dbf67f9d1601bc94f9e224dfde44f6de23d668688db3f69d6a1ee30d04a5a8c3d21a34bbccf0799d825c676c047",
-          "sha256": "14a7dd9568af30ac5268ca9fa97885081c0faf4cb11132c648b87e074716373e",
-          "sha1": "d71c28492eaf51b4e95093014b14fc869fdf0d9a",
-          "md5": "18a4edc7cac57a482474c01bab4797e6"
+          "size": 9644,
+          "sha512": "15da63e020f6165b2466c6aee37dda3acac7aa06f17741b9a39e56b83c305b0a3e855a3f07248e698981a4baad29ccfd342d3ec78cccead006dc65fb85218021",
+          "sha256": "930d6ac00b436e25da3027d43e6f8acb86f58bb041d49dd892b21c2f7add0a35",
+          "sha1": "ebc096558a432a8e37edb0b41c56c6aa1fde487e",
+          "md5": "84fb22d171861d7fa5e4296b3217ba1c"
         }
       ],
       "capabilities": [
@@ -252,11 +252,11 @@
         {
           "name": "kar-sample-kotlin-2.0-sources.jar",
           "url": "kar-sample-2.0-sources.jar",
-          "size": 1517,
-          "sha512": "2ead9929d1348c370158ab860814c1370e1b4792fcb123a47606fc9d656238fbef795dae2bd36dc11527930c1d7aceb8f28a28f4488c157c9c16024920e22be2",
-          "sha256": "7396b458fb63b790531cbeaf3d26716e8587ef8c030f6294c891c245451e6bb8",
-          "sha1": "db71ba7f2527266b0fd9fafb8074e002fffd582f",
-          "md5": "04505a934d6ea1898198d02cae38bca2"
+          "size": 3536,
+          "sha512": "5934d9b975c67442f3facaaf65e19ef09fb4367b04bc80d661d7f669c5dbf500c6c89f4b6d20d0757900d6a8c81fea32e8c64d1080ad5d18bb2e7eff75406db1",
+          "sha256": "e67046069a9599f499c8ffa60041ce210aa312f267559885bf239757b08251d2",
+          "sha1": "b3aab2b2a42fdb9f2657b9095b22c2a303e44000",
+          "md5": "fd574453bd641f5990fefa1e59479a77"
         }
       ],
       "capabilities": [
@@ -304,11 +304,11 @@
         {
           "name": "kar-sample.kar.xz",
           "url": "kar-sample-2.0.kar.xz",
-          "size": 9016,
-          "sha512": "71ecd6ef1bed7c090e5581029e24e75228134dbf67f9d1601bc94f9e224dfde44f6de23d668688db3f69d6a1ee30d04a5a8c3d21a34bbccf0799d825c676c047",
-          "sha256": "14a7dd9568af30ac5268ca9fa97885081c0faf4cb11132c648b87e074716373e",
-          "sha1": "d71c28492eaf51b4e95093014b14fc869fdf0d9a",
-          "md5": "18a4edc7cac57a482474c01bab4797e6"
+          "size": 9644,
+          "sha512": "15da63e020f6165b2466c6aee37dda3acac7aa06f17741b9a39e56b83c305b0a3e855a3f07248e698981a4baad29ccfd342d3ec78cccead006dc65fb85218021",
+          "sha256": "930d6ac00b436e25da3027d43e6f8acb86f58bb041d49dd892b21c2f7add0a35",
+          "sha1": "ebc096558a432a8e37edb0b41c56c6aa1fde487e",
+          "md5": "84fb22d171861d7fa5e4296b3217ba1c"
         }
       ],
       "capabilities": [
@@ -347,11 +347,11 @@
         {
           "name": "kar-sample.kar.xz",
           "url": "kar-sample-2.0.kar.xz",
-          "size": 9016,
-          "sha512": "71ecd6ef1bed7c090e5581029e24e75228134dbf67f9d1601bc94f9e224dfde44f6de23d668688db3f69d6a1ee30d04a5a8c3d21a34bbccf0799d825c676c047",
-          "sha256": "14a7dd9568af30ac5268ca9fa97885081c0faf4cb11132c648b87e074716373e",
-          "sha1": "d71c28492eaf51b4e95093014b14fc869fdf0d9a",
-          "md5": "18a4edc7cac57a482474c01bab4797e6"
+          "size": 9644,
+          "sha512": "15da63e020f6165b2466c6aee37dda3acac7aa06f17741b9a39e56b83c305b0a3e855a3f07248e698981a4baad29ccfd342d3ec78cccead006dc65fb85218021",
+          "sha256": "930d6ac00b436e25da3027d43e6f8acb86f58bb041d49dd892b21c2f7add0a35",
+          "sha1": "ebc096558a432a8e37edb0b41c56c6aa1fde487e",
+          "md5": "84fb22d171861d7fa5e4296b3217ba1c"
         }
       ],
       "capabilities": [
@@ -382,11 +382,11 @@
         {
           "name": "kar-sample-kotlin-2.0-sources.jar",
           "url": "kar-sample-2.0-sources.jar",
-          "size": 1517,
-          "sha512": "2ead9929d1348c370158ab860814c1370e1b4792fcb123a47606fc9d656238fbef795dae2bd36dc11527930c1d7aceb8f28a28f4488c157c9c16024920e22be2",
-          "sha256": "7396b458fb63b790531cbeaf3d26716e8587ef8c030f6294c891c245451e6bb8",
-          "sha1": "db71ba7f2527266b0fd9fafb8074e002fffd582f",
-          "md5": "04505a934d6ea1898198d02cae38bca2"
+          "size": 3536,
+          "sha512": "5934d9b975c67442f3facaaf65e19ef09fb4367b04bc80d661d7f669c5dbf500c6c89f4b6d20d0757900d6a8c81fea32e8c64d1080ad5d18bb2e7eff75406db1",
+          "sha256": "e67046069a9599f499c8ffa60041ce210aa312f267559885bf239757b08251d2",
+          "sha1": "b3aab2b2a42fdb9f2657b9095b22c2a303e44000",
+          "md5": "fd574453bd641f5990fefa1e59479a77"
         }
       ],
       "capabilities": [
@@ -427,11 +427,11 @@
         {
           "name": "kar-sample.kar.xz",
           "url": "kar-sample-2.0.kar.xz",
-          "size": 9016,
-          "sha512": "71ecd6ef1bed7c090e5581029e24e75228134dbf67f9d1601bc94f9e224dfde44f6de23d668688db3f69d6a1ee30d04a5a8c3d21a34bbccf0799d825c676c047",
-          "sha256": "14a7dd9568af30ac5268ca9fa97885081c0faf4cb11132c648b87e074716373e",
-          "sha1": "d71c28492eaf51b4e95093014b14fc869fdf0d9a",
-          "md5": "18a4edc7cac57a482474c01bab4797e6"
+          "size": 9644,
+          "sha512": "15da63e020f6165b2466c6aee37dda3acac7aa06f17741b9a39e56b83c305b0a3e855a3f07248e698981a4baad29ccfd342d3ec78cccead006dc65fb85218021",
+          "sha256": "930d6ac00b436e25da3027d43e6f8acb86f58bb041d49dd892b21c2f7add0a35",
+          "sha1": "ebc096558a432a8e37edb0b41c56c6aa1fde487e",
+          "md5": "84fb22d171861d7fa5e4296b3217ba1c"
         }
       ],
       "capabilities": [
@@ -470,11 +470,11 @@
         {
           "name": "kar-sample.kar.xz",
           "url": "kar-sample-2.0.kar.xz",
-          "size": 9016,
-          "sha512": "71ecd6ef1bed7c090e5581029e24e75228134dbf67f9d1601bc94f9e224dfde44f6de23d668688db3f69d6a1ee30d04a5a8c3d21a34bbccf0799d825c676c047",
-          "sha256": "14a7dd9568af30ac5268ca9fa97885081c0faf4cb11132c648b87e074716373e",
-          "sha1": "d71c28492eaf51b4e95093014b14fc869fdf0d9a",
-          "md5": "18a4edc7cac57a482474c01bab4797e6"
+          "size": 9644,
+          "sha512": "15da63e020f6165b2466c6aee37dda3acac7aa06f17741b9a39e56b83c305b0a3e855a3f07248e698981a4baad29ccfd342d3ec78cccead006dc65fb85218021",
+          "sha256": "930d6ac00b436e25da3027d43e6f8acb86f58bb041d49dd892b21c2f7add0a35",
+          "sha1": "ebc096558a432a8e37edb0b41c56c6aa1fde487e",
+          "md5": "84fb22d171861d7fa5e4296b3217ba1c"
         }
       ],
       "capabilities": [
@@ -505,11 +505,11 @@
         {
           "name": "kar-sample-kotlin-2.0-sources.jar",
           "url": "kar-sample-2.0-sources.jar",
-          "size": 1517,
-          "sha512": "2ead9929d1348c370158ab860814c1370e1b4792fcb123a47606fc9d656238fbef795dae2bd36dc11527930c1d7aceb8f28a28f4488c157c9c16024920e22be2",
-          "sha256": "7396b458fb63b790531cbeaf3d26716e8587ef8c030f6294c891c245451e6bb8",
-          "sha1": "db71ba7f2527266b0fd9fafb8074e002fffd582f",
-          "md5": "04505a934d6ea1898198d02cae38bca2"
+          "size": 3536,
+          "sha512": "5934d9b975c67442f3facaaf65e19ef09fb4367b04bc80d661d7f669c5dbf500c6c89f4b6d20d0757900d6a8c81fea32e8c64d1080ad5d18bb2e7eff75406db1",
+          "sha256": "e67046069a9599f499c8ffa60041ce210aa312f267559885bf239757b08251d2",
+          "sha1": "b3aab2b2a42fdb9f2657b9095b22c2a303e44000",
+          "md5": "fd574453bd641f5990fefa1e59479a77"
         }
       ],
       "capabilities": [
@@ -550,11 +550,11 @@
         {
           "name": "kar-sample.kar.xz",
           "url": "kar-sample-2.0.kar.xz",
-          "size": 9016,
-          "sha512": "71ecd6ef1bed7c090e5581029e24e75228134dbf67f9d1601bc94f9e224dfde44f6de23d668688db3f69d6a1ee30d04a5a8c3d21a34bbccf0799d825c676c047",
-          "sha256": "14a7dd9568af30ac5268ca9fa97885081c0faf4cb11132c648b87e074716373e",
-          "sha1": "d71c28492eaf51b4e95093014b14fc869fdf0d9a",
-          "md5": "18a4edc7cac57a482474c01bab4797e6"
+          "size": 9644,
+          "sha512": "15da63e020f6165b2466c6aee37dda3acac7aa06f17741b9a39e56b83c305b0a3e855a3f07248e698981a4baad29ccfd342d3ec78cccead006dc65fb85218021",
+          "sha256": "930d6ac00b436e25da3027d43e6f8acb86f58bb041d49dd892b21c2f7add0a35",
+          "sha1": "ebc096558a432a8e37edb0b41c56c6aa1fde487e",
+          "md5": "84fb22d171861d7fa5e4296b3217ba1c"
         }
       ],
       "capabilities": [
@@ -593,11 +593,11 @@
         {
           "name": "kar-sample.kar.xz",
           "url": "kar-sample-2.0.kar.xz",
-          "size": 9016,
-          "sha512": "71ecd6ef1bed7c090e5581029e24e75228134dbf67f9d1601bc94f9e224dfde44f6de23d668688db3f69d6a1ee30d04a5a8c3d21a34bbccf0799d825c676c047",
-          "sha256": "14a7dd9568af30ac5268ca9fa97885081c0faf4cb11132c648b87e074716373e",
-          "sha1": "d71c28492eaf51b4e95093014b14fc869fdf0d9a",
-          "md5": "18a4edc7cac57a482474c01bab4797e6"
+          "size": 9644,
+          "sha512": "15da63e020f6165b2466c6aee37dda3acac7aa06f17741b9a39e56b83c305b0a3e855a3f07248e698981a4baad29ccfd342d3ec78cccead006dc65fb85218021",
+          "sha256": "930d6ac00b436e25da3027d43e6f8acb86f58bb041d49dd892b21c2f7add0a35",
+          "sha1": "ebc096558a432a8e37edb0b41c56c6aa1fde487e",
+          "md5": "84fb22d171861d7fa5e4296b3217ba1c"
         }
       ],
       "capabilities": [
@@ -636,11 +636,11 @@
         {
           "name": "kar-sample.kar.xz",
           "url": "kar-sample-2.0.kar.xz",
-          "size": 9016,
-          "sha512": "71ecd6ef1bed7c090e5581029e24e75228134dbf67f9d1601bc94f9e224dfde44f6de23d668688db3f69d6a1ee30d04a5a8c3d21a34bbccf0799d825c676c047",
-          "sha256": "14a7dd9568af30ac5268ca9fa97885081c0faf4cb11132c648b87e074716373e",
-          "sha1": "d71c28492eaf51b4e95093014b14fc869fdf0d9a",
-          "md5": "18a4edc7cac57a482474c01bab4797e6"
+          "size": 9644,
+          "sha512": "15da63e020f6165b2466c6aee37dda3acac7aa06f17741b9a39e56b83c305b0a3e855a3f07248e698981a4baad29ccfd342d3ec78cccead006dc65fb85218021",
+          "sha256": "930d6ac00b436e25da3027d43e6f8acb86f58bb041d49dd892b21c2f7add0a35",
+          "sha1": "ebc096558a432a8e37edb0b41c56c6aa1fde487e",
+          "md5": "84fb22d171861d7fa5e4296b3217ba1c"
         }
       ],
       "capabilities": [
@@ -671,11 +671,11 @@
         {
           "name": "kar-sample-kotlin-2.0-sources.jar",
           "url": "kar-sample-2.0-sources.jar",
-          "size": 1517,
-          "sha512": "2ead9929d1348c370158ab860814c1370e1b4792fcb123a47606fc9d656238fbef795dae2bd36dc11527930c1d7aceb8f28a28f4488c157c9c16024920e22be2",
-          "sha256": "7396b458fb63b790531cbeaf3d26716e8587ef8c030f6294c891c245451e6bb8",
-          "sha1": "db71ba7f2527266b0fd9fafb8074e002fffd582f",
-          "md5": "04505a934d6ea1898198d02cae38bca2"
+          "size": 3536,
+          "sha512": "5934d9b975c67442f3facaaf65e19ef09fb4367b04bc80d661d7f669c5dbf500c6c89f4b6d20d0757900d6a8c81fea32e8c64d1080ad5d18bb2e7eff75406db1",
+          "sha256": "e67046069a9599f499c8ffa60041ce210aa312f267559885bf239757b08251d2",
+          "sha1": "b3aab2b2a42fdb9f2657b9095b22c2a303e44000",
+          "md5": "fd574453bd641f5990fefa1e59479a77"
         }
       ],
       "capabilities": [
@@ -716,11 +716,11 @@
         {
           "name": "kar-sample.kar.xz",
           "url": "kar-sample-2.0.kar.xz",
-          "size": 9016,
-          "sha512": "71ecd6ef1bed7c090e5581029e24e75228134dbf67f9d1601bc94f9e224dfde44f6de23d668688db3f69d6a1ee30d04a5a8c3d21a34bbccf0799d825c676c047",
-          "sha256": "14a7dd9568af30ac5268ca9fa97885081c0faf4cb11132c648b87e074716373e",
-          "sha1": "d71c28492eaf51b4e95093014b14fc869fdf0d9a",
-          "md5": "18a4edc7cac57a482474c01bab4797e6"
+          "size": 9644,
+          "sha512": "15da63e020f6165b2466c6aee37dda3acac7aa06f17741b9a39e56b83c305b0a3e855a3f07248e698981a4baad29ccfd342d3ec78cccead006dc65fb85218021",
+          "sha256": "930d6ac00b436e25da3027d43e6f8acb86f58bb041d49dd892b21c2f7add0a35",
+          "sha1": "ebc096558a432a8e37edb0b41c56c6aa1fde487e",
+          "md5": "84fb22d171861d7fa5e4296b3217ba1c"
         }
       ],
       "capabilities": [
@@ -758,11 +758,11 @@
         {
           "name": "kar-sample.kar.xz",
           "url": "kar-sample-2.0.kar.xz",
-          "size": 9016,
-          "sha512": "71ecd6ef1bed7c090e5581029e24e75228134dbf67f9d1601bc94f9e224dfde44f6de23d668688db3f69d6a1ee30d04a5a8c3d21a34bbccf0799d825c676c047",
-          "sha256": "14a7dd9568af30ac5268ca9fa97885081c0faf4cb11132c648b87e074716373e",
-          "sha1": "d71c28492eaf51b4e95093014b14fc869fdf0d9a",
-          "md5": "18a4edc7cac57a482474c01bab4797e6"
+          "size": 9644,
+          "sha512": "15da63e020f6165b2466c6aee37dda3acac7aa06f17741b9a39e56b83c305b0a3e855a3f07248e698981a4baad29ccfd342d3ec78cccead006dc65fb85218021",
+          "sha256": "930d6ac00b436e25da3027d43e6f8acb86f58bb041d49dd892b21c2f7add0a35",
+          "sha1": "ebc096558a432a8e37edb0b41c56c6aa1fde487e",
+          "md5": "84fb22d171861d7fa5e4296b3217ba1c"
         }
       ]
     },
@@ -780,11 +780,11 @@
         {
           "name": "kar-sample-kotlin-2.0-sources.jar",
           "url": "kar-sample-2.0-sources.jar",
-          "size": 1517,
-          "sha512": "2ead9929d1348c370158ab860814c1370e1b4792fcb123a47606fc9d656238fbef795dae2bd36dc11527930c1d7aceb8f28a28f4488c157c9c16024920e22be2",
-          "sha256": "7396b458fb63b790531cbeaf3d26716e8587ef8c030f6294c891c245451e6bb8",
-          "sha1": "db71ba7f2527266b0fd9fafb8074e002fffd582f",
-          "md5": "04505a934d6ea1898198d02cae38bca2"
+          "size": 3536,
+          "sha512": "5934d9b975c67442f3facaaf65e19ef09fb4367b04bc80d661d7f669c5dbf500c6c89f4b6d20d0757900d6a8c81fea32e8c64d1080ad5d18bb2e7eff75406db1",
+          "sha256": "e67046069a9599f499c8ffa60041ce210aa312f267559885bf239757b08251d2",
+          "sha1": "b3aab2b2a42fdb9f2657b9095b22c2a303e44000",
+          "md5": "fd574453bd641f5990fefa1e59479a77"
         }
       ]
     },

@@ -399,7 +399,7 @@ abstract class BaseDRTest {
             diagnostic: SimpleDiagnosticDescriptor,
             severity: Severity = diagnostic.defaultSeverity,
             transitively: Boolean = false
-        ) {
+        ): Message {
             val nodes = if (transitively) root.distinctBfsSequence() else sequenceOf(root)
             val messages = nodes.flatMap{ node -> node.children.flatMap { it.messages.defaultFilterMessages() } }
             val message = messages.singleOrNull()
@@ -414,6 +414,7 @@ abstract class BaseDRTest {
                 message.severity,
                 "Unexpected severity of the error message"
             )
+            return message
         }
     }
 

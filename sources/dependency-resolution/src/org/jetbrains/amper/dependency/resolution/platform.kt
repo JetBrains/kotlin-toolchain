@@ -70,6 +70,13 @@ enum class ResolutionPlatform(
     private val prettyRegex = "_.".toRegex()
     private fun String.doCamelCase() = this.lowercase().replace(prettyRegex) { it.value.removePrefix("_").uppercase() }
     val pretty get() = name.doCamelCase()
+
+    /**
+     * The name of the directory of the platform inside a Kotlin Archive:
+     * [pretty], except the Android native platforms, which the Kotlin Gradle plugin names `androidNative*`.
+     */
+    val kotlinArchivePlatformName: String
+        get() = if (name.startsWith("ANDROID_")) "androidNative" + pretty.removePrefix("android") else pretty
 }
 
 /**

@@ -7,7 +7,9 @@ The library has:
 - the cinterop `answer` for `linuxX64` and `mingwX64`, used from their shared source set `desktopMain`,
 - no cinterop for `iosArm64`, so its klib is cross-compiled on any host and the archive is complete,
 - KMP resources in `commonMain`, `nativeMain`, `mingwX64Main` and `jsMain`, published the way the
-Compose Multiplatform plugin publishes its resources.
+Compose Multiplatform plugin publishes its resources,
+- a source file specific to every target (`linuxX64Main`, `mingwX64Main`, `iosArm64Main`, `jsMain`,
+`wasmJsMain`, `jvmMain`), so that the published sources jar holds the sources of all platforms at once.
 
 Tests use the archive as is and don't run Gradle. To regenerate it, run on any host in `gradle-project`:
 

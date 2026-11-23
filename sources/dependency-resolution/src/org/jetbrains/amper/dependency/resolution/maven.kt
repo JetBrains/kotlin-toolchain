@@ -36,6 +36,8 @@ import org.jetbrains.amper.dependency.resolution.diagnostics.BomDeclaredAsRegula
 import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutionDiagnostics
 import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutionDiagnostics.DependencyIsNotMultiplatform
 import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutionDiagnostics.FailedRepackagingKMPLibrary
+import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutionDiagnostics.IncompleteKotlinArchive
+import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutionDiagnostics.InvalidKotlinArchive
 import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutionDiagnostics.KotlinMetadataHashNotResolved
 import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutionDiagnostics.KotlinMetadataMissing
 import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutionDiagnostics.KotlinMetadataNotResolved
@@ -46,6 +48,7 @@ import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutio
 import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutionDiagnostics.NoVariantForPlatform
 import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutionDiagnostics.PomWasFoundButMetadataIsMissing
 import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutionDiagnostics.PomWasNotFound
+import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutionDiagnostics.SeveralKotlinArchives
 import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutionDiagnostics.UnableToDetermineDependencyVersion
 import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutionDiagnostics.UnableToDetermineDependencyVersionForKotlinLibrary
 import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutionDiagnostics.UnableToParseMetadata
@@ -63,6 +66,7 @@ import org.jetbrains.amper.dependency.resolution.diagnostics.SimpleDiagnosticDes
 import org.jetbrains.amper.dependency.resolution.diagnostics.UnableToResolveDependency
 import org.jetbrains.amper.dependency.resolution.diagnostics.asMessage
 import org.jetbrains.amper.dependency.resolution.diagnostics.hasErrors
+import org.jetbrains.amper.dependency.resolution.files.KotlinArchiveExtraction
 import org.jetbrains.amper.dependency.resolution.files.produceFileWithDoubleLockAndHash
 import org.jetbrains.amper.dependency.resolution.maven.resolvePom
 import org.jetbrains.amper.dependency.resolution.metadata.xml.Project
@@ -73,10 +77,13 @@ import org.jetbrains.amper.telemetry.use
 import org.jetbrains.gradle.module.metadata.format.AvailableAt
 import org.jetbrains.gradle.module.metadata.format.Capability
 import org.jetbrains.gradle.module.metadata.format.Dependency
+import org.jetbrains.gradle.module.metadata.format.File
 import org.jetbrains.gradle.module.metadata.format.Module
 import org.jetbrains.gradle.module.metadata.format.Variant
 import org.jetbrains.gradle.module.metadata.format.Version
 import org.jetbrains.gradle.module.metadata.format.parseMetadata
+import org.jetbrains.kotlin.archive.InvalidKotlinArchiveException
+import org.jetbrains.kotlin.archive.KotlinArchiveLayout
 import org.jetbrains.kotlin.metadata.format.projectStructure.KotlinProjectStructureMetadata
 import org.jetbrains.kotlin.metadata.format.projectStructure.SourceSet
 import org.jetbrains.kotlin.metadata.format.projectStructure.parseKmpLibraryMetadata
@@ -90,6 +97,7 @@ import kotlin.io.path.absolutePathString
 import kotlin.io.path.exists
 import kotlin.io.path.name
 import kotlin.io.path.readText
+import kotlin.io.path.writeText
 import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KProperty
 
@@ -829,6 +837,16 @@ class MavenDependencyImpl internal constructor(
     internal var kmpResourcesVariants: List<Variant> = emptyList()
         private set
 
+    /**
+     * The klibs and the KMP resources extracted from the Kotlin Archive of this dependency
+     * for the leaf-platform resolution context, see [extractKotlinArchiveFiles].
+     * They appear among the files instead of the archive, which never appears there itself
+     * (see [filesProvider] and [kmpResourcesFilesProvider]).
+     * Empty klibs mean a reported broken archive, which failed to download or turned out invalid
+     * or incomplete, or several archives of the publication, so the library has no files.
+     */
+    private var kotlinArchiveFiles: KotlinArchiveFiles? = null
+
     @Volatile
     internal var dependencyConstraints: List<MavenDependencyConstraintImpl> = emptyList()
         private set
@@ -925,14 +943,25 @@ class MavenDependencyImpl internal constructor(
         PropertyWithDependencyGeneric(
             dependencyProviders = listOf(
                 { thisRef: MavenDependencyImpl -> thisRef.kmpResourcesVariants },
+                { thisRef: MavenDependencyImpl -> thisRef.kotlinArchiveFiles },
             ),
             valueProvider = { dependencies ->
                 val kmpResourcesVariants = dependencies[0] as List<*>
+                val kotlinArchiveFiles = dependencies[1] as KotlinArchiveFiles?
                 val dependency = this@MavenDependencyImpl
                 kmpResourcesVariants
                     .map { it as Variant }
                     .flatMap { it.files }
-                    .map { getDependencyFile(dependency, it) }
+                    .distinctBy { it.url }
+                    .flatMap { file ->
+                        if (!file.isKotlinArchive()) {
+                            listOf(getDependencyFile(dependency, file))
+                        } else {
+                            // The '.kar' archive is an intermediate format, it never appears among the KMP
+                            // resources: the resources of the platform extracted from it appear instead.
+                            listOfNotNull(kotlinArchiveFiles?.resources)
+                        }
+                    }
             }
         )
 
@@ -941,12 +970,14 @@ class MavenDependencyImpl internal constructor(
             dependencyProviders = listOf(
                 { thisRef: MavenDependencyImpl -> thisRef.variants },
                 { thisRef: MavenDependencyImpl -> thisRef.pomPackagingType },
-                { thisRef: MavenDependencyImpl -> thisRef.sourceSetsFiles }
+                { thisRef: MavenDependencyImpl -> thisRef.sourceSetsFiles },
+                { thisRef: MavenDependencyImpl -> thisRef.kotlinArchiveFiles }
             ),
             valueProvider = { dependencies ->
                 val variants = dependencies[0] as List<*>
                 val pomPackagingType = dependencies[1] as PomPackagingType?
                 val sourceSetsFiles = dependencies[2] as List<*>
+                val kotlinArchiveFiles = dependencies[3] as KotlinArchiveFiles?
                 val dependency = this@MavenDependencyImpl
 
                 val classpathFiles = mutableListOf<DependencyFileImpl>()
@@ -967,11 +998,23 @@ class MavenDependencyImpl internal constructor(
                         it.map { it as Variant }
                         .let {
                             val areSourcesMissing = it.documentationOnly.isEmpty()
+                            // The url identifies a file: the same file declared by several of the variants,
+                            // or several times in one, is taken into the classpath once.
+                            val processedClasspathUrls = mutableSetOf<String>()
                             it.forEach { variant ->
                                 val isDocumentationOrMetadata = variant.isDocumentationOrMetadata
                                 val targetList = if (isDocumentationOrMetadata) documentationAndMetadataFiles else classpathFiles
-                                variant.files.forEach {
-                                    targetList.add(getDependencyFile(dependency, it, isDocumentation = isDocumentationOrMetadata))
+                                variant.files.forEach { file ->
+                                    if (isDocumentationOrMetadata || processedClasspathUrls.add(file.url)) {
+                                        if (file.isKotlinArchive()) {
+                                            // The '.kar' archive is an intermediate format, it never appears among
+                                            // the files: the klibs extracted from it appear instead
+                                            // (see [extractKotlinArchiveFiles]).
+                                            targetList.addAll(kotlinArchiveFiles?.klibs.orEmpty())
+                                        } else {
+                                            targetList.add(getDependencyFile(dependency, file, isDocumentation = isDocumentationOrMetadata))
+                                        }
+                                    }
                                     if (!isDocumentationOrMetadata && areSourcesMissing) {
                                         documentationAndMetadataFiles.add(getAutoAddedSourcesDependencyFile())
                                     }
@@ -1382,7 +1425,7 @@ class MavenDependencyImpl internal constructor(
                 // Multiplatform case
                 dependencyConstraints = listOfNotNull(moduleMetadata.componentConstraint(context))
 
-                val [kotlinMetadataVariant, kmpMetadataFile] =
+                val [kotlinMetadataVariant, kmpMetadataVariantFile] =
                     detectKotlinMetadataLibrary(
                         context,
                         ResolutionPlatform.COMMON,
@@ -1391,9 +1434,9 @@ class MavenDependencyImpl internal constructor(
                         diagnosticsReporter
                     ) ?: (null to null)
 
-                if (kotlinMetadataVariant != null && kmpMetadataFile != null) {
+                if (kotlinMetadataVariant != null && kmpMetadataVariantFile != null) {
                     resolveKmpLibrary(
-                        kmpMetadataFile,
+                        kmpMetadataVariantFile,
                         context,
                         moduleMetadata,
                         level,
@@ -1790,7 +1833,7 @@ class MavenDependencyImpl internal constructor(
     }
 
     private suspend fun resolveKmpLibrary(
-        kmpMetadataFile: DependencyFileImpl,
+        kmpMetadataVariantFile: DependencyFileImpl,
         context: Context,
         moduleMetadata: Module,
         level: ResolutionLevel,
@@ -1798,14 +1841,23 @@ class MavenDependencyImpl internal constructor(
         kotlinMetadataVariant: Variant,
         diagnosticsReporter: DiagnosticReporter
     ) {
+        val allMetadataArchive = kmpMetadataVariantFile.getPath()
+            ?.let { kmpMetadataFilePath ->
+                kotlinMetadataVariant.allMetadataArchive(kmpMetadataFilePath)
+            } ?: run {
+                diagnosticsReporter.addMessage(KotlinProjectStructureMetadataMissing.asMessage(kmpMetadataVariantFile.fileName))
+                return
+            }
+
         val kotlinProjectStructureMetadata: KotlinProjectStructureMetadata =
             computeIfAbsentInResolutionCache(context, "kotlinProjectStructureMetadata") {
-                val kmpMetadata = kmpMetadataFile.getPath()?.let {
-                    readJarEntry(it, "META-INF/kotlin-project-structure-metadata.json")
-                }
-                kmpMetadata?.parseKmpLibraryMetadata()
+                readJarEntry(
+                    allMetadataArchive.path,
+                    if (allMetadataArchive.isKotlinArchive) KotlinArchiveLayout.PROJECT_STRUCTURE_METADATA_PATH
+                    else "META-INF/kotlin-project-structure-metadata.json",
+                )?.parseKmpLibraryMetadata()
             } ?: run {
-                diagnosticsReporter.addMessage(KotlinProjectStructureMetadataMissing.asMessage(kmpMetadataFile.fileName))
+                diagnosticsReporter.addMessage(KotlinProjectStructureMetadataMissing.asMessage(kmpMetadataVariantFile.fileName))
                 return
             }
 
@@ -1862,7 +1914,8 @@ class MavenDependencyImpl internal constructor(
                     async(Dispatchers.IO) {
                         toDependencyFile(
                             sourceSetName = it,
-                            kmpMetadataFile,
+                            kmpMetadataVariantFile,
+                            allMetadataArchive,
                             moduleMetadata,
                             kotlinProjectStructureMetadata,
                             context,
@@ -2012,25 +2065,26 @@ class MavenDependencyImpl internal constructor(
     // todo (AB) : in order to skip metadata resolution in case targetFile exists already
     private suspend fun toDependencyFile(
         sourceSetName: String,
-        kmpMetadataFile: DependencyFileImpl,
+        kmpLibraryFile: DependencyFileImpl,
+        sourceSetsArchive: SourceSetsArchive,
         moduleMetadata: Module,
         kotlinProjectStructureMetadata: KotlinProjectStructureMetadata? = null, // is empty for sources only
         context: Context,
         level: ResolutionLevel,
         diagnosticsReporter: DiagnosticReporter,
     ): List<DependencyFileImpl>? {
-        val group = kmpMetadataFile.dependency.group
-        val module = kmpMetadataFile.dependency.module
-        val version = kmpMetadataFile.dependency.version
-        // kmpMetadataFile hash
+        val group = kmpLibraryFile.dependency.group
+        val module = kmpLibraryFile.dependency.module
+        val version = kmpLibraryFile.dependency.version
+        // kmpLibraryFile hash
         val sha1 = context.debugSpanBuilder("toDependencyFile -> getExpectedHash")
-            .setAttribute("fileName", kmpMetadataFile.fileName)
+            .setAttribute("fileName", kmpLibraryFile.fileName)
             .use {
-                kmpMetadataFile.getExpectedHash(getSha1Algorithm())
+                kmpLibraryFile.getExpectedHash(getSha1Algorithm())
             }
-            ?: kmpMetadataFile.getPath()?.let { path ->
+            ?: kmpLibraryFile.getPath()?.let { path ->
                 context.debugSpanBuilder("toDependencyFile -> computeHash")
-                    .setAttribute("fileName", kmpMetadataFile.fileName)
+                    .setAttribute("fileName", kmpLibraryFile.fileName)
                     .use {
                         computeHash(path, getSha1Algorithm()).hash
                     }
@@ -2038,7 +2092,7 @@ class MavenDependencyImpl internal constructor(
             ?: run {
                 diagnosticsReporter.addMessage(
                     KotlinMetadataHashNotResolved.asMessage(
-                        kmpMetadataFile.dependency,
+                        kmpLibraryFile.dependency,
                         overrideSeverity = Severity.INFO.takeIf { level != ResolutionLevel.NETWORK },
                     )
                 )
@@ -2046,13 +2100,13 @@ class MavenDependencyImpl internal constructor(
             }
         val kmpLibraryWithSourceSet = context.debugSpanBuilder("resolveKmpLibraryWithSourceSet")
             .use {
-                kmpMetadataFile.dependency.computeIfAbsentInResolutionCache(
+                kmpLibraryFile.dependency.computeIfAbsentInResolutionCache(
                     context,
-                    "kmp:$sourceSetName:$level:${kotlinProjectStructureMetadata == null}:${kmpMetadataFile.fileName}"
+                    "kmp:$sourceSetName:$level:${kotlinProjectStructureMetadata == null}:${kmpLibraryFile.fileName}"
                 ) {
                     resolveKmpLibraryWithSourceSet(
                         sourceSetName,
-                        kmpMetadataFile,
+                        sourceSetsArchive,
                         context,
                         kotlinProjectStructureMetadata,
                         moduleMetadata,
@@ -2060,15 +2114,15 @@ class MavenDependencyImpl internal constructor(
                         diagnosticsReporter
                     )
                 }?: run {
-                    logger.debug("Source set $sourceSetName for Kotlin Multiplatform library ${kmpMetadataFile.fileName} is not found")
+                    logger.debug("Source set $sourceSetName for Kotlin Multiplatform library ${kmpLibraryFile.fileName} is not found")
                     return@use null
                 }
             } ?: return null
 
-        val isSources = kmpMetadataFile.hasSourcesFilename()
+        val isSources = kmpLibraryFile.hasSourcesFilename()
         val sourcesSuffix = if (isSources) "-sources" else ""
 
-        val targetDirectory = kmpMetadataFile.dependency.settings.fileCache.amperCache
+        val targetDirectory = kmpLibraryFile.dependency.settings.fileCache.amperCache
             .resolve("kotlin/kotlinTransformedMetadataLibraries/")
             .resolve(group)
             .resolve(module)
@@ -2081,7 +2135,7 @@ class MavenDependencyImpl internal constructor(
             // regular sourceSet
             listOf(
                 repackageSourceSet(
-                    kmpMetadataFile,
+                    kmpLibraryFile,
                     sourceSetName,
                     kotlinProjectStructureMetadata,
                     moduleMetadata,
@@ -2089,18 +2143,19 @@ class MavenDependencyImpl internal constructor(
                     kmpLibraryWithSourceSet,
                     targetDirectory,
                     "$module-$sourceSetName-$version$sourcesSuffix",
-                    diagnosticsReporter
+                    diagnosticsReporter,
+                    pathInKmpLibrary = sourceSetsArchive.sourceSetEntry(sourceSetName),
                 )
             )
         } else {
             // todo (AB) : Check how it works with cinterop sources.
             // cinterop sourceSet
-            val cinteropDirectoryName = "${kmpMetadataFile.dependency.module}-$sourceSetName$sourcesSuffix"
-            val topLevelDirectories = getNestedDirectories(kmpLibraryWithSourceSet, Path(sourceSetName))
+            val cinteropDirectoryName = "${kmpLibraryFile.dependency.module}-$sourceSetName$sourcesSuffix"
+            val topLevelDirectories = getNestedDirectories(kmpLibraryWithSourceSet, Path(sourceSetsArchive.sourceSetEntry(sourceSetName)))
 
             topLevelDirectories.map { cinteropName ->
                 repackageSourceSet(
-                    kmpMetadataFile,
+                    kmpLibraryFile,
                     sourceSetName,
                     kotlinProjectStructureMetadata,
                     moduleMetadata,
@@ -2109,15 +2164,34 @@ class MavenDependencyImpl internal constructor(
                     targetDirectory.resolve(cinteropDirectoryName),
                     "$cinteropName$sourcesSuffix",
                     diagnosticsReporter,
-                    pathInKmpLibrary = "$sourceSetName/$cinteropName",
+                    pathInKmpLibrary = sourceSetsArchive.sourceSetEntry("$sourceSetName/$cinteropName"),
                 )
             }
         }
         return sourceSetFile
     }
 
+    /**
+     * The archive holding the metadata of the source sets of a KMP library, see [SourceSetsArchive]:
+     * the all-metadata jar, or, for a Kotlin Archive publication (the compression attribute on the metadata
+     * variant), the decompressed archive (see [KotlinArchiveExtraction.decompressedArchive]).
+     */
+    private suspend fun Variant.allMetadataArchive(kmpMetadataFilePath: Path): SourceSetsArchive {
+        return if (isKotlinArchive()) {
+            // KAR archive contains top-level folder 'metadata' with all library metadata.
+            SourceSetsArchive(
+                KotlinArchiveExtraction.decompressedArchive(kmpMetadataFilePath),
+                "${KotlinArchiveLayout.METADATA_DIRECTORY}/",
+                true
+            )
+        } else {
+            // Non-KAR plain jar with metadata on top level.
+            SourceSetsArchive(kmpMetadataFilePath, "", false)
+        }
+    }
+
     private suspend fun repackageSourceSet(
-        kmpMetadataFile: DependencyFileImpl,
+        kmpLibraryFile: DependencyFileImpl,
         sourceSetName: String,
         kotlinProjectStructureMetadata: KotlinProjectStructureMetadata?,
         moduleMetadata: Module,
@@ -2128,11 +2202,11 @@ class MavenDependencyImpl internal constructor(
         diagnosticsReporter: DiagnosticReporter,
         pathInKmpLibrary: String = sourceSetName,
     ): DependencyFileImpl {
-        val isSources = kmpMetadataFile.hasSourcesFilename()
+        val isSources = kmpLibraryFile.hasSourcesFilename()
         val extension = if (isSources) "jar" else "klib"
 
         val sourceSetFile = getDependencyFile(
-            kmpMetadataFile.dependency,
+            kmpLibraryFile.dependency,
             targetFileNameWithoutExtension,
             extension,
             isDocumentation = isSources
@@ -2203,7 +2277,7 @@ class MavenDependencyImpl internal constructor(
      * - and sourceSets itself
      *
      * And in that case,
-     * a path of the given kmpMetadataFile (representing the Kotlin metadata library) is simply returned.
+     * a path of the given [sourceSetsArchive] (representing the Kotlin metadata library) is simply returned.
      *
      * But iOS sourceSet might be missing (for historical reasons);
      * in that case, sourceSets are stored in platform-specific kotlin metadata variants.
@@ -2222,19 +2296,22 @@ class MavenDependencyImpl internal constructor(
      */
     private suspend fun resolveKmpLibraryWithSourceSet(
         sourceSetName: String,
-        kmpMetadataFile: DependencyFileImpl,
+        sourceSetsArchive: SourceSetsArchive,
         context: Context,
         kotlinProjectStructureMetadata: KotlinProjectStructureMetadata?,
         moduleMetadata: Module,
         level: ResolutionLevel,
         diagnosticsReporter: DiagnosticReporter,
-    ) = if (hasJarEntry(kmpMetadataFile.getPath()!!, sourceSetName)) {
-        kmpMetadataFile.getPath()!!
+    ) = if (hasJarEntry(sourceSetsArchive.path, sourceSetsArchive.sourceSetEntry(sourceSetName))) {
+        sourceSetsArchive.path
     } else if (kotlinProjectStructureMetadata == null
         // Kotlin Toolchain doesn't support native leaf platform metadata files.
         // All existing source sets are packed in the all-metadata JAR.
         // If sourceSet is not found there, then it is empty.
-        || moduleMetadata.createdBy?.kotlinToolchain != null)
+        || moduleMetadata.createdBy?.kotlinToolchain != null
+        // A Kotlin Archive always has all source sets as well:
+        // if the source set isn't in `metadata/`, it is empty.
+        || sourceSetsArchive.isKotlinArchive)
     {
         null
     } else {
@@ -2481,7 +2558,7 @@ class MavenDependencyImpl internal constructor(
      *    the capability check entirely (see [capabilityMatches]).
      */
     private fun Variant.isKotlinArchiveException(): Boolean {
-        if (getAttributeValue(KarCompressionMethod) == null) return false
+        if (!isKotlinArchive()) return false
 
         val own = toCapability()
         if (capabilities.size != 2 || own !in capabilities) return false
@@ -2490,6 +2567,8 @@ class MavenDependencyImpl internal constructor(
 
         return replaced.name.startsWith("$module-")
     }
+
+    private fun Variant.isKotlinArchive(): Boolean = getAttributeValue(KarCompressionMethod) != null
 
     private fun isHibernate() = group == "org.hibernate.orm"
 
@@ -2692,7 +2771,16 @@ class MavenDependencyImpl internal constructor(
             it.download(context, it.diagnosticsReporter)
         }
 
+        // The Kotlin Archive is not among the files (see [filesProvider]): it is downloaded
+        // here, and the files of the platform extracted from it appear instead
+        // (see [extractKotlinArchiveFiles]).
+        downloadAndExtractKotlinArchiveFiles(context)
+
         allFiles.forEach { it.postProcess(context, withSources, ResolutionLevel.NETWORK, it.diagnosticsReporter) }
+
+        // todo (AB) : Do we need to repackage platform-specific sources?
+        //  Before KAR, sources contained reachable sourceSets only, but with KAR, all-in-one sources contains all
+        //  sourceSets. unrelated sources from different platform might be potentially mixed up.
 
         downloadState = getTargetDownloadState(downloadSources)
     }
@@ -2743,6 +2831,7 @@ class MavenDependencyImpl internal constructor(
                                             toDependencyFile(
                                                 sourceSetName,
                                                 kmpSourcesFile,
+                                                SourceSetsArchive(kmpSourcesFile.getPath() ?: return@use null, "", false),
                                                 moduleMetadata,
                                                 null,
                                                 context,
@@ -2763,6 +2852,118 @@ class MavenDependencyImpl internal constructor(
 
     private fun DependencyFileImpl.isSourcesDependencyFile(): Boolean =
         !files(withSources = false).map { it.fileName }.contains(this.fileName)
+
+    /**
+     * Whether the file referenced by a variant is the compressed Kotlin Archive of the publication,
+     * by its `.kar.xz` extension ([KotlinArchiveLayout.COMPRESSED_EXTENSION]).
+     */
+    private fun File.isKotlinArchive() = url.endsWith(".${KotlinArchiveLayout.COMPRESSED_EXTENSION}")
+
+    /**
+     * Downloads the Kotlin Archive the resolved variants point to.
+     * Extracts the files of the only platform of the context from it (see [extractKotlinArchiveFiles]).
+     * (multiplatform metadata is resolved separately at graph construction time)
+     *
+     * The archive is an intermediate format and is not among the files (see [filesProvider] and
+     * [kmpResourcesFilesProvider]), so it is downloaded through the variants here.
+     * A publication has the single Kotlin Archive with the files of all its platforms, so every variant
+     * points to the same file, and a library with several distinct archives is reported
+     * ([SeveralKotlinArchives]) and has no files.
+     * The archive is processed once: whatever the outcome, it is remembered (see [kotlinArchiveFiles]),
+     * so a later download cycle (see [getTargetDownloadState]) neither downloads nor extracts it again.
+     */
+    private suspend fun downloadAndExtractKotlinArchiveFiles(context: Context) {
+        if (kotlinArchiveFiles != null) return
+        val archives = variants.asSequence().plus(kmpResourcesVariants.asSequence())
+            .flatMap { it.files.asSequence() }
+            .filter { it.isKotlinArchive() }
+            .distinctBy { it.url }
+            .toList()
+        if (archives.size > 1) {
+            moduleFile.diagnosticsReporter.addMessage(
+                SeveralKotlinArchives.asMessage(this, archives.size, archives.joinToString { it.url })
+            )
+            // The malformed publication is remembered like a broken archive, so it is not reported again.
+            kotlinArchiveFiles = KotlinArchiveFiles(klibs = emptyList(), resources = null)
+            return
+        }
+        val archive = archives.singleOrNull() ?: return
+        extractKotlinArchiveFiles(getDependencyFile(this, archive), context)
+    }
+
+    /**
+     * Downloads the Kotlin Archive [archiveFile] if it is not downloaded yet,
+     * extracts the klibs and the KMP resources of the only platform of the context from it,
+     * and stores them in [kotlinArchiveFiles].
+     * Only repackaged files appear among the [MavenDependencyImpl.files] instead of the originally downloaded '.kar.xz' archive.
+     * Only a context of a single platform has anything to extract:
+     * the source sets of a multiplatform context are repacked from the metadata of the archive instead (see [resolveKmpLibrary]), and the
+     * JVM and Android platforms are served by the separate JVM module of the publication, never by the
+     * archive.
+     *
+     * An archive with no klibs of the platform is published incomplete:
+     * [IncompleteKotlinArchive] is reported, and the library is left with empty files list.
+     *
+     * An archive that can't be read is reported as [InvalidKotlinArchive], with the name of the archive
+     * and the reason of the failure; the library has no files as well.
+     *
+     * The extraction layer doesn't cache such errors, but the extraction is run once per dependency.
+     * An archive that failed to download leaves the library without files as well: the messages of its
+     * failed download are forwarded to the '.module' file's reporter,
+     * since the archive is not among the files to carry them itself.
+     */
+    private suspend fun extractKotlinArchiveFiles(archiveFile: DependencyFileImpl, context: Context) {
+        val platform = settings.platforms.singleOrNull() ?: return
+        if (!archiveFile.isDownloadedWithVerification(settings = context.settings)) {
+            archiveFile.diagnosticsReporter.reset()
+            archiveFile.download(context, archiveFile.diagnosticsReporter)
+        }
+        val karXz = archiveFile.getPath()
+            ?.takeIf { it.exists() }
+            ?: run {
+                moduleFile.diagnosticsReporter.addMessages(archiveFile.diagnosticsReporter.getMessages())
+                // The failed download is remembered like a broken archive, so it is not attempted again.
+                kotlinArchiveFiles = KotlinArchiveFiles(klibs = emptyList(), resources = null)
+                return
+            }
+
+        try {
+            val kar = KotlinArchiveExtraction.decompressedArchive(karXz)
+            val extractionDirectory = settings.fileCache.amperCache
+                .resolve("kotlin/kotlinArchives/")
+                .resolve(group)
+                .resolve(module)
+                .resolve(version.orUnspecified())
+                .resolve(archiveFile.getExpectedHash(getSha1Algorithm()) ?: computeHash(karXz, getSha1Algorithm()).hash)
+
+            val platformName = platform.kotlinArchivePlatformName
+            val files = KotlinArchiveExtraction.platformFiles(kar, platformName, extractionDirectory)
+            if (files.klibs.isEmpty()) {
+                moduleFile.diagnosticsReporter.addMessage(IncompleteKotlinArchive.asMessage(archiveFile.fileName, this, platform.pretty))
+                kotlinArchiveFiles = KotlinArchiveFiles(klibs = emptyList(), resources = null)
+                return
+            }
+
+            kotlinArchiveFiles = KotlinArchiveFiles(
+                klibs = files.klibs.map { klib ->
+                    getDependencyFile(this, klib.name.removeSuffix(".klib"), "klib").also { it.onFileDownloaded(klib) }
+                },
+                resources = files.resources?.let { resource ->
+                    getDependencyFile(this, resource.name.removeSuffix(".zip"), "zip").also { it.onFileDownloaded(resource) }
+                },
+            )
+        } catch (e: InvalidKotlinArchiveException) {
+            moduleFile.diagnosticsReporter.addMessage(
+                InvalidKotlinArchive.asMessage(
+                    archiveFile.fileName,
+                    extra = DependencyResolutionBundle.message("extra.exception", e),
+                    exception = e,
+                    preventCaching = true,
+                )
+            )
+            kotlinArchiveFiles = KotlinArchiveFiles(klibs = emptyList(), resources = null)
+        }
+    }
 
     private fun resolveArtifactExtension(packagingType: String): String {
         val actualPackagingType = when {
@@ -3010,3 +3211,28 @@ private enum class VariantFilter {
     JvmEnvironment,
     Scope,
 }
+
+/**
+ * The archive holding the per-source-set entries of a KMP library, and the prefix of the source set
+ * entries inside it:
+ * - no prefix in case of the non-kar all-metadata jar
+ * - no prefix in case of the all-sources jar (when repackaging sources),
+ * - prefix `metadata/` in case of the kar-based all-metadata jar
+ *   that is stored inside decompressed archive (see [KotlinArchiveExtraction.decompressedArchive], [KotlinArchiveLayout.METADATA_DIRECTORY]).
+ */
+private class SourceSetsArchive(
+    val path: Path,
+    val sourceSetEntryPrefix: String,
+    val isKotlinArchive: Boolean,
+) {
+    fun sourceSetEntry(sourceSetName: String): String = "$sourceSetEntryPrefix$sourceSetName"
+}
+
+/**
+ * The files extracted from the Kotlin Archive of a publication: the klibs of the resolved platform
+ * (with its cinterop klibs) and the archive of its KMP resources.
+ */
+private class KotlinArchiveFiles(
+    val klibs: List<DependencyFileImpl>,
+    val resources: DependencyFileImpl?,
+)

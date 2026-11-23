@@ -29,7 +29,7 @@ import kotlin.io.path.outputStream
  * The published file `<module>-<version>.kar.xz` has two layers:
  * a zip file whose entries are stored as is, without zip compression,
  * and xz compression applied once to that whole zip file.
- * [decompress] removes the xz layer, and [openDecompressed] returns this class, which reads the resulting plain
+ * [decompress] removes the xz layer, and [asDecompressed] returns this class, which reads the resulting plain
  * zip file at [path].
  *
  * The zip contains:
@@ -137,7 +137,7 @@ class KotlinArchive private constructor(val path: Path) {
     companion object {
         /**
          * Removes the xz layer of the `.kar.xz` file [compressed], writing the plain zip file into [decompressed],
-         * which is read with [openDecompressed].
+         * which is read with [asDecompressed].
          * If it fails, [decompressed] may be left partially written.
          *
          * @throws InvalidKotlinArchiveException if [compressed] isn't a valid xz file, e.g., it is truncated
@@ -171,7 +171,7 @@ class KotlinArchive private constructor(val path: Path) {
          * @throws InvalidKotlinArchiveException if the name of [path] doesn't end with `.kar`
          * or [path] isn't a plain zip file, e.g., it is still compressed with xz
          */
-        fun openDecompressed(path: Path): KotlinArchive {
+        fun asDecompressed(path: Path): KotlinArchive {
             val archive = KotlinArchive(path)
             archive.checkIsDecompressed()
             return archive
@@ -209,11 +209,11 @@ class PlatformKlibs(val klib: ArchiveDirectory, val cinteropKlibs: List<ArchiveD
 class ArchiveDirectory internal constructor(val directory: String, val targetFileName: String)
 
 /**
- * Thrown when a Kotlin Archive is invalid: its file [archiveFileName] doesn't follow the format,
- * described by [problem].
+ * Thrown when a Kotlin Archive is invalid: its file [archiveFileName], either the compressed `.kar.xz`
+ * or the decompressed `.kar`, doesn't follow the format, described by [problem].
  */
 class InvalidKotlinArchiveException(archiveFileName: String, problem: String, cause: Throwable? = null) :
-    Exception("The Kotlin Archive $archiveFileName is invalid: $problem", cause)
+    Exception("$archiveFileName: $problem", cause)
 
 /**
  * Replaces with `_` every character other than Latin letters, digits, `.`, `-` and `_`,

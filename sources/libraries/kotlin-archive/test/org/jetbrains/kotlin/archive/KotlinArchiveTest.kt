@@ -69,8 +69,8 @@ class KotlinArchiveTest {
             decompressed.writeBytes(content)
 
             assertEquals(
-                "The Kotlin Archive broken.kar is invalid: its content isn't a zip file",
-                assertFailsWith<InvalidKotlinArchiveException> { KotlinArchive.openDecompressed(decompressed) }.message,
+                "broken.kar: its content isn't a zip file",
+                assertFailsWith<InvalidKotlinArchiveException> { KotlinArchive.asDecompressed(decompressed) }.message,
             )
         }
     }
@@ -85,8 +85,8 @@ class KotlinArchiveTest {
         KotlinArchive.decompress(resource(KAR_SAMPLE), decompressed)
 
         assertEquals(
-            "The Kotlin Archive kar-sample-2.0.zip is invalid: its name doesn't end with .kar",
-            assertFailsWith<InvalidKotlinArchiveException> { KotlinArchive.openDecompressed(decompressed) }.message,
+            "kar-sample-2.0.zip: its name doesn't end with .kar",
+            assertFailsWith<InvalidKotlinArchiveException> { KotlinArchive.asDecompressed(decompressed) }.message,
         )
     }
 
@@ -99,11 +99,11 @@ class KotlinArchiveTest {
         val sample = karSample().path.readBytes()
         val decompressed = tempDir.resolve("cut.kar")
         decompressed.writeBytes(sample.copyOf(sample.size / 2))
-        val archive = KotlinArchive.openDecompressed(decompressed)
+        val archive = KotlinArchive.asDecompressed(decompressed)
 
         for (read in [{ archive.platformKlibs("js") }, { archive.platformResources("js") }]) {
             assertEquals(
-                "The Kotlin Archive cut.kar is invalid: its content isn't a zip file",
+                "cut.kar: its content isn't a zip file",
                 assertFailsWith<InvalidKotlinArchiveException> { read() }.message,
             )
         }
@@ -118,7 +118,7 @@ class KotlinArchiveTest {
         val sample = resource(KAR_SAMPLE).readBytes()
 
         assertEquals(
-            "The Kotlin Archive truncated.kar.xz is invalid: it is truncated",
+            "truncated.kar.xz: it is truncated",
             decompressionError("truncated.kar.xz", sample.copyOf(sample.size / 2)),
         )
     }
@@ -130,7 +130,7 @@ class KotlinArchiveTest {
     @Test
     fun `compressed archive that isn't xz is invalid`() {
         assertEquals(
-            "The Kotlin Archive page.kar.xz is invalid: it isn't an xz file",
+            "page.kar.xz: it isn't an xz file",
             decompressionError("page.kar.xz", "<html>Not Found</html>".encodeToByteArray()),
         )
     }
@@ -142,7 +142,7 @@ class KotlinArchiveTest {
     @Test
     fun `compressed archive with unsupported xz options is invalid`() {
         assertEquals(
-            "The Kotlin Archive unsupported.kar.xz is invalid: it uses unsupported xz options",
+            "unsupported.kar.xz: it uses unsupported xz options",
             // Check ID 2 is reserved and isn't supported by the decoder
             decompressionError("unsupported.kar.xz", xzStreamHeader(checkId = 2)),
         )
@@ -301,7 +301,7 @@ class KotlinArchiveTest {
         val name = compressedResource.substringAfterLast('/').removeSuffix(".kar.xz")
         val decompressed = tempDir.resolve("$name.kar")
         KotlinArchive.decompress(resource(compressedResource), decompressed)
-        return KotlinArchive.openDecompressed(decompressed)
+        return KotlinArchive.asDecompressed(decompressed)
     }
 
     private fun karSample(): KotlinArchive = decompressed(KAR_SAMPLE)
@@ -317,7 +317,7 @@ class KotlinArchiveTest {
                 zip.closeEntry()
             }
         }
-        return KotlinArchive.openDecompressed(path)
+        return KotlinArchive.asDecompressed(path)
     }
 
     /**
