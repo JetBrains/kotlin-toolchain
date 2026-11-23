@@ -5,6 +5,7 @@
 package org.jetbrains.amper.frontend.api
 
 import com.intellij.psi.PsiElement
+import com.intellij.psi.PsiFileSystemItem
 import org.jetbrains.amper.core.UsedInIdePlugin
 import org.jetbrains.amper.frontend.VersionCatalog
 import org.jetbrains.amper.frontend.messages.getOriginalFilePath
@@ -34,6 +35,8 @@ sealed interface FileTrace : Trace {
      */
     val file: Path
 }
+
+data class FileTraceImpl(override val file: Path, override val precedingValue: TreeNode? = null): FileTrace
 
 /**
  * A [FileTrace] that pinpoints the traced location more precisely
@@ -127,10 +130,14 @@ data class PsiTrace(
 }
 
 /**
- * Creates a [PsiTrace] that points to this [PsiElement].
+ * Creates a [FileTrace] that points to this [PsiElement].
  */
 @Suppress("DEPRECATION")
-fun PsiElement.asTrace(): PsiTrace = PsiTrace(this)
+fun PsiElement.asTrace(): FileTrace = if (this is PsiFileSystemItem) {
+    FileTraceImpl(getOriginalFilePath())
+} else {
+    PsiTrace(this)
+}
 
 /**
  * The value with this trace originates from a built-in version catalog provided by a toolchain.
@@ -262,6 +269,7 @@ data class ResolvedReferenceTrace(
 @Suppress("DEPRECATION")
 fun Trace.withPrecedingValue(precedingValue: TreeNode): Trace = when (this) {
     is PsiTrace -> copy(precedingValue = precedingValue)
+    is FileTraceImpl -> copy(precedingValue = precedingValue)
     is ResolvedReferenceTrace -> copy(precedingValue = precedingValue)
     is TransformedValueTrace -> copy(precedingValue = precedingValue)
     is BuiltinCatalogTrace -> error("Built-in catalog entries shouldn't override anything")
