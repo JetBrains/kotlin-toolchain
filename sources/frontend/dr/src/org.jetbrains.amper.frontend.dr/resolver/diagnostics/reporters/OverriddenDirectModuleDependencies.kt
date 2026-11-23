@@ -20,7 +20,7 @@ import org.jetbrains.amper.dependency.resolution.version
 import org.jetbrains.amper.frontend.api.BuiltinCatalogTrace
 import org.jetbrains.amper.frontend.api.DefaultTrace
 import org.jetbrains.amper.frontend.api.DerivedValueTrace
-import org.jetbrains.amper.frontend.api.PsiTrace
+import org.jetbrains.amper.frontend.api.FileTrace
 import org.jetbrains.amper.frontend.asFileBuildProblemSourceOrNull
 import org.jetbrains.amper.frontend.diagnostics.FrontendDiagnosticId
 import org.jetbrains.amper.frontend.dr.resolver.DirectFragmentDependencyNode
@@ -35,9 +35,6 @@ import org.jetbrains.amper.problems.reporting.FileBuildProblemSource
 import org.jetbrains.amper.problems.reporting.Level
 import org.jetbrains.amper.problems.reporting.ProblemReporter
 import org.jetbrains.annotations.Nls
-import org.slf4j.LoggerFactory
-
-private val logger = LoggerFactory.getLogger(OverriddenDirectModuleDependencies::class.java)
 
 open class OverriddenDirectModuleDependencies : DrDiagnosticsReporter {
     override val level = Level.Warning
@@ -128,7 +125,7 @@ class ModuleDependencyWithOverriddenVersion(
         get() {
             val implicitDependencyReason = when (val trace = originalNode.notation.trace) {
                 is BuiltinCatalogTrace,
-                is PsiTrace,
+                is FileTrace,
                     -> null
                 DefaultTrace -> FrontendDrBundle.message("dependency.added.by.default.reason")
                 is DerivedValueTrace -> trace.description
