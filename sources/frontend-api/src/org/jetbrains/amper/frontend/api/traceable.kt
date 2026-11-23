@@ -4,7 +4,6 @@
 
 package org.jetbrains.amper.frontend.api
 
-import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiElement
 import org.jetbrains.amper.core.UsedInIdePlugin
 import org.jetbrains.amper.frontend.VersionCatalog
@@ -68,22 +67,6 @@ val Trace.file: Path?
         DefaultTrace -> null
         is DerivedValueTrace -> definitionTrace.file
         is FileTrace -> file
-    }
-
-/**
- * The file within which this trace points to, or null if this trace doesn't point to a file (or a place inside a file).
- */
-@Deprecated(
-    "Virtual files make sense only when working inside IntelliJ. Regular Java NIO Path should be enough.",
-    replaceWith = ReplaceWith("file")
-)
-val Trace.containingFile: VirtualFile?
-    @Suppress("DEPRECATION")
-    get() = when(this) {
-        is PsiTrace -> psiElement.containingFile.originalFile.virtualFile
-        is DefaultTrace -> null
-        is BuiltinCatalogTrace -> null
-        is DerivedValueTrace -> definitionTrace.containingFile
     }
 
 /**
