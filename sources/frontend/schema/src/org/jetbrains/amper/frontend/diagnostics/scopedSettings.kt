@@ -4,20 +4,16 @@
 
 package org.jetbrains.amper.frontend.diagnostics
 
-import org.jetbrains.amper.core.UsedInIdePlugin
 import org.jetbrains.amper.frontend.Platform.COMMON
 import org.jetbrains.amper.frontend.Platform.Companion.naturalHierarchy
 import org.jetbrains.amper.frontend.Platform.Companion.naturalHierarchyExt
 import org.jetbrains.amper.frontend.SchemaBundle
-import org.jetbrains.amper.frontend.api.Trace
 import org.jetbrains.amper.frontend.api.isDefault
+import org.jetbrains.amper.frontend.asFileBuildProblemSource
 import org.jetbrains.amper.frontend.contexts.MinimalModule
 import org.jetbrains.amper.frontend.contexts.platformCtxs
 import org.jetbrains.amper.frontend.contexts.unwrapAliases
-import org.jetbrains.amper.frontend.diagnostics.helpers.extractKeyElement
 import org.jetbrains.amper.frontend.leaves
-import org.jetbrains.amper.frontend.messages.PsiBuildProblemSource
-import org.jetbrains.amper.frontend.messages.extractPsiElement
 import org.jetbrains.amper.frontend.tree.KeyValue
 import org.jetbrains.amper.frontend.tree.TreeNode
 import org.jetbrains.amper.frontend.tree.visitMappingNodes
@@ -56,7 +52,7 @@ object IncorrectSettingsSectionFactory : TreeDiagnosticFactory {
             if (prop.propertyDeclaration?.isPlatformAgnostic == true && prop.contexts.platformCtxs().isNotEmpty()) {
                 problemReporter.reportMessage(
                     IncorrectSettingsSection(
-                        trace = prop.trace,
+                        prop = prop,
                         messageKey = "settings.unexpected.platform",
                         prop.key, // TODO use full path of the property instead
                         level = Level.Error,
@@ -74,7 +70,7 @@ object IncorrectSettingsSectionFactory : TreeDiagnosticFactory {
             if (platforms.leaves.intersect(effectivePlatforms).isEmpty())
                 problemReporter.reportMessage(
                     IncorrectSettingsSection(
-                        trace = prop.trace,
+                        prop = prop,
                         messageKey = "settings.incorrect.platforms",
                         prop.key, // TODO use full path of the property instead
                         effectivePlatforms.size,
@@ -99,7 +95,7 @@ object IncorrectSettingsSectionFactory : TreeDiagnosticFactory {
             val usedProductType = minimalModule.product.type
             if (!productTypes.contains(usedProductType)) problemReporter.reportMessage(
                 IncorrectSettingsSection(
-                    trace = prop.trace,
+                    prop = prop,
                     messageKey = "settings.incorrect.product.type",
                     prop.key, // TODO use full path of the property instead
                     usedProductType,
@@ -112,8 +108,7 @@ object IncorrectSettingsSectionFactory : TreeDiagnosticFactory {
 }
 
 class IncorrectSettingsSection internal constructor(
-    @UsedInIdePlugin
-    val trace: Trace,
+    prop: KeyValue,
     messageKey: String,
     vararg values: Any?,
     override val level: Level,
@@ -125,6 +120,5 @@ class IncorrectSettingsSection internal constructor(
     override val diagnosticId: DiagnosticId = FrontendDiagnosticId.IncorrectSettingsSection
 
     // highlight only property keys
-    override val source: FileBuildProblemSource =
-        PsiBuildProblemSource(trace.extractPsiElement().extractKeyElement())
+    override val source: FileBuildProblemSource = prop.keyTrace.asFileBuildProblemSource()
 }

@@ -9,8 +9,7 @@ import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.SchemaBundle
 import org.jetbrains.amper.frontend.api.SchemaValueDelegate
 import org.jetbrains.amper.frontend.api.Trace
-import org.jetbrains.amper.frontend.messages.PsiBuildProblemSource
-import org.jetbrains.amper.frontend.messages.extractPsiElement
+import org.jetbrains.amper.frontend.asFileBuildProblemSource
 import org.jetbrains.amper.frontend.schema.AndroidVersion
 import org.jetbrains.amper.frontend.types.generated.*
 import org.jetbrains.amper.problems.reporting.BuildProblem
@@ -30,7 +29,7 @@ class AndroidVersionShouldBeAtLeastMinSdk(
 ) : BuildProblem {
     override val level: Level = Level.Error
     override val type: BuildProblemType = BuildProblemType.InconsistentConfiguration
-    override val source: FileBuildProblemSource by lazy { PsiBuildProblemSource(versionProp.extractPsiElement()) }
+    override val source: FileBuildProblemSource by lazy { versionProp.asFileBuildProblemSource() }
 
     override val diagnosticId: DiagnosticId = FrontendDiagnosticId.AndroidVersionShouldBeAtLeastMinSdk
 

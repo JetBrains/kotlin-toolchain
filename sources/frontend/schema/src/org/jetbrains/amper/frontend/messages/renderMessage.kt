@@ -6,7 +6,7 @@ package org.jetbrains.amper.frontend.messages
 
 import org.jetbrains.amper.frontend.SchemaBundle
 import org.jetbrains.amper.frontend.api.TraceableString
-import org.jetbrains.amper.frontend.asBuildProblemSource
+import org.jetbrains.amper.frontend.asFileBuildProblemSourceOrNull
 import org.jetbrains.amper.frontend.catalogs.ComposeMaterial3UnknownVersionMappingProblem
 import org.jetbrains.amper.frontend.tree.BooleanNode
 import org.jetbrains.amper.frontend.tree.ConflictingProperties
@@ -59,8 +59,10 @@ fun renderMessage(problem: BuildProblem): @Nls String = when (problem) {
 private fun renderComposeMaterial3UnknownVersionMapping(problem: ComposeMaterial3UnknownVersionMappingProblem) = buildString {
     appendLine(problem.message)
     append(SchemaBundle.message("compose.material3.unknown.mapping.compose.version", problem.composeVersion))
-    append(" ")
-    appendFileSource(PsiBuildProblemSource(problem.composeVersionTrace.extractPsiElement()))
+    problem.composeVersionTrace.asFileBuildProblemSourceOrNull()?.let { composeVersionSource ->
+        append(" ")
+        appendFileSource(composeVersionSource)
+    }
 }
 
 private fun renderConflictingProperties(problem: ConflictingProperties): String = buildString {
@@ -75,7 +77,7 @@ private fun renderConflictingProperties(problem: ConflictingProperties): String 
         .entries
         .forEachEndAware { isLast, [renderedValue, keyValues] ->
             appendLine(SchemaBundle.message("conflicting.properties.line", renderedValue))
-            appendMultipleSources(keyValues.mapNotNull { it.value.trace.asBuildProblemSource() as? FileBuildProblemSource }, indent = 4)
+            appendMultipleSources(keyValues.mapNotNull { it.value.trace.asFileBuildProblemSourceOrNull() }, indent = 4)
             if (!isLast) appendLine()
         }
 }

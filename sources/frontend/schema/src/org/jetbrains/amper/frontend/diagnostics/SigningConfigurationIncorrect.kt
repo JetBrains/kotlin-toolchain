@@ -8,9 +8,8 @@ import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.frontend.SchemaBundle
 import org.jetbrains.amper.frontend.api.SchemaValueDelegate
-import org.jetbrains.amper.frontend.messages.PsiBuildProblemSource
-import org.jetbrains.amper.frontend.messages.extractPsiElement
-import org.jetbrains.amper.frontend.messages.extractPsiElementOrNull
+import org.jetbrains.amper.frontend.api.isExplicitlySet
+import org.jetbrains.amper.frontend.asFileBuildProblemSource
 import org.jetbrains.amper.frontend.schema.AndroidSettings
 import org.jetbrains.amper.frontend.schema.KeystoreProperty
 import org.jetbrains.amper.frontend.schema.ProductType
@@ -51,22 +50,7 @@ abstract class SigningConfigurationIncorrect : AomSingleModuleDiagnosticFactory 
     protected abstract fun analyze(moduleDir: Path, android: AndroidSettings, problemReporter: ProblemReporter)
 
     protected val AndroidSettings.targetProperty: SchemaValueDelegate<*>
-        get() {
-            val psiElement = signing.extractPsiElement()
-            val shortForm = if (psiElement.children.size == 1) {
-                psiElement.children.first().text == "enabled"
-            } else {
-                false
-            }
-            val targetProperty: SchemaValueDelegate<*> = if (shortForm) {
-                signingDelegate
-            } else {
-                signing.propertiesFileDelegate.extractPsiElementOrNull()?.let {
-                    signing.propertiesFileDelegate
-                } ?: signingDelegate
-            }
-            return targetProperty
-        }
+        get() = signing.propertiesFileDelegate.takeIf { it.isExplicitlySet } ?: signingDelegate
 }
 
 object SigningEnabledWithoutPropertiesFileFactory : SigningConfigurationIncorrect() {
@@ -155,7 +139,7 @@ class SigningEnabledWithoutPropertiesFile(
 ) : BuildProblem {
     override val level: Level = Level.Warning
     override val type: BuildProblemType = BuildProblemType.InconsistentConfiguration
-    override val source: FileBuildProblemSource by lazy { PsiBuildProblemSource(targetProperty.extractPsiElement()) }
+    override val source: FileBuildProblemSource by lazy { targetProperty.asFileBuildProblemSource() }
 
     override val diagnosticId: DiagnosticId = FrontendDiagnosticId.SigningEnabledWithoutPropertiesFile
     override val message: @Nls String
@@ -171,7 +155,7 @@ class KeystorePropertiesDoesNotContainKey(
 ) : BuildProblem {
     override val level: Level = Level.Warning
     override val type: BuildProblemType = BuildProblemType.Generic
-    override val source: FileBuildProblemSource by lazy { PsiBuildProblemSource(targetProperty.extractPsiElement()) }
+    override val source: FileBuildProblemSource by lazy { targetProperty.asFileBuildProblemSource() }
 
     override val diagnosticId: DiagnosticId = FrontendDiagnosticId.KeystorePropertiesDoesNotContainKey
 
@@ -186,7 +170,7 @@ class MandatoryFieldInPropertiesFileMustBePresent(
 ) : BuildProblem {
     override val level: Level = Level.Warning
     override val type: BuildProblemType = BuildProblemType.Generic
-    override val source: FileBuildProblemSource by lazy { PsiBuildProblemSource(targetProperty.extractPsiElement()) }
+    override val source: FileBuildProblemSource by lazy { targetProperty.asFileBuildProblemSource() }
 
     override val diagnosticId: DiagnosticId = FrontendDiagnosticId.MandatoryFieldInPropertiesFileMustBePresent
     override val message: @Nls String
@@ -200,7 +184,7 @@ class KeystoreFileDoesNotExist(
 ) : BuildProblem {
     override val level: Level = Level.Warning
     override val type: BuildProblemType = BuildProblemType.UnresolvedReference
-    override val source: FileBuildProblemSource by lazy { PsiBuildProblemSource(targetProperty.extractPsiElement()) }
+    override val source: FileBuildProblemSource by lazy { targetProperty.asFileBuildProblemSource() }
 
     override val diagnosticId: DiagnosticId = FrontendDiagnosticId.KeystoreFileDoesNotExist
     override val message: @Nls String

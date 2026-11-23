@@ -7,9 +7,8 @@ package org.jetbrains.amper.frontend.diagnostics
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.SchemaBundle
 import org.jetbrains.amper.frontend.api.TraceableValue
+import org.jetbrains.amper.frontend.asFileBuildProblemSource
 import org.jetbrains.amper.frontend.jdkSettings
-import org.jetbrains.amper.frontend.messages.PsiBuildProblemSource
-import org.jetbrains.amper.frontend.messages.extractPsiElement
 import org.jetbrains.amper.frontend.schema.JvmDistribution
 import org.jetbrains.amper.problems.reporting.BuildProblem
 import org.jetbrains.amper.problems.reporting.BuildProblemType
@@ -37,7 +36,7 @@ class JdkDistributionRequiresLicense(
     override val level: Level = Level.Error
     override val type: BuildProblemType = BuildProblemType.InconsistentConfiguration
     override val source: FileBuildProblemSource by lazy {
-        PsiBuildProblemSource(distribution.trace.extractPsiElement())
+        distribution.asFileBuildProblemSource()
     }
 
     override val diagnosticId: DiagnosticId = FrontendDiagnosticId.JdkDistributionRequiresLicense

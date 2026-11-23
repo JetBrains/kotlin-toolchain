@@ -6,10 +6,9 @@ package org.jetbrains.amper.frontend.diagnostics
 
 import org.jetbrains.amper.frontend.SchemaBundle
 import org.jetbrains.amper.frontend.api.Trace
+import org.jetbrains.amper.frontend.asFileBuildProblemSourceOrNull
 import org.jetbrains.amper.frontend.contexts.MinimalModule
 import org.jetbrains.amper.frontend.diagnostics.helpers.visitIntProperties
-import org.jetbrains.amper.frontend.messages.PsiBuildProblemSource
-import org.jetbrains.amper.frontend.messages.extractPsiElementOrNull
 import org.jetbrains.amper.frontend.schema.JdkSettings
 import org.jetbrains.amper.frontend.schema.MinVersions
 import org.jetbrains.amper.frontend.tree.TreeNode
@@ -29,9 +28,7 @@ object JdkVersionTooLowFactory : TreeDiagnosticFactory {
             if (value < MinVersions.jdk && reportedPlaces.add(versionTrace)) {
                 problemReporter.reportMessage(
                     JdkVersionTooLow(
-                        source = PsiBuildProblemSource(
-                            versionTrace.extractPsiElementOrNull() ?: return@visitIntProperties
-                        ),
+                        source = versionTrace.asFileBuildProblemSourceOrNull() ?: return@visitIntProperties,
                         actualVersion = value,
                         minVersion = MinVersions.jdk,
                     )

@@ -9,9 +9,8 @@ import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.LocalModuleDependency
 import org.jetbrains.amper.frontend.Model
 import org.jetbrains.amper.frontend.SchemaBundle
+import org.jetbrains.amper.frontend.asFileBuildProblemSource
 import org.jetbrains.amper.frontend.isPublishingEnabled
-import org.jetbrains.amper.frontend.messages.PsiBuildProblemSource
-import org.jetbrains.amper.frontend.messages.extractPsiElement
 import org.jetbrains.amper.problems.reporting.BuildProblem
 import org.jetbrains.amper.problems.reporting.BuildProblemType
 import org.jetbrains.amper.problems.reporting.DiagnosticId
@@ -45,7 +44,7 @@ class PublishingSettingsMissingInDependency(
 ) : BuildProblem {
     override val level: Level = Level.Error
     override val type: BuildProblemType = BuildProblemType.InconsistentConfiguration
-    override val source: FileBuildProblemSource by lazy { PsiBuildProblemSource(dependency.extractPsiElement()) }
+    override val source: FileBuildProblemSource by lazy { dependency.asFileBuildProblemSource() }
 
     override val diagnosticId: DiagnosticId = FrontendDiagnosticId.PublishingSettingsMissingInDependencies
     override val message: @Nls String

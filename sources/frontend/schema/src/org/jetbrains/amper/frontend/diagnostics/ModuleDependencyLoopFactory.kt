@@ -9,8 +9,7 @@ import org.jetbrains.amper.frontend.LocalModuleDependency
 import org.jetbrains.amper.frontend.Model
 import org.jetbrains.amper.frontend.SchemaBundle
 import org.jetbrains.amper.frontend.asBuildProblemSource
-import org.jetbrains.amper.frontend.messages.PsiBuildProblemSource
-import org.jetbrains.amper.frontend.messages.extractPsiElementOrNull
+import org.jetbrains.amper.frontend.asFileBuildProblemSourceOrNull
 import org.jetbrains.amper.problems.reporting.BuildProblem
 import org.jetbrains.amper.problems.reporting.BuildProblemSource
 import org.jetbrains.amper.problems.reporting.BuildProblemType
@@ -33,7 +32,7 @@ class ModuleDependencyLoopProblem(
     )
     override val source: MultipleLocationsBuildProblemSource = MultipleLocationsBuildProblemSource(
         // restore the loop edges using the nodes
-        sources = loop.dropLast(1).mapNotNull { it.second.extractPsiElementOrNull() }.map(::PsiBuildProblemSource),
+        sources = loop.dropLast(1).mapNotNull { it.second.asFileBuildProblemSourceOrNull() },
         groupingMessage = SchemaBundle.message("dependencies.modules.loop.grouping"),
     )
     override val level: Level get() = Level.Error

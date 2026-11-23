@@ -21,14 +21,13 @@ import org.jetbrains.amper.frontend.api.BuiltinCatalogTrace
 import org.jetbrains.amper.frontend.api.DefaultTrace
 import org.jetbrains.amper.frontend.api.DerivedValueTrace
 import org.jetbrains.amper.frontend.api.PsiTrace
+import org.jetbrains.amper.frontend.asFileBuildProblemSourceOrNull
 import org.jetbrains.amper.frontend.diagnostics.FrontendDiagnosticId
 import org.jetbrains.amper.frontend.dr.resolver.DirectFragmentDependencyNode
 import org.jetbrains.amper.frontend.dr.resolver.FrontendDrBundle
 import org.jetbrains.amper.frontend.dr.resolver.ModuleDependencyNode
 import org.jetbrains.amper.frontend.dr.resolver.diagnostics.DrDiagnosticsReporter
 import org.jetbrains.amper.frontend.dr.resolver.diagnostics.DrReporterContext
-import org.jetbrains.amper.frontend.messages.PsiBuildProblemSource
-import org.jetbrains.amper.frontend.messages.extractPsiElementOrNull
 import org.jetbrains.amper.problems.reporting.BuildProblem
 import org.jetbrains.amper.problems.reporting.BuildProblemType
 import org.jetbrains.amper.problems.reporting.DiagnosticId
@@ -64,10 +63,10 @@ open class OverriddenDirectModuleDependencies : DrDiagnosticsReporter {
 
             // We prefer the trace of the coordinates to the trace of the notation as it's more specific.
             // E.g., in the case of implicit dependencies, it prefers 'version' over 'enabled'.
-            val psiElement =
-                node.notation.coordinates.extractPsiElementOrNull() ?: node.notation.extractPsiElementOrNull()
+            val source = node.notation.coordinates.asFileBuildProblemSourceOrNull()
+                ?: node.notation.asFileBuildProblemSourceOrNull()
             // TODO: This is somewhat bad, because if we messed up with traces, the override goes unnoticed and might leave a user perplexed in the runtime.
-            if (psiElement != null) {
+            if (source != null) {
                 val insightsCache = context.cache.computeIfAbsent(insightsCacheKey) { mutableMapOf() }
                 val dependencyInsight = insightsCache.computeIfAbsent(
                     DependencyInsightKey(dependencyNode.key, moduleName, isForTestsModule)
@@ -85,7 +84,7 @@ open class OverriddenDirectModuleDependencies : DrDiagnosticsReporter {
                     ModuleDependencyWithOverriddenVersion(
                         node,
                         overrideInsight = dependencyInsight,
-                        PsiBuildProblemSource(psiElement)
+                        source
                     )
                 )
             }

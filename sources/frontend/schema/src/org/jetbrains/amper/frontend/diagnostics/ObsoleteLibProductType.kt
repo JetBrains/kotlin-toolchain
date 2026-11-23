@@ -5,10 +5,9 @@
 package org.jetbrains.amper.frontend.diagnostics
 
 import org.jetbrains.amper.frontend.SchemaBundle
+import org.jetbrains.amper.frontend.asFileBuildProblemSourceOrNull
 import org.jetbrains.amper.frontend.contexts.MinimalModule
 import org.jetbrains.amper.frontend.diagnostics.helpers.visitProperties
-import org.jetbrains.amper.frontend.messages.PsiBuildProblemSource
-import org.jetbrains.amper.frontend.messages.extractPsiElementOrNull
 import org.jetbrains.amper.frontend.schema.ModuleProduct
 import org.jetbrains.amper.frontend.tree.EnumNode
 import org.jetbrains.amper.frontend.tree.TreeNode
@@ -26,7 +25,7 @@ object ObsoleteLibProductTypeDiagnosticsFactory : TreeDiagnosticFactory {
             if (node.entryName == "lib") {
                 problemReporter.reportMessage(
                     ObsoleteLibProductType(
-                        source = PsiBuildProblemSource(node.trace.extractPsiElementOrNull() ?: return@visitProperties),
+                        source = node.trace.asFileBuildProblemSourceOrNull() ?: return@visitProperties,
                     )
                 )
             }

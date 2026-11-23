@@ -7,8 +7,7 @@ package org.jetbrains.amper.frontend.aomBuilder.plugins.taskGraph
 import org.jetbrains.amper.frontend.SchemaBundle
 import org.jetbrains.amper.frontend.aomBuilder.plugins.PluginDiagnosticId
 import org.jetbrains.amper.frontend.api.Traceable
-import org.jetbrains.amper.frontend.asBuildProblemSource
-import org.jetbrains.amper.frontend.messages.PsiBuildProblemSource
+import org.jetbrains.amper.frontend.asFileBuildProblemSourceOrNull
 import org.jetbrains.amper.problems.reporting.BuildProblem
 import org.jetbrains.amper.problems.reporting.BuildProblemSource
 import org.jetbrains.amper.problems.reporting.BuildProblemType
@@ -110,7 +109,7 @@ internal fun diagnoseTaskDependencyLoops(
         //  where traces are incorporated into the message and are presented as links in the IDE.
         val problem = TaskDependencyLoop(
             source = MultipleLocationsBuildProblemSource(
-                sources = loopCauses.mapNotNull { it.asBuildProblemSource() as? PsiBuildProblemSource },
+                sources = loopCauses.mapNotNull { it.asFileBuildProblemSourceOrNull() },
                 groupingMessage = SchemaBundle.message("plugin.tasks.dependency.loop.grouping"),
             ),
             renderedLoop = renderedLoop,

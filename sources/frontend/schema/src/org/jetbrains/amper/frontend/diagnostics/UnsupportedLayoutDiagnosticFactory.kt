@@ -5,10 +5,9 @@
 package org.jetbrains.amper.frontend.diagnostics
 
 import org.jetbrains.amper.frontend.SchemaBundle
+import org.jetbrains.amper.frontend.asFileBuildProblemSourceOrNull
 import org.jetbrains.amper.frontend.contexts.MinimalModule
 import org.jetbrains.amper.frontend.diagnostics.helpers.visitEnumProperties
-import org.jetbrains.amper.frontend.messages.PsiBuildProblemSource
-import org.jetbrains.amper.frontend.messages.extractPsiElementOrNull
 import org.jetbrains.amper.frontend.schema.AmperLayout
 import org.jetbrains.amper.frontend.schema.Module
 import org.jetbrains.amper.frontend.schema.ProductType
@@ -40,8 +39,8 @@ object UnsupportedLayoutDiagnosticFactory: TreeDiagnosticFactory {
     ) {
         root.visitEnumProperties<Module, AmperLayout>(Module::layout) { prop, layout ->
             if (layout == AmperLayout.MAVEN_LIKE && minimalModule.product.type !in setOf(ProductType.JVM_APP, ProductType.JVM_LIB)) {
-                val element = prop.value.trace.extractPsiElementOrNull() ?: return@visitEnumProperties
-                problemReporter.reportMessage(UnsupportedLayoutBuildProblem(PsiBuildProblemSource(element)))
+                val source = prop.value.trace.asFileBuildProblemSourceOrNull() ?: return@visitEnumProperties
+                problemReporter.reportMessage(UnsupportedLayoutBuildProblem(source))
             }
         }
     }

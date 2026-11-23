@@ -6,8 +6,7 @@ package org.jetbrains.amper.frontend.diagnostics
 
 import org.jetbrains.amper.frontend.SchemaBundle
 import org.jetbrains.amper.frontend.api.TraceablePath
-import org.jetbrains.amper.frontend.messages.PsiBuildProblemSource
-import org.jetbrains.amper.frontend.messages.extractPsiElementOrNull
+import org.jetbrains.amper.frontend.asFileBuildProblemSourceOrNull
 import org.jetbrains.amper.problems.reporting.BuildProblem
 import org.jetbrains.amper.problems.reporting.BuildProblemSource
 import org.jetbrains.amper.problems.reporting.BuildProblemType
@@ -24,7 +23,7 @@ class TemplateApplicationLoop(
 ) : BuildProblem {
     override val source: BuildProblemSource
         get() = MultipleLocationsBuildProblemSource(
-            sources = loop.mapNotNull { it.extractPsiElementOrNull() }.map(::PsiBuildProblemSource),
+            sources = loop.mapNotNull { it.asFileBuildProblemSourceOrNull() },
             groupingMessage = SchemaBundle.message("template.application.loop.grouping.message"),
         )
     override val level: Level = Level.Error

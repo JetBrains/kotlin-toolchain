@@ -4,13 +4,11 @@
 
 package org.jetbrains.amper.frontend.diagnostics
 
-import org.apache.maven.artifact.versioning.ComparableVersion
 import org.jetbrains.amper.frontend.SchemaBundle
 import org.jetbrains.amper.frontend.api.Trace
+import org.jetbrains.amper.frontend.asFileBuildProblemSourceOrNull
 import org.jetbrains.amper.frontend.contexts.MinimalModule
 import org.jetbrains.amper.frontend.diagnostics.helpers.visitWrappedStringProperties
-import org.jetbrains.amper.frontend.messages.PsiBuildProblemSource
-import org.jetbrains.amper.frontend.messages.extractPsiElementOrNull
 import org.jetbrains.amper.frontend.schema.KotlinCompilerVersionPattern
 import org.jetbrains.amper.frontend.schema.KotlinVersion
 import org.jetbrains.amper.frontend.schema.MinVersions
@@ -32,18 +30,14 @@ object KotlinCompilerVersionDiagnosticsFactory : TreeDiagnosticFactory {
             if (!KotlinCompilerVersionPattern.matches(value) && reportedPlaces.add(versionTrace)) {
                 problemReporter.reportMessage(
                     InvalidKotlinCompilerVersion(
-                        source = PsiBuildProblemSource(
-                            versionTrace.extractPsiElementOrNull() ?: return@visitWrappedStringProperties
-                        ),
+                        source = versionTrace.asFileBuildProblemSourceOrNull() ?: return@visitWrappedStringProperties,
                         actualVersion = value,
                     )
                 )
             } else if (KotlinVersion(value) < MinVersions.kotlin && reportedPlaces.add(versionTrace)) {
                 problemReporter.reportMessage(
                     KotlinCompilerVersionTooLow(
-                        source = PsiBuildProblemSource(
-                            versionTrace.extractPsiElementOrNull() ?: return@visitWrappedStringProperties
-                        ),
+                        source = versionTrace.asFileBuildProblemSourceOrNull() ?: return@visitWrappedStringProperties,
                         actualVersion = value,
                         minVersion = MinVersions.kotlin.notation,
                     )

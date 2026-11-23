@@ -6,8 +6,7 @@ package org.jetbrains.amper.frontend.diagnostics
 
 import org.jetbrains.amper.frontend.SchemaBundle
 import org.jetbrains.amper.frontend.api.TraceablePath
-import org.jetbrains.amper.frontend.messages.PsiBuildProblemSource
-import org.jetbrains.amper.frontend.messages.extractPsiElement
+import org.jetbrains.amper.frontend.asFileBuildProblemSource
 import org.jetbrains.amper.problems.reporting.BuildProblem
 import org.jetbrains.amper.problems.reporting.BuildProblemType
 import org.jetbrains.amper.problems.reporting.DiagnosticId
@@ -24,7 +23,7 @@ class UnresolvedTemplate(
     override val level: Level = Level.Error
     override val type: BuildProblemType = BuildProblemType.UnresolvedReference
 
-    override val source: FileBuildProblemSource by lazy { PsiBuildProblemSource(templatePath.extractPsiElement()) }
+    override val source: FileBuildProblemSource by lazy { templatePath.asFileBuildProblemSource() }
 
     override val diagnosticId: DiagnosticId = FrontendDiagnosticId.UnresolvedTemplate
     override val message: @Nls String

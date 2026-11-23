@@ -21,12 +21,9 @@ fun FileWithRangesBuildProblemSource.computeRange(): LineAndColumnRange {
     if (this is FileWithLineColumnProblemSource)
         return lineColumnRange
 
-    val document = when (this) {
-        is PsiBuildProblemSource -> psiElement.containingFile.viewProvider.document
-        else -> runReadActionBlocking {  // Fixme: do this via FrontendPathResolver?
-            VirtualFileManager.getInstance().findFileByNioPath(file)
-        }?.findDocument()
-    }
+    val document = runReadActionBlocking {  // Fixme: do this via FrontendPathResolver?
+        VirtualFileManager.getInstance().findFileByNioPath(file)
+    }?.findDocument()
 
     return getLineAndColumnRangeInDocument(document, offsetRange)
 }

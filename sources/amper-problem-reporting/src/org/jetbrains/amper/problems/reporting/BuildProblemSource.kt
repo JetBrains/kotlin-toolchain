@@ -62,3 +62,19 @@ interface FileWithLineColumnProblemSource : FileWithRangesBuildProblemSource {
      */
     val lineColumnRange: LineAndColumnRange
 }
+
+/**
+ * A [FileBuildProblemSource] that is described by the file path only.
+ */
+data class FileOnlyBuildProblemSource(
+    override val file: Path,
+) : FileBuildProblemSource
+
+/**
+ * A [FileWithRangesBuildProblemSource] that is described by the file path
+ * and a range of character offsets inside the file.
+ */
+data class FileWithOffsetsBuildProblemSource(
+    override val file: Path,
+    override val offsetRange: IntRange,
+) : FileWithRangesBuildProblemSource

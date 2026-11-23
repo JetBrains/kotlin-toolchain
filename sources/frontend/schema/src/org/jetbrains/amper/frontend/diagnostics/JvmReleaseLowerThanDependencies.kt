@@ -4,15 +4,13 @@
 
 package org.jetbrains.amper.frontend.diagnostics
 
-import com.intellij.psi.PsiElement
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.LocalModuleDependency
 import org.jetbrains.amper.frontend.Model
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.frontend.SchemaBundle
 import org.jetbrains.amper.frontend.api.Trace
-import org.jetbrains.amper.frontend.asBuildProblemSource
-import org.jetbrains.amper.frontend.messages.extractPsiElementOrNull
+import org.jetbrains.amper.frontend.asFileBuildProblemSourceOrNull
 import org.jetbrains.amper.frontend.types.generated.*
 import org.jetbrains.amper.problems.reporting.BuildProblem
 import org.jetbrains.amper.problems.reporting.BuildProblemSource
@@ -62,23 +60,23 @@ class JvmReleaseTooLowForDependency(
 ) : BuildProblem {
     override val diagnosticId: DiagnosticId = FrontendDiagnosticId.JvmReleaseTooLowForDependency
 
-    private val jvmReleaseElement = module.jvmReleasePsiElement()
-    private val dependencyJvmReleaseElement = dependency.module.jvmReleasePsiElement()
+    private val jvmReleaseSource = module.jvmReleaseSourceOrNull()
+    private val dependencyJvmReleaseSource = dependency.module.jvmReleaseSourceOrNull()
 
     override val source: BuildProblemSource = MultipleLocationsBuildProblemSource(
         sources = listOfNotNull(
-            dependency.asBuildProblemSource() as? FileBuildProblemSource,
-            jvmReleaseElement?.asBuildProblemSource(),
-            dependencyJvmReleaseElement?.asBuildProblemSource(),
+            dependency.asFileBuildProblemSourceOrNull(),
+            jvmReleaseSource,
+            dependencyJvmReleaseSource,
         ),
         groupingMessage = SchemaBundle.message("module.dependency.with.incompatible.jvm.release.grouping")
     )
     override val message = SchemaBundle.message(
         "module.dependency.with.incompatible.jvm.release",
         module.userReadableName,
-        jvmRelease.withDefaultMentionIf(jvmReleaseElement == null),
+        jvmRelease.withDefaultMentionIf(jvmReleaseSource == null),
         dependency.module.userReadableName,
-        dependencyJvmRelease.withDefaultMentionIf(dependencyJvmReleaseElement == null),
+        dependencyJvmRelease.withDefaultMentionIf(dependencyJvmReleaseSource == null),
     )
 
     private fun Int.withDefaultMentionIf(condition: Boolean): String {
@@ -98,5 +96,5 @@ private fun AmperModule.jvmReleaseOrJdkVersion(): Int? =
     fragments.firstOrNull()?.settings?.jvm?.let { it.release ?: it.jdk.version }
 
 // We don't have to go through all fragments, this is marked @PlatformAgnostic so it must be consistent
-private fun AmperModule.jvmReleasePsiElement(): PsiElement? =
-    fragments.firstOrNull()?.settings?.jvm?.releaseDelegate?.extractPsiElementOrNull()
+private fun AmperModule.jvmReleaseSourceOrNull(): FileBuildProblemSource? =
+    fragments.firstOrNull()?.settings?.jvm?.releaseDelegate?.asFileBuildProblemSourceOrNull()

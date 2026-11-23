@@ -5,11 +5,9 @@
 package org.jetbrains.amper.frontend.diagnostics
 
 import org.jetbrains.amper.frontend.Platform
-import org.jetbrains.amper.frontend.asBuildProblemSource
+import org.jetbrains.amper.frontend.asFileBuildProblemSourceOrNull
 import org.jetbrains.amper.frontend.contexts.MinimalModule
 import org.jetbrains.amper.frontend.contexts.PlatformCtx
-import org.jetbrains.amper.frontend.diagnostics.helpers.extractKeyElement
-import org.jetbrains.amper.frontend.messages.extractPsiElementOrNull
 import org.jetbrains.amper.frontend.reportBundleError
 import org.jetbrains.amper.frontend.tree.TreeNode
 import org.jetbrains.amper.frontend.tree.visitNodes
@@ -29,7 +27,7 @@ object UnknownQualifiers : TreeDiagnosticFactory {
                 .filter { it.value !in knownModifiers }
                 .forEach {
                     problemReporter.reportBundleError(
-                        source = it.trace?.extractPsiElementOrNull()?.extractKeyElement()?.asBuildProblemSource()
+                        source = it.trace?.asFileBuildProblemSourceOrNull()
                             ?: return@forEach, // Skip for unknown places.
                         diagnosticId = FrontendDiagnosticId.UnknownQualifiers,
                         messageKey = "product.unknown.qualifier",

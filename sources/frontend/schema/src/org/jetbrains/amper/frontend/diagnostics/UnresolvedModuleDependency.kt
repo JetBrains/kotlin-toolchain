@@ -6,8 +6,7 @@ package org.jetbrains.amper.frontend.diagnostics
 
 import org.jetbrains.amper.core.UsedInIdePlugin
 import org.jetbrains.amper.frontend.SchemaBundle
-import org.jetbrains.amper.frontend.messages.PsiBuildProblemSource
-import org.jetbrains.amper.frontend.messages.extractPsiElement
+import org.jetbrains.amper.frontend.asFileBuildProblemSource
 import org.jetbrains.amper.frontend.schema.InternalDependency
 import org.jetbrains.amper.frontend.types.generated.*
 import org.jetbrains.amper.problems.reporting.BuildProblem
@@ -29,7 +28,7 @@ class UnresolvedModuleDependency(
     override val type: BuildProblemType = BuildProblemType.UnresolvedReference
 
     override val source: FileBuildProblemSource by lazy {
-        PsiBuildProblemSource(dependency.pathDelegate.extractPsiElement())
+        dependency.pathDelegate.asFileBuildProblemSource()
     }
 
     override val diagnosticId: DiagnosticId = FrontendDiagnosticId.UnresolvedModuleDependency

@@ -13,7 +13,6 @@ import org.jetbrains.amper.frontend.asBuildProblemSource
 import org.jetbrains.amper.frontend.diagnostics.FrontendDiagnosticId
 import org.jetbrains.amper.frontend.keyValueAsBuildProblemSource
 import org.jetbrains.amper.frontend.leaves
-import org.jetbrains.amper.frontend.messages.extractPsiElementOrNull
 import org.jetbrains.amper.frontend.project.AmperFrontendProjectRoot
 import org.jetbrains.amper.frontend.reportBundleError
 import org.jetbrains.amper.frontend.schema.ModuleProduct
@@ -28,7 +27,6 @@ import org.jetbrains.amper.problems.reporting.BuildProblemType
 import org.jetbrains.amper.problems.reporting.CollectingProblemReporter
 import org.jetbrains.amper.problems.reporting.ProblemReporter
 import org.jetbrains.amper.problems.reporting.replayProblemsTo
-import org.jetbrains.yaml.psi.YAMLPsiElement
 
 val MinimalModule.unwrapAliases get() = aliases?.mapValues { it.value.leaves }.orEmpty()
 
@@ -106,15 +104,10 @@ private fun ProblemReporter.reportUnsupportedPlatform(
 }
 
 private fun ProblemReporter.reportMissingExplicitPlatforms(product: ModuleProduct) {
-    val isYaml = product.typeDelegate.extractPsiElementOrNull()?.parent is YAMLPsiElement
     reportBundleError(
         source = product.typeDelegate.keyValueAsBuildProblemSource(),
         diagnosticId = FrontendDiagnosticId.ProductTypeHasNoDefaultPlatforms,
-        messageKey = if (isYaml) {
-            "product.type.does.not.have.default.platforms"
-        } else {
-            "product.type.does.not.have.default.platforms.amperlang"
-        },
+        messageKey = "product.type.does.not.have.default.platforms",
         product.type.schemaValue,
     )
 }

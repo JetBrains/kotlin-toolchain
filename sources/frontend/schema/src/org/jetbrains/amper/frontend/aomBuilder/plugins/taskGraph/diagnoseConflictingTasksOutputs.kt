@@ -7,8 +7,7 @@ package org.jetbrains.amper.frontend.aomBuilder.plugins.taskGraph
 import org.jetbrains.amper.frontend.SchemaBundle
 import org.jetbrains.amper.frontend.aomBuilder.plugins.PluginDiagnosticId
 import org.jetbrains.amper.frontend.api.TraceablePath
-import org.jetbrains.amper.frontend.asBuildProblemSource
-import org.jetbrains.amper.frontend.messages.PsiBuildProblemSource
+import org.jetbrains.amper.frontend.asFileBuildProblemSourceOrNull
 import org.jetbrains.amper.frontend.plugins.TaskFromPluginDescription
 import org.jetbrains.amper.frontend.reportBundleError
 import org.jetbrains.amper.problems.reporting.MultipleLocationsBuildProblemSource
@@ -32,9 +31,9 @@ internal fun diagnoseConflictingTasksOutputs(
         if (tasksToOutputs.size > 1) {
             // conflicting outputs
             val source = MultipleLocationsBuildProblemSource(
-                sources = tasksToOutputs.values.map { paths ->
+                sources = tasksToOutputs.values.mapNotNull { paths ->
                     // We choose `first()` here because conflicting paths per single tasks are reported elsewhere
-                    paths.first().asBuildProblemSource() as PsiBuildProblemSource
+                    paths.first().asFileBuildProblemSourceOrNull()
                 },
                 groupingMessage = SchemaBundle.message("plugin.tasks.output.produced.by.multiple.grouping")
             )

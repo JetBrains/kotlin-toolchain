@@ -8,14 +8,14 @@ import org.jetbrains.amper.core.UsedInIdePlugin
 import org.jetbrains.amper.frontend.SchemaBundle
 import org.jetbrains.amper.frontend.VersionCatalog
 import org.jetbrains.amper.frontend.api.BuiltinCatalogTrace
-import org.jetbrains.amper.frontend.api.PsiTrace
+import org.jetbrains.amper.frontend.api.FileTrace
 import org.jetbrains.amper.frontend.api.ResolvedReferenceTrace
 import org.jetbrains.amper.frontend.api.Trace
 import org.jetbrains.amper.frontend.api.TraceableString
 import org.jetbrains.amper.frontend.api.TransformedValueTrace
 import org.jetbrains.amper.frontend.asBuildProblemSource
+import org.jetbrains.amper.frontend.asFileBuildProblemSource
 import org.jetbrains.amper.frontend.diagnostics.FrontendDiagnosticId
-import org.jetbrains.amper.frontend.messages.PsiBuildProblemSource
 import org.jetbrains.amper.frontend.reportBundleError
 import org.jetbrains.amper.frontend.schema.ExternalMavenDependency
 import org.jetbrains.amper.frontend.schema.toMavenCoordinates
@@ -107,10 +107,9 @@ internal class CatalogVersionsSubstitutor(
 context(problemReporter: ProblemReporter)
 private fun VersionCatalog.findInCatalogWithReport(key: String, keyTrace: Trace?): TraceableString? {
     val value = findInCatalog(key)
-    @Suppress("DEPRECATION")
-    if (value == null && keyTrace is PsiTrace) {
+    if (value == null && keyTrace is FileTrace) {
         problemReporter.reportBundleError(
-            source = keyTrace.psiElement.asBuildProblemSource(),
+            source = keyTrace.asBuildProblemSource(),
             diagnosticId = FrontendDiagnosticId.NoCatalogValue,
             messageKey = when {
                 // TODO: This is incorrect, as Compose might be actually enabled, but the catalog reference is wrong.
@@ -124,8 +123,7 @@ private fun VersionCatalog.findInCatalogWithReport(key: String, keyTrace: Trace?
             key,
         )
     }
-    @Suppress("DEPRECATION")
-    if (value != null && key == "compose.material3" && keyTrace is PsiTrace) {
+    if (value != null && key == "compose.material3" && keyTrace is FileTrace) {
         // TODO change to conditional/disabled catalog entry, when it is possible
         checkComposeMaterial3UnknownVersionMapping(value, keyTrace)
     }
@@ -136,15 +134,14 @@ private fun VersionCatalog.findInCatalogWithReport(key: String, keyTrace: Trace?
  * Reports a warning when `$compose.material3` is used with a Compose version that doesn't have
  * a known Material3 version mapping.
  */
-@Suppress("DEPRECATION")
 context(problemReporter: ProblemReporter)
-private fun checkComposeMaterial3UnknownVersionMapping(value: TraceableString, keyTrace: PsiTrace) {
+private fun checkComposeMaterial3UnknownVersionMapping(value: TraceableString, keyTrace: FileTrace) {
     val catalogTrace = value.trace as? BuiltinCatalogTrace ?: return
     val versionTrace = catalogTrace.version.trace as? TransformedValueTrace ?: return
 
     if (versionTrace.description.contains(UNKNOWN_COMPOSE_MATERIAL3_VERSION_DESCRIPTION_PREFIX)) {
         problemReporter.reportMessage(
-            ComposeMaterial3UnknownVersionMappingProblem(PsiBuildProblemSource(keyTrace.psiElement), versionTrace)
+            ComposeMaterial3UnknownVersionMappingProblem(keyTrace.asFileBuildProblemSource(), versionTrace)
         )
     }
 }

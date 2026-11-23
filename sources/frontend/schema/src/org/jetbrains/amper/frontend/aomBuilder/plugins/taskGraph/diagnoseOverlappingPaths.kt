@@ -7,8 +7,7 @@ package org.jetbrains.amper.frontend.aomBuilder.plugins.taskGraph
 import org.jetbrains.amper.frontend.SchemaBundle
 import org.jetbrains.amper.frontend.aomBuilder.plugins.PluginDiagnosticId
 import org.jetbrains.amper.frontend.api.TraceablePath
-import org.jetbrains.amper.frontend.asBuildProblemSource
-import org.jetbrains.amper.frontend.messages.PsiBuildProblemSource
+import org.jetbrains.amper.frontend.asFileBuildProblemSourceOrNull
 import org.jetbrains.amper.frontend.plugins.TaskFromPluginDescription
 import org.jetbrains.amper.frontend.reportBundleError
 import org.jetbrains.amper.problems.reporting.MultipleLocationsBuildProblemSource
@@ -24,8 +23,8 @@ internal fun diagnoseOverlappingPaths(
         ).forEach { [root, nested] ->
             if (nested.size > 1) {
                 val source = MultipleLocationsBuildProblemSource(
-                    sources = nested.map { traceablePath ->
-                        traceablePath.asBuildProblemSource() as PsiBuildProblemSource
+                    sources = nested.mapNotNull { traceablePath ->
+                        traceablePath.asFileBuildProblemSourceOrNull()
                     },
                     groupingMessage = SchemaBundle.message("plugin.tasks.paths.nested.reserved.grouping"),
                 )
