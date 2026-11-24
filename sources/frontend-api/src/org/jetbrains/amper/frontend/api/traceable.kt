@@ -4,12 +4,10 @@
 
 package org.jetbrains.amper.frontend.api
 
-import com.intellij.psi.PsiElement
-import com.intellij.psi.PsiFileSystemItem
 import org.jetbrains.amper.core.UsedInIdePlugin
 import org.jetbrains.amper.frontend.VersionCatalog
-import org.jetbrains.amper.frontend.messages.getOriginalFilePath
 import org.jetbrains.amper.frontend.tree.TreeNode
+import org.jetbrains.amper.problems.reporting.LineAndColumnRange
 import java.nio.file.Path
 import kotlin.io.path.name
 
@@ -36,7 +34,9 @@ sealed interface FileTrace : Trace {
     val file: Path
 }
 
-data class FileTraceImpl(override val file: Path, override val precedingValue: TreeNode? = null): FileTrace
+data class FileTraceImpl(override val file: Path, override val precedingValue: TreeNode? = null): FileTrace {
+    override fun toString(): String = render()
+}
 
 /**
  * A [FileTrace] that pinpoints the traced location more precisely
@@ -44,9 +44,31 @@ data class FileTraceImpl(override val file: Path, override val precedingValue: T
  */
 sealed interface FileWithRangesTrace : FileTrace {
     /**
-     * Range of the traced location expressed in terms of character offsets inside the [file].
+     * Range of the traced location expressed in terms of character offsets inside the [file],
+     * as reported by the parser.
      */
     val offsetRange: IntRange
+
+    /**
+     * The same range as [offsetRange], expressed in lines and columns inside the [file] (1-based),
+     * precomputed at the parsing time.
+     */
+    val lineColumnRange: LineAndColumnRange
+}
+
+/**
+ * A [FileWithRangesTrace] defined by the [file] and the location representations directly.
+ *
+ * The [offsetRange] follows the same convention as the one reported by the parser backends:
+ * for whole-element ranges, its [IntRange.last] is the exclusive end offset of the traced element.
+ */
+data class FileWithRangesTraceImpl(
+    override val file: Path,
+    override val offsetRange: IntRange,
+    override val lineColumnRange: LineAndColumnRange,
+    override val precedingValue: TreeNode? = null,
+) : FileWithRangesTrace {
+    override fun toString(): String = render()
 }
 
 /**
@@ -87,57 +109,34 @@ data object DefaultTrace : Trace {
 }
 
 /**
- * The value with this trace originates from a [psiElement].
+ * Renders a human-readable representation of the trace.
  */
-@Deprecated(
-    message = "Parser implementation details should not be exposed in the frontend API. " +
-            "Use the parser-agnostic [FileTrace] and [FileWithRangesTrace] instead, " +
-            "which [PsiTrace] implements while the PSI-based frontend is in use.",
-)
-data class PsiTrace(
-    /**
-     * The [PsiElement] that this value was read from.
-     */
-    val psiElement: PsiElement,
-    /**
-     * Text offset range inside the [psiElement] that pinpoints the location more precisely than the whole element.
-     */
-    val rangeInElement: IntRange? = null,
-    override val precedingValue: TreeNode? = null,
-) : FileWithRangesTrace {
-    override val file: Path
-        get() = psiElement.getOriginalFilePath()
-
-    override val offsetRange: IntRange
-        get() {
-            val textRange = psiElement.textRange
-            val startOffset = textRange.startOffset
-            return if (rangeInElement != null) {
-                (startOffset + rangeInElement.first)..(startOffset + rangeInElement.last)
-            } else {
-                IntRange(startOffset, textRange.endOffset)
-            }
-        }
-
-    override fun toString(): String = buildString {
-        // TODO: Make tests independent on this format
-        append("PsiTrace(psiElement=$psiElement, ")
-        if (rangeInElement != null) {
-            append("rangeInElement=$rangeInElement, ")
-        }
-        append("precedingValue=$precedingValue)")
-    }
+fun Trace.render(): String = when (this) {
+    is FileWithRangesTrace -> "FileWithRangesTrace(" +
+            "file=${file.name}, " +
+            "offsetRange=$offsetRange, " +
+            "lineColumnRange=${lineColumnRange.render()}, " +
+            "precedingValue=$precedingValue)"
+    is FileTrace -> "FileTrace(file=${file.name}, precedingValue=$precedingValue)"
+    is TransformedValueTrace -> "TransformedValueTrace(" +
+            "description=$description, " +
+            "sourceValue=$sourceValue, " +
+            "definitionTrace=${definitionTrace.render()}, " +
+            "precedingValue=$precedingValue)"
+    is ResolvedReferenceTrace -> "ResolvedReferenceTrace(" +
+            "description=$description, " +
+            "referenceTrace=${referenceTrace.render()}, " +
+            "resolvedValue=$resolvedValue, " +
+            "precedingValue=$precedingValue)"
+    is BuiltinCatalogTrace -> "BuiltinCatalogTrace(version=$version, precedingValue=$precedingValue)"
+    DefaultTrace -> "DefaultTrace"
 }
 
 /**
- * Creates a [FileTrace] that points to this [PsiElement].
+ * Renders the range in the `l1:c1..l2:c2` form.
  */
-@Suppress("DEPRECATION")
-fun PsiElement.asTrace(): FileTrace = if (this is PsiFileSystemItem) {
-    FileTraceImpl(getOriginalFilePath())
-} else {
-    PsiTrace(this)
-}
+private fun LineAndColumnRange.render(): String =
+    "${start.line}:${start.column}..${end.line}:${end.column}"
 
 /**
  * The value with this trace originates from a built-in version catalog provided by a toolchain.
@@ -268,8 +267,8 @@ data class ResolvedReferenceTrace(
 
 @Suppress("DEPRECATION")
 fun Trace.withPrecedingValue(precedingValue: TreeNode): Trace = when (this) {
-    is PsiTrace -> copy(precedingValue = precedingValue)
     is FileTraceImpl -> copy(precedingValue = precedingValue)
+    is FileWithRangesTraceImpl -> copy(precedingValue = precedingValue)
     is ResolvedReferenceTrace -> copy(precedingValue = precedingValue)
     is TransformedValueTrace -> copy(precedingValue = precedingValue)
     is BuiltinCatalogTrace -> error("Built-in catalog entries shouldn't override anything")

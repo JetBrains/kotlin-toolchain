@@ -71,10 +71,11 @@ data class FileOnlyBuildProblemSource(
 ) : FileBuildProblemSource
 
 /**
- * A [FileWithRangesBuildProblemSource] that is described by the file path
- * and a range of character offsets inside the file.
+ * A [FileWithRangesBuildProblemSource] that is described by the file path, a range of character offsets
+ * inside the file, and the precomputed [LineAndColumnRange] of that offsets.
  */
-data class FileWithOffsetsBuildProblemSource(
+data class FileWithOffsetsAndLineColumnBuildProblemSource(
     override val file: Path,
     override val offsetRange: IntRange,
-) : FileWithRangesBuildProblemSource
+    override val lineColumnRange: LineAndColumnRange,
+) : FileWithLineColumnProblemSource

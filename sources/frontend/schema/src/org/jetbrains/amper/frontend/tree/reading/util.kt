@@ -5,7 +5,6 @@
 package org.jetbrains.amper.frontend.tree.reading
 
 import com.intellij.psi.PsiElement
-import org.jetbrains.amper.frontend.api.PsiTrace
 import org.jetbrains.amper.frontend.api.Trace
 import org.jetbrains.amper.frontend.api.asTrace
 import org.jetbrains.amper.frontend.asBuildProblemSource
@@ -51,7 +50,7 @@ internal fun pathNode(origin: YamlValue.Scalar, value: Path) =
     PathNode(value, origin.asTrace(), contexts)
 
 internal fun YamlValue.Scalar.asPreciseTrace(rangeInTextValue: IntRange): Trace =
-    mapToHostElementRange(rangeInTextValue)?.let { PsiTrace(psi, it) } ?: psi.asTrace()
+    psi.asTrace(mapToHostElementRange(rangeInTextValue))
 
 context(contexts: Contexts)
 internal fun mapNode(
