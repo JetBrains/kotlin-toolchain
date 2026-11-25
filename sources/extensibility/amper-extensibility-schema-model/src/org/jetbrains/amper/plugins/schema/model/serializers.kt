@@ -5,7 +5,6 @@
 package org.jetbrains.amper.plugins.schema.model
 
 import kotlinx.serialization.KSerializer
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.descriptors.SerialDescriptor
@@ -24,21 +23,4 @@ class SchemaNameSerializer : KSerializer<PluginData.SchemaName> {
         val parts = decoder.decodeString().split("/")
         return PluginData.SchemaName(parts[0], parts.drop(1))
     }
-}
-
-object RangeSerializer : KSerializer<IntRange> {
-    override val descriptor: SerialDescriptor
-        get() = SerialDescriptor("kotlin.ranges.IntRange", IntRangeSurrogate.serializer().descriptor)
-
-    override fun serialize(encoder: Encoder, value: IntRange) {
-        encoder.encodeSerializableValue(IntRangeSurrogate.serializer(), IntRangeSurrogate(value.first, value.last))
-    }
-
-    override fun deserialize(decoder: Decoder): IntRange {
-        return decoder.decodeSerializableValue(IntRangeSurrogate.serializer()).let { it.first..it.last }
-    }
-
-    @Serializable data class IntRangeSurrogate(
-        val first: Int, val last: Int,
-    )
 }

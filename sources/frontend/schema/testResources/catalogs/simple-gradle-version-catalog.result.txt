@@ -1,18 +1,18 @@
 Fragments:
   main
     External dependencies:
-      BomDependency(coordinates=org.my-company:my-bom, trace=FileWithRangesTrace(file=simple-gradle-version-catalog.yaml, offsetRange=264..281, lineColumnRange=12:5..12:22, precedingValue=null))
+      BomDependency(coordinates=org.my-company:my-bom, trace=FileWithRangeTrace(file=simple-gradle-version-catalog.yaml, range=11:4..11:21, precedingValue=null))
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=org.my-company-group:my-lib-name-bom, trace=FileWithRangesTrace(file=simple-gradle-version-catalog.yaml, offsetRange=115..142, lineColumnRange=7:5..7:32, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=org.my-company-group:my-lib-name:1.4, trace=FileWithRangesTrace(file=simple-gradle-version-catalog.yaml, offsetRange=87..110, lineColumnRange=6:5..6:28, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=org.my-company:my-lib-all:1.4, trace=FileWithRangesTrace(file=simple-gradle-version-catalog.yaml, offsetRange=176..192, lineColumnRange=9:5..9:21, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=org.my-company:my-lib-plain-string:1.4, trace=FileWithRangesTrace(file=simple-gradle-version-catalog.yaml, offsetRange=57..82, lineColumnRange=5:5..5:30, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=org.my-company:my-lib-version-ref:1.4, trace=FileWithRangesTrace(file=simple-gradle-version-catalog.yaml, offsetRange=147..171, lineColumnRange=8:5..8:29, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=org.my-company:my-lib-with-underscores:1.4, trace=FileWithRangesTrace(file=simple-gradle-version-catalog.yaml, offsetRange=197..226, lineColumnRange=10:5..10:34, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=org.my-company:my-lib-without-version, trace=FileWithRangesTrace(file=simple-gradle-version-catalog.yaml, offsetRange=231..259, lineColumnRange=11:5..11:33, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=org.my-company:my-lib:1.4, trace=FileWithRangesTrace(file=simple-gradle-version-catalog.yaml, offsetRange=40..52, lineColumnRange=4:5..4:17, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=org.my-company-group:my-lib-name-bom, trace=FileWithRangeTrace(file=simple-gradle-version-catalog.yaml, range=6:4..6:31, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=org.my-company-group:my-lib-name:1.4, trace=FileWithRangeTrace(file=simple-gradle-version-catalog.yaml, range=5:4..5:27, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=org.my-company:my-lib-all:1.4, trace=FileWithRangeTrace(file=simple-gradle-version-catalog.yaml, range=8:4..8:20, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=org.my-company:my-lib-plain-string:1.4, trace=FileWithRangeTrace(file=simple-gradle-version-catalog.yaml, range=4:4..4:29, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=org.my-company:my-lib-version-ref:1.4, trace=FileWithRangeTrace(file=simple-gradle-version-catalog.yaml, range=7:4..7:28, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=org.my-company:my-lib-with-underscores:1.4, trace=FileWithRangeTrace(file=simple-gradle-version-catalog.yaml, range=9:4..9:33, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=org.my-company:my-lib-without-version, trace=FileWithRangeTrace(file=simple-gradle-version-catalog.yaml, range=10:4..10:32, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=org.my-company:my-lib:1.4, trace=FileWithRangeTrace(file=simple-gradle-version-catalog.yaml, range=3:4..3:16, precedingValue=null), compile=true, runtime=true, exported=false)
     Src folders:
       src
     Fragment dependencies:
@@ -26,19 +26,19 @@ Fragments:
 
   test
     External dependencies:
-      BomDependency(coordinates=org.my-company:my-bom, trace=FileWithRangesTrace(file=simple-gradle-version-catalog.yaml, offsetRange=264..281, lineColumnRange=12:5..12:22, precedingValue=null))
+      BomDependency(coordinates=org.my-company:my-bom, trace=FileWithRangeTrace(file=simple-gradle-version-catalog.yaml, range=11:4..11:21, precedingValue=null))
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test-junit5:2.5.0-RC2, trace=TransformedValueTrace(description=because the test engine is junit-5, sourceValue=SchemaValue(property = org.jetbrains.amper.frontend.schema.Settings.junit, value = JUNIT5), definitionTrace=DefaultTrace, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=org.my-company-group:my-lib-name-bom, trace=FileWithRangesTrace(file=simple-gradle-version-catalog.yaml, offsetRange=115..142, lineColumnRange=7:5..7:32, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=org.my-company-group:my-lib-name:1.4, trace=FileWithRangesTrace(file=simple-gradle-version-catalog.yaml, offsetRange=87..110, lineColumnRange=6:5..6:28, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=org.my-company:my-lib-all:1.4, trace=FileWithRangesTrace(file=simple-gradle-version-catalog.yaml, offsetRange=176..192, lineColumnRange=9:5..9:21, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=org.my-company:my-lib-plain-string:1.4, trace=FileWithRangesTrace(file=simple-gradle-version-catalog.yaml, offsetRange=57..82, lineColumnRange=5:5..5:30, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=org.my-company:my-lib-version-ref:1.4, trace=FileWithRangesTrace(file=simple-gradle-version-catalog.yaml, offsetRange=147..171, lineColumnRange=8:5..8:29, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=org.my-company:my-lib-with-underscores:1.4, trace=FileWithRangesTrace(file=simple-gradle-version-catalog.yaml, offsetRange=197..226, lineColumnRange=10:5..10:34, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=org.my-company:my-lib-without-version, trace=FileWithRangesTrace(file=simple-gradle-version-catalog.yaml, offsetRange=231..259, lineColumnRange=11:5..11:33, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=org.my-company:my-lib:1.4, trace=FileWithRangesTrace(file=simple-gradle-version-catalog.yaml, offsetRange=40..52, lineColumnRange=4:5..4:17, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=org.my-company-group:my-lib-name-bom, trace=FileWithRangeTrace(file=simple-gradle-version-catalog.yaml, range=6:4..6:31, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=org.my-company-group:my-lib-name:1.4, trace=FileWithRangeTrace(file=simple-gradle-version-catalog.yaml, range=5:4..5:27, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=org.my-company:my-lib-all:1.4, trace=FileWithRangeTrace(file=simple-gradle-version-catalog.yaml, range=8:4..8:20, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=org.my-company:my-lib-plain-string:1.4, trace=FileWithRangeTrace(file=simple-gradle-version-catalog.yaml, range=4:4..4:29, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=org.my-company:my-lib-version-ref:1.4, trace=FileWithRangeTrace(file=simple-gradle-version-catalog.yaml, range=7:4..7:28, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=org.my-company:my-lib-with-underscores:1.4, trace=FileWithRangeTrace(file=simple-gradle-version-catalog.yaml, range=9:4..9:33, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=org.my-company:my-lib-without-version, trace=FileWithRangeTrace(file=simple-gradle-version-catalog.yaml, range=10:4..10:32, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=org.my-company:my-lib:1.4, trace=FileWithRangeTrace(file=simple-gradle-version-catalog.yaml, range=3:4..3:16, precedingValue=null), compile=true, runtime=true, exported=false)
     Src folders:
       test
     Fragment dependencies:

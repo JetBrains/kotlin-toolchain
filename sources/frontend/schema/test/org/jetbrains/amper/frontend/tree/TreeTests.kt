@@ -20,6 +20,8 @@ import org.jetbrains.amper.frontend.types.SchemaTypingContext
 import org.jetbrains.amper.plugins.schema.model.PluginData
 import org.jetbrains.amper.plugins.schema.model.PluginSettingsSearchResult
 import org.jetbrains.amper.plugins.schema.model.SourceLocation
+import org.jetbrains.amper.problems.reporting.Position
+import org.jetbrains.amper.problems.reporting.SourceRange
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import kotlin.io.path.Path
@@ -165,7 +167,10 @@ class TreeTests : FrontendTestCaseBase(Path(".") / "testResources" / "valueTree"
         values.map { PlatformCtx(it, null) }.toSet()
 
     private fun testPluginData(): List<PluginData> {
-        val stubLocation = SourceLocation(Path("/"), -1..-1)
+        val stubLocation = SourceLocation(
+            file = Path("/"),
+            range = SourceRange(Position(0, 0), Position(0, 0)),
+        )
         return listOf(
             PluginData(
                 id = PluginData.Id("myPlugin"),

@@ -5,11 +5,12 @@
 package org.jetbrains.amper.plugins.schema.model
 
 import kotlinx.serialization.Serializable
-import org.jetbrains.amper.problems.reporting.FileWithRangesBuildProblemSource
+import org.jetbrains.amper.problems.reporting.FileWithRangeBuildProblemSource
+import org.jetbrains.amper.problems.reporting.SourceRange
 import org.jetbrains.amper.serialization.paths.SerializablePath
 
 @Serializable
 data class SourceLocation(
     override val file: SerializablePath,
-    override val offsetRange: @Serializable(with = RangeSerializer::class) IntRange,
-) : FileWithRangesBuildProblemSource
+    override val range: SourceRange,
+) : FileWithRangeBuildProblemSource

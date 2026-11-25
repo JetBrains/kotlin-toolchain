@@ -1,9 +1,9 @@
 Fragments:
   main
     External dependencies:
-      MavenDependency(coordinates=a:a:a, trace=FileWithRangesTrace(file=dependency-flags-runtime-compile.yaml, offsetRange=36..55, lineColumnRange=4:5..4:24, precedingValue=null), compile=false, runtime=true, exported=false)
-      MavenDependency(coordinates=b:b:b, trace=FileWithRangesTrace(file=dependency-flags-runtime-compile.yaml, offsetRange=60..79, lineColumnRange=5:5..5:24, precedingValue=null), compile=true, runtime=false, exported=false)
-      MavenDependency(coordinates=c:c:c, trace=FileWithRangesTrace(file=dependency-flags-runtime-compile.yaml, offsetRange=84..137, lineColumnRange=6:5..8:21, precedingValue=null), compile=true, runtime=false, exported=true)
+      MavenDependency(coordinates=a:a:a, trace=FileWithRangeTrace(file=dependency-flags-runtime-compile.yaml, range=3:4..3:23, precedingValue=null), compile=false, runtime=true, exported=false)
+      MavenDependency(coordinates=b:b:b, trace=FileWithRangeTrace(file=dependency-flags-runtime-compile.yaml, range=4:4..4:23, precedingValue=null), compile=true, runtime=false, exported=false)
+      MavenDependency(coordinates=c:c:c, trace=FileWithRangeTrace(file=dependency-flags-runtime-compile.yaml, range=5:4..7:20, precedingValue=null), compile=true, runtime=false, exported=true)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
     Src folders:
       src
@@ -13,9 +13,9 @@ Fragments:
 
   test
     External dependencies:
-      MavenDependency(coordinates=a:a:a, trace=FileWithRangesTrace(file=dependency-flags-runtime-compile.yaml, offsetRange=36..55, lineColumnRange=4:5..4:24, precedingValue=null), compile=false, runtime=true, exported=false)
-      MavenDependency(coordinates=b:b:b, trace=FileWithRangesTrace(file=dependency-flags-runtime-compile.yaml, offsetRange=60..79, lineColumnRange=5:5..5:24, precedingValue=null), compile=true, runtime=false, exported=false)
-      MavenDependency(coordinates=c:c:c, trace=FileWithRangesTrace(file=dependency-flags-runtime-compile.yaml, offsetRange=84..137, lineColumnRange=6:5..8:21, precedingValue=null), compile=true, runtime=false, exported=true)
+      MavenDependency(coordinates=a:a:a, trace=FileWithRangeTrace(file=dependency-flags-runtime-compile.yaml, range=3:4..3:23, precedingValue=null), compile=false, runtime=true, exported=false)
+      MavenDependency(coordinates=b:b:b, trace=FileWithRangeTrace(file=dependency-flags-runtime-compile.yaml, range=4:4..4:23, precedingValue=null), compile=true, runtime=false, exported=false)
+      MavenDependency(coordinates=c:c:c, trace=FileWithRangeTrace(file=dependency-flags-runtime-compile.yaml, range=5:4..7:20, precedingValue=null), compile=true, runtime=false, exported=true)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test-junit5:2.5.0-RC2, trace=TransformedValueTrace(description=because the test engine is junit-5, sourceValue=SchemaValue(property = org.jetbrains.amper.frontend.schema.Settings.junit, value = JUNIT5), definitionTrace=DefaultTrace, precedingValue=null), compile=true, runtime=true, exported=false)
     Src folders:

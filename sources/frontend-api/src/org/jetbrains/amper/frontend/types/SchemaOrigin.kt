@@ -4,6 +4,7 @@
 
 package org.jetbrains.amper.frontend.types
 
+import org.jetbrains.amper.problems.reporting.SourceRange
 import java.nio.file.Path
 
 /**
@@ -25,7 +26,7 @@ sealed interface SchemaOrigin {
     ) : SchemaOrigin {
         data class SourceCodeLocation(
             val path: Path,
-            val textRange: IntRange?,
+            val range: SourceRange?,
         )
     }
 

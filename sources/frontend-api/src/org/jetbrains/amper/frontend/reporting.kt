@@ -9,7 +9,7 @@ import org.jetbrains.amper.frontend.api.BuiltinCatalogTrace
 import org.jetbrains.amper.frontend.api.DefaultTrace
 import org.jetbrains.amper.frontend.api.DerivedValueTrace
 import org.jetbrains.amper.frontend.api.FileTrace
-import org.jetbrains.amper.frontend.api.FileWithRangesTrace
+import org.jetbrains.amper.frontend.api.FileWithRangeTrace
 import org.jetbrains.amper.frontend.api.SchemaValueDelegate
 import org.jetbrains.amper.frontend.api.Trace
 import org.jetbrains.amper.frontend.api.Traceable
@@ -20,7 +20,7 @@ import org.jetbrains.amper.problems.reporting.BuildProblemType
 import org.jetbrains.amper.problems.reporting.DiagnosticId
 import org.jetbrains.amper.problems.reporting.FileBuildProblemSource
 import org.jetbrains.amper.problems.reporting.FileOnlyBuildProblemSource
-import org.jetbrains.amper.problems.reporting.FileWithOffsetsAndLineColumnBuildProblemSource
+import org.jetbrains.amper.problems.reporting.FileWithRangeBuildProblemSourceImpl
 import org.jetbrains.amper.problems.reporting.GlobalBuildProblemSource
 import org.jetbrains.amper.problems.reporting.Level
 import org.jetbrains.amper.problems.reporting.MessageBundle
@@ -86,7 +86,7 @@ fun Trace.asFileBuildProblemSource(): FileBuildProblemSource =
     asFileBuildProblemSourceOrNull() ?: error("Can't get the file location from trace $this")
 
 fun Trace.asFileBuildProblemSourceOrNull(): FileBuildProblemSource? = when (this) {
-    is FileWithRangesTrace -> FileWithOffsetsAndLineColumnBuildProblemSource(file, offsetRange, lineColumnRange)
+    is FileWithRangeTrace -> FileWithRangeBuildProblemSourceImpl(file, range)
     is FileTrace -> FileOnlyBuildProblemSource(file)
     is DefaultTrace -> null
     is BuiltinCatalogTrace -> version.trace.asFileBuildProblemSourceOrNull()
@@ -96,10 +96,11 @@ fun Trace.asFileBuildProblemSourceOrNull(): FileBuildProblemSource? = when (this
 /**
  * Transforms the [PsiElement] into a [FileBuildProblemSource]:
  * - file system-like elements produce a file-only source,
- * - other elements produce a source with the range of character offsets inside the file.
+ * - other elements produce a source with the [SourceRange] of the location inside the file.
  *
- * @param rangeInElement an offset range that pinpoints the location more precisely than the whole element,
- *   or `null` to use the range of the whole element.
+ * @param rangeInElement an offset range inside the element that pinpoints the location more precisely
+ *   than the whole element, or `null` to use the range of the whole element.
+ *   Its [IntRange.first] is inclusive, its [IntRange.last] is the exclusive end offset.
  */
 fun PsiElement.asBuildProblemSource(rangeInElement: IntRange? = null): FileBuildProblemSource =
     asTrace(rangeInElement).asFileBuildProblemSource()

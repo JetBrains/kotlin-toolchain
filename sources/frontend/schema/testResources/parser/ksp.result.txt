@@ -1,8 +1,8 @@
 Fragments:
   main
     External dependencies:
-      MavenDependency(coordinates=androidx.appcompat:appcompat:1.6.1, trace=FileWithRangesTrace(file=ksp.yaml, offsetRange=40..74, lineColumnRange=4:5..4:39, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=androidx.room:room-runtime:2.7.0-alpha12, trace=FileWithRangesTrace(file=ksp.yaml, offsetRange=79..119, lineColumnRange=5:5..5:45, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=androidx.appcompat:appcompat:1.6.1, trace=FileWithRangeTrace(file=ksp.yaml, range=3:4..3:38, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=androidx.room:room-runtime:2.7.0-alpha12, trace=FileWithRangeTrace(file=ksp.yaml, range=4:4..4:44, precedingValue=null), compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
@@ -37,8 +37,8 @@ Fragments:
 
   test
     External dependencies:
-      MavenDependency(coordinates=androidx.appcompat:appcompat:1.6.1, trace=FileWithRangesTrace(file=ksp.yaml, offsetRange=40..74, lineColumnRange=4:5..4:39, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=androidx.room:room-runtime:2.7.0-alpha12, trace=FileWithRangesTrace(file=ksp.yaml, offsetRange=79..119, lineColumnRange=5:5..5:45, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=androidx.appcompat:appcompat:1.6.1, trace=FileWithRangeTrace(file=ksp.yaml, range=3:4..3:38, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=androidx.room:room-runtime:2.7.0-alpha12, trace=FileWithRangeTrace(file=ksp.yaml, range=4:4..4:44, precedingValue=null), compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)

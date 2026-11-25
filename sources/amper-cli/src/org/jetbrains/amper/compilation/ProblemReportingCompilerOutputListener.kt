@@ -119,21 +119,33 @@ internal class ProblemReportingCompilerOutputListener(
     private fun KotlinCompilerMessage.toBuildProblem(level: Level): CompilerBuildProblem {
         val location = location
             ?: return GlobalCompilerBuildProblem(moduleName = moduleName, message = text, level = level)
+        // The compiler may print paths relative to its own working directory
+        val file = workingDir.resolve(location.path)
         val column = location.columnStart ?: 1
-        return FileCompilerBuildProblem(
-            moduleName = moduleName,
-            message = text,
-            level = level,
-            source = CompilerBuildProblemSource(
-                // The compiler may print paths relative to its own working directory
-                file = workingDir.resolve(location.path),
-                line = location.line,
-                column = column,
-                // The CLI compiler only prints the start of the range, and materializes the end with carets
-                lineEnd = location.line,
-                columnEnd = location.columnEnd ?: column,
-            ),
-        )
+        return if (location.line <= 0 || column <= 0) {
+            // Sometimes the compiler reports fully location-less diagnostics,
+            // e.g. when the problem stems from the bytecode
+            FileOnlyCompilerBuildProblem(
+                moduleName = moduleName,
+                message = text,
+                level = level,
+                source = CompilerBuildProblemFileOnlySource(file),
+            )
+        } else {
+            FileCompilerBuildProblem(
+                moduleName = moduleName,
+                message = text,
+                level = level,
+                source = CompilerBuildProblemSource(
+                    file = file,
+                    line = location.line,
+                    column = column,
+                    // The CLI compiler only prints the start of the range, and materializes the end with carets
+                    lineEnd = location.line,
+                    columnEnd = location.columnEnd ?: column,
+                ),
+            )
+        }
     }
 }
 

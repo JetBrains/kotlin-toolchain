@@ -1,10 +1,10 @@
 Fragments:
   android
     External dependencies:
-      BomDependency(coordinates=com.fasterxml.jackson:jackson-bom:2.18.3, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=151..196, lineColumnRange=8:5..8:50, precedingValue=null))
-      BomDependency(coordinates=io.ktor:ktor-bom:2.3.9, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=80..107, lineColumnRange=6:5..6:32, precedingValue=null))
-      MavenDependency(coordinates=com.fasterxml.jackson.core:jackson-core, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=201..240, lineColumnRange=9:5..9:44, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=io.ktor:ktor-client-core, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=112..146, lineColumnRange=7:5..7:39, precedingValue=null), compile=true, runtime=true, exported=true)
+      BomDependency(coordinates=com.fasterxml.jackson:jackson-bom:2.18.3, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=7:4..7:49, precedingValue=null))
+      BomDependency(coordinates=io.ktor:ktor-bom:2.3.9, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=5:4..5:31, precedingValue=null))
+      MavenDependency(coordinates=com.fasterxml.jackson.core:jackson-core, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=8:4..8:43, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=io.ktor:ktor-client-core, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=6:4..6:38, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
@@ -17,10 +17,10 @@ Fragments:
 
   androidTest
     External dependencies:
-      BomDependency(coordinates=com.fasterxml.jackson:jackson-bom:2.18.3, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=151..196, lineColumnRange=8:5..8:50, precedingValue=null))
-      BomDependency(coordinates=io.ktor:ktor-bom:2.3.9, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=80..107, lineColumnRange=6:5..6:32, precedingValue=null))
-      MavenDependency(coordinates=com.fasterxml.jackson.core:jackson-core, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=201..240, lineColumnRange=9:5..9:44, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=io.ktor:ktor-client-core, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=112..146, lineColumnRange=7:5..7:39, precedingValue=null), compile=true, runtime=true, exported=true)
+      BomDependency(coordinates=com.fasterxml.jackson:jackson-bom:2.18.3, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=7:4..7:49, precedingValue=null))
+      BomDependency(coordinates=io.ktor:ktor-bom:2.3.9, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=5:4..5:31, precedingValue=null))
+      MavenDependency(coordinates=com.fasterxml.jackson.core:jackson-core, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=8:4..8:43, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=io.ktor:ktor-client-core, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=6:4..6:38, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
@@ -35,10 +35,10 @@ Fragments:
 
   apple
     External dependencies:
-      BomDependency(coordinates=com.fasterxml.jackson:jackson-bom:2.18.3, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=151..196, lineColumnRange=8:5..8:50, precedingValue=null))
-      BomDependency(coordinates=io.ktor:ktor-bom:2.3.9, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=80..107, lineColumnRange=6:5..6:32, precedingValue=null))
-      MavenDependency(coordinates=com.fasterxml.jackson.core:jackson-core, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=201..240, lineColumnRange=9:5..9:44, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=io.ktor:ktor-client-core, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=112..146, lineColumnRange=7:5..7:39, precedingValue=null), compile=true, runtime=true, exported=true)
+      BomDependency(coordinates=com.fasterxml.jackson:jackson-bom:2.18.3, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=7:4..7:49, precedingValue=null))
+      BomDependency(coordinates=io.ktor:ktor-bom:2.3.9, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=5:4..5:31, precedingValue=null))
+      MavenDependency(coordinates=com.fasterxml.jackson.core:jackson-core, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=8:4..8:43, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=io.ktor:ktor-client-core, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=6:4..6:38, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
     Src folders:
       src@apple
@@ -49,10 +49,10 @@ Fragments:
 
   appleTest
     External dependencies:
-      BomDependency(coordinates=com.fasterxml.jackson:jackson-bom:2.18.3, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=151..196, lineColumnRange=8:5..8:50, precedingValue=null))
-      BomDependency(coordinates=io.ktor:ktor-bom:2.3.9, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=80..107, lineColumnRange=6:5..6:32, precedingValue=null))
-      MavenDependency(coordinates=com.fasterxml.jackson.core:jackson-core, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=201..240, lineColumnRange=9:5..9:44, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=io.ktor:ktor-client-core, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=112..146, lineColumnRange=7:5..7:39, precedingValue=null), compile=true, runtime=true, exported=true)
+      BomDependency(coordinates=com.fasterxml.jackson:jackson-bom:2.18.3, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=7:4..7:49, precedingValue=null))
+      BomDependency(coordinates=io.ktor:ktor-bom:2.3.9, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=5:4..5:31, precedingValue=null))
+      MavenDependency(coordinates=com.fasterxml.jackson.core:jackson-core, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=8:4..8:43, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=io.ktor:ktor-client-core, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=6:4..6:38, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test-annotations-common:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
@@ -66,10 +66,10 @@ Fragments:
 
   common
     External dependencies:
-      BomDependency(coordinates=com.fasterxml.jackson:jackson-bom:2.18.3, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=151..196, lineColumnRange=8:5..8:50, precedingValue=null))
-      BomDependency(coordinates=io.ktor:ktor-bom:2.3.9, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=80..107, lineColumnRange=6:5..6:32, precedingValue=null))
-      MavenDependency(coordinates=com.fasterxml.jackson.core:jackson-core, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=201..240, lineColumnRange=9:5..9:44, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=io.ktor:ktor-client-core, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=112..146, lineColumnRange=7:5..7:39, precedingValue=null), compile=true, runtime=true, exported=true)
+      BomDependency(coordinates=com.fasterxml.jackson:jackson-bom:2.18.3, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=7:4..7:49, precedingValue=null))
+      BomDependency(coordinates=io.ktor:ktor-bom:2.3.9, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=5:4..5:31, precedingValue=null))
+      MavenDependency(coordinates=com.fasterxml.jackson.core:jackson-core, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=8:4..8:43, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=io.ktor:ktor-client-core, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=6:4..6:38, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
     Src folders:
       src
@@ -79,10 +79,10 @@ Fragments:
 
   commonTest
     External dependencies:
-      BomDependency(coordinates=com.fasterxml.jackson:jackson-bom:2.18.3, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=151..196, lineColumnRange=8:5..8:50, precedingValue=null))
-      BomDependency(coordinates=io.ktor:ktor-bom:2.3.9, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=80..107, lineColumnRange=6:5..6:32, precedingValue=null))
-      MavenDependency(coordinates=com.fasterxml.jackson.core:jackson-core, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=201..240, lineColumnRange=9:5..9:44, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=io.ktor:ktor-client-core, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=112..146, lineColumnRange=7:5..7:39, precedingValue=null), compile=true, runtime=true, exported=true)
+      BomDependency(coordinates=com.fasterxml.jackson:jackson-bom:2.18.3, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=7:4..7:49, precedingValue=null))
+      BomDependency(coordinates=io.ktor:ktor-bom:2.3.9, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=5:4..5:31, precedingValue=null))
+      MavenDependency(coordinates=com.fasterxml.jackson.core:jackson-core, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=8:4..8:43, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=io.ktor:ktor-client-core, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=6:4..6:38, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test-annotations-common:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
@@ -95,10 +95,10 @@ Fragments:
 
   ios
     External dependencies:
-      BomDependency(coordinates=com.fasterxml.jackson:jackson-bom:2.18.3, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=151..196, lineColumnRange=8:5..8:50, precedingValue=null))
-      BomDependency(coordinates=io.ktor:ktor-bom:2.3.9, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=80..107, lineColumnRange=6:5..6:32, precedingValue=null))
-      MavenDependency(coordinates=com.fasterxml.jackson.core:jackson-core, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=201..240, lineColumnRange=9:5..9:44, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=io.ktor:ktor-client-core, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=112..146, lineColumnRange=7:5..7:39, precedingValue=null), compile=true, runtime=true, exported=true)
+      BomDependency(coordinates=com.fasterxml.jackson:jackson-bom:2.18.3, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=7:4..7:49, precedingValue=null))
+      BomDependency(coordinates=io.ktor:ktor-bom:2.3.9, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=5:4..5:31, precedingValue=null))
+      MavenDependency(coordinates=com.fasterxml.jackson.core:jackson-core, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=8:4..8:43, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=io.ktor:ktor-client-core, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=6:4..6:38, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
     Src folders:
       src@ios
@@ -109,10 +109,10 @@ Fragments:
 
   iosTest
     External dependencies:
-      BomDependency(coordinates=com.fasterxml.jackson:jackson-bom:2.18.3, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=151..196, lineColumnRange=8:5..8:50, precedingValue=null))
-      BomDependency(coordinates=io.ktor:ktor-bom:2.3.9, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=80..107, lineColumnRange=6:5..6:32, precedingValue=null))
-      MavenDependency(coordinates=com.fasterxml.jackson.core:jackson-core, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=201..240, lineColumnRange=9:5..9:44, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=io.ktor:ktor-client-core, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=112..146, lineColumnRange=7:5..7:39, precedingValue=null), compile=true, runtime=true, exported=true)
+      BomDependency(coordinates=com.fasterxml.jackson:jackson-bom:2.18.3, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=7:4..7:49, precedingValue=null))
+      BomDependency(coordinates=io.ktor:ktor-bom:2.3.9, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=5:4..5:31, precedingValue=null))
+      MavenDependency(coordinates=com.fasterxml.jackson.core:jackson-core, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=8:4..8:43, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=io.ktor:ktor-client-core, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=6:4..6:38, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test-annotations-common:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
@@ -126,10 +126,10 @@ Fragments:
 
   iosX64
     External dependencies:
-      BomDependency(coordinates=com.fasterxml.jackson:jackson-bom:2.18.3, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=151..196, lineColumnRange=8:5..8:50, precedingValue=null))
-      BomDependency(coordinates=io.ktor:ktor-bom:2.3.9, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=80..107, lineColumnRange=6:5..6:32, precedingValue=null))
-      MavenDependency(coordinates=com.fasterxml.jackson.core:jackson-core, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=201..240, lineColumnRange=9:5..9:44, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=io.ktor:ktor-client-core, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=112..146, lineColumnRange=7:5..7:39, precedingValue=null), compile=true, runtime=true, exported=true)
+      BomDependency(coordinates=com.fasterxml.jackson:jackson-bom:2.18.3, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=7:4..7:49, precedingValue=null))
+      BomDependency(coordinates=io.ktor:ktor-bom:2.3.9, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=5:4..5:31, precedingValue=null))
+      MavenDependency(coordinates=com.fasterxml.jackson.core:jackson-core, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=8:4..8:43, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=io.ktor:ktor-client-core, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=6:4..6:38, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
     Src folders:
       src@iosX64
@@ -140,10 +140,10 @@ Fragments:
 
   iosX64Test
     External dependencies:
-      BomDependency(coordinates=com.fasterxml.jackson:jackson-bom:2.18.3, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=151..196, lineColumnRange=8:5..8:50, precedingValue=null))
-      BomDependency(coordinates=io.ktor:ktor-bom:2.3.9, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=80..107, lineColumnRange=6:5..6:32, precedingValue=null))
-      MavenDependency(coordinates=com.fasterxml.jackson.core:jackson-core, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=201..240, lineColumnRange=9:5..9:44, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=io.ktor:ktor-client-core, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=112..146, lineColumnRange=7:5..7:39, precedingValue=null), compile=true, runtime=true, exported=true)
+      BomDependency(coordinates=com.fasterxml.jackson:jackson-bom:2.18.3, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=7:4..7:49, precedingValue=null))
+      BomDependency(coordinates=io.ktor:ktor-bom:2.3.9, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=5:4..5:31, precedingValue=null))
+      MavenDependency(coordinates=com.fasterxml.jackson.core:jackson-core, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=8:4..8:43, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=io.ktor:ktor-client-core, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=6:4..6:38, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test-annotations-common:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
@@ -157,10 +157,10 @@ Fragments:
 
   jvm
     External dependencies:
-      BomDependency(coordinates=com.fasterxml.jackson:jackson-bom:2.18.3, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=151..196, lineColumnRange=8:5..8:50, precedingValue=null))
-      BomDependency(coordinates=io.ktor:ktor-bom:2.3.9, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=80..107, lineColumnRange=6:5..6:32, precedingValue=null))
-      MavenDependency(coordinates=com.fasterxml.jackson.core:jackson-core, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=201..240, lineColumnRange=9:5..9:44, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=io.ktor:ktor-client-core, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=112..146, lineColumnRange=7:5..7:39, precedingValue=null), compile=true, runtime=true, exported=true)
+      BomDependency(coordinates=com.fasterxml.jackson:jackson-bom:2.18.3, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=7:4..7:49, precedingValue=null))
+      BomDependency(coordinates=io.ktor:ktor-bom:2.3.9, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=5:4..5:31, precedingValue=null))
+      MavenDependency(coordinates=com.fasterxml.jackson.core:jackson-core, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=8:4..8:43, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=io.ktor:ktor-client-core, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=6:4..6:38, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
     Src folders:
       src@jvm
@@ -171,10 +171,10 @@ Fragments:
 
   jvmTest
     External dependencies:
-      BomDependency(coordinates=com.fasterxml.jackson:jackson-bom:2.18.3, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=151..196, lineColumnRange=8:5..8:50, precedingValue=null))
-      BomDependency(coordinates=io.ktor:ktor-bom:2.3.9, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=80..107, lineColumnRange=6:5..6:32, precedingValue=null))
-      MavenDependency(coordinates=com.fasterxml.jackson.core:jackson-core, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=201..240, lineColumnRange=9:5..9:44, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=io.ktor:ktor-client-core, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=112..146, lineColumnRange=7:5..7:39, precedingValue=null), compile=true, runtime=true, exported=true)
+      BomDependency(coordinates=com.fasterxml.jackson:jackson-bom:2.18.3, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=7:4..7:49, precedingValue=null))
+      BomDependency(coordinates=io.ktor:ktor-bom:2.3.9, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=5:4..5:31, precedingValue=null))
+      MavenDependency(coordinates=com.fasterxml.jackson.core:jackson-core, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=8:4..8:43, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=io.ktor:ktor-client-core, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=6:4..6:38, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test-junit5:2.5.0-RC2, trace=TransformedValueTrace(description=because the test engine is junit-5, sourceValue=SchemaValue(property = org.jetbrains.amper.frontend.schema.Settings.junit, value = JUNIT5), definitionTrace=DefaultTrace, precedingValue=null), compile=true, runtime=true, exported=false)
     Src folders:
@@ -187,10 +187,10 @@ Fragments:
 
   native
     External dependencies:
-      BomDependency(coordinates=com.fasterxml.jackson:jackson-bom:2.18.3, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=151..196, lineColumnRange=8:5..8:50, precedingValue=null))
-      BomDependency(coordinates=io.ktor:ktor-bom:2.3.9, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=80..107, lineColumnRange=6:5..6:32, precedingValue=null))
-      MavenDependency(coordinates=com.fasterxml.jackson.core:jackson-core, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=201..240, lineColumnRange=9:5..9:44, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=io.ktor:ktor-client-core, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=112..146, lineColumnRange=7:5..7:39, precedingValue=null), compile=true, runtime=true, exported=true)
+      BomDependency(coordinates=com.fasterxml.jackson:jackson-bom:2.18.3, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=7:4..7:49, precedingValue=null))
+      BomDependency(coordinates=io.ktor:ktor-bom:2.3.9, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=5:4..5:31, precedingValue=null))
+      MavenDependency(coordinates=com.fasterxml.jackson.core:jackson-core, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=8:4..8:43, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=io.ktor:ktor-client-core, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=6:4..6:38, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
     Src folders:
       src@native
@@ -201,10 +201,10 @@ Fragments:
 
   nativeTest
     External dependencies:
-      BomDependency(coordinates=com.fasterxml.jackson:jackson-bom:2.18.3, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=151..196, lineColumnRange=8:5..8:50, precedingValue=null))
-      BomDependency(coordinates=io.ktor:ktor-bom:2.3.9, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=80..107, lineColumnRange=6:5..6:32, precedingValue=null))
-      MavenDependency(coordinates=com.fasterxml.jackson.core:jackson-core, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=201..240, lineColumnRange=9:5..9:44, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=io.ktor:ktor-client-core, trace=FileWithRangesTrace(file=bom-dependency.yaml, offsetRange=112..146, lineColumnRange=7:5..7:39, precedingValue=null), compile=true, runtime=true, exported=true)
+      BomDependency(coordinates=com.fasterxml.jackson:jackson-bom:2.18.3, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=7:4..7:49, precedingValue=null))
+      BomDependency(coordinates=io.ktor:ktor-bom:2.3.9, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=5:4..5:31, precedingValue=null))
+      MavenDependency(coordinates=com.fasterxml.jackson.core:jackson-core, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=8:4..8:43, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=io.ktor:ktor-client-core, trace=FileWithRangeTrace(file=bom-dependency.yaml, range=6:4..6:38, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test-annotations-common:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)

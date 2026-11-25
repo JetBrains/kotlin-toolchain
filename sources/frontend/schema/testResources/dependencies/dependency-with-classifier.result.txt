@@ -1,7 +1,7 @@
 Fragments:
   android
     External dependencies:
-      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangesTrace(file=dependency-with-classifier.yaml, offsetRange=110..166, lineColumnRange=6:5..6:61, precedingValue=null), compile=true, runtime=true, exported=true)
+      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangeTrace(file=dependency-with-classifier.yaml, range=5:4..5:60, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
@@ -14,7 +14,7 @@ Fragments:
 
   androidTest
     External dependencies:
-      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangesTrace(file=dependency-with-classifier.yaml, offsetRange=110..166, lineColumnRange=6:5..6:61, precedingValue=null), compile=true, runtime=true, exported=true)
+      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangeTrace(file=dependency-with-classifier.yaml, range=5:4..5:60, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
@@ -29,7 +29,7 @@ Fragments:
 
   apple
     External dependencies:
-      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangesTrace(file=dependency-with-classifier.yaml, offsetRange=110..166, lineColumnRange=6:5..6:61, precedingValue=null), compile=true, runtime=true, exported=true)
+      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangeTrace(file=dependency-with-classifier.yaml, range=5:4..5:60, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
     Src folders:
       src@apple
@@ -40,7 +40,7 @@ Fragments:
 
   appleTest
     External dependencies:
-      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangesTrace(file=dependency-with-classifier.yaml, offsetRange=110..166, lineColumnRange=6:5..6:61, precedingValue=null), compile=true, runtime=true, exported=true)
+      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangeTrace(file=dependency-with-classifier.yaml, range=5:4..5:60, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test-annotations-common:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
@@ -54,7 +54,7 @@ Fragments:
 
   common
     External dependencies:
-      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangesTrace(file=dependency-with-classifier.yaml, offsetRange=110..166, lineColumnRange=6:5..6:61, precedingValue=null), compile=true, runtime=true, exported=true)
+      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangeTrace(file=dependency-with-classifier.yaml, range=5:4..5:60, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
     Src folders:
       src
@@ -64,7 +64,7 @@ Fragments:
 
   commonTest
     External dependencies:
-      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangesTrace(file=dependency-with-classifier.yaml, offsetRange=110..166, lineColumnRange=6:5..6:61, precedingValue=null), compile=true, runtime=true, exported=true)
+      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangeTrace(file=dependency-with-classifier.yaml, range=5:4..5:60, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test-annotations-common:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
@@ -77,7 +77,7 @@ Fragments:
 
   ios
     External dependencies:
-      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangesTrace(file=dependency-with-classifier.yaml, offsetRange=110..166, lineColumnRange=6:5..6:61, precedingValue=null), compile=true, runtime=true, exported=true)
+      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangeTrace(file=dependency-with-classifier.yaml, range=5:4..5:60, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
     Src folders:
       src@ios
@@ -88,7 +88,7 @@ Fragments:
 
   iosArm64
     External dependencies:
-      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangesTrace(file=dependency-with-classifier.yaml, offsetRange=110..166, lineColumnRange=6:5..6:61, precedingValue=null), compile=true, runtime=true, exported=true)
+      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangeTrace(file=dependency-with-classifier.yaml, range=5:4..5:60, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
     Src folders:
       src@iosArm64
@@ -99,7 +99,7 @@ Fragments:
 
   iosArm64Test
     External dependencies:
-      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangesTrace(file=dependency-with-classifier.yaml, offsetRange=110..166, lineColumnRange=6:5..6:61, precedingValue=null), compile=true, runtime=true, exported=true)
+      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangeTrace(file=dependency-with-classifier.yaml, range=5:4..5:60, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test-annotations-common:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
@@ -113,7 +113,7 @@ Fragments:
 
   iosSimulatorArm64
     External dependencies:
-      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangesTrace(file=dependency-with-classifier.yaml, offsetRange=110..166, lineColumnRange=6:5..6:61, precedingValue=null), compile=true, runtime=true, exported=true)
+      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangeTrace(file=dependency-with-classifier.yaml, range=5:4..5:60, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
     Src folders:
       src@iosSimulatorArm64
@@ -124,7 +124,7 @@ Fragments:
 
   iosSimulatorArm64Test
     External dependencies:
-      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangesTrace(file=dependency-with-classifier.yaml, offsetRange=110..166, lineColumnRange=6:5..6:61, precedingValue=null), compile=true, runtime=true, exported=true)
+      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangeTrace(file=dependency-with-classifier.yaml, range=5:4..5:60, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test-annotations-common:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
@@ -138,7 +138,7 @@ Fragments:
 
   iosTest
     External dependencies:
-      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangesTrace(file=dependency-with-classifier.yaml, offsetRange=110..166, lineColumnRange=6:5..6:61, precedingValue=null), compile=true, runtime=true, exported=true)
+      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangeTrace(file=dependency-with-classifier.yaml, range=5:4..5:60, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test-annotations-common:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
@@ -152,7 +152,7 @@ Fragments:
 
   iosX64
     External dependencies:
-      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangesTrace(file=dependency-with-classifier.yaml, offsetRange=110..166, lineColumnRange=6:5..6:61, precedingValue=null), compile=true, runtime=true, exported=true)
+      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangeTrace(file=dependency-with-classifier.yaml, range=5:4..5:60, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
     Src folders:
       src@iosX64
@@ -163,7 +163,7 @@ Fragments:
 
   iosX64Test
     External dependencies:
-      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangesTrace(file=dependency-with-classifier.yaml, offsetRange=110..166, lineColumnRange=6:5..6:61, precedingValue=null), compile=true, runtime=true, exported=true)
+      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangeTrace(file=dependency-with-classifier.yaml, range=5:4..5:60, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test-annotations-common:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
@@ -177,7 +177,7 @@ Fragments:
 
   jvm
     External dependencies:
-      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangesTrace(file=dependency-with-classifier.yaml, offsetRange=110..166, lineColumnRange=6:5..6:61, precedingValue=null), compile=true, runtime=true, exported=true)
+      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangeTrace(file=dependency-with-classifier.yaml, range=5:4..5:60, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
     Src folders:
       src@jvm
@@ -188,7 +188,7 @@ Fragments:
 
   jvmTest
     External dependencies:
-      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangesTrace(file=dependency-with-classifier.yaml, offsetRange=110..166, lineColumnRange=6:5..6:61, precedingValue=null), compile=true, runtime=true, exported=true)
+      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangeTrace(file=dependency-with-classifier.yaml, range=5:4..5:60, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test-junit5:2.5.0-RC2, trace=TransformedValueTrace(description=because the test engine is junit-5, sourceValue=SchemaValue(property = org.jetbrains.amper.frontend.schema.Settings.junit, value = JUNIT5), definitionTrace=DefaultTrace, precedingValue=null), compile=true, runtime=true, exported=false)
     Src folders:
@@ -201,7 +201,7 @@ Fragments:
 
   native
     External dependencies:
-      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangesTrace(file=dependency-with-classifier.yaml, offsetRange=110..166, lineColumnRange=6:5..6:61, precedingValue=null), compile=true, runtime=true, exported=true)
+      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangeTrace(file=dependency-with-classifier.yaml, range=5:4..5:60, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
     Src folders:
       src@native
@@ -212,7 +212,7 @@ Fragments:
 
   nativeTest
     External dependencies:
-      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangesTrace(file=dependency-with-classifier.yaml, offsetRange=110..166, lineColumnRange=6:5..6:61, precedingValue=null), compile=true, runtime=true, exported=true)
+      MavenDependency(coordinates=org.bytedeco:opencv:4.5.5-1.5.7:windows-x86_64, trace=FileWithRangeTrace(file=dependency-with-classifier.yaml, range=5:4..5:60, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test-annotations-common:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)

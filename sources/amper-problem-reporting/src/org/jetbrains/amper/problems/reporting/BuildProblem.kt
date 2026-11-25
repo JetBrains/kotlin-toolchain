@@ -4,6 +4,7 @@
 
 package org.jetbrains.amper.problems.reporting
 
+import kotlinx.serialization.Serializable
 import org.jetbrains.annotations.Nls
 
 enum class Level {
@@ -113,11 +114,3 @@ data class BuildProblemImpl(
     override val type: BuildProblemType,
     override val diagnosticId: DiagnosticId,
 ) : BuildProblem
-
-data class LineAndColumn(val line: Int, val column: Int)
-
-/**
- * This range should be interpreted as all the symbols between [start] and [end] inclusive.
- * All the intermediate lines between [start] and [end] are included entirely.
- */
-data class LineAndColumnRange(val start: LineAndColumn, val end: LineAndColumn)

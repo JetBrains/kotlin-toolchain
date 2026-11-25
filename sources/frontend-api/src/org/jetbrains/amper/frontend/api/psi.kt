@@ -10,18 +10,18 @@ import com.intellij.psi.PsiDirectory
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiFileSystemItem
-import org.jetbrains.amper.problems.reporting.LineAndColumn
-import org.jetbrains.amper.problems.reporting.LineAndColumnRange
+import org.jetbrains.amper.problems.reporting.Position
+import org.jetbrains.amper.problems.reporting.SourceRange
 import java.nio.file.Path
 
 /**
  * Creates a [FileTrace] that points to this [PsiElement]:
  * - file system-like elements produce a trace with the file path only,
- * - other elements produce a trace with the file path, the range of character offsets inside the file,
- *   and the corresponding line-column range.
+ * - other elements produce a trace with the file path and the [SourceRange] of the location inside the file.
  *
- * @param rangeInElement an offset range that pinpoints the location more precisely than the whole element,
- *   or `null` to use the range of the whole element.
+ * @param rangeInElement an offset range inside the element that pinpoints the location more precisely
+ *   than the whole element, or `null` to use the range of the whole element.
+ *   Its [IntRange.first] is inclusive, its [IntRange.last] is the exclusive end offset.
  */
 fun PsiElement.asTrace(rangeInElement: IntRange? = null): FileTrace = if (this is PsiFileSystemItem) {
     require(rangeInElement == null) { "Range in element is unexpected for the file system item $this" }
@@ -33,10 +33,9 @@ fun PsiElement.asTrace(rangeInElement: IntRange? = null): FileTrace = if (this i
     } else {
         IntRange(startOffset + rangeInElement.first, startOffset + rangeInElement.last)
     }
-    FileWithRangesTraceImpl(
+    FileWithRangeTraceImpl(
         file = getOriginalFilePath(),
-        offsetRange = offsetRange,
-        lineColumnRange = getLineColumnRangeInDocument(offsetRange),
+        range = getRangeInFile(offsetRange),
     )
 }
 
@@ -50,28 +49,23 @@ private fun PsiElement.getOriginalFilePathOrNull(): Path? = when (this) {
 
 private const val NO_VIRTUAL_FILE_ERROR = "PSI element doesn't have real backing file"
 
-private fun PsiElement.getLineColumnRangeInDocument(offsetRange: IntRange): LineAndColumnRange {
-    val document = containingFile?.viewProvider?.document
-    return LineAndColumnRange(
-        offsetToLineAndColumn(document, offsetRange.first),
-        offsetToLineAndColumn(document, offsetRange.last),
+/**
+ * Computes the [SourceRange] for the [offsets] in the containing [PsiFile]
+ * (the first is inclusive, the last is exclusive), via the underlying document.
+ */
+private fun PsiElement.getRangeInFile(offsets: IntRange): SourceRange {
+    val document = containingFile.viewProvider.document
+        ?: error("The file is expected to have a document: ${containingFile.name}")
+    return SourceRange(
+        document.positionAt(offsets.first),
+        document.positionAt(offsets.last),
     )
 }
 
-private fun offsetToLineAndColumn(
-    document: Document?,
-    offset: Int
-): LineAndColumn {
-    if (document == null || document.textLength == 0) {
-        return LineAndColumn(-1, offset)
-    }
-
-    val lineNumber = document.getLineNumber(offset)
-    val lineStartOffset = document.getLineStartOffset(lineNumber)
-    val column = offset - lineStartOffset
-
-    return LineAndColumn(
-        lineNumber + 1,
-        column + 1,
-    )
+/**
+ * The [Position] at the given [offset] in this document.
+ */
+private fun Document.positionAt(offset: Int): Position {
+    val line = getLineNumber(offset)
+    return Position(line, offset - getLineStartOffset(line))
 }

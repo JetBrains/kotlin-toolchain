@@ -7,7 +7,7 @@ package org.jetbrains.amper.frontend.api
 import org.jetbrains.amper.core.UsedInIdePlugin
 import org.jetbrains.amper.frontend.VersionCatalog
 import org.jetbrains.amper.frontend.tree.TreeNode
-import org.jetbrains.amper.problems.reporting.LineAndColumnRange
+import org.jetbrains.amper.problems.reporting.SourceRange
 import java.nio.file.Path
 import kotlin.io.path.name
 
@@ -40,34 +40,24 @@ data class FileTraceImpl(override val file: Path, override val precedingValue: T
 
 /**
  * A [FileTrace] that pinpoints the traced location more precisely
- * with a range of character offsets inside the [file].
+ * with a range inside the [file], as reported by the parser.
  */
-sealed interface FileWithRangesTrace : FileTrace {
+sealed interface FileWithRangeTrace : FileTrace {
     /**
-     * Range of the traced location expressed in terms of character offsets inside the [file],
-     * as reported by the parser.
+     * The range of the traced location inside the [file]:
+     * [SourceRange.start] is inclusive, [SourceRange.end] is exclusive.
      */
-    val offsetRange: IntRange
-
-    /**
-     * The same range as [offsetRange], expressed in lines and columns inside the [file] (1-based),
-     * precomputed at the parsing time.
-     */
-    val lineColumnRange: LineAndColumnRange
+    val range: SourceRange
 }
 
 /**
- * A [FileWithRangesTrace] defined by the [file] and the location representations directly.
- *
- * The [offsetRange] follows the same convention as the one reported by the parser backends:
- * for whole-element ranges, its [IntRange.last] is the exclusive end offset of the traced element.
+ * A [FileWithRangeTrace] defined by the [file] and the [range] directly.
  */
-data class FileWithRangesTraceImpl(
+data class FileWithRangeTraceImpl(
     override val file: Path,
-    override val offsetRange: IntRange,
-    override val lineColumnRange: LineAndColumnRange,
+    override val range: SourceRange,
     override val precedingValue: TreeNode? = null,
-) : FileWithRangesTrace {
+) : FileWithRangeTrace {
     override fun toString(): String = render()
 }
 
@@ -112,10 +102,9 @@ data object DefaultTrace : Trace {
  * Renders a human-readable representation of the trace.
  */
 fun Trace.render(): String = when (this) {
-    is FileWithRangesTrace -> "FileWithRangesTrace(" +
+    is FileWithRangeTrace -> "FileWithRangeTrace(" +
             "file=${file.name}, " +
-            "offsetRange=$offsetRange, " +
-            "lineColumnRange=${lineColumnRange.render()}, " +
+            "range=${range.render()}, " +
             "precedingValue=$precedingValue)"
     is FileTrace -> "FileTrace(file=${file.name}, precedingValue=$precedingValue)"
     is TransformedValueTrace -> "TransformedValueTrace(" +
@@ -134,8 +123,10 @@ fun Trace.render(): String = when (this) {
 
 /**
  * Renders the range in the `l1:c1..l2:c2` form.
+ *
+ * We don't print the offsets because they can be platform-specific based on the line endings.
  */
-private fun LineAndColumnRange.render(): String =
+private fun SourceRange.render(): String =
     "${start.line}:${start.column}..${end.line}:${end.column}"
 
 /**
@@ -193,7 +184,7 @@ sealed interface DerivedValueTrace : Trace {
     /**
      * The trace to the place where the reference or transformation is defined.
      *
-     * For literal references in YAML files like `${settings.kotlin.version}`, this should be a [FileWithRangesTrace]
+     * For literal references in YAML files like `${settings.kotlin.version}`, this should be a [FileWithRangeTrace]
      * pointing to the reference itself (the text with the `$`).
      * For more abstract transformation definitions, this should represent where the transformation itself is defined.
      *
@@ -268,7 +259,7 @@ data class ResolvedReferenceTrace(
 @Suppress("DEPRECATION")
 fun Trace.withPrecedingValue(precedingValue: TreeNode): Trace = when (this) {
     is FileTraceImpl -> copy(precedingValue = precedingValue)
-    is FileWithRangesTraceImpl -> copy(precedingValue = precedingValue)
+    is FileWithRangeTraceImpl -> copy(precedingValue = precedingValue)
     is ResolvedReferenceTrace -> copy(precedingValue = precedingValue)
     is TransformedValueTrace -> copy(precedingValue = precedingValue)
     is BuiltinCatalogTrace -> error("Built-in catalog entries shouldn't override anything")

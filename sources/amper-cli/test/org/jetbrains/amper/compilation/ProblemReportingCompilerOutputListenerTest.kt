@@ -93,6 +93,24 @@ class ProblemReportingCompilerOutputListenerTest {
     }
 
     @Test
+    fun `reports location-less messages as file-only problems`() {
+        listener.onStderrLine("src/Foo.kt:0: error: some error", pid = 1)
+        listener.onStreamsFlushed(exitCode = ExitCode(0), pid = 1)
+
+        assertEquals(
+            [
+                FileOnlyCompilerBuildProblem(
+                    moduleName = "my-module",
+                    message = "some error",
+                    level = Level.Error,
+                    source = CompilerBuildProblemFileOnlySource(Path("/home/me/konan/src/Foo.kt")),
+                )
+            ],
+            reporter.problems,
+        )
+    }
+
+    @Test
     fun `resolves relative message paths against the working directory of the compiler`() {
         [
             "src/Foo.kt:5: error: some error",

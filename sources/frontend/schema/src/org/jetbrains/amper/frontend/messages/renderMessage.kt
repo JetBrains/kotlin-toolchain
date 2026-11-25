@@ -25,7 +25,7 @@ import org.jetbrains.amper.frontend.tree.enumConstantIfAvailable
 import org.jetbrains.amper.problems.reporting.BuildProblem
 import org.jetbrains.amper.problems.reporting.BuildProblemSource
 import org.jetbrains.amper.problems.reporting.FileBuildProblemSource
-import org.jetbrains.amper.problems.reporting.FileWithRangesBuildProblemSource
+import org.jetbrains.amper.problems.reporting.FileWithRangeBuildProblemSource
 import org.jetbrains.amper.problems.reporting.GlobalBuildProblemSource
 import org.jetbrains.amper.problems.reporting.MultipleLocationsBuildProblemSource
 import org.jetbrains.amper.problems.reporting.NonIdealDiagnostic
@@ -119,8 +119,8 @@ private fun StringBuilder.appendMultipleSources(sources: List<FileBuildProblemSo
 
 private fun StringBuilder.appendFileSource(source: FileBuildProblemSource) {
     append(source.file.normalize())
-    if (source is FileWithRangesBuildProblemSource) {
-        val start = source.computeRange().start
-        append(':').append(start.line).append(':').append(start.column)
+    if (source is FileWithRangeBuildProblemSource) {
+        (val line, val column) = source.range.start
+        append(':').append(line + 1).append(':').append(column + 1)
     }
 }

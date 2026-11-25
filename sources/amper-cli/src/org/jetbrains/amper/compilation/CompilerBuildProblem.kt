@@ -10,15 +10,14 @@ import org.jetbrains.amper.problems.reporting.BuildProblemSource
 import org.jetbrains.amper.problems.reporting.BuildProblemType
 import org.jetbrains.amper.problems.reporting.DiagnosticId
 import org.jetbrains.amper.problems.reporting.FileBuildProblemSource
-import org.jetbrains.amper.problems.reporting.FileWithLineColumnProblemSource
+import org.jetbrains.amper.problems.reporting.FileWithRangeBuildProblemSource
 import org.jetbrains.amper.problems.reporting.GlobalBuildProblemSource
 import org.jetbrains.amper.problems.reporting.Level
-import org.jetbrains.amper.problems.reporting.LineAndColumn
-import org.jetbrains.amper.problems.reporting.LineAndColumnRange
 import org.jetbrains.amper.problems.reporting.NonIdealDiagnostic
+import org.jetbrains.amper.problems.reporting.Position
+import org.jetbrains.amper.problems.reporting.SourceRange
 import org.jetbrains.amper.serialization.paths.SerializablePath
 import org.jetbrains.annotations.Nls
-import kotlin.io.path.readText
 
 object CompilerBuildProblemId : DiagnosticId
 
@@ -80,27 +79,16 @@ data class CompilerBuildProblemSource(
     val column: Int,
     val lineEnd: Int,
     val columnEnd: Int,
-) : FileWithLineColumnProblemSource {
-    override val lineColumnRange: LineAndColumnRange
-        get() = LineAndColumnRange(LineAndColumn(line, column), LineAndColumn(lineEnd, columnEnd))
-
-    override val offsetRange: IntRange
-        get() = run {
-            val text = file.readText().lines()
-            var startOffset = 0
-            var currentLine = 1
-            while (currentLine < line) {
-                startOffset += text[currentLine - 1].length + 1
-                currentLine++
-            }
-            startOffset += (column - 1)
-            var endOffset = startOffset
-            while (currentLine < lineEnd) {
-                endOffset += text[currentLine - 1].length + 1
-                currentLine++
-            }
-            endOffset += (columnEnd - 1)
-
-            startOffset..endOffset
+) : FileWithRangeBuildProblemSource {
+    /**
+     * The [line], [column], [lineEnd], and [columnEnd] are 1-based, as reported by the compiler,
+     * and `-1` if not applicable. Here they are converted to the unified 0-based [SourceRange].
+     */
+    override val range: SourceRange
+        get() {
+            val start = Position(line - 1, column - 1)
+            // An unknown end is treated as the same as the start
+            val end = if (lineEnd < 0 || columnEnd < 0) start else Position(lineEnd - 1, columnEnd - 1)
+            return SourceRange(start, end)
         }
 }

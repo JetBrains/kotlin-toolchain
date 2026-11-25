@@ -30,13 +30,12 @@ import org.jetbrains.amper.frontend.dr.resolver.diagnostics.DrReporterContext
 import org.jetbrains.amper.frontend.dr.resolver.diagnostics.mapLevelToSeverity
 import org.jetbrains.amper.frontend.dr.resolver.diagnostics.mapSeverityToLevel
 import org.jetbrains.amper.frontend.dr.resolver.fragmentDependencies
-import org.jetbrains.amper.frontend.messages.computeRange
 import org.jetbrains.amper.problems.reporting.BuildProblem
 import org.jetbrains.amper.problems.reporting.BuildProblemImpl
 import org.jetbrains.amper.problems.reporting.BuildProblemType
 import org.jetbrains.amper.problems.reporting.DiagnosticId
 import org.jetbrains.amper.problems.reporting.FileBuildProblemSource
-import org.jetbrains.amper.problems.reporting.FileWithRangesBuildProblemSource
+import org.jetbrains.amper.problems.reporting.FileWithRangeBuildProblemSource
 import org.jetbrains.amper.problems.reporting.GlobalBuildProblemSource
 import org.jetbrains.amper.problems.reporting.Level
 import org.jetbrains.amper.problems.reporting.NonIdealDiagnostic
@@ -146,7 +145,7 @@ object BasicDrDiagnosticsReporter : DrDiagnosticsReporter {
 
         if (resolvedVersion.value != node.dependency.version) return null
 
-        val versionSource = versionTrace.asFileBuildProblemSourceOrNull() as? FileWithRangesBuildProblemSource
+        val versionSource = versionTrace.asFileBuildProblemSourceOrNull() as? FileWithRangeBuildProblemSource
             ?: return null
         val relativePath = dependencyFile.relativePathToOrNull(versionSource.file)?.takeIf {
             dependencyFile != versionSource.file
@@ -246,12 +245,12 @@ class DependencyBuildProblem(
     private fun getVersionDefinitionMessage(): @Nls String? {
         versionDefinition ?: return null
         val node = problematicDependency as? MavenDependencyNode ?: return null
-        val range = versionDefinition.versionSource.computeRange()
+        val range = versionDefinition.versionSource.range
 
         return FrontendDrBundle.message(
             "dependency.problem.version.definition",
             node.dependency.version,
-            "${versionDefinition.relativePath}:${range.start.line}:${range.start.column}",
+            "${versionDefinition.relativePath}:${range.start.line + 1}:${range.start.column + 1}",
         )
     }
 }
@@ -263,7 +262,7 @@ class DependencyBuildProblem(
  * @param relativePath Relative path from the directory of the file containing the dependency to the file containing the version definition
  * @see BasicDrDiagnosticsReporter.findVersionDefinition
  */
-data class VersionDefinition(val versionSource: FileWithRangesBuildProblemSource, val relativePath: String)
+data class VersionDefinition(val versionSource: FileWithRangeBuildProblemSource, val relativePath: String)
 
 /**
  * A platform-specific module of a KMP library is the same library,

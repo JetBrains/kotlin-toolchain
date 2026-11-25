@@ -43,24 +43,12 @@ interface FileBuildProblemSource : BuildProblemSource {
     val file: Path
 }
 
-interface FileWithRangesBuildProblemSource : FileBuildProblemSource {
+interface FileWithRangeBuildProblemSource : FileBuildProblemSource {
 
     /**
-     * Range of problematic code expressed in terms of character offsets inside the file.
+     * The range of the problematic code inside the file.
      */
-    val offsetRange: IntRange
-}
-
-/**
- * A special kind of [FileWithRangesBuildProblemSource] that already has [lineColumnRange] available
- * or can compute it in isolation in an optimized manner.
- * There is no need to compute [lineColumnRange] externally based on [offsetRange].
- */
-interface FileWithLineColumnProblemSource : FileWithRangesBuildProblemSource {
-    /**
-     * Precomputed line and column info that corresponds to the [offsetRange].
-     */
-    val lineColumnRange: LineAndColumnRange
+    val range: SourceRange
 }
 
 /**
@@ -71,11 +59,10 @@ data class FileOnlyBuildProblemSource(
 ) : FileBuildProblemSource
 
 /**
- * A [FileWithRangesBuildProblemSource] that is described by the file path, a range of character offsets
- * inside the file, and the precomputed [LineAndColumnRange] of that offsets.
+ * A [FileWithRangeBuildProblemSource] that is described by the file path and the [SourceRange]
+ * of the problematic code inside the file.
  */
-data class FileWithOffsetsAndLineColumnBuildProblemSource(
+data class FileWithRangeBuildProblemSourceImpl(
     override val file: Path,
-    override val offsetRange: IntRange,
-    override val lineColumnRange: LineAndColumnRange,
-) : FileWithLineColumnProblemSource
+    override val range: SourceRange,
+) : FileWithRangeBuildProblemSource

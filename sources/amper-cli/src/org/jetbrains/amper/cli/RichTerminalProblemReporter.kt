@@ -21,19 +21,17 @@ import kotlinx.io.IOException
 import org.jetbrains.amper.cli.widgets.withStyle
 import org.jetbrains.amper.compilation.CompilerBuildProblem
 import org.jetbrains.amper.frontend.catalogs.ComposeMaterial3UnknownVersionMappingProblem
-import org.jetbrains.amper.frontend.messages.computeRange
 import org.jetbrains.amper.frontend.messages.renderMessage
 import org.jetbrains.amper.frontend.tree.ConflictingProperties
 import org.jetbrains.amper.problems.reporting.BuildProblem
 import org.jetbrains.amper.problems.reporting.FileBuildProblemSource
-import org.jetbrains.amper.problems.reporting.FileWithLineColumnProblemSource
-import org.jetbrains.amper.problems.reporting.FileWithRangesBuildProblemSource
+import org.jetbrains.amper.problems.reporting.FileWithRangeBuildProblemSource
 import org.jetbrains.amper.problems.reporting.GlobalBuildProblemSource
 import org.jetbrains.amper.problems.reporting.Level
-import org.jetbrains.amper.problems.reporting.LineAndColumnRange
 import org.jetbrains.amper.problems.reporting.MultipleLocationsBuildProblemSource
 import org.jetbrains.amper.problems.reporting.NonIdealDiagnostic
 import org.jetbrains.amper.problems.reporting.ProblemReporter
+import org.jetbrains.amper.problems.reporting.SourceRange
 import org.slf4j.LoggerFactory
 import java.nio.file.Path
 import kotlin.io.path.relativeToOrSelf
@@ -101,12 +99,6 @@ class RichTerminalProblemReporter(
         terminal.println(message, stderr = problem.level == Level.Error)
     }
 
-    private fun FileBuildProblemSource.getLineColumnRange(): LineAndColumnRange? = when (this) {
-        is FileWithLineColumnProblemSource -> lineColumnRange
-        is FileWithRangesBuildProblemSource -> computeRange()
-        else -> null
-    }
-
     private fun renderImpl(
         source: FileBuildProblemSource,
         level: Level,
@@ -114,10 +106,11 @@ class RichTerminalProblemReporter(
         moduleName: String?,
         minGutterWidth: Int = MIN_GUTTER_WIDTH,
     ): Widget {
-        val span = source.getLineColumnRange()
+        val span = (source as? FileWithRangeBuildProblemSource)?.range
         val location = buildString {
             append(if (projectRoot != null) source.file.relativeToOrSelf(projectRoot) else source.file)
-            span?.let { append(":${it.start.line}:${it.start.column}") }
+            // Ranges are 0-based, but the terminal location is displayed 1-based.
+            span?.let { append(":${it.start.line + 1}:${it.start.column + 1}") }
             moduleName?.let { append(" ($it)") }
         }
         val locationWithHyperlink = TextStyles.hyperlink("file://${source.file}")(location)
@@ -139,7 +132,7 @@ class RichTerminalProblemReporter(
             }
         }
 
-        val maxLineNo = span.start.line + snippet.size - 1
+        val maxLineNo = span.start.line + snippet.size // the last displayed line number, 1-based
         val gutterWidth = maxLineNo.toString().length.coerceAtLeast(minGutterWidth)
         val borderPrefix = " ".repeat(gutterWidth + 1)
         val isMultiLine = snippet.size > 1
@@ -165,7 +158,7 @@ class RichTerminalProblemReporter(
             }
 
             snippet.forEachIndexed { i, line ->
-                val lineNo = (span.start.line + i).toString().padStart(gutterWidth)
+                val lineNo = (span.start.line + 1 + i).toString().padStart(gutterWidth)
                 cell(muted("$lineNo │ ") + highlightRange(line, span, i, snippet.size, severityStyle))
             }
 
@@ -207,44 +200,42 @@ class RichTerminalProblemReporter(
     private fun severityStyledText(level: Level) =
         severityStyle(level)(TextStyles.bold(severityPrefix(level)))
 
-    private fun resolveSnippet(file: Path, span: LineAndColumnRange): List<String>? {
+    private fun resolveSnippet(file: Path, span: SourceRange): List<String>? {
         val lines = try {
             file.useLines { linesSequence ->
                 linesSequence
-                    // Lines in LineAndColumnRange are 1-based.
-                    .drop(span.start.line - 1)
-                    .take(span.end.line.coerceAtLeast(span.start.line) - span.start.line + 1)
+                    .drop(span.start.line)
+                    .take((span.end.line - span.start.line + 1).coerceAtLeast(1))
                     .toList()
             }
         } catch (e: IOException) {
-            internalLogger.error("Failed to read file snippet for location: $file:${span.start.line}-${span.end.line}", e)
+            internalLogger.error(
+                "Failed to read file snippet for location: $file:${span.start.line + 1}-${span.end.line + 1}",
+                e,
+            )
             return null
         }
         return lines.takeIf { it.isNotEmpty() }
     }
 
-    private fun buildTopPointer(span: LineAndColumnRange, firstLine: String): String {
-        val padding = span.start.column - 1
+    private fun buildTopPointer(span: SourceRange, firstLine: String): String {
+        val padding = span.start.column
         val length = firstLine.length - padding
         return " ".repeat(padding) + "⌄".repeat(length)
     }
 
-    private fun buildBottomPointer(span: LineAndColumnRange, isMultiLine: Boolean): String = if (isMultiLine) {
-        val length = (span.end.column - 1).coerceAtLeast(1)
+    private fun buildBottomPointer(span: SourceRange, isMultiLine: Boolean): String = if (isMultiLine) {
+        val length = span.end.column.coerceAtLeast(1)
         "⌃".repeat(length)
     } else {
-        val padding = span.start.column - 1
-        val length = if (span.end.column > span.start.column) {
-            span.end.column - span.start.column
-        } else {
-            1
-        }
+        val padding = span.start.column
+        val length = (span.end.column - span.start.column).coerceAtLeast(1)
         " ".repeat(padding) + "⌃".repeat(length)
     }
 
     private fun highlightRange(
         line: String,
-        span: LineAndColumnRange,
+        span: SourceRange,
         lineIndex: Int,
         totalLines: Int,
         style: TextStyle,
@@ -253,21 +244,21 @@ class RichTerminalProblemReporter(
         val end: Int
         when {
             totalLines == 1 -> {
-                start = (span.start.column - 1).coerceIn(0, line.length)
+                start = span.start.column.coerceIn(0, line.length)
                 end = if (span.end.column > span.start.column) {
-                    (span.end.column - 1).coerceIn(start, line.length)
+                    span.end.column.coerceIn(start, line.length)
                 } else {
                     (start + 1).coerceAtMost(line.length)
                 }
             }
             lineIndex == 0 -> {
-                start = (span.start.column - 1).coerceIn(0, line.length)
+                start = span.start.column.coerceIn(0, line.length)
                 end = line.length
             }
             lineIndex == totalLines - 1 -> {
                 start = 0
                 end = if (span.end.column > 0) {
-                    (span.end.column - 1).coerceIn(0, line.length)
+                    span.end.column.coerceIn(0, line.length)
                 } else {
                     line.length
                 }
