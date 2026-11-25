@@ -17,6 +17,7 @@ import kotlinx.coroutines.withContext
 import org.jetbrains.amper.cli.SoftTaskFailureException
 import org.jetbrains.amper.cli.UserReadableError
 import org.jetbrains.amper.cli.userReadableError
+import org.jetbrains.amper.core.extract.DirectoryInUseException
 import org.jetbrains.amper.events.sink.BuildEventSink
 import org.jetbrains.amper.events.sink.GlobalEventSink
 import org.jetbrains.amper.events.sink.OperationEventSink
@@ -175,6 +176,7 @@ class TaskExecutor(
             Mode.FAIL_FAST -> when (e) {
                 is SoftTaskFailureException -> ExecutionResult.Failure(taskId, e)
                 is UserReadableError -> userReadableError("Task '${taskId.value}' failed: ${e.message}", exitCode = e.exitCode)
+                is DirectoryInUseException -> userReadableError("Task '${taskId.value}' failed: ${e.message}", cause = e)
                 else -> throw TaskExecutionFailed(taskId, e)
             }
         }

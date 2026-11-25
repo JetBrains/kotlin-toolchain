@@ -21,12 +21,15 @@ import kotlinx.coroutines.launch
 import org.jetbrains.amper.concurrency.StripedFileMutexGroup
 import org.jetbrains.amper.concurrency.withLock
 import org.jetbrains.amper.core.AmperUserCacheRoot
+import org.jetbrains.amper.core.readArchiveMetadata
+import org.jetbrains.amper.core.writeArchiveMetadata
 import org.jetbrains.amper.events.OperationScopedEvent
 import org.jetbrains.amper.events.sink.EventSink
 import org.jetbrains.amper.stdlib.hashing.sha256String
 import org.jetbrains.amper.telemetry.spanBuilder
 import org.jetbrains.amper.telemetry.use
 import org.slf4j.LoggerFactory
+import java.io.IOException
 import java.net.URI
 import java.nio.channels.FileChannel
 import java.nio.charset.StandardCharsets
@@ -70,6 +73,11 @@ object Downloader {
         }
     }
 
+    /**
+     * Downloads the file at [url] into the download cache, and returns the path of the downloaded file.
+     * On a cache hit, the function returns the existing file. The function writes the archive metadata
+     * file again when the metadata file is absent or describes an older archive.
+     */
     context(sink: EventSink<OperationScopedEvent.ProgressUpdated>)
     suspend fun downloadFileToCacheLocation(
         url: String,
@@ -94,6 +102,16 @@ object Downloader {
                     target.setLastModifiedTime(FileTime.from(Instant.now()))
                 } catch (t: Throwable) {
                     logger.warn("Unable to update mtime: $target", t)
+                }
+
+                // updates the metadata file if it is either absent or out-dated
+                try {
+                    val metadata = target.readArchiveMetadata()
+                    if (metadata == null || metadata.size != target.fileSize()) {
+                        target.writeArchiveMetadata()
+                    }
+                } catch (e: IOException) {
+                    logger.warn("Unable to write the archive metadata of $target", e)
                 }
 
                 return target
@@ -149,6 +167,7 @@ object Downloader {
 
                         checkContentLength(response, url, tempFile)
                         tempFile.moveTo(target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+                        target.writeArchiveMetadata()
                     } catch (httpException: HttpStatusException) {
                         if (httpException.statusCode == 404) {
                             // do not retry 404
@@ -166,7 +185,7 @@ object Downloader {
         }
     }
 
-    private fun getTargetFile(cacheRoot: AmperUserCacheRoot, uriString: String): Path {
+    internal fun getTargetFile(cacheRoot: AmperUserCacheRoot, uriString: String): Path {
         val lastNameFromUri = uriString.substringAfterLast('/')
         val hashString = "${uriString}V${DOWNLOAD_CODE_VERSION}".sha256String().take(10)
         return cacheRoot.downloadCache.resolve("${hashString}-${lastNameFromUri}")

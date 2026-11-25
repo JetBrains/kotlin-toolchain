@@ -13,8 +13,11 @@ import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream
 import org.jetbrains.amper.concurrency.FileMutexGroup
 import org.jetbrains.amper.concurrency.withDoubleLock
 import org.jetbrains.amper.core.AmperUserCacheRoot
+import org.jetbrains.amper.core.ArchiveMetadata
+import org.jetbrains.amper.core.readArchiveMetadata
 import org.jetbrains.amper.filechannels.readText
 import org.jetbrains.amper.filechannels.writeText
+import org.jetbrains.amper.stdlib.hashing.sha256
 import org.jetbrains.amper.stdlib.hashing.sha256String
 import org.jetbrains.amper.stdlib.io.path.clean
 import org.slf4j.LoggerFactory
@@ -23,6 +26,7 @@ import java.io.InputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.channels.FileChannel
+import java.nio.file.FileSystemException
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.Path
@@ -36,6 +40,7 @@ import kotlin.io.path.createDirectories
 import kotlin.io.path.createParentDirectories
 import kotlin.io.path.createSymbolicLinkPointingTo
 import kotlin.io.path.exists
+import kotlin.io.path.fileSize
 import kotlin.io.path.inputStream
 import kotlin.io.path.isDirectory
 import kotlin.io.path.isRegularFile
@@ -59,7 +64,11 @@ suspend fun extractFileToCacheLocation(
 // initially from intellij:community/platform/build-scripts/downloader/src/org/jetbrains/intellij/build/dependencies/BuildDependenciesDownloader.kt
 
 /**
- * Assumes that [archiveFile] is immutable
+ * Extracts [archiveFile] to [targetDirectory] and writes a flag file next to [targetDirectory].
+ *
+ * The function skips the extraction when the flag file is up to date. The flag file records the size
+ * and the SHA-256 hash of the archive, so the function extracts a replaced archive again. The
+ * modification time of the archive isn't a valid identity: it changes independently of the content.
  */
 suspend fun extractFileToLocation(
     archiveFile: Path,
@@ -105,7 +114,11 @@ private fun extractFileWithFlag(
 
     if (targetDirectory.exists()) {
         check(targetDirectory.isDirectory()) { "Target '$targetDirectory' exists, but it's not a directory. Please delete it manually" }
-        targetDirectory.clean()
+        try {
+            targetDirectory.clean()
+        } catch (e: FileSystemException) {
+            throw directoryInUseException(archiveFile, targetDirectory, e)
+        }
     }
 
     LOG.debug("Extracting {} to {}", archiveFile, targetDirectory)
@@ -345,7 +358,21 @@ private fun assertValidEntryName(normalizedEntryName: String) {
 }
 
 // increment on semantic changes in extract code to invalidate all current caches
-private const val EXTRACT_CODE_VERSION = 4
+private const val EXTRACT_CODE_VERSION = 5
+
+/**
+ * The size and the SHA-256 hash of this archive, as the flag file records them.
+ *
+ * The values come from the metadata file when it describes this archive, so the content isn't
+ * hashed on every check. Otherwise, this function computes them from the archive content. The
+ * metadata file is absent, or it describes an older archive.
+ */
+private fun Path.archiveIdentity(): String {
+    val size = fileSize()
+    val metadata = readArchiveMetadata()?.takeIf { it.size == size }
+        ?: ArchiveMetadata(size, sha256().sha256String())
+    return "size:${metadata.size}\nsha256:${metadata.sha256}"
+}
 
 private fun getExpectedFlagFileContent(
     archiveFile: Path,
@@ -355,9 +382,31 @@ private fun getExpectedFlagFileContent(
     val numberOfTopLevelEntries = targetDirectory.listDirectoryEntries().size
     return """$EXTRACT_CODE_VERSION
 ${archiveFile.toRealPath(LinkOption.NOFOLLOW_LINKS)}
+${archiveFile.archiveIdentity()}
 topLevelEntries:$numberOfTopLevelEntries
 options:${getExtractOptionsShortString(options)}
 """
+}
+
+private fun directoryInUseException(
+    archiveFile: Path,
+    targetDirectory: Path,
+    cause: FileSystemException,
+): DirectoryInUseException {
+    // the per-file failures are the suppressed exceptions, so their paths are more precise than the cause's path
+    val path = cause.suppressedExceptions
+        .filterIsInstance<FileSystemException>()
+        .firstNotNullOfOrNull { it.file }
+        ?: cause.file
+        ?: "$targetDirectory"
+    return DirectoryInUseException(
+        directory = targetDirectory,
+        message = "The extracted files of '$archiveFile' in '$targetDirectory' are outdated and must be " +
+                "extracted again. The path '$path' cannot be deleted: either another process uses it " +
+                "(for example, a running build), or the current user doesn't have the permission to delete it. " +
+                "Stop the other processes that use these files, check the permissions, and run the command again.",
+        cause = cause,
+    )
 }
 
 private fun checkFlagFile(

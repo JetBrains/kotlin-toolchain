@@ -7,6 +7,7 @@ package org.jetbrains.amper.engine
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
 import org.jetbrains.amper.cli.UserReadableError
+import org.jetbrains.amper.core.extract.DirectoryInUseException
 import org.jetbrains.amper.engine.TaskExecutor.Mode
 import org.jetbrains.amper.events.payload.TaskMonikerSpec
 import org.jetbrains.amper.events.sink.NoopEventSink
@@ -15,12 +16,15 @@ import org.jetbrains.amper.problems.reporting.NoopProblemReporter
 import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.test.runTestWithMdc
 import org.junit.jupiter.api.assertThrows
+import java.nio.file.FileSystemException
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.io.path.Path
 import kotlin.math.max
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
+import kotlin.test.assertTrue
 import kotlin.test.fail
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -221,6 +225,57 @@ class TaskExecutorTest {
         executor.run(setOf(TaskId("A"), TaskId("B"), TaskId("C")))
         assertEquals(3, maxParallelTasksCount.get())
     }
+
+    @Test
+    fun directoryInUseFailureIsUserReadableInFailFastMode() = runTestWithMdc {
+        val builder = TaskGraphBuilder()
+        builder.registerTask(TestTask("A"), listOf(testTaskName("B")))
+        builder.registerTask(TestTask("B") { throw directoryInUseException() })
+        val graph = builder.build()
+
+        val executor = TaskExecutor(graph, TaskExecutor.Mode.FAIL_FAST)
+        val error = assertFailsWith<UserReadableError> {
+            executor.run(setOf(TaskId("A")))
+        }
+        assertTrue("in use" in error.message, error.message)
+    }
+
+    @Test
+    fun directoryInUseFailureIsUserReadableInGreedyMode() = runTestWithMdc {
+        val builder = TaskGraphBuilder()
+        builder.registerTask(TestTask("A"), listOf(testTaskName("B")))
+        builder.registerTask(TestTask("B") { throw directoryInUseException() })
+        val graph = builder.build()
+
+        val executor = TaskExecutor(graph, TaskExecutor.Mode.GREEDY)
+        val error = assertFailsWith<UserReadableError> {
+            executor.runTasksAndReportOnFailure(setOf(TaskId("A")))
+        }
+        assertTrue("in use" in error.message, error.message)
+    }
+
+    @Test
+    fun internalErrorIsNotHiddenByInUseFailureInGreedyMode() = runTestWithMdc {
+        val builder = TaskGraphBuilder()
+        builder.registerTask(TestTask("A") { throw IllegalStateException("internal error") })
+        builder.registerTask(TestTask("B") { throw directoryInUseException() })
+        val graph = builder.build()
+
+        val executor = TaskExecutor(graph, TaskExecutor.Mode.GREEDY)
+        val error = assertFailsWith<IllegalStateException> {
+            executor.runTasksAndReportOnFailure(setOf(TaskId("A"), TaskId("B")))
+        }
+
+        val inUseError = error.suppressedExceptions.filterIsInstance<UserReadableError>().single()
+        assertTrue("in use" in inUseError.message, inUseError.message)
+    }
+
+    private fun directoryInUseException(): DirectoryInUseException =
+        DirectoryInUseException(
+            directory = Path("extracted-lib"),
+            message = "the path 'extracted-lib\\lib.jar' is in use by another process",
+            cause = FileSystemException("extracted-lib\\lib.jar"),
+        )
 
     private val executed = mutableListOf<String>()
     private val runningTasksCount = AtomicInteger(0)

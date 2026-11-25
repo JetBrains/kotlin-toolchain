@@ -7,9 +7,9 @@ package org.jetbrains.amper.engine
 import org.jetbrains.amper.cli.SoftTaskFailureException
 import org.jetbrains.amper.cli.UserReadableError
 import org.jetbrains.amper.cli.aggregate
+import org.jetbrains.amper.core.extract.DirectoryInUseException
 import org.jetbrains.amper.engine.TaskExecutor.TaskExecutionFailed
 import org.jetbrains.amper.frontend.TaskId
-import org.jetbrains.amper.stdlib.collections.partitionIsInstance
 import org.jetbrains.amper.tasks.TaskResult
 
 /**
@@ -34,9 +34,16 @@ suspend fun TaskExecutor.runTasksAndReportOnFailure(tasks: Set<TaskId>): Map<Tas
  * task exception is rethrown, and all other task failures are provided as suppressed exceptions.
  */
 private fun Map<TaskId, ExecutionResult>.resultsOrThrowCombinedError(): Map<TaskId, TaskResult> {
-    val exceptions = values.filterIsInstance<ExecutionResult.Failure>().map { it.exception }
-    val [softExceptions, otherExceptions] = exceptions.partitionIsInstance<_, SoftTaskFailureException>()
-    val resultExceptions = softExceptions.aggregate() + otherExceptions
+    val failures = values.filterIsInstance<ExecutionResult.Failure>()
+    val softExceptions = failures.map { it.exception }.filterIsInstance<SoftTaskFailureException>()
+    val inUseErrors = failures.mapNotNull { failure ->
+        (failure.exception as? DirectoryInUseException)?.let { exception ->
+            UserReadableError("Task '${failure.taskId.value}' failed: ${exception.message}", exitCode = 1, cause = exception)
+        }
+    }
+    val hardExceptions = failures.map { it.exception }
+        .filterNot { it is SoftTaskFailureException || it is DirectoryInUseException }
+    val resultExceptions = softExceptions.aggregate() + hardExceptions + inUseErrors
 
     if (resultExceptions.isNotEmpty()) {
         val firstException = resultExceptions.first()

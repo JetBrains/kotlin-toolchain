@@ -4,11 +4,24 @@
 
 package org.jetbrains.amper.tasks.android
 
+import org.jetbrains.amper.engine.DefaultTaskGraphExecutionUtils
+import org.jetbrains.amper.engine.TaskGraphExecutionContext
+import org.jetbrains.amper.engine.TaskName
+import org.jetbrains.amper.events.sink.NoopEventSink
+import org.jetbrains.amper.incrementalcache.IncrementalCache
+import org.jetbrains.amper.maven.publish.PublicationCoordinatesOverrides
+import org.jetbrains.amper.problems.reporting.NoopProblemReporter
+import org.jetbrains.amper.tasks.ResolveExternalDependenciesTask
+import org.jetbrains.amper.test.runTestWithMdc
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 import kotlin.io.path.createDirectories
 import kotlin.io.path.createParentDirectories
 import kotlin.io.path.div
+import kotlin.io.path.outputStream
+import kotlin.io.path.readText
 import kotlin.io.path.writeText
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -56,6 +69,42 @@ class TransformAarExternalDependenciesTaskTest {
         val aar = tempDir.createAar()
 
         assertEquals(emptyList(), extractedAarClasspathJars(aar))
+    }
+
+    @Test
+    fun `aar replaced at the same path is extracted again`() = runTestWithMdc {
+        val aar = tempDir / "m2/com/example/lib/0.1.0/lib-0.1.0.aar"
+        val task = TransformAarExternalDependenciesTask(
+            taskName = TaskName("transformAars", "Transform AARs"),
+            incrementalCache = IncrementalCache(tempDir / "incremental-cache", codeVersion = "1"),
+        )
+        val context = TaskGraphExecutionContext(NoopProblemReporter, NoopEventSink, DefaultTaskGraphExecutionUtils())
+        val resolved = ResolveExternalDependenciesTask.Result(
+            compileClasspath = listOf(aar),
+            runtimeClasspath = listOf(aar),
+            coordinateOverridesForPublishing = PublicationCoordinatesOverrides(),
+        )
+
+        aar.createZipWithClassesJar("old classes")
+        with(context) { task.run(listOf(resolved)) }
+
+        aar.createZipWithClassesJar("new classes, different size")
+        val result = with(context) { task.run(listOf(resolved)) } as TransformAarExternalDependenciesTask.Result
+
+        assertEquals(
+            "new classes, different size",
+            result.compileClasspath.distinct().single().readText(),
+            "classes.jar extracted from the replaced AAR is still the old one",
+        )
+    }
+
+    private fun Path.createZipWithClassesJar(content: String) {
+        createParentDirectories()
+        ZipOutputStream(outputStream()).use { zip ->
+            zip.putNextEntry(ZipEntry("classes.jar"))
+            zip.write(content.toByteArray())
+            zip.closeEntry()
+        }
     }
 
     private fun Path.createAar(vararg entries: String): Path {
