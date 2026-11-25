@@ -70,8 +70,25 @@ private fun DependencyNode.shouldBePrinted(
     allMavenDepsKeys: Map<Key<MavenDependency>, List<MavenDependencyNode>>,
     forMavenNode: MavenCoordinates? = null
 ): Boolean = unwrap().let {
-    it !is MavenDependencyConstraintNode
-            || !it.repeatsVersionVia(parent) && it.isConstraintAffectingTheGraph(allMavenDepsKeys, forMavenNode)
+    when(it) {
+        is MavenDependencyConstraintNode -> !it.repeatsVersionVia(parent) && it.isConstraintAffectingTheGraph(allMavenDepsKeys, forMavenNode)
+        is MavenDependencyNode -> !it.isSubstitutedByParent(parent)
+        else -> true
+    }
+}
+
+/**
+ * Returns `true` if this node carries substitution pointing to its [parent] (see [MavenDependency.substitutedBy]).
+ * Such a substitution node is added for platform-specific coordinates of KMP-library along
+ * with root coordinates when KAR-based library is added to the resolution graph.
+ * Substitution node is the way to ensure that legacy-published platform-specific library of old version
+ * is aligned by version with KAR-based one and that platform-specific artifacts are taken from root coordinates
+ * instead of platform-specific ones which don't exist for the new version.
+ */
+private fun MavenDependencyNode.isSubstitutedByParent(parent: DependencyNode): Boolean {
+    val substitutedBy = (unwrap() as MavenDependencyNode).dependency.substitutedBy ?: return false
+    val parentCoordinates = (parent.unwrap() as? MavenDependencyNode)?.dependency?.coordinates
+    return substitutedBy == parentCoordinates
 }
 
 /**

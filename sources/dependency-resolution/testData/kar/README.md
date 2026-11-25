@@ -30,3 +30,13 @@ built on a Windows host, so the archive has no klibs of the platform, while the 
 `iosArm64` variants pointing to the archive). Its `.kar.xz` and `.module` are copied from
 `sources/libraries/kotlin-archive/testResources/kar-incomplete-sample`, and the `.pom` is the marker pom of
 the same shape.
+
+The legacy publications of the same library are handcrafted: the JS modules `kar-sample-js:1.0` and
+`kar-sample-js:3.0`, and the roots `kar-sample:1.0` and `kar-sample:3.0` they belong to. Each JS module has
+one klib and no capabilities, its root reaches it through `available-at`, and it points back at the root in
+the `component` section. There is no `kar-sample-js:2.0`: the name was never published at the version of the
+archive, and a test relies on its absence. The versions below and above the archive cover how it meets the
+modules it replaces, the older one substituted by the archive, the newer one keeping its own files. The klibs
+are dummy files, only their presence among the resolved files is asserted.
+
+

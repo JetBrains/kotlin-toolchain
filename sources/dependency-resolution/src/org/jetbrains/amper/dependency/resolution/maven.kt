@@ -97,7 +97,6 @@ import kotlin.io.path.absolutePathString
 import kotlin.io.path.exists
 import kotlin.io.path.name
 import kotlin.io.path.readText
-import kotlin.io.path.writeText
 import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KProperty
 
@@ -122,13 +121,13 @@ interface MavenDependencyNode : DependencyNode {
     override val key: Key<MavenDependency>
 
     override val graphEntryName: String
-        get() = if (dependency.version == originalVersion) {
+        get() = (if (dependency.version == originalVersion) {
             dependency.coordinates.copy(packagingType = null)
                 .toPrettyString()
         } else {
             getOriginalMavenCoordinates().copy(packagingType = null)
                 .toPrettyString(overridingVersion = dependency.version)
-        }
+        }) + (dependency.substitutedBy?.let { " (substituted by ${it.toPrettyString()})" } ?: "")
 
     fun getOriginalMavenCoordinates(): MavenCoordinates = dependency.coordinates.copy(version = originalVersion)
 
@@ -376,6 +375,14 @@ class MavenDependencyNodeWithContext internal constructor(
         // will be resolved for KMP libraries. Thus, there will be no nodes to call this method on.
         if (!context.settings.isSinglePlatformContext()) return null
 
+        // A substituted node stands for the module of the library that takes its place
+        // (see [MavenDependency.substitutedBy]). Every substitute so far is a KMP library: the only
+        // claims are the archive variants of a KMP library, and the KAR format exists for KMP libraries
+        // only. Another kind of substitute, e.g., of a user substitution rule or a POM relocation,
+        // needs no new field: the substitute is the single child of this node, and this method has to
+        // check then whether it is a KMP library at all, instead of returning it as one.
+        dependency.substitutedBy?.let { return it }
+
         val thisCoordinates = dependency.coordinates
         for (parent in parents) {
             if (parent !is MavenDependencyNodeWithContext) continue
@@ -583,14 +590,24 @@ private class PropertyWithDependencyGeneric<T, V : Any>(
     }
 }
 
+/**
+ * Creates a new [MavenDependencyImpl] for the given [coordinates], or reuses an existing one.
+ *
+ * The cache key doesn't include [substitutedBy] on purpose: a substituted dependency competes for
+ * the version of its module as any other, and the nodes it aligns reuse it here, so they resolve
+ * as substituted without extra logic. The dependency created first for the coordinates decides:
+ * a plain one takes the name, and a later claim of another module withdraws
+ * (see [MavenDependency.substitutedBy]).
+ */
 fun Context.createOrReuseDependency(
     coordinates: MavenCoordinates,
-    isBom: Boolean = false
+    isBom: Boolean = false,
+    substitutedBy: MavenCoordinates? = null,
 ): MavenDependencyImpl =
     this.resolutionCache.computeIfAbsent(Key<MavenDependencyImpl>(
         coordinates.uniqueResolutionKey(settings, isBom)
     )) {
-        MavenDependencyImpl(this.settings, coordinates, isBom)
+        MavenDependencyImpl(this.settings, coordinates, isBom, substitutedBy)
     }
 
 internal fun Context.createOrReuseDependencyConstraint(
@@ -662,6 +679,15 @@ interface MavenDependency {
     val pomPath: Path?
 
     /**
+     * The coordinates of the module that takes the place of this dependency: a substituted dependency
+     * has no metadata, files or diagnostics of its own, its single child is the module [substitutedBy]
+     * resolved in the same context. A dependency becomes substituted when the version selection of its
+     * key resolves to a substituted dependency of another module: the nodes it defeats align to its
+     * version and reuse it from the resolution cache (see [Context.createOrReuseDependency]).
+     */
+    val substitutedBy: MavenCoordinates? get() = null
+
+    /**
      * Returns all files belonging to the dependency.
      *
      * This method being called after resolution is finished,
@@ -697,6 +723,7 @@ interface MavenDependency {
                     messages,
                     files(true).map { DependencyFilePlain(it) },
                     kmpResourcesFiles.map { DependencyFilePlain(it) },
+                    substitutedBy,
                     pomPath?.absolutePathString(),
                     resolutionConfig.toSerializableReference(graphContext),
                     state,
@@ -728,6 +755,7 @@ class MavenDependencyPlain internal constructor (
     override val messages: List<Message> = emptyList(),
     val files: List<DependencyFilePlain>,
     val kmpResourcesFilesPlain: List<DependencyFilePlain> = emptyList(),
+    override val substitutedBy: MavenCoordinates? = null,
     private val pomPathAsString: String? = null,
     private val resolutionConfigReference: ResolutionConfigReference,
     override val state: ResolutionState = ResolutionState.RESOLVED,
@@ -774,7 +802,8 @@ class MavenDependencyReference(
 class MavenDependencyImpl internal constructor(
     val settings: Settings,
     override val coordinates: MavenCoordinates,
-    val isBom: Boolean
+    val isBom: Boolean,
+    override val substitutedBy: MavenCoordinates? = null
 ): MavenDependency {
     internal constructor(
         settings: Settings,
@@ -1107,7 +1136,30 @@ class MavenDependencyImpl internal constructor(
     private fun getMetadataFileNameWithoutExtension() =
         coordinates.copy(classifier = null).getNameWithoutExtension()
 
+    /**
+     * A substituted dependency has no metadata and no files of its own: the module it stands for isn't
+     * published in the version resolved for it, that version is the claim of the module [substitutedBy]
+     * (see [MavenDependency.substitutedBy]). Its single child is the substitute, resolved in the same
+     * [context], so the files of the platform come from the child.
+     *
+     * The child is added even when the resolution isn't transitive: without it the dependency would
+     * have nothing at all.
+     */
+    private fun resolveAsSubstitution(context: Context, substitutedBy: MavenCoordinates, level: ResolutionLevel, transitive: Boolean) {
+        children = if (shouldIgnoreDependency(substitutedBy.groupId, substitutedBy.artifactId, context)) {
+            emptyList()
+        } else {
+            [context.createOrReuseDependency(substitutedBy)]
+        }
+
+        state = getTargetState(level, transitive)
+    }
+
     private suspend fun resolve(context: Context, level: ResolutionLevel, transitive: Boolean) {
+        if (substitutedBy != null) {
+            resolveAsSubstitution(context, substitutedBy, level, transitive)
+            return
+        }
         try {
             if (version == null)
                 return
@@ -1404,7 +1456,7 @@ class MavenDependencyImpl internal constructor(
                             }.map {
                                 it.toMavenDependency(context, diagnosticsReporter)
                             }.let {
-                                children = it
+                                children = it + listOfNotNull(variants.substitutedByKarDependency(context))
                             }
 
                             variants.flatMap {
@@ -2594,6 +2646,46 @@ class MavenDependencyImpl internal constructor(
             component.module,
             Version(requires = component.version),
         )
+    }
+
+    /**
+     * Returns the dependency of the platform-specific module (pre-KAR format) that the current KAR module replaces.
+     * Coordinates of substituted dependency are taken from
+     * the platform-specific capability declared by KAR-based variant (see [capabilityMatches]).
+     *
+     * This way in case of conflicts with older platform-specific versions of this library,
+     * this substitution will be used, and it points to the root library coordinates instead of
+     * non-existing platform-specific coordinates never published for this KAR-based winning version of the library.
+     *
+     * Returns `null` if either
+     * - none of the selected variants packs its files into a Kotlin Archive
+     *   (e.g., the platform stays published as its own module, reached through `available-at`),
+     * - or the platform-specific module is blocklisted,
+     * - or if the dependency with platform-specific coordinates was already created and stored in cache,
+     *   but carries no substitution.
+     *   (It might happen if the node was added by mistake as a direct platform-specific dependency,
+     *    though it was never published, but was replaced by root KAR-based coordinates, in this case such a node
+     *    will be reported ith the ERROR diagnostic).
+     */
+    private fun List<Variant>.substitutedByKarDependency(context: Context): MavenDependencyImpl? {
+        // All the variants of the platform that pack their files into the archive declare the
+        // same claimed module next to their own capability (see [isKotlinArchiveException]).
+        val claimedModule = withoutDocumentationAndMetadata
+            .filter { it.isKotlinArchiveException() }
+            .flatMap { it.capabilities.asSequence() }
+            .filter { it != toCapability() }
+            .toSet()
+            .singleOrNull() ?: return null
+
+        if (shouldIgnoreDependency(claimedModule.group, claimedModule.name, context)) return null
+
+        val substitute = MavenCoordinates(group, module, version)
+        val claimed = context.createOrReuseDependency(
+            MavenCoordinates(claimedModule.group, claimedModule.name, claimedModule.version),
+            substitutedBy = substitute,
+        )
+
+        return claimed.takeIf { it.substitutedBy == substitute }
     }
 
     private fun nativeTargetMatches(variant: Variant, platform: ResolutionPlatform) =

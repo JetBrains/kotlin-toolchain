@@ -23,6 +23,7 @@ import kotlin.io.path.writeText
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -391,16 +392,269 @@ class KarTest : BaseDRTest() {
     }
 
     /**
+     * The capabilities of the variants of a KAR publication describe the platform modules the publication
+     * replaces. The library declares the module of the current platform as a child of itself, substituted
+     * for the library, and the child carries the claim into the version selection of the module's key:
+     * a legacy module met in the graph aligns to the claimed version and reuses the child from the
+     * resolution cache, so it resolves as substituted. The claimed version of the module is never
+     * published, so the node keeps the module and the version that were asked for, has no files of its
+     * own, and its single child is the KAR library, which provides the files of the platform.
+     */
+    @Test
+    fun `legacy js module is substituted by the KAR library`() = runDrTest {
+        val root = rootOfKarPublicationInMavenLocal(
+            "org.jetbrains.amper.test:kar-sample:2.0",
+            setOf(ResolutionPlatform.JS),
+            extraDependencies = ["org.jetbrains.amper.test:kar-sample-js:1.0" to setOf(ResolutionPlatform.JS)],
+        )
+
+        doTest(
+            root,
+            transitive = false,
+            expected = """
+                root
+                ├─── org.jetbrains.amper.test:kar-sample:2.0
+                ╰─── org.jetbrains.amper.test:kar-sample-js:1.0 -> 2.0 (substituted by org.jetbrains.amper.test:kar-sample:2.0)
+                     ╰─── org.jetbrains.amper.test:kar-sample:2.0
+            """.trimIndent(),
+        )
+
+        downloadAndAssertFiles(
+            ["kar-sample-2.0-js.klib", "kar-sample-2.0-js.kotlin_resources.zip"],
+            root,
+        )
+    }
+
+    /**
+     * The module name a KAR library claims is not published in the library's version: the name exists
+     * for the library to take it over. A dependency on the claimed name at that version declares a
+     * module that doesn't exist, and it takes the name before the library claims it, so the claim
+     * withdraws, and the dependency is reported unresolved.
+     */
+    @Test
+    fun `legacy js module of the same version is unresolved`() = runDrTest {
+        val root = rootOfKarPublicationInMavenLocal(
+            "org.jetbrains.amper.test:kar-sample:2.0",
+            setOf(ResolutionPlatform.JS),
+            extraDependencies = ["org.jetbrains.amper.test:kar-sample-js:2.0" to setOf(ResolutionPlatform.JS)],
+        )
+
+        doTest(root, verifyMessages = false, transitive = false)
+
+        val legacyJsModule = root.children[1] as MavenDependencyNode
+        assertNull(legacyJsModule.dependency.substitutedBy)
+        assertTrue(legacyJsModule.dependency.messages.any { it.severity == Severity.ERROR })
+    }
+
+    /**
+     * A build resolves every library in each of its contexts, like a library declared in a common
+     * source set, resolved here for iOS and for JS. Each context claims the module of its own
+     * platform: the legacy JS module of the JS context is substituted, while the iOS context has
+     * no module to substitute. The files of both platforms are extracted from the archive.
+     */
+    @Test
+    fun `legacy js module is substituted across contexts`() = runDrTest {
+        val root = rootOfKarPublicationInMavenLocal(
+            "org.jetbrains.amper.test:kar-sample:2.0",
+            setOf(ResolutionPlatform.IOS_ARM64),
+            extraDependencies = [
+                "org.jetbrains.amper.test:kar-sample:2.0" to setOf(ResolutionPlatform.JS),
+                "org.jetbrains.amper.test:kar-sample-js:1.0" to setOf(ResolutionPlatform.JS),
+            ],
+        )
+
+        doTest(root, transitive = false)
+        downloadAndAssertFiles(
+            [
+                "kar-sample-2.0-iosArm64.klib",
+                "kar-sample-2.0-iosArm64.kotlin_resources.zip",
+                "kar-sample-2.0-js.klib",
+                "kar-sample-2.0-js.kotlin_resources.zip",
+            ],
+            root,
+        )
+
+        val legacyJsModule = root.children[2] as MavenDependencyNode
+        assertEquals("org.jetbrains.amper.test:kar-sample:2.0", legacyJsModule.dependency.substitutedBy?.toPrettyString())
+    }
+
+    /**
+     * A newer legacy module wins the whole library: it raises the library through the `component`
+     * section of its module metadata, the library resolves as the legacy publication of that version,
+     * and the claim of the KAR library disappears together with the library's archive identity.
+     * The legacy module keeps its own files, no substitution happens.
+     */
+    @Test
+    fun `newer legacy js module raises the library to its version`() = runDrTest {
+        val root = rootOfKarPublicationInMavenLocal(
+            "org.jetbrains.amper.test:kar-sample:2.0",
+            setOf(ResolutionPlatform.JS),
+            extraDependencies = ["org.jetbrains.amper.test:kar-sample-js:3.0" to setOf(ResolutionPlatform.JS)],
+        )
+
+        doTest(
+            root,
+            transitive = false,
+            expected = """
+                root
+                ├─── org.jetbrains.amper.test:kar-sample:2.0 -> 3.0
+                │    ╰─── org.jetbrains.amper.test:kar-sample-js:3.0
+                │         ╰─── org.jetbrains.amper.test:kar-sample:3.0 (c)
+                ╰─── org.jetbrains.amper.test:kar-sample-js:3.0 (*)
+            """.trimIndent(),
+        )
+
+        downloadAndAssertFiles(["kar-sample-js-3.0.klib"], root)
+
+        val library = root.children[0] as MavenDependencyNode
+        assertEquals("3.0", library.dependency.version)
+        val legacyJsModule = root.children[1] as MavenDependencyNode
+        assertNull(legacyJsModule.dependency.substitutedBy)
+        assertEquals(["kar-sample-js-3.0.klib"], legacyJsModule.dependency.files().mapNotNull { it.path?.name })
+    }
+
+    /**
+     * A standalone module that can't raise the library, since it is published with a pom only and points
+     * at no root, keeps its version against the claim of the KAR library: the name it shares with the
+     * library resolves at the version the archive doesn't provide, so the claim substitutes nothing.
+     * The library is resolved with the JS files of both, and the defeated claim stays in the graph as
+     * one more node of the name, aligned from the claimed version to the resolved one.
+     */
+    @Test
+    fun `newer legacy js module is resolved next to the KAR library`() = runDrTest {
+        val root = rootOfKarPublicationInMavenLocal(
+            "org.jetbrains.amper.test:kar-sample:2.0",
+            setOf(ResolutionPlatform.JS),
+            extraDependencies = ["org.jetbrains.amper.test:kar-sample-js:3.0" to setOf(ResolutionPlatform.JS)],
+            mutateRepository = { repository ->
+                val legacyJsModule = repository.resolve("org/jetbrains/amper/test/kar-sample-js/3.0")
+                (legacyJsModule / "kar-sample-js-3.0.module").deleteExisting()
+                (legacyJsModule / "kar-sample-js-3.0.pom").writeText(
+                    """
+                        <?xml version="1.0" encoding="UTF-8"?>
+                        <project xmlns="http://maven.apache.org/POM/4.0.0">
+                          <modelVersion>4.0.0</modelVersion>
+                          <groupId>org.jetbrains.amper.test</groupId>
+                          <artifactId>kar-sample-js</artifactId>
+                          <version>3.0</version>
+                          <packaging>klib</packaging>
+                        </project>
+                    """.trimIndent()
+                )
+            },
+        )
+
+        doTest(
+            root,
+            verifyMessages = false,
+            transitive = false,
+            expected = """
+                root
+                ├─── org.jetbrains.amper.test:kar-sample:2.0
+                │    ╰─── org.jetbrains.amper.test:kar-sample-js:2.0 -> 3.0
+                ╰─── org.jetbrains.amper.test:kar-sample-js:3.0
+            """.trimIndent(),
+        )
+
+        downloadAndAssertFiles(
+            [
+                "kar-sample-2.0-js.klib",
+                "kar-sample-2.0-js.kotlin_resources.zip",
+                "kar-sample-js-3.0.klib",
+            ],
+            root,
+        )
+    }
+
+    /**
+     * A legacy root of the same library meets the KAR root as one more node of its key: the highest
+     * version wins, the library is resolved as the KAR publication, and the legacy source sets are gone.
+     */
+    @Test
+    fun `legacy root is aligned with the KAR root`() = runDrTest {
+        val root = rootOfKarPublicationInMavenLocal(
+            "org.jetbrains.amper.test:kar-sample:2.0",
+            setOf(ResolutionPlatform.JS),
+            extraDependencies = ["org.jetbrains.amper.test:kar-sample:1.0" to setOf(ResolutionPlatform.JS)],
+        )
+
+        doTest(
+            root,
+            transitive = false,
+            expected = """
+                root
+                ├─── org.jetbrains.amper.test:kar-sample:2.0
+                ╰─── org.jetbrains.amper.test:kar-sample:1.0 -> 2.0
+            """.trimIndent(),
+        )
+
+        downloadAndAssertFiles(
+            ["kar-sample-2.0-js.klib", "kar-sample-2.0-js.kotlin_resources.zip"],
+            root,
+        )
+    }
+
+    /**
+     * A blocklisted module is not claimed: the KAR library declares no dependency on it,
+     * so the legacy module keeps its version and its own files.
+     */
+    @Test
+    fun `blocklisted legacy js module is not substituted`() = runDrTest {
+        val root = rootOfKarPublicationInMavenLocal(
+            "org.jetbrains.amper.test:kar-sample:2.0",
+            setOf(ResolutionPlatform.JS),
+            extraDependencies = ["org.jetbrains.amper.test:kar-sample-js:1.0" to setOf(ResolutionPlatform.JS)],
+            blocklist = [MavenGroupAndArtifact("org.jetbrains.amper.test", "kar-sample-js")].toSet(),
+        )
+
+        doTest(root, transitive = false)
+        downloadAndAssertFiles(
+            [
+                "kar-sample-2.0-js.klib",
+                "kar-sample-2.0-js.kotlin_resources.zip",
+                "kar-sample-js-1.0.klib",
+            ],
+            root,
+        )
+    }
+
+    /**
+     * A KMP library is published under its root coordinates, a platform-specific variant of it is
+     * what a single-platform consumer declares. The KAR library serves its platform variant with
+     * the files from its archive, so the coordinates for publishing stay the root ones.
+     */
+    @Test
+    fun `publishing coordinates of a KAR dependency`() = runDrTest {
+        val root = rootOfKarPublicationInMavenLocal(
+            "org.jetbrains.amper.test:kar-sample:2.0",
+            setOf(ResolutionPlatform.JS),
+        )
+
+        doTest(root, transitive = false)
+
+        val karSample = root.children.single() as MavenDependencyNode
+        assertEquals(
+            MavenCoordinates("org.jetbrains.amper.test", "kar-sample", "2.0"),
+            karSample.getMavenCoordinatesForPublishing(),
+        )
+    }
+
+    /**
      * Creates the root of the resolution of the KAR publication with the given [coordinates] for the given
      * [platforms], with the fixture repository installed into a fresh mavenLocal.
      * With [mutateModuleMetadata], the installed Gradle module metadata is replaced with its result.
      * With [mutateRepository], the installed mavenLocal is modified, e.g., an artifact is removed from it.
+     * Each of the [extraDependencies] is added to the root as one more dependency, resolved for its own
+     * [platforms][Pair.second], e.g., the legacy module the KAR publication replaces.
+     * The [blocklist] is the dependencies blocklist of every created context.
      */
     private fun rootOfKarPublicationInMavenLocal(
         coordinates: String,
         platforms: Set<ResolutionPlatform>,
         mutateModuleMetadata: ((String) -> String)? = null,
         mutateRepository: (Path) -> Unit = {},
+        extraDependencies: List<Pair<String, Set<ResolutionPlatform>>> = emptyList(),
+        blocklist: Set<MavenGroupAndArtifact> = emptySet(),
     ): RootDependencyNodeWithContext {
         val testCacheRoot = (tmpDir / UUID.randomUUID().toString().substring(0, 8)).createDirectories()
         val mavenLocal = MavenLocalRepository(testCacheRoot / ".m2.test")
@@ -419,14 +673,25 @@ class KarTest : BaseDRTest() {
             moduleFile.writeText(mutate(moduleFile.readText()))
         }
 
-        val context = context(
-            platform = platforms,
-            repositories = [MAVEN_LOCAL],
-            cacheBuilder = mavenLocalCacheBuilder(testCacheRoot, mavenLocal),
-        )
+        // The dependencies of one platform set share a single context, like the dependencies of one source set
+        // do: a claim of a Kotlin Archive reaches the nodes of the same context through its resolution cache.
+        val contexts = mutableMapOf<Set<ResolutionPlatform>, Context>()
+        fun contextOf(platformsOfDependency: Set<ResolutionPlatform>) = contexts.getOrPut(platformsOfDependency) {
+            Context {
+                this.scope = ResolutionScope.COMPILE
+                this.platforms = platformsOfDependency
+                this.repositories = [MAVEN_LOCAL]
+                this.cache = mavenLocalCacheBuilder(testCacheRoot, mavenLocal)
+                this.dependenciesBlocklist = blocklist
+            }
+        }
+
+        val children = listOf(coordinates.toMavenNode(contextOf(platforms))) + extraDependencies.map { extraDependency ->
+            extraDependency.first.toMavenNode(contextOf(extraDependency.second))
+        }
         return RootDependencyNodeWithContext(
-            children = [coordinates.toMavenNode(context)],
-            templateContext = context,
+            children = children,
+            templateContext = contextOf(platforms),
         )
     }
 
