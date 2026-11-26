@@ -4,6 +4,7 @@
 
 package org.jetbrains.amper.cli.test.core
 
+import kotlinx.coroutines.delay
 import org.jetbrains.amper.cli.test.CliTestBase
 import org.jetbrains.amper.cli.test.utils.assertStderrContains
 import org.jetbrains.amper.cli.test.utils.assertStdoutContains
@@ -29,8 +30,11 @@ import kotlin.io.path.writeText
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.test.fail
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.toJavaInstant
 
 @Tag("cli-test-group-core")
@@ -75,8 +79,29 @@ class CleanCommandTest : CliTestBase() {
             configureEnvironment = { putSharedCachesDir(sharedCachesDir) },
         )
 
-        assertFalse(sharedCachesDir.exists(), "'clean --shared' should remove the shared caches")
+        sharedCachesDir.assertRemovedEventually("'clean --shared' should remove the shared caches")
         assertTrue(buildOutputDir.exists(), "'clean --shared' should not remove the project build output")
+    }
+
+    @Test
+    fun `clean --shared removes the shared caches that the CLI itself runs from`() = runSlowTest {
+        val projectDir = testProject("jvm-hello-world")
+        // The CLI runs from the caches that it cleans: the wrapper extracts the distribution and the JRE
+        // into this directory before launching the CLI.
+        val sharedCachesDir = tempRoot / "self-running-caches"
+
+        runCli(
+            projectDir = projectDir,
+            "clean", "--shared",
+            configureEnvironment = {
+                putSharedCachesDir(sharedCachesDir)
+                put("KOTLIN_CLI_BOOTSTRAP_CACHE_DIR", sharedCachesDir.absolutePathString())
+            },
+        )
+
+        sharedCachesDir.assertRemovedEventually(
+            "'clean --shared' should remove the shared caches that the CLI itself runs from"
+        )
     }
 
     @Test
@@ -93,7 +118,7 @@ class CleanCommandTest : CliTestBase() {
         )
 
         assertFalse(buildOutputDir.exists(), "'clean --all' should remove the project build output")
-        assertFalse(sharedCachesDir.exists(), "'clean --all' should remove the shared caches")
+        sharedCachesDir.assertRemovedEventually("'clean --all' should remove the shared caches")
     }
 
     @Test
@@ -121,12 +146,11 @@ class CleanCommandTest : CliTestBase() {
                 configureEnvironment = { putSharedCachesDir(sharedCachesDir) },
             )
 
-            assertFalse(
-                sharedCachesDir.exists(),
-                "'clean --all' should still remove the shared caches outside a project"
-            )
             result.assertStdoutContains("No Kotlin project found")
             result.assertStdoutContains("--shared")
+            sharedCachesDir.assertRemovedEventually(
+                "'clean --all' should still remove the shared caches outside a project"
+            )
         }
     }
 
@@ -484,6 +508,19 @@ class CleanCommandTest : CliTestBase() {
         return dir
     }
 
+    /**
+     * Waits until the deferred deletion removes this directory. The deletion happens shortly after the CLI
+     * process exits.
+     */
+    private suspend fun Path.assertRemovedEventually(message: String) {
+        val deadline = Clock.System.now() + 30.seconds
+        while (Clock.System.now() < deadline) {
+            if (!exists()) return
+            delay(100.milliseconds)
+        }
+        fail("$message, but it still exists at $this")
+    }
+
     private fun MutableMap<String, String>.putSharedCachesDir(sharedCachesDir: Path) {
         put("KOTLIN_SHARED_CACHE_DIR", sharedCachesDir.absolutePathString())
     }
@@ -492,6 +529,7 @@ class CleanCommandTest : CliTestBase() {
 
         /** Older than the default 'clean --old' threshold, which is 30 days. */
         const val OLD_TEST_DATA_DAYS = 40L
+
         const val OLD_LOGS_DIR_NAME = "amper_2026-01-01_10-00-00_1234-5678_build"
 
         const val RECENT_LOGS_DIR_NAME = "amper_2026-11-20_10-00-00_5678-9012_build"

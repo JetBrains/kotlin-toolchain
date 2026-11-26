@@ -32,14 +32,22 @@ import org.jetbrains.amper.cli.widgets.withIndeterminateProgress
 import org.jetbrains.amper.oldfiles.OldEntry
 import org.jetbrains.amper.oldfiles.OldIndicator
 import org.jetbrains.amper.oldfiles.listOldEntries
+import org.jetbrains.amper.processes.ProcessLeak
+import org.jetbrains.amper.processes.startLongLivedProcess
+import org.jetbrains.amper.stdlib.io.path.cleanDirectoryExcept
+import org.jetbrains.amper.system.info.OsFamily
 import org.slf4j.LoggerFactory
 import java.io.IOException
 import java.nio.file.Path
 import java.util.*
 import kotlin.io.path.Path
+import kotlin.io.path.absolutePathString
+import kotlin.io.path.createTempFile
 import kotlin.io.path.deleteRecursively
+import kotlin.io.path.div
 import kotlin.io.path.exists
 import kotlin.io.path.name
+import kotlin.io.path.writeText
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
@@ -117,7 +125,7 @@ internal class CleanCommand : AmperSubcommand(name = "clean") {
             )
         } else {
             if (cleanScope.cleansProject) projectContext?.cleanProjectOutput()
-            if (cleanScope.cleansShared) cleanSharedCaches()
+            if (cleanScope.cleansShared) terminal.cleanSharedCaches(commonOptions.sharedCachesRoot.path)
             printSuccessfulCommandConclusion("Clean successful")
         }
     }
@@ -138,15 +146,6 @@ internal class CleanCommand : AmperSubcommand(name = "clean") {
         if (buildOutputRoot.exists()) {
             terminal.withIndeterminateProgress("Deleting project build output and caches…") {
                 buildOutputRoot.deleteRecursively()
-            }
-        }
-    }
-
-    private suspend fun cleanSharedCaches() {
-        val sharedCachesRoot = commonOptions.sharedCachesRoot.path
-        if (sharedCachesRoot.exists()) {
-            terminal.withIndeterminateProgress("Deleting shared caches at $sharedCachesRoot…") {
-                sharedCachesRoot.deleteRecursively()
             }
         }
     }
@@ -246,6 +245,71 @@ internal class CleanCommand : AmperSubcommand(name = "clean") {
             }
         }
     }
+}
+
+/**
+ * Deletes the shared caches at [sharedCachesRoot] that the current JVM doesn't run from, and schedules the rest
+ * to be deleted after the current JVM exits.
+ */
+@OptIn(ProcessLeak::class)
+internal suspend fun Terminal.cleanSharedCaches(sharedCachesRoot: Path) {
+    if (!sharedCachesRoot.exists()) return
+    withIndeterminateProgress("Deleting shared caches at $sharedCachesRoot…") {
+        // FUS data is required on a shutdown so it should be kept until the JVM exits.
+        val inUsePaths = currentJvmInUsePaths() + listOf(sharedCachesRoot / "fus")
+        cleanDirectoryExcept(sharedCachesRoot, keepPaths = inUsePaths)
+    }
+
+    // The shared caches contain the JRE and the distribution classes that the current JVM runs from, so they can't
+    // be deleted while the JVM is alive. We start a detached process that waits for the JVM to
+    // exit, and then deletes the path.
+    val currentProcessId = ProcessHandle.current().pid()
+    startLongLivedProcess(
+        command = buildDeletionAfterProcessExitCommand(
+            processId = currentProcessId,
+            pathToDelete = sharedCachesRoot
+        )
+    )
+}
+
+private fun buildDeletionAfterProcessExitCommand(processId: Long, pathToDelete: Path): List<String> = when (OsFamily.current) {
+    OsFamily.Linux,
+    OsFamily.MacOs,
+    OsFamily.FreeBSD,
+    OsFamily.Solaris -> [
+        "/bin/sh", "-c",
+        "while kill -0 $processId 2>/dev/null; do sleep 0.1; done; rm -rf ${pathToDelete.quotedForPosixShell()}",
+    ]
+    OsFamily.Windows -> ["cmd", "/c", writeWindowsDeletionScript(processId, pathToDelete).absolutePathString()]
+}
+
+private fun Path.quotedForPosixShell(): String = "'" + absolutePathString().replace("'", "'\\''") + "'"
+
+/**
+ * Writes a batch script that waits for the process with [processId] to exit, deletes [pathToDelete], and deletes 
+ * the script itself.
+ *
+ * The script goes to a file, because a one-liner needs several quoted arguments, and the JVM and `cmd` escape
+ * double quotes in command lines differently ([JDK-8131908](https://bugs.openjdk.org/browse/JDK-8131908)).
+ * The `tasklist` filter lists only the given process, so the output only contains the process ID while the process
+ * exists.
+ */
+private fun writeWindowsDeletionScript(processId: Long, pathToDelete: Path): Path {
+    // The 'ping' command is used to wait for about 1 second, because the 'timeout' command only works in
+    // interactive consoles. The IP address is used instead of 'localhost' to avoid DNS or IPv6 lookups.
+    val script = """
+        :wait
+        tasklist /FI "PID eq $processId" /NH 2>nul | findstr /C:"$processId" >nul
+        if not errorlevel 1 (
+            ping -n 2 127.0.0.1 >nul
+            goto wait
+        )
+        rd /s /q "${pathToDelete.absolutePathString()}"
+        del /q "%~f0"
+    """.trimIndent()
+    return createTempFile(prefix = "kotlin-clean-", suffix = ".cmd")
+        // CLRF endings are essential for goto to work properly
+        .also { it.writeText(script.replace("\n", "\r\n")) }
 }
 
 /**
