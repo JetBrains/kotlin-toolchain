@@ -10,7 +10,6 @@ import org.jetbrains.amper.core.archiveMetadataFile
 import org.jetbrains.amper.core.readArchiveMetadata
 import org.jetbrains.amper.core.writeArchiveMetadata
 import org.jetbrains.amper.events.sink.NoopEventSink
-import org.jetbrains.amper.stdlib.hashing.sha256
 import org.jetbrains.amper.stdlib.hashing.sha256String
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
@@ -44,7 +43,7 @@ class DownloaderTest {
         val metadata = target.readArchiveMetadata()
         assertNotNull(metadata)
         assertEquals(target.fileSize(), metadata.size)
-        assertEquals(target.sha256().sha256String(), metadata.sha256)
+        assertEquals(target.sha256String(), metadata.sha256)
     }
 
     @Test
@@ -81,7 +80,7 @@ class DownloaderTest {
         val metadata = target.readArchiveMetadata()
         assertNotNull(metadata)
         assertEquals(target.fileSize(), metadata.size)
-        assertEquals(target.sha256().sha256String(), metadata.sha256)
+        assertEquals(target.sha256String(), metadata.sha256)
     }
 
     @Test

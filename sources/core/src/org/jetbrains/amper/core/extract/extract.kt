@@ -17,7 +17,6 @@ import org.jetbrains.amper.core.ArchiveMetadata
 import org.jetbrains.amper.core.readArchiveMetadata
 import org.jetbrains.amper.filechannels.readText
 import org.jetbrains.amper.filechannels.writeText
-import org.jetbrains.amper.stdlib.hashing.sha256
 import org.jetbrains.amper.stdlib.hashing.sha256String
 import org.jetbrains.amper.stdlib.io.path.clean
 import org.slf4j.LoggerFactory
@@ -370,7 +369,7 @@ private const val EXTRACT_CODE_VERSION = 5
 private fun Path.archiveIdentity(): String {
     val size = fileSize()
     val metadata = readArchiveMetadata()?.takeIf { it.size == size }
-        ?: ArchiveMetadata(size, sha256().sha256String())
+        ?: ArchiveMetadata(size, sha256String())
     return "size:${metadata.size}\nsha256:${metadata.sha256}"
 }
 

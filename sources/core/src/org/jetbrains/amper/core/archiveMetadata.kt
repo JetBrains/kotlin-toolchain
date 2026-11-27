@@ -4,7 +4,6 @@
 
 package org.jetbrains.amper.core
 
-import org.jetbrains.amper.stdlib.hashing.sha256
 import org.jetbrains.amper.stdlib.hashing.sha256String
 import java.io.IOException
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
@@ -42,7 +41,7 @@ val Path.archiveMetadataFile: Path
  * After you write or replace an archive, call this function.
  */
 fun Path.writeArchiveMetadata() {
-    val content = "size:${fileSize()}\nsha256:${sha256().sha256String()}\n"
+    val content = "size:${fileSize()}\nsha256:${sha256String()}\n"
     val tempFile = createTempFile(
         prefix = "${archiveMetadataFile.fileName}-",
         suffix = ".tmp",
