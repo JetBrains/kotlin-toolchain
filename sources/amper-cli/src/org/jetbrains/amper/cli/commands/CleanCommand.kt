@@ -42,12 +42,10 @@ import java.nio.file.Path
 import java.util.*
 import kotlin.io.path.Path
 import kotlin.io.path.absolutePathString
-import kotlin.io.path.createTempFile
 import kotlin.io.path.deleteRecursively
 import kotlin.io.path.div
 import kotlin.io.path.exists
 import kotlin.io.path.name
-import kotlin.io.path.writeText
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
@@ -272,44 +270,61 @@ internal suspend fun Terminal.cleanSharedCaches(sharedCachesRoot: Path) {
     )
 }
 
-private fun buildDeletionAfterProcessExitCommand(processId: Long, pathToDelete: Path): List<String> = when (OsFamily.current) {
-    OsFamily.Linux,
-    OsFamily.MacOs,
-    OsFamily.FreeBSD,
-    OsFamily.Solaris -> [
-        "/bin/sh", "-c",
-        "while kill -0 $processId 2>/dev/null; do sleep 0.1; done; rm -rf ${pathToDelete.quotedForPosixShell()}",
+private fun buildDeletionAfterProcessExitCommand(processId: Long, pathToDelete: Path): List<String> =
+    when (OsFamily.current) {
+        OsFamily.Linux,
+        OsFamily.MacOs,
+        OsFamily.FreeBSD,
+        OsFamily.Solaris,
+            -> [
+            "/bin/sh", "-c",
+            "while kill -0 $processId 2>/dev/null; do sleep 0.1; done; rm -rf ${pathToDelete.quotedForPosixShell()}",
+        ]
+        OsFamily.Windows -> buildWindowsDeletionAfterProcessExitCommand(processId, pathToDelete)
+    }
+
+/**
+ * Builds a command that starts the deferred deletion of [pathToDelete] via a process created by the WMI service.
+ *
+ * A process started directly by the current JVM inherits its inheritable open file handles, and the JVM holds an
+ * inherited open handle to the launcher script of the distribution it runs from, which lives in the shared caches.
+ * A process can't delete the files it holds open this way, so deletion in a direct child of the JVM always leaves
+ * the launcher script behind.
+ * A process created by the WMI service is not a descendant of the current process tree and inherits no
+ * handles, so it can delete everything.
+ */
+private fun buildWindowsDeletionAfterProcessExitCommand(processId: Long, pathToDelete: Path): List<String> {
+    val deletionCommandLine = windowsDeletionCommandLine(processId, pathToDelete)
+    return [
+        "powershell", "-NoProfile", "-Command",
+        "Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments " +
+                "@{ CommandLine = '$deletionCommandLine' } | Out-Null",
     ]
-    OsFamily.Windows -> ["cmd", "/c", writeWindowsDeletionScript(processId, pathToDelete).absolutePathString()]
 }
 
 private fun Path.quotedForPosixShell(): String = "'" + absolutePathString().replace("'", "'\\''") + "'"
 
 /**
- * Writes a batch script that waits for the process with [processId] to exit, deletes [pathToDelete], and deletes 
- * the script itself.
+ * The command line of the process that the WMI service creates: it waits for the process with [processId] to exit
+ * and then deletes [pathToDelete].
  *
- * The script goes to a file, because a one-liner needs several quoted arguments, and the JVM and `cmd` escape
- * double quotes in command lines differently ([JDK-8131908](https://bugs.openjdk.org/browse/JDK-8131908)).
- * The `tasklist` filter lists only the given process, so the output only contains the process ID while the process
- * exists.
+ * The deletion is attempted several times, because the wrapper processes may still be finishing their shutdown
+ * right after the JVM exits, keeping files inside the caches (like the busybox executable) locked for a short
+ * while.
+ *
+ * The whole command chain contains no double quotes, because the JVM mangles them in command line arguments
+ * ([JDK-8131908](https://bugs.openjdk.org/browse/JDK-8131908)). The line built here is embedded into the
+ * single-quoted PowerShell string of [buildWindowsDeletionAfterProcessExitCommand], and PowerShell escapes single
+ * quotes by doubling them, so all single quotes below are doubled: the quotes around the path, and the quotes in
+ * the path itself.
  */
-private fun writeWindowsDeletionScript(processId: Long, pathToDelete: Path): Path {
-    // The 'ping' command is used to wait for about 1 second, because the 'timeout' command only works in
-    // interactive consoles. The IP address is used instead of 'localhost' to avoid DNS or IPv6 lookups.
-    val script = """
-        :wait
-        tasklist /FI "PID eq $processId" /NH 2>nul | findstr /C:"$processId" >nul
-        if not errorlevel 1 (
-            ping -n 2 127.0.0.1 >nul
-            goto wait
-        )
-        rd /s /q "${pathToDelete.absolutePathString()}"
-        del /q "%~f0"
-    """.trimIndent()
-    return createTempFile(prefix = "kotlin-clean-", suffix = ".cmd")
-        // CLRF endings are essential for goto to work properly
-        .also { it.writeText(script.replace("\n", "\r\n")) }
+private fun windowsDeletionCommandLine(processId: Long, pathToDelete: Path): String {
+    // One literal single quote becomes four: doubled for the one-liner, and doubled again for the outer command.
+    val quotedPath = "''" + pathToDelete.absolutePathString().replace("'", "''''") + "''"
+    return "powershell -NoProfile -Command " +
+            "while (Get-Process -Id $processId -ErrorAction SilentlyContinue) { Start-Sleep -Milliseconds 100 }; " +
+            $$"for ($i = 0; $i -lt 10 -and (Test-Path -LiteralPath $$quotedPath); $i++) { " +
+            "Remove-Item -LiteralPath $quotedPath -Recurse -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 1 }"
 }
 
 /**
