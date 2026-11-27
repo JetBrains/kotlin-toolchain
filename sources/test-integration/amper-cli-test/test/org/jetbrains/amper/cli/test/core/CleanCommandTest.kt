@@ -482,15 +482,17 @@ class CleanCommandTest : CliTestBase() {
             setUsedTimes: Boolean = true,
             setCreationTime: Boolean = true,
         ) {
+            // The children are aged before the directory itself, because enumerating a directory updates its
+            // last access time on Windows, so the directory's times must be set as the last step.
+            if (isDirectory()) {
+                listDirectoryEntries().forEach { it.ageDays(days, setUsedTimes, setCreationTime) }
+            }
             val time = FileTime.from((Clock.System.now() - days.days).toJavaInstant())
             fileAttributesView<BasicFileAttributeView>().setTimes(
                 /* lastModifiedTime = */ if (setUsedTimes) time else null,
                 /* lastAccessTime = */ if (setUsedTimes) time else null,
                 /* createTime = */ if (setCreationTime) time else null,
             )
-            if (isDirectory()) {
-                listDirectoryEntries().forEach { it.ageDays(days, setUsedTimes, setCreationTime) }
-            }
         }
     }
 
