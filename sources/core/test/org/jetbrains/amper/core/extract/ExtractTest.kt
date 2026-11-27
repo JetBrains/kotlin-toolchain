@@ -7,6 +7,7 @@ package org.jetbrains.amper.core.extract
 import com.sun.jna.platform.win32.Kernel32
 import com.sun.jna.platform.win32.WinNT
 import kotlinx.coroutines.runBlocking
+import org.jetbrains.amper.core.AmperUserCacheRoot
 import org.jetbrains.amper.core.archiveMetadataFile
 import org.jetbrains.amper.core.writeArchiveMetadata
 import org.jetbrains.amper.system.info.OsFamily
@@ -20,6 +21,8 @@ import java.util.zip.ZipOutputStream
 import kotlin.io.path.div
 import kotlin.io.path.fileSize
 import kotlin.io.path.getLastModifiedTime
+import kotlin.io.path.isRegularFile
+import kotlin.io.path.name
 import kotlin.io.path.outputStream
 import kotlin.io.path.readText
 import kotlin.io.path.setLastModifiedTime
@@ -119,6 +122,44 @@ class ExtractTest {
 
         extractFileToLocation(archive, target)
         assertEquals("new content, different size", (target / "classes.jar").readText())
+    }
+
+    @Test
+    fun `tool archive replaced at the same path is extracted again in the cache`() = runBlocking {
+        val cacheRoot = AmperUserCacheRoot(tempDir)
+        val archive = tempDir / "jdk.zip"
+
+        archive.writeZipWithClassesJar("old")
+        archive.writeArchiveMetadata()
+        val extracted = extractFileToCacheLocation(archive, cacheRoot)
+        assertEquals("old", (extracted / "classes.jar").readText())
+
+        // the downloader rewrites the archive and its metadata file when the content behind the URL changes
+        archive.writeZipWithClassesJar("new classes, different size")
+        archive.writeArchiveMetadata()
+        val extractedAgain = extractFileToCacheLocation(archive, cacheRoot)
+
+        assertEquals(extracted, extractedAgain)
+        assertEquals("new classes, different size", (extractedAgain / "classes.jar").readText())
+    }
+
+    @Test
+    fun `cache extraction writes the target and the flag into the extract cache`() = runBlocking {
+        val cacheRoot = AmperUserCacheRoot(tempDir)
+        val archive = tempDir / "jdk.zip"
+
+        archive.writeZipWithClassesJar("content")
+        val extracted = extractFileToCacheLocation(archive, cacheRoot)
+
+        assertEquals(cacheRoot.extractCache, extracted.parent)
+        assertTrue(
+            extracted.name.startsWith("jdk.zip.") && extracted.name.endsWith(".d"),
+            "unexpected extract directory name: ${extracted.name}",
+        )
+        assertTrue(
+            extracted.resolveSibling("${extracted.name}.flag").isRegularFile(),
+            "the flag file is missing next to the extract directory",
+        )
     }
 
     @Test
