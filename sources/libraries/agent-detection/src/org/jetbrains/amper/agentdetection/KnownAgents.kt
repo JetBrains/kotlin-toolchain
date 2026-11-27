@@ -4,11 +4,6 @@
 
 package org.jetbrains.amper.agentdetection
 
-import kotlin.io.path.Path
-
-private val PiAgentDirectoryInPath = Regex("""\.pi[\\/]agent""")
-private val DevinMarkerFile = Path("/opt/.devin")
-
 /**
  * An AI agent that can run command-line tools.
  *
@@ -35,11 +30,13 @@ enum class Agent(
     Goose(aiAgentEnvPrefixes = ["goose"], executable = "goose"),
     Junie(aiAgentEnvPrefixes = ["junie"], executable = "junie"),
     Pi(aiAgentEnvPrefixes = ["pi"], executable = "pi"),
+    // AI_AGENT supported since Claude Code v2.1.120 (April 2026)
     ClaudeCode(aiAgentEnvPrefixes = ["claude_code", "claude", "claude-code"], executable = "claude"),
     Replit(aiAgentEnvPrefixes = ["replit"]),
     GitHubCopilot(aiAgentEnvPrefixes = ["github-copilot", "github_copilot_vscode_agent"], executable = "copilot"),
     Kiro(aiAgentEnvPrefixes = ["kiro"], executable = "kiro-cli"),
     OpenClaw(aiAgentEnvPrefixes = ["openclaw"], executable = "openclaw"),
+    // AI_AGENT=devin_<version>_agent support was added in Devin CLI v3000.11.1
     Devin(aiAgentEnvPrefixes = ["devin"], executable = "devin"),
 
     /** An agent that we don't know specifically, but that identified itself via the `AI_AGENT` variable. */
@@ -85,15 +82,14 @@ internal fun AgentDetectionEnvironment.detectAgentByMarkers(): Agent? = when {
     isAnySet("OPENCODE_CLIENT", "OPENCODE") -> Agent.OpenCode
     isAnySet("GOOSE_PROVIDER") -> Agent.Goose
     isAnySet("JUNIE_DATA", "JUNIE_SHIM_PATH", "MATTERHORN_TASK", "MATTERHORN_SESSION_ID") -> Agent.Junie
-    // Pi has no dedicated variable, but it prepends its '.pi/agent' directory to the PATH
-    getEnv("PATH").orEmpty().contains(PiAgentDirectoryInPath) -> Agent.Pi
+    // https://docs.pi.dev/latest/environment-variables?utm_source=chatgpt.com#process-marker
+    isAnySet("PI_CODING_AGENT") -> Agent.Pi
     isAnySet("REPL_ID") -> Agent.Replit
     isAnySet("COPILOT_MODEL", "COPILOT_ALLOW_ALL", "COPILOT_GITHUB_TOKEN") -> Agent.GitHubCopilot
     // TERM_PROGRAM=kiro is set by both the IDE terminal and the CLI agent, so we also require no TTY to avoid
     // detecting a human using the integrated terminal
     "kiro" in getEnv("TERM_PROGRAM").orEmpty() && !isStdoutTerminal() -> Agent.Kiro
     isAnySet("OPENCLAW_SHELL") -> Agent.OpenClaw
-    fileExists(DevinMarkerFile) -> Agent.Devin
     else -> null
 }
 

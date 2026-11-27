@@ -82,6 +82,7 @@ class AgentDetectionTest {
             "COPILOT_ALLOW_ALL",
             "COPILOT_GITHUB_TOKEN",
             "OPENCLAW_SHELL",
+            "PI_CODING_AGENT",
         ]
         for (marker in markers) {
             assertTrue(detect(marker to "1"), "Agent not detected for $marker")
@@ -100,13 +101,6 @@ class AgentDetectionTest {
     }
 
     @Test
-    fun `pi is detected from the PATH`() {
-        assertTrue(detect("PATH" to "/usr/bin:/home/me/.pi/agent/bin"))
-        assertTrue(detect("PATH" to "C:\\Users\\me\\.pi\\agent\\bin;C:\\Windows"))
-        assertFalse(detect("PATH" to "/usr/bin:/home/me/.pip/agent"))
-    }
-
-    @Test
     fun `cowork alone is not enough`() {
         assertFalse(detect("CLAUDE_CODE_IS_COWORK" to "1"))
     }
@@ -115,11 +109,6 @@ class AgentDetectionTest {
     fun `kiro is only detected without a terminal`() {
         assertTrue(detect("TERM_PROGRAM" to "kiro", stdoutIsTerminal = false))
         assertFalse(detect("TERM_PROGRAM" to "kiro", stdoutIsTerminal = true))
-    }
-
-    @Test
-    fun `devin is detected from its marker file`() {
-        assertTrue(detect(existingFiles = [Path("/opt/.devin")]))
     }
 
     @Test
