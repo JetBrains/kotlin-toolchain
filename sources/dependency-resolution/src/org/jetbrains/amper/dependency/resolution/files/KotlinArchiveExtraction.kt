@@ -63,10 +63,10 @@ object KotlinArchiveExtraction {
      * Returns the decompressed Kotlin Archive (`.kar`) of the compressed archive [karXz] (`.kar.xz`),
      * produced once next to it and reused while unchanged.
      *
-     * The `.kar` is recorded in a `.info` sidecar the way the files extracted from an archive are recorded
-     * (see [extractedFileLine]): the sidecar is written after the move, so a `.kar` without a matching
-     * sidecar counts as missing. The warm check compares the recorded size and modification time with
-     * the actual file, without hashing. A changed or missing `.kar` is produced again under the lock.
+     * The `.kar` mtime and size are recorded in a `.info` file (see [extractedFileLine]) written after the move,
+     * so a `.kar` without a matching `.info` counts as missing.
+     * The warm check compares the recorded size and modification time with the actual file, without hashing.
+     * A changed or missing `.kar` is produced again under the lock.
      *
      * @throws org.jetbrains.kotlin.archive.InvalidKotlinArchiveException if [karXz] isn't a valid xz file
      */
@@ -84,15 +84,14 @@ object KotlinArchiveExtraction {
     }
 
     /**
-     * Returns the files of the platform [platformName] extracted from the archive [kar] under [directory],
-     * named as the Kotlin Gradle plugin names them: the klib of the platform
-     * `<archive name>-<platformName>.klib` and its cinterop klibs
-     * `<archive name>-<platformName>-<cinterop name>.klib`, and the archive of the KMP resources
-     * `<archive name>-<platformName>.kotlin_resources.zip` as the legacy format publishes it.
+     * Returns the files of the platform [platformName] extracted from the archive [kar] under [directory].
+     * Nameing is aligned with KGP:
+     * - `<archive name>-<platformName>.klib` for platform klib
+     * - `<archive name>-<platformName>-<cinterop name>.klib` cinterop klibs,
+     * - <archive name>-<platformName>.kotlin_resources.zip` - KMP resources.
      *
-     * An archive without the klibs of the platform is published incomplete (the platform can't be built
-     * on the publishing host): there are no files of the platform then, not even the KMP resources,
-     * also remembered without reading the archive again.
+     * An archive without the klibs of the platform is treated as incomplete
+     * and is remembered without reading the archive again.
      * The KMP resources of the platform are optional.
      *
      * @throws org.jetbrains.kotlin.archive.InvalidKotlinArchiveException if the archive is corrupted
@@ -104,7 +103,8 @@ object KotlinArchiveExtraction {
     )
 
     /**
-     * Repacks the klibs of the platform and the archive of its KMP resources from the [zip] into [output].
+     * Repacks the klibs of the platform and the archive of its KMP resources from the [zip]
+     * into a separated ZIP archive stored to the given [output] path.
      */
     private fun extractPlatformFiles(
         archive: KotlinArchive,
@@ -142,8 +142,8 @@ object KotlinArchiveExtraction {
 
     /**
      * Extracts the files into a temporary directory and moves it to [target] at once,
-     * so that [target] is never seen partially written. The archive is validated the way the Kotlin Archive
-     * library reports an invalid one; all directories are repacked from one open zip.
+     * so that [target] is never seen partially written.
+     * [InvalidKotlinArchiveException] is reported if the archived can not be read.
      */
     private fun extractToTempAndMoveToTarget(kar: Path, target: Path, extract: (KotlinArchive, ZipFile, Path) -> List<Path>): List<Path> {
         val output = createTempDirectory(target.parent, ".${target.name}-")
@@ -167,7 +167,8 @@ object KotlinArchiveExtraction {
     }
 
     /**
-     * Repacks the [directory] of the [zip] into the file of [directory.targetFileName] in [output].
+     * Repacks the [directory] read from the ZIP archive into the file called [directory.targetFileName]
+     * inside the [output] directory.
      */
     private fun ZipFile.repackTo(directory: ArchiveDirectory, output: Path): Path {
         val target = output.resolve(directory.targetFileName)
@@ -178,9 +179,10 @@ object KotlinArchiveExtraction {
     }
 
     /**
-     * Returns the files listed as extracted into [directory] if all of them are unchanged, and `null` otherwise.
+     * Returns the files listed as extracted into [directory] if all of them are unchanged,
+     * and `null` otherwise.
      * The reads are retried while the access is briefly denied: the check runs without the lock,
-     * and another process can still hold the just-published files (see [fileOperationWithRetry]).
+     * and another process can still hold the just-moved files (see [fileOperationWithRetry]).
      */
     private suspend fun unchangedExtractedFiles(directory: Path): List<Path>? {
         val lines = try {
@@ -192,8 +194,9 @@ object KotlinArchiveExtraction {
     }
 
     /**
-     * Decompresses the [karXz] into a temporary file and moves it to [kar] at once, so that [kar] is
-     * never seen partially written, then records it in the [karInfo] sidecar.
+     * Decompresses the [karXz] into a temporary file and moves it to [kar] at once,
+     * so that [kar] is never seen partially written,
+     * then records its mtime/size attributes in the supplementary [karInfo] file.
      */
     private suspend fun decompressAndMoveToTarget(karXz: Path, kar: Path, karInfo: Path): Path {
         val temp = createTempFile(kar.parent, ".${kar.name}-")
@@ -214,7 +217,7 @@ object KotlinArchiveExtraction {
     }
 
     /**
-     * The [kar] if it is the unchanged file recorded in the [karInfo] sidecar, `null` otherwise.
+     * The [kar] file if it up-to-date (matches data stored in [karInfo] file), `null` otherwise.
      * The reads are retried while the access is briefly denied: the check runs without the lock,
      * and another process can still hold the just-moved `.kar` (see [fileOperationWithRetry]).
      */
@@ -228,32 +231,36 @@ object KotlinArchiveExtraction {
 }
 
 /**
- * The files of a platform extracted from a Kotlin Archive: the klib of the platform with its cinterop klibs,
- * and the archive of its KMP resources.
+ * The files of a platform extracted from a Kotlin Archive
  */
 class PlatformFiles(files: List<Path>) {
 
-    /** The klib of the platform and its cinterop klibs; empty when the archive has none, an incomplete publication. */
+    /**
+     * The klib of the platform and its cinterop klibs;
+     * empty when the archive has none (an incomplete publication).
+     */
     val klibs: List<Path> = files.filter { it.name.endsWith(".klib") }
 
-    /** The archive of the KMP resources of the platform, or `null` when the platform has none. */
+    /**
+     * The archive of the KMP resources of the platform, or `null` when the platform has none.
+     */
     val resources: Path? = files.singleOrNull { it.name.endsWith(".kotlin_resources.zip") }
 }
 
 /**
  * The following info is collected and stored for every file produced during archive repackaging.
- * - the size,
- * - the modification time,
- * - and the name of the file.
+ * - size,
+ * - modification time,
+ * - name of the file.
  *
  * The result of repackaging is reused as long as actual files attributes match these stored values.
  */
 internal fun Path.extractedFileLine(): String = "${fileSize()}\t${getLastModifiedTime().toMillis()}\t$name\n"
 
 /**
- * Returns the file recorded by the [line] of the record of the extracted files, resolved in [directory],
- * if the file is unchanged since the line was written, and `null` otherwise: a missing or unreadable file
- * counts as changed.
+ * Derives file name from the given [line] and resolves it in the given [directory] if it is up-tp-date
+ * (e.g., matches info encoded by the given [line]), and `null` otherwise.
+ * A missing or unreadable file counts as changed.
  */
 internal suspend fun unchangedExtractedFile(directory: Path, line: String): Path? {
     val parts = line.split('\t', limit = 3)

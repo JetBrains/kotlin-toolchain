@@ -375,12 +375,7 @@ class MavenDependencyNodeWithContext internal constructor(
         // will be resolved for KMP libraries. Thus, there will be no nodes to call this method on.
         if (!context.settings.isSinglePlatformContext()) return null
 
-        // A substituted node stands for the module of the library that takes its place
-        // (see [MavenDependency.substitutedBy]). Every substitute so far is a KMP library: the only
-        // claims are the archive variants of a KMP library, and the KAR format exists for KMP libraries
-        // only. Another kind of substitute, e.g., of a user substitution rule or a POM relocation,
-        // needs no new field: the substitute is the single child of this node, and this method has to
-        // check then whether it is a KMP library at all, instead of returning it as one.
+        // A substituted node stands for the module of the library that takes its place (see [MavenDependency.substitutedBy]).
         dependency.substitutedBy?.let { return it }
 
         val thisCoordinates = dependency.coordinates
@@ -679,11 +674,9 @@ interface MavenDependency {
     val pomPath: Path?
 
     /**
-     * The coordinates of the module that takes the place of this dependency: a substituted dependency
-     * has no metadata, files or diagnostics of its own, its single child is the module [substitutedBy]
-     * resolved in the same context. A dependency becomes substituted when the version selection of its
-     * key resolves to a substituted dependency of another module: the nodes it defeats align to its
-     * version and reuse it from the resolution cache (see [Context.createOrReuseDependency]).
+     * The coordinates of the module that takes the place of this dependency:
+     * a substituted dependency has no metadata, files or diagnostics of its own,
+     * its single child is the module [substitutedBy] resolved in the same context.
      */
     val substitutedBy: MavenCoordinates? get() = null
 
@@ -869,10 +862,7 @@ class MavenDependencyImpl internal constructor(
     /**
      * The klibs and the KMP resources extracted from the Kotlin Archive of this dependency
      * for the leaf-platform resolution context, see [extractKotlinArchiveFiles].
-     * They appear among the files instead of the archive, which never appears there itself
-     * (see [filesProvider] and [kmpResourcesFilesProvider]).
-     * Empty klibs mean a reported broken archive, which failed to download or turned out invalid
-     * or incomplete, or several archives of the publication, so the library has no files.
+     * They appear among the files instead of the KAR file itself (see [filesProvider] and [kmpResourcesFilesProvider]).f
      */
     private var kotlinArchiveFiles: KotlinArchiveFiles? = null
 
@@ -1137,10 +1127,9 @@ class MavenDependencyImpl internal constructor(
         coordinates.copy(classifier = null).getNameWithoutExtension()
 
     /**
-     * A substituted dependency has no metadata and no files of its own: the module it stands for isn't
-     * published in the version resolved for it, that version is the claim of the module [substitutedBy]
-     * (see [MavenDependency.substitutedBy]). Its single child is the substitute, resolved in the same
-     * [context], so the files of the platform come from the child.
+     * A substituted dependency has no metadata and no files of its own.
+     * Its single child is the substitute, resolved in the same [context],
+     * so the actual artifacts come from that child.
      *
      * The child is added even when the resolution isn't transitive: without it the dependency would
      * have nothing at all.
@@ -2225,8 +2214,9 @@ class MavenDependencyImpl internal constructor(
 
     /**
      * The archive holding the metadata of the source sets of a KMP library, see [SourceSetsArchive]:
-     * the all-metadata jar, or, for a Kotlin Archive publication (the compression attribute on the metadata
-     * variant), the decompressed archive (see [KotlinArchiveExtraction.decompressedArchive]).
+     * - it is a regular all-metadata jar in case of non-KAR publication,
+     * - or, for a Kotlin Archive publication, it is an archive containing the content
+     *   of  'metadata' subfolder of the kar archive (see [KotlinArchiveExtraction.decompressedArchive]).
      */
     private suspend fun Variant.allMetadataArchive(kmpMetadataFilePath: Path): SourceSetsArchive {
         return if (isKotlinArchive()) {
@@ -2571,7 +2561,8 @@ class MavenDependencyImpl internal constructor(
      * Keeping KAR-related variants with capabilities is the first part, it allows variants to be resolved.
      * The second part is the actual alignment of versions between KAR-based root coordinates
      * and legacy platform-specific ones.
-     * That part will be supported by attaching platform-specific constraints while adding a root KMP library dependency.
+     * That part will be supported by attaching platform-specific substitution node
+     * while adding a root KMP library dependency.
      *
      * Details:
      *
@@ -2665,7 +2656,7 @@ class MavenDependencyImpl internal constructor(
      *   but carries no substitution.
      *   (It might happen if the node was added by mistake as a direct platform-specific dependency,
      *    though it was never published, but was replaced by root KAR-based coordinates, in this case such a node
-     *    will be reported ith the ERROR diagnostic).
+     *    will be reported with the ERROR diagnostic).
      */
     private fun List<Variant>.substitutedByKarDependency(context: Context): MavenDependencyImpl? {
         // All the variants of the platform that pack their files into the archive declare the
