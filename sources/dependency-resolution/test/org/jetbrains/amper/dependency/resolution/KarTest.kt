@@ -32,7 +32,7 @@ import kotlin.test.assertTrue
  * the variants of all platforms itself, there are no platform modules for them.
  *
  * The publication is real, produced by the Kotlin Gradle plugin from the fixture project in
- * `sources/libraries/kotlin-archive/testResources/kar-sample` and installed into a fresh
+ * `sources/dependency-resolution/testData/kar/kar-sample/gradle-project` and installed into a fresh
  * mavenLocal repository by each test.
  */
 class KarTest : BaseDRTest() {

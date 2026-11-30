@@ -18,5 +18,11 @@
       <version>2.5.0-RC</version>
       <scope>compile</scope>
     </dependency>
+    <dependency>
+      <groupId>org.jetbrains.kotlin</groupId>
+      <artifactId>kotlin-dom-api-compat</artifactId>
+      <version>2.5.0-RC</version>
+      <scope>compile</scope>
+    </dependency>
   </dependencies>
 </project>

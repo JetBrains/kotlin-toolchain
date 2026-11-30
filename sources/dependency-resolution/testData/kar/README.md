@@ -2,7 +2,7 @@
 
 `repository` holds the publication of `org.jetbrains.amper.test:kar-sample:2.0`, a library published in the
 KAR (Kotlin Archive) format by the Kotlin Gradle plugin 2.5.0-RC (Gradle 9.8.1) from
-`sources/libraries/kotlin-archive/testResources/kar-sample/gradle-project`.
+`kar-sample/gradle-project` in this directory.
 
 The library has the targets `jvm`, `js`, `wasmJs`, `linuxX64`, `mingwX64` and `iosArm64`, the cinterop `answer`
 for `linuxX64` and `mingwX64`, and KMP resources in `commonMain`, `nativeMain`, `mingwX64Main` and `jsMain`.
@@ -17,19 +17,22 @@ is fixed. Tests copy `repository` into a fresh mavenLocal directory and resolve 
 To regenerate the publication, run in the Gradle project above:
 
 ```
-gradle publishAllPublicationsToFixtureRepository
+gradle generateExpectedKarXzArchiveForKotlinToolchainTests
 ```
 
-and copy the `.pom`, `.module`, `.jar`, `.kar.xz` and `-sources.jar` files of `kar-sample` and `kar-sample-jvm`
-from `build/repo/org/jetbrains/amper/test`, keeping the directory layout. The `kar-sample-2.0.kar.xz` here and
-the copy in `sources/libraries/kotlin-archive/testResources/kar-sample` come from the same run; whatever runs
-they come from, the copy here must match the `.module` published next to it.
+The task publishes `kar-sample` and `kar-sample-jvm` and installs their `.pom`, `.module`, `.jar`, `.kar.xz`
+and `-sources.jar` files into this repository in place (the checksum files and `maven-metadata.xml` of the
+publication are left out), and refreshes the `kar-sample-2.0.kar.xz` copy in
+`sources/libraries/kotlin-archive/testResources/kar-sample` read by the tests of the `kotlin-archive`
+library. The archive here and that copy always come from the same run, so the archive always matches the
+`.module` published next to it.
 
 `repository` also holds `kar-incomplete-sample:1.0`, an incomplete KAR publication (its `iosArm64` target can't be
 built on a Windows host, so the archive has no klibs of the platform, while the root module still declares the
-`iosArm64` variants pointing to the archive). Its `.kar.xz` and `.module` are copied from
-`sources/libraries/kotlin-archive/testResources/kar-incomplete-sample`, and the `.pom` is the marker pom of
-the same shape.
+`iosArm64` variants pointing to the archive). It is regenerated the same way, with `gradle generateExpectedKarXzArchiveForKotlinToolchainTests` in
+`kar-incomplete-sample/gradle-project` in this directory, on a non-Apple host:
+the task installs the root module alone, its `.pom`, `.module` and `.kar.xz`, here and as the copies read by
+the tests of the `kotlin-archive` library.
 
 The legacy publications of the same library are handcrafted: the JS modules `kar-sample-js:1.0` and
 `kar-sample-js:3.0`, and the roots `kar-sample:1.0` and `kar-sample:3.0` they belong to. Each JS module has

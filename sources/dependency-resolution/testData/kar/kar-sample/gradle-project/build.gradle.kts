@@ -66,3 +66,33 @@ publishing {
         }
     }
 }
+
+// The task 'generateExpectedKarXzArchiveForKotlinToolchainTests' publishes
+// the kar.xz archive and its metadata (the pom.xml and *.module files)
+// to the places where the Kotlin Toolchain tests expect to find them.
+// Simply run it to renew the etalon test files.
+//
+// Note: jvm/android module of the publication and sources are not packaged to KAR archive, they are not used in
+// Kotlin Toolchain tests
+val publishedFiles = layout.buildDirectory.dir("repo/org/jetbrains/amper/test")
+
+val installIntoDependencyResolutionTests = tasks.register<Copy>("installIntoDependencyResolutionTests") {
+    dependsOn("publishAllPublicationsToFixtureRepository")
+    from(publishedFiles) {
+        include("**/*.pom", "**/*.module", "**/*.jar", "**/*.kar.xz")
+    }
+    into(rootProject.file("../../repository/org/jetbrains/amper/test"))
+}
+
+val installIntoKotlinArchiveTests = tasks.register<Copy>("installIntoKotlinArchiveTests") {
+    dependsOn("publishAllPublicationsToFixtureRepository")
+    from(layout.buildDirectory.dir("repo/org/jetbrains/amper/test/kar-sample/2.0")) {
+        include("kar-sample-2.0.kar.xz")
+    }
+    into(rootProject.file("../../../../../libraries/kotlin-archive/testResources/kar-sample"))
+}
+
+// Regenerates every fixture of the publication at once.
+tasks.register("generateExpectedKarXzArchiveForKotlinToolchainTests") {
+    dependsOn(installIntoDependencyResolutionTests, installIntoKotlinArchiveTests)
+}
