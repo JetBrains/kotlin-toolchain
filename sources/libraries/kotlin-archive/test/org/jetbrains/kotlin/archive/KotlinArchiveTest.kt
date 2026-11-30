@@ -40,7 +40,7 @@ class KotlinArchiveTest {
     fun `compressed archive is decompressed`() {
         val decompressed = tempDir.resolve("decompressed.kar")
 
-        KotlinArchive.decompress(resource(KAR_SAMPLE), decompressed)
+        KotlinArchive.decompressKarXz(resource(KAR_SAMPLE), decompressed)
 
         assertTrue("platform/mingwX64/default/manifest" in decompressed.entryNames())
         assertEquals([decompressed], tempDir.listDirectoryEntries())
@@ -70,7 +70,7 @@ class KotlinArchiveTest {
 
             assertEquals(
                 "broken.kar: its content isn't a zip file",
-                assertFailsWith<InvalidKotlinArchiveException> { KotlinArchive.asDecompressed(decompressed) }.message,
+                assertFailsWith<InvalidKotlinArchiveException> { KotlinArchive(decompressed) }.message,
             )
         }
     }
@@ -82,11 +82,11 @@ class KotlinArchiveTest {
     @Test
     fun `decompressed file without kar extension is invalid`() {
         val decompressed = tempDir.resolve("kar-sample-2.0.zip")
-        KotlinArchive.decompress(resource(KAR_SAMPLE), decompressed)
+        KotlinArchive.decompressKarXz(resource(KAR_SAMPLE), decompressed)
 
         assertEquals(
             "kar-sample-2.0.zip: its name doesn't end with .kar",
-            assertFailsWith<InvalidKotlinArchiveException> { KotlinArchive.asDecompressed(decompressed) }.message,
+            assertFailsWith<InvalidKotlinArchiveException> { KotlinArchive(decompressed) }.message,
         )
     }
 
@@ -99,7 +99,7 @@ class KotlinArchiveTest {
         val sample = karSample().path.readBytes()
         val decompressed = tempDir.resolve("cut.kar")
         decompressed.writeBytes(sample.copyOf(sample.size / 2))
-        val archive = KotlinArchive.asDecompressed(decompressed)
+        val archive = KotlinArchive(decompressed)
 
         for (read in [{ archive.platformKlibs("js") }, { archive.platformResources("js") }]) {
             assertEquals(
@@ -300,8 +300,8 @@ class KotlinArchiveTest {
     private fun decompressed(compressedResource: String): KotlinArchive {
         val name = compressedResource.substringAfterLast('/').removeSuffix(".kar.xz")
         val decompressed = tempDir.resolve("$name.kar")
-        KotlinArchive.decompress(resource(compressedResource), decompressed)
-        return KotlinArchive.asDecompressed(decompressed)
+        KotlinArchive.decompressKarXz(resource(compressedResource), decompressed)
+        return KotlinArchive(decompressed)
     }
 
     private fun karSample(): KotlinArchive = decompressed(KAR_SAMPLE)
@@ -317,7 +317,7 @@ class KotlinArchiveTest {
                 zip.closeEntry()
             }
         }
-        return KotlinArchive.asDecompressed(path)
+        return KotlinArchive(path)
     }
 
     /**
@@ -327,7 +327,7 @@ class KotlinArchiveTest {
         val compressed = tempDir.resolve(fileName)
         compressed.writeBytes(content)
         return assertFailsWith<InvalidKotlinArchiveException> {
-            KotlinArchive.decompress(compressed, tempDir.resolve("decompressed.kar"))
+            KotlinArchive.decompressKarXz(compressed, tempDir.resolve("decompressed.kar"))
         }.message
     }
 

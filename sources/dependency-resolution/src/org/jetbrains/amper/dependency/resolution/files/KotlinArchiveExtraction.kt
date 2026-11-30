@@ -148,7 +148,7 @@ object KotlinArchiveExtraction {
     private fun extractToTempAndMoveToTarget(kar: Path, target: Path, extract: (KotlinArchive, ZipFile, Path) -> List<Path>): List<Path> {
         val output = createTempDirectory(target.parent, ".${target.name}-")
         try {
-            val archive = KotlinArchive.asDecompressed(kar)
+            val archive = KotlinArchive(kar)
             val files = try {
                 kar.useZipFile { zip -> extract(archive, zip, output) }
             } catch (e: ZipException) {
@@ -203,7 +203,7 @@ object KotlinArchiveExtraction {
         try {
             withRetry(retryOnException = { it is AccessDeniedException }) {
                 // The .kar.xz was just downloaded and can be inaccessible for a while.
-                KotlinArchive.decompress(karXz, temp)
+                KotlinArchive.decompressKarXz(karXz, temp)
             }
             withRetry(retryOnException = { it is AccessDeniedException }) {
                 temp.moveTo(kar, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)

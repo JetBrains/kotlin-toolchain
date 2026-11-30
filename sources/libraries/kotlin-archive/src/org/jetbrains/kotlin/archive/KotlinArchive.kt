@@ -29,8 +29,9 @@ import kotlin.io.path.outputStream
  * The published file `<module>-<version>.kar.xz` has two layers:
  * a zip file whose entries are stored as is, without zip compression,
  * and xz compression applied once to that whole zip file.
- * [decompress] removes the xz layer, and [asDecompressed] returns this class, which reads the resulting plain
- * zip file at [path].
+ *
+ * [KotlinArchive] operates on zip file resulted after xz layer decompression (use method [decompress] to remove the xz layer).
+ * The resulting plain ZIP archive then can be used to instantiate [KotlinArchive].
  *
  * The zip contains:
  * - `manifest.json`: the format version, reserved for future use; it isn't read, as by the Kotlin Gradle plugin;
@@ -49,7 +50,11 @@ import kotlin.io.path.outputStream
  * This class only describes the content of the archive: each [ArchiveDirectory] is to be repacked by the caller
  * from the zip file at [path] into a zip file of its own. Nothing is written.
  */
-class KotlinArchive private constructor(val path: Path) {
+class KotlinArchive (val path: Path) {
+
+    init {
+        path.checkIsZipArchive()
+    }
 
     /**
      * The name of the archive, `<module>-<version>` for the published `<module>-<version>.kar.xz`, taken from
@@ -109,40 +114,18 @@ class KotlinArchive private constructor(val path: Path) {
     private inline fun <T> readZip(block: (ZipFile) -> T): T = try {
         path.useZipFile(block)
     } catch (e: ZipException) {
-        throw notZip(e)
+        throw path.notZip(e)
     }
-
-    /**
-     * Checks that the file at [path] is named `<name>.kar` and starts as a plain zip file,
-     * reading only its first entry.
-     *
-     * @throws InvalidKotlinArchiveException if it isn't
-     */
-    private fun checkIsDecompressed() {
-        val extension = ".${KotlinArchiveLayout.DECOMPRESSED_EXTENSION}"
-        if (!path.name.endsWith(extension)) throw invalid("its name doesn't end with $extension")
-        val firstEntry = try {
-            ZipInputStream(path.inputStream()).use { it.nextEntry }
-        } catch (e: ZipException) {
-            throw notZip(e)
-        }
-        if (firstEntry == null) throw notZip()
-    }
-
-    private fun notZip(cause: Throwable? = null) = invalid("its content isn't a zip file", cause)
-
-    private fun invalid(problem: String, cause: Throwable? = null) =
-        InvalidKotlinArchiveException(path.name, problem, cause)
 
     companion object {
         /**
          * Removes the xz layer of the `.kar.xz` file [compressed], writing the plain zip file into [decompressed],
-         * which is read with [asDecompressed].
+         * which can be used to instantiate [KotlinArchive] any time later.
          * If it fails, [decompressed] may be left partially written.
          *
          * @throws InvalidKotlinArchiveException if [compressed] isn't a valid xz file, e.g., it is truncated
          */
-        fun decompress(compressed: Path, decompressed: Path) {
+        fun decompressKarXz(compressed: Path, decompressed: Path) {
             decompressed.parent?.createDirectories()
             // Only the xz input reports the caught exceptions, other I/O errors, e.g., of writing, are thrown as is.
             // The subclasses of XZIOException are caught before it.
@@ -162,20 +145,27 @@ class KotlinArchive private constructor(val path: Path) {
         }
 
         /**
-         * Returns the archive decompressed by [decompress] into the file [path] named `<name>.kar`,
-         * named `<name>` as the published `<name>.kar.xz` is.
-         * Nothing is kept open, so there is nothing to close.
+         * Checks that the file at [path] is named `<name>.kar` and starts as a plain zip file,
+         * reading only its first entry.
          *
-         * Only the first entry of the file is checked here, a zip damaged further is reported when it is read.
-         *
-         * @throws InvalidKotlinArchiveException if the name of [path] doesn't end with `.kar`
-         * or [path] isn't a plain zip file, e.g., it is still compressed with xz
+         * @throws InvalidKotlinArchiveException if it isn't
          */
-        fun asDecompressed(path: Path): KotlinArchive {
-            val archive = KotlinArchive(path)
-            archive.checkIsDecompressed()
-            return archive
+        private fun Path.checkIsZipArchive() {
+            val extension = ".${KotlinArchiveLayout.DECOMPRESSED_EXTENSION}"
+            if (!name.endsWith(extension)) throw invalid("its name doesn't end with $extension")
+            val firstEntry = try {
+                ZipInputStream(inputStream()).use { it.nextEntry }
+            } catch (e: ZipException) {
+                throw notZip(e)
+            }
+            if (firstEntry == null) throw notZip()
         }
+
+        private fun Path.notZip(cause: Throwable? = null) =
+            invalid("its content isn't a zip file", cause)
+
+        private fun Path.invalid(problem: String, cause: Throwable? = null) =
+            InvalidKotlinArchiveException(name, problem, cause)
     }
 }
 

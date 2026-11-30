@@ -58,7 +58,7 @@ class KotlinArchiveExtractionTest : BaseDRTest() {
     private val karSample: Path by lazy {
         val compressed = Path("testData/kar/repository/org/jetbrains/amper/test/kar-sample/2.0/kar-sample-2.0.kar.xz")
         val kar = tempDir.resolve("kar-sample-2.0.kar")
-        KotlinArchive.decompress(compressed, kar)
+        KotlinArchive.decompressKarXz(compressed, kar)
         kar
     }
 
