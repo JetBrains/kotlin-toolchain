@@ -81,8 +81,8 @@ Module shared
 │              │         │         │         │         │         ├─── org.jetbrains.compose.ui:ui-geometry:#composeDefaultVersion (*)
 │              │         │         │         │         │         ╰─── org.jetbrains.compose.ui:ui-util:#composeDefaultVersion (*)
 │              │         │         │         │         ├─── org.jetbrains.compose.ui:ui-util:#composeDefaultVersion (*)
-│              │         │         │         │         ╰─── org.jetbrains.skiko:skiko:0.150.1
-│              │         │         │         │              ╰─── org.jetbrains.skiko:skiko-iosarm64:0.150.1
+│              │         │         │         │         ╰─── org.jetbrains.skiko:skiko:0.150.2
+│              │         │         │         │              ╰─── org.jetbrains.skiko:skiko-iosarm64:0.150.2
 │              │         │         │         │                   ╰─── org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.0 -> 1.9.0
 │              │         │         │         ├─── org.jetbrains.compose.ui:ui-text:#composeDefaultVersion
 │              │         │         │         │    ╰─── org.jetbrains.compose.ui:ui-text-iosarm64:#composeDefaultVersion
@@ -92,11 +92,11 @@ Module shared
 │              │         │         │         │         ├─── org.jetbrains.compose.ui:ui-unit:#composeDefaultVersion (*)
 │              │         │         │         │         ├─── org.jetbrains.compose.ui:ui-util:#composeDefaultVersion (*)
 │              │         │         │         │         ├─── org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0
-│              │         │         │         │         ╰─── org.jetbrains.skiko:skiko:0.150.1 (*)
+│              │         │         │         │         ╰─── org.jetbrains.skiko:skiko:0.150.2 (*)
 │              │         │         │         ├─── org.jetbrains.compose.ui:ui-unit:#composeDefaultVersion (*)
 │              │         │         │         ├─── org.jetbrains.compose.ui:ui-util:#composeDefaultVersion (*)
 │              │         │         │         ├─── org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0
-│              │         │         │         ╰─── org.jetbrains.skiko:skiko:0.150.1 (*)
+│              │         │         │         ╰─── org.jetbrains.skiko:skiko:0.150.2 (*)
 │              │         │         ├─── org.jetbrains.compose.ui:ui-graphics:#composeDefaultVersion (*)
 │              │         │         ├─── org.jetbrains.compose.ui:ui-unit:#composeDefaultVersion (*)
 │              │         │         ├─── org.jetbrains.compose.ui:ui-util:#composeDefaultVersion (*)
@@ -117,7 +117,7 @@ Module shared
 │              ├─── org.jetbrains.compose.ui:ui:#composeDefaultVersion (*)
 │              ├─── org.jetbrains.compose.ui:ui-text:#composeDefaultVersion (*)
 │              ├─── org.jetbrains.compose.ui:ui-util:#composeDefaultVersion (*)
-│              ╰─── org.jetbrains.skiko:skiko:0.150.1 (*)
+│              ╰─── org.jetbrains.skiko:skiko:0.150.2 (*)
 ├─── shared:apple:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
 │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
 ├─── shared:common:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion

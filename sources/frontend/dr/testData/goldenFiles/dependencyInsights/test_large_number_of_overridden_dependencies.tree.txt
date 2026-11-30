@@ -205,8 +205,8 @@ Module ios-app
 │              │         │         │         │         │         ╰─── org.jetbrains.kotlinx:atomicfu:0.28.0 (*)
 │              │         │         │         │         ├─── org.jetbrains.compose.ui:ui-util:#composeDefaultVersion (*)
 │              │         │         │         │         ├─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
-│              │         │         │         │         ╰─── org.jetbrains.skiko:skiko:0.150.1
-│              │         │         │         │              ╰─── org.jetbrains.skiko:skiko-iosarm64:0.150.1
+│              │         │         │         │         ╰─── org.jetbrains.skiko:skiko:0.150.2
+│              │         │         │         │              ╰─── org.jetbrains.skiko:skiko-iosarm64:0.150.2
 │              │         │         │         │                   ├─── org.jetbrains.kotlin:kotlin-stdlib:2.3.20 -> #kotlinVersion (*)
 │              │         │         │         │                   ╰─── org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.0 -> 1.9.0 (*)
 │              │         │         │         ├─── org.jetbrains.compose.ui:ui-text:#composeDefaultVersion
@@ -221,14 +221,14 @@ Module ios-app
 │              │         │         │         │         ├─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
 │              │         │         │         │         ├─── org.jetbrains.kotlinx:atomicfu:0.28.0 (*)
 │              │         │         │         │         ├─── org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0 (*)
-│              │         │         │         │         ╰─── org.jetbrains.skiko:skiko:0.150.1 (*)
+│              │         │         │         │         ╰─── org.jetbrains.skiko:skiko:0.150.2 (*)
 │              │         │         │         ├─── org.jetbrains.compose.ui:ui-uikit:#composeDefaultVersion (*)
 │              │         │         │         ├─── org.jetbrains.compose.ui:ui-unit:#composeDefaultVersion (*)
 │              │         │         │         ├─── org.jetbrains.compose.ui:ui-util:#composeDefaultVersion (*)
 │              │         │         │         ├─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
 │              │         │         │         ├─── org.jetbrains.kotlinx:atomicfu:0.28.0 (*)
 │              │         │         │         ├─── org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0 (*)
-│              │         │         │         ╰─── org.jetbrains.skiko:skiko:0.150.1 (*)
+│              │         │         │         ╰─── org.jetbrains.skiko:skiko:0.150.2 (*)
 │              │         │         ├─── org.jetbrains.compose.ui:ui-graphics:#composeDefaultVersion (*)
 │              │         │         ├─── org.jetbrains.compose.ui:ui-unit:#composeDefaultVersion (*)
 │              │         │         ├─── org.jetbrains.compose.ui:ui-util:#composeDefaultVersion (*)
@@ -257,7 +257,7 @@ Module ios-app
 │              ├─── org.jetbrains.compose.ui:ui-util:#composeDefaultVersion (*)
 │              ├─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
 │              ├─── org.jetbrains.kotlinx:atomicfu:0.28.0 (*)
-│              ╰─── org.jetbrains.skiko:skiko:0.150.1 (*)
+│              ╰─── org.jetbrains.skiko:skiko:0.150.2 (*)
 ├─── ios-app:iosArm64:org.jetbrains.compose.material3:material3:1.12.0-alpha03
 │    ╰─── org.jetbrains.compose.material3:material3:1.12.0-alpha03
 │         ╰─── org.jetbrains.compose.material3:material3-iosarm64:1.12.0-alpha03

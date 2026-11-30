@@ -10,7 +10,7 @@ settings@jvm:
       exposedAccessors: false  # default
       nameOfResClass: Res  # default
       packageName:   # default
-    version: 1.12.1  # default
+    version: 1.12.2  # default
   java:
     annotationProcessing:
       processorOptions: {}  # default
@@ -124,7 +124,7 @@ settings@jvm:
       exposedAccessors: false  # default
       nameOfResClass: Res  # default
       packageName:   # default
-    version: 1.12.1  # default
+    version: 1.12.2  # default
   java:
     annotationProcessing:
       processorOptions: {}  # default

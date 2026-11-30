@@ -388,6 +388,7 @@ private fun composeMaterial3VersionForCMPVersion(composeVersion: TraceableVersio
         "1.11.1" -> "1.11.0-alpha07" // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.11.1
         "1.12.0" -> "1.12.0-alpha03" // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.12.0
         "1.12.1" -> "1.12.0-alpha03" // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.12.1
+        "1.12.2" -> "1.12.0-alpha03" // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.12.2
         else -> null // not known yet, or regular alphas/betas/rcs
     }
     val latestMaterial3Version = "1.12.0-alpha03"

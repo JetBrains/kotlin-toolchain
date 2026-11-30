@@ -265,7 +265,6 @@ class ComposeResourcesTest : CliTestBase() {
      */
     @Test
     @Tag("gold-file")
-    @MacOnly
     fun `compose resources publication (native)`(testInfo: TestInfo) = runSlowTest {
         val result = runCli(
             projectDir = testProject("compose-resources-demo"),
