@@ -33,7 +33,7 @@ object DefaultVersions {
     /*managed_default*/ val kotlin = "2.5.0-RC2"
     /*managed_default*/ val kotlinxRpc = "0.10.4"
     /*managed_default*/ val kotlinxSerialization = "1.13.0"
-    /*managed_default*/ val ksp = "2.3.12"
+    /*managed_default*/ val ksp = "2.3.14"
     /*managed_default*/ val ktor = "3.6.2"
     /*managed_default*/ val lombok = "1.18.48"
     /*managed_default*/ val springBoot = "4.1.1"
