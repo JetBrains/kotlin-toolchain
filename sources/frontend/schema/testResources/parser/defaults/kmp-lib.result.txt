@@ -57,7 +57,7 @@ Fragments:
         enabled: <default> false
         experimental: <default> {
           hotReload: <default> {
-            version: <default> 1.2.0
+            version: <default> 1.3.0
           }
         }
         resources: <default> {
@@ -271,7 +271,7 @@ Fragments:
         enabled: <default> false
         experimental: <default> {
           hotReload: <default> {
-            version: <default> 1.2.0
+            version: <default> 1.3.0
           }
         }
         resources: <default> {
@@ -481,7 +481,7 @@ Fragments:
         enabled: <default> false
         experimental: <default> {
           hotReload: <default> {
-            version: <default> 1.2.0
+            version: <default> 1.3.0
           }
         }
         resources: <default> {
@@ -694,7 +694,7 @@ Fragments:
         enabled: <default> false
         experimental: <default> {
           hotReload: <default> {
-            version: <default> 1.2.0
+            version: <default> 1.3.0
           }
         }
         resources: <default> {
@@ -903,7 +903,7 @@ Fragments:
         enabled: <default> false
         experimental: <default> {
           hotReload: <default> {
-            version: <default> 1.2.0
+            version: <default> 1.3.0
           }
         }
         resources: <default> {
@@ -1115,7 +1115,7 @@ Fragments:
         enabled: <default> false
         experimental: <default> {
           hotReload: <default> {
-            version: <default> 1.2.0
+            version: <default> 1.3.0
           }
         }
         resources: <default> {
@@ -1325,7 +1325,7 @@ Fragments:
         enabled: <default> false
         experimental: <default> {
           hotReload: <default> {
-            version: <default> 1.2.0
+            version: <default> 1.3.0
           }
         }
         resources: <default> {
@@ -1535,7 +1535,7 @@ Fragments:
         enabled: <default> false
         experimental: <default> {
           hotReload: <default> {
-            version: <default> 1.2.0
+            version: <default> 1.3.0
           }
         }
         resources: <default> {
@@ -1748,7 +1748,7 @@ Fragments:
         enabled: <default> false
         experimental: <default> {
           hotReload: <default> {
-            version: <default> 1.2.0
+            version: <default> 1.3.0
           }
         }
         resources: <default> {
@@ -1961,7 +1961,7 @@ Fragments:
         enabled: <default> false
         experimental: <default> {
           hotReload: <default> {
-            version: <default> 1.2.0
+            version: <default> 1.3.0
           }
         }
         resources: <default> {
@@ -2171,7 +2171,7 @@ Fragments:
         enabled: <default> false
         experimental: <default> {
           hotReload: <default> {
-            version: <default> 1.2.0
+            version: <default> 1.3.0
           }
         }
         resources: <default> {
@@ -2384,7 +2384,7 @@ Fragments:
         enabled: <default> false
         experimental: <default> {
           hotReload: <default> {
-            version: <default> 1.2.0
+            version: <default> 1.3.0
           }
         }
         resources: <default> {
@@ -2594,7 +2594,7 @@ Fragments:
         enabled: <default> false
         experimental: <default> {
           hotReload: <default> {
-            version: <default> 1.2.0
+            version: <default> 1.3.0
           }
         }
         resources: <default> {
@@ -2806,7 +2806,7 @@ Fragments:
         enabled: <default> false
         experimental: <default> {
           hotReload: <default> {
-            version: <default> 1.2.0
+            version: <default> 1.3.0
           }
         }
         resources: <default> {
@@ -3016,7 +3016,7 @@ Fragments:
         enabled: <default> false
         experimental: <default> {
           hotReload: <default> {
-            version: <default> 1.2.0
+            version: <default> 1.3.0
           }
         }
         resources: <default> {
@@ -3229,7 +3229,7 @@ Fragments:
         enabled: <default> false
         experimental: <default> {
           hotReload: <default> {
-            version: <default> 1.2.0
+            version: <default> 1.3.0
           }
         }
         resources: <default> {
@@ -3439,7 +3439,7 @@ Fragments:
         enabled: <default> false
         experimental: <default> {
           hotReload: <default> {
-            version: <default> 1.2.0
+            version: <default> 1.3.0
           }
         }
         resources: <default> {
@@ -3652,7 +3652,7 @@ Fragments:
         enabled: <default> false
         experimental: <default> {
           hotReload: <default> {
-            version: <default> 1.2.0
+            version: <default> 1.3.0
           }
         }
         resources: <default> {
@@ -3862,7 +3862,7 @@ Fragments:
         enabled: <default> false
         experimental: <default> {
           hotReload: <default> {
-            version: <default> 1.2.0
+            version: <default> 1.3.0
           }
         }
         resources: <default> {
@@ -4075,7 +4075,7 @@ Fragments:
         enabled: <default> false
         experimental: <default> {
           hotReload: <default> {
-            version: <default> 1.2.0
+            version: <default> 1.3.0
           }
         }
         resources: <default> {

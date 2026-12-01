@@ -466,7 +466,7 @@ framework. Read more about [Compose configuration](../user-guide/builtin-tech/co
 
 | Attribute         | Default | Description                                      |
 |-------------------|---------|--------------------------------------------------|
-| `version: string` | `1.2.0` | The Compose Hot Reload toolchain version to use. |
+| `version: string` | `1.3.0` | The Compose Hot Reload toolchain version to use. |
 
 Examples:
 
