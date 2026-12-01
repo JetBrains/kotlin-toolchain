@@ -5,7 +5,6 @@
 package org.jetbrains.amper.frontend.catalogs
 
 import org.apache.maven.artifact.versioning.ComparableVersion
-import org.jetbrains.amper.buildinfo.AmperBuild
 import org.jetbrains.amper.frontend.InMemoryVersionCatalog
 import org.jetbrains.amper.frontend.VersionCatalog
 import org.jetbrains.amper.frontend.api.BuiltinCatalogTrace
@@ -352,64 +351,64 @@ private fun library(groupAndModule: String, version: TraceableVersion): Traceabl
         trace = BuiltinCatalogTrace(catalog, version = version),
     )
 
-internal const val UNKNOWN_COMPOSE_MATERIAL3_VERSION_DESCRIPTION_PREFIX = "latest version, because the correct material3 version was unknown"
-
 /**
  * Gets the Compose Material3 version corresponding to a given Compose version.
+ *
+ * The Compose Material3 version was temporarily not aligned with Compose between 1.9.0 (inclusive) and 1.13.0
+ * (exclusive). During that period, Material itself (by Google) wasn't stable, so the Compose Material3 library wasn't
+ * published with stable versions, by choice of JetBrains. This means it wasn't using the same versioning as CMP.
  *
  * This is defined the same way the Compose Gradle plugin defines the `compose.material3` alias.
  */
 private fun composeMaterial3VersionForCMPVersion(composeVersion: TraceableVersion): TraceableVersion {
-    // Before Compose Multiplatform 1.9.0, the material3 version was aligned with the Compose version.
-    // Starting from 1.9.0, the material3 version was decoupled, and only stable versions (at the time of
-    // publication) were used.
-    // See https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.9.0
     val comparableComposeVersion = ComparableVersion(composeVersion.value)
-    if (comparableComposeVersion < ComparableVersion("1.9.0")) {
-        return TraceableVersion(
-            value = composeVersion.value,
-            trace = TransformedValueTrace("aligned with Compose version (before Compose 1.9.0)", composeVersion),
-        )
+    return when {
+        // Since Compose Multiplatform 1.13.0, the material3 version is aligned again with the Compose version, because
+        // Google released a stable version of Material3 itself (1.5.0).
+        comparableComposeVersion >= ComparableVersion("1.13.0-beta01") -> alignedWithComposeVersion(composeVersion)
+        // Alpha versions were always aligned because the issue about the stability doesn't apply (it was always OK to
+        // have alpha versions of Material, because we're not falsely advertising it as stable)
+        "alpha" in composeVersion.value -> alignedWithComposeVersion(composeVersion)
+        // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.12.0
+        // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.12.1
+        // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.12.2
+        comparableComposeVersion >= ComparableVersion("1.12.0") -> derivedFromComposeVersion("1.12.0-alpha03", composeVersion)
+        // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.11.0
+        // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.11.1
+        comparableComposeVersion >= ComparableVersion("1.11.0") -> derivedFromComposeVersion("1.11.0-alpha07", composeVersion)
+        // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.10.0-beta02
+        // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.10.0-rc01
+        // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.10.0-rc02
+        // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.10.0
+        // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.10.1
+        // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.10.2
+        // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.10.3
+        comparableComposeVersion >= ComparableVersion("1.10.0-beta02") -> derivedFromComposeVersion("1.10.0-alpha05", composeVersion)
+        // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.10.0-beta01
+        composeVersion.value == "1.10.0-beta01" -> derivedFromComposeVersion("1.10.0-alpha04", composeVersion)
+        // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.9.3
+        composeVersion.value == "1.9.3" -> derivedFromComposeVersion("1.9.0", composeVersion)
+        // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.9.2
+        composeVersion.value == "1.9.2" -> derivedFromComposeVersion("1.9.0", composeVersion)
+        // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.9.1
+        composeVersion.value == "1.9.1" -> derivedFromComposeVersion("1.9.0", composeVersion)
+        // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.9.0
+        composeVersion.value == "1.9.0" -> derivedFromComposeVersion("1.8.2", composeVersion)
+        // Before Compose Multiplatform 1.9.0, the material3 version was aligned with the Compose version.
+        // Starting from 1.9.0, the material3 version was decoupled, and only stable versions (at the time of
+        // publication) were used.
+        // See https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.9.0
+        else -> alignedWithComposeVersion(composeVersion)
     }
-    val material3Version = when (composeVersion.value) {
-        "1.9.0" -> "1.8.2" // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.9.0
-        "1.9.1" -> "1.9.0" // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.9.1
-        "1.9.2" -> "1.9.0" // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.9.2
-        "1.9.3" -> "1.9.0" // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.9.3
-        "1.10.0-beta01" -> "1.10.0-alpha04" // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.10.0-beta01
-        "1.10.0-beta02" -> "1.10.0-alpha05" // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.10.0-beta02
-        "1.10.0-rc01" -> "1.10.0-alpha05" // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.10.0-rc01
-        "1.10.0-rc02" -> "1.10.0-alpha05" // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.10.0-rc02
-        "1.10.0" -> "1.10.0-alpha05" // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.10.0
-        "1.10.1" -> "1.10.0-alpha05" // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.10.1
-        "1.10.2" -> "1.10.0-alpha05" // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.10.2
-        "1.10.3" -> "1.10.0-alpha05" // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.10.3
-        "1.11.0" -> "1.11.0-alpha07" // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.11.0
-        "1.11.1" -> "1.11.0-alpha07" // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.11.1
-        "1.12.0" -> "1.12.0-alpha03" // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.12.0
-        "1.12.1" -> "1.12.0-alpha03" // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.12.1
-        "1.12.2" -> "1.12.0-alpha03" // https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.12.2
-        else -> null // not known yet, or regular alphas/betas/rcs
-    }
-    val latestMaterial3Version = "1.12.0-alpha03"
-    if (material3Version != null) {
-        return TraceableVersion(
-            value = material3Version,
-            trace = TransformedValueTrace("derived from Compose version based on CMP release info", composeVersion),
-        )
-    }
-    if ("alpha" in composeVersion.value) {
-        return TraceableVersion(
-            value = composeVersion.value,
-            trace = TransformedValueTrace("aligned with Compose version in alpha versions", composeVersion),
-        )
-    }
-    return TraceableVersion(
-        value = latestMaterial3Version,
-        trace = TransformedValueTrace(
-            description = "$UNKNOWN_COMPOSE_MATERIAL3_VERSION_DESCRIPTION_PREFIX " +
-                    "for Compose ${composeVersion.value} at the time the Kotlin Toolchain ${AmperBuild.mavenVersion} was released",
-            sourceValue = composeVersion,
-        ),
-    )
 }
+
+private fun alignedWithComposeVersion(composeVersion: TraceableVersion): TraceableVersion = TraceableVersion(
+    value = composeVersion.value,
+    trace = TransformedValueTrace("aligned with Compose version", composeVersion),
+)
+
+private fun derivedFromComposeVersion(material3Version: String, composeVersion: TraceableVersion): TraceableVersion =
+    TraceableVersion(
+        value = material3Version,
+        trace = TransformedValueTrace("derived from Compose version based on CMP release info", composeVersion),
+    )

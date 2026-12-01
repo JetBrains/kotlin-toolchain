@@ -62,7 +62,7 @@ Fragments:
           nameOfResClass: <default> Res
           packageName: <default> 
         }
-        version: <default> 1.12.2
+        version: <default> 1.13.0
       }
       java: <default> {
         annotationProcessing: <default> {
@@ -274,7 +274,7 @@ Fragments:
           nameOfResClass: <default> Res
           packageName: <default> 
         }
-        version: <default> 1.12.2
+        version: <default> 1.13.0
       }
       java: <default> {
         annotationProcessing: <default> {
@@ -484,7 +484,7 @@ Fragments:
           nameOfResClass: <default> Res
           packageName: <default> 
         }
-        version: <default> 1.12.2
+        version: <default> 1.13.0
       }
       java: <default> {
         annotationProcessing: <default> {
@@ -697,7 +697,7 @@ Fragments:
           nameOfResClass: <default> Res
           packageName: <default> 
         }
-        version: <default> 1.12.2
+        version: <default> 1.13.0
       }
       java: <default> {
         annotationProcessing: <default> {

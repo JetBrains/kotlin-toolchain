@@ -40,7 +40,7 @@ settings@android:
       exposedAccessors: false  # default
       nameOfResClass: Res  # default
       packageName:   # default
-    version: 1.12.2  # default
+    version: 1.13.0  # default
   java:
     annotationProcessing:
       processorOptions: {}  # default
@@ -148,7 +148,7 @@ settings@iosSimulatorArm64:
       exposedAccessors: false  # default
       nameOfResClass: Res  # default
       packageName:   # default
-    version: 1.12.2  # default
+    version: 1.13.0  # default
   jvm:
     jdk:
       acknowledgedLicenses: []  # default
@@ -248,7 +248,7 @@ settings@jvm:
       exposedAccessors: false  # default
       nameOfResClass: Res  # default
       packageName:   # default
-    version: 1.12.2  # default
+    version: 1.13.0  # default
   java:
     annotationProcessing:
       processorOptions: {}  # default
@@ -361,7 +361,7 @@ settings@iosArm64+iosSimulatorArm64:
       exposedAccessors: false  # default
       nameOfResClass: Res  # default
       packageName:   # default
-    version: 1.12.2  # default
+    version: 1.13.0  # default
   jvm:
     jdk:
       acknowledgedLicenses: []  # default
@@ -486,7 +486,7 @@ settings@jvm+android+iosArm64+iosSimulatorArm64:
       exposedAccessors: false  # default
       nameOfResClass: Res  # default
       packageName:   # default
-    version: 1.12.2  # default
+    version: 1.13.0  # default
   java:
     annotationProcessing:
       processorOptions: {}  # default
@@ -604,7 +604,7 @@ settings@jvm:
       exposedAccessors: false  # default
       nameOfResClass: Res  # default
       packageName:   # default
-    version: 1.12.2  # default
+    version: 1.13.0  # default
   java:
     annotationProcessing:
       processorOptions: {}  # default
@@ -742,7 +742,7 @@ settings@android:
       exposedAccessors: false  # default
       nameOfResClass: Res  # default
       packageName:   # default
-    version: 1.12.2  # default
+    version: 1.13.0  # default
   java:
     annotationProcessing:
       processorOptions: {}  # default
@@ -855,7 +855,7 @@ settings@iosArm64:
       exposedAccessors: false  # default
       nameOfResClass: Res  # default
       packageName:   # default
-    version: 1.12.2  # default
+    version: 1.13.0  # default
   jvm:
     jdk:
       acknowledgedLicenses: []  # default
@@ -958,7 +958,7 @@ settings@iosSimulatorArm64:
       exposedAccessors: false  # default
       nameOfResClass: Res  # default
       packageName:   # default
-    version: 1.12.2  # default
+    version: 1.13.0  # default
   jvm:
     jdk:
       acknowledgedLicenses: []  # default

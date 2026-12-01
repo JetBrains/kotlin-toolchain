@@ -67,14 +67,4 @@ class SettingsDiagnosticsTest : FrontendTestCaseBase(Path("testResources") / "di
     fun `jdk version too low`() {
         diagnosticsTest("jdk-version-too-low")
     }
-
-    @Test
-    fun `compose material3 with unknown version mapping`() {
-        diagnosticsTest("compose-material3-unknown-version")
-    }
-
-    @Test
-    fun `compose material3 with known version mapping`() {
-        diagnosticsTest("compose-material3-known-version")
-    }
 }

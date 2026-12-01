@@ -123,27 +123,7 @@ private fun VersionCatalog.findInCatalogWithReport(key: String, keyTrace: Trace?
             key,
         )
     }
-    if (value != null && key == "compose.material3" && keyTrace is FileTrace) {
-        // TODO change to conditional/disabled catalog entry, when it is possible
-        checkComposeMaterial3UnknownVersionMapping(value, keyTrace)
-    }
     return value
-}
-
-/**
- * Reports a warning when `$compose.material3` is used with a Compose version that doesn't have
- * a known Material3 version mapping.
- */
-context(problemReporter: ProblemReporter)
-private fun checkComposeMaterial3UnknownVersionMapping(value: TraceableString, keyTrace: FileTrace) {
-    val catalogTrace = value.trace as? BuiltinCatalogTrace ?: return
-    val versionTrace = catalogTrace.version.trace as? TransformedValueTrace ?: return
-
-    if (versionTrace.description.contains(UNKNOWN_COMPOSE_MATERIAL3_VERSION_DESCRIPTION_PREFIX)) {
-        problemReporter.reportMessage(
-            ComposeMaterial3UnknownVersionMappingProblem(keyTrace.asFileBuildProblemSource(), versionTrace)
-        )
-    }
 }
 
 class ComposeMaterial3UnknownVersionMappingProblem(
