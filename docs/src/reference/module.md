@@ -779,7 +779,7 @@ The value can be the simple `enabled` string, or an object with the following at
 | Attribute          | Default  | Description                                                                                                                                                                           |
 |--------------------|----------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `enabled: boolean` | `false`  | Enable the `@Serializable` annotation processing, and add the core serialization library. When enabled, a built-in catalog for kotlinx.serialization format dependencies is provided. |
-| `version: string`  | `1.11.0` | The version to use for the core serialization library and the serialization formats.                                                                                                  |
+| `version: string`  | `1.13.0` | The version to use for the core serialization library and the serialization formats.                                                                                                  |
 
 !!! warning
 

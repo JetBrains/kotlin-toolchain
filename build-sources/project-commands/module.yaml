@@ -65,7 +65,7 @@ plugins:
         # https://github.com/Kotlin/kotlinx-rpc/releases
         kotlinxRpc: 0.10.4
         # https://github.com/Kotlin/kotlinx.serialization/releases
-        kotlinxSerialization: 1.11.0
+        kotlinxSerialization: 1.13.0
         # https://github.com/google/ksp/releases
         ksp: 2.3.12
         # https://github.com/ktorio/ktor/releases

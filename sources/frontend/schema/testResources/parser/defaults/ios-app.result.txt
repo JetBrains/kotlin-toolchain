@@ -154,7 +154,7 @@ Fragments:
         serialization: <default> {
           enabled: <default> false
           format: <default> null
-          version: <default> 1.11.0
+          version: <default> 1.13.0
         }
         suppressWarnings: <default> false
         verbose: <default> false
@@ -367,7 +367,7 @@ Fragments:
         serialization: <default> {
           enabled: <default> false
           format: <default> null
-          version: <default> 1.11.0
+          version: <default> 1.13.0
         }
         suppressWarnings: <default> false
         verbose: <default> false
@@ -576,7 +576,7 @@ Fragments:
         serialization: <default> {
           enabled: <default> false
           format: <default> null
-          version: <default> 1.11.0
+          version: <default> 1.13.0
         }
         suppressWarnings: <default> false
         verbose: <default> false
@@ -788,7 +788,7 @@ Fragments:
         serialization: <default> {
           enabled: <default> false
           format: <default> null
-          version: <default> 1.11.0
+          version: <default> 1.13.0
         }
         suppressWarnings: <default> false
         verbose: <default> false
@@ -998,7 +998,7 @@ Fragments:
         serialization: <default> {
           enabled: <default> false
           format: <default> null
-          version: <default> 1.11.0
+          version: <default> 1.13.0
         }
         suppressWarnings: <default> false
         verbose: <default> false
@@ -1208,7 +1208,7 @@ Fragments:
         serialization: <default> {
           enabled: <default> false
           format: <default> null
-          version: <default> 1.11.0
+          version: <default> 1.13.0
         }
         suppressWarnings: <default> false
         verbose: <default> false
@@ -1421,7 +1421,7 @@ Fragments:
         serialization: <default> {
           enabled: <default> false
           format: <default> null
-          version: <default> 1.11.0
+          version: <default> 1.13.0
         }
         suppressWarnings: <default> false
         verbose: <default> false
@@ -1631,7 +1631,7 @@ Fragments:
         serialization: <default> {
           enabled: <default> false
           format: <default> null
-          version: <default> 1.11.0
+          version: <default> 1.13.0
         }
         suppressWarnings: <default> false
         verbose: <default> false
@@ -1844,7 +1844,7 @@ Fragments:
         serialization: <default> {
           enabled: <default> false
           format: <default> null
-          version: <default> 1.11.0
+          version: <default> 1.13.0
         }
         suppressWarnings: <default> false
         verbose: <default> false
@@ -2057,7 +2057,7 @@ Fragments:
         serialization: <default> {
           enabled: <default> false
           format: <default> null
-          version: <default> 1.11.0
+          version: <default> 1.13.0
         }
         suppressWarnings: <default> false
         verbose: <default> false
@@ -2267,7 +2267,7 @@ Fragments:
         serialization: <default> {
           enabled: <default> false
           format: <default> null
-          version: <default> 1.11.0
+          version: <default> 1.13.0
         }
         suppressWarnings: <default> false
         verbose: <default> false
@@ -2480,7 +2480,7 @@ Fragments:
         serialization: <default> {
           enabled: <default> false
           format: <default> null
-          version: <default> 1.11.0
+          version: <default> 1.13.0
         }
         suppressWarnings: <default> false
         verbose: <default> false

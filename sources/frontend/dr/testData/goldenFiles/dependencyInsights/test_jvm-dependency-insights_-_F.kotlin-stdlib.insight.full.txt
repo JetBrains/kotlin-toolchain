@@ -8,7 +8,7 @@ Module F
 │              ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.1.0 -> #kotlinVersion
 ├─── F:main:org.jetbrains.kotlin:kotlin-stdlib:#kotlinVersion, implicit
 │    ╰─── org.jetbrains.kotlin:kotlin-stdlib:#kotlinVersion
-╰─── F:main:org.jetbrains.kotlinx:kotlinx-serialization-core:1.11.0, implicit (because Kotlinx Serialization is enabled)
-     ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.11.0
-          ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.11.0
-               ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.3.20 -> #kotlinVersion
+╰─── F:main:org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0, implicit (because Kotlinx Serialization is enabled)
+     ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0
+          ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.13.0
+               ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.4.10 -> #kotlinVersion

@@ -101,7 +101,7 @@ settings@android:
     serialization:
       enabled: false  # default, based on ${format}: enabled when specified
       format: null  # default
-      version: 1.11.0  # default
+      version: 1.13.0  # default
     suppressWarnings: false  # default
     verbose: false  # default
     version: 2.5.0-RC2  # default
@@ -202,7 +202,7 @@ settings@iosSimulatorArm64:
     serialization:
       enabled: false  # default, based on ${format}: enabled when specified
       format: null  # default
-      version: 1.11.0  # default
+      version: 1.13.0  # default
     suppressWarnings: false  # default
     verbose: false  # default
     version: 2.5.0-RC2  # default
@@ -310,7 +310,7 @@ settings@jvm:
     serialization:
       enabled: false  # default, based on ${format}: enabled when specified
       format: null  # default
-      version: 1.11.0  # default
+      version: 1.13.0  # default
     suppressWarnings: false  # default
     verbose: false  # default
     version: 2.5.0-RC2  # default
@@ -421,7 +421,7 @@ settings@iosArm64+iosSimulatorArm64:
     serialization:
       enabled: false  # default, based on ${format}: enabled when specified
       format: null  # default
-      version: 1.11.0  # default
+      version: 1.13.0  # default
     suppressWarnings: false  # default
     verbose: false  # default
     version: 2.5.0-RC2  # default
@@ -553,7 +553,7 @@ settings@jvm+android+iosArm64+iosSimulatorArm64:
     serialization:
       enabled: false  # default, based on ${format}: enabled when specified
       format: null  # default
-      version: 1.11.0  # default
+      version: 1.13.0  # default
     suppressWarnings: false  # default
     verbose: false  # default
     version: 2.5.0-RC2  # default
@@ -672,7 +672,7 @@ settings@jvm:
     serialization:
       enabled: false  # default, based on ${format}: enabled when specified
       format: null  # default
-      version: 1.11.0  # default
+      version: 1.13.0  # default
     suppressWarnings: false  # default
     verbose: false  # default
     version: 2.5.0-RC2  # default
@@ -810,7 +810,7 @@ settings@android:
     serialization:
       enabled: false  # default, based on ${format}: enabled when specified
       format: null  # default
-      version: 1.11.0  # default
+      version: 1.13.0  # default
     suppressWarnings: false  # default
     verbose: false  # default
     version: 2.5.0-RC2  # default
@@ -916,7 +916,7 @@ settings@iosArm64:
     serialization:
       enabled: false  # default, based on ${format}: enabled when specified
       format: null  # default
-      version: 1.11.0  # default
+      version: 1.13.0  # default
     suppressWarnings: false  # default
     verbose: false  # default
     version: 2.5.0-RC2  # default
@@ -1019,7 +1019,7 @@ settings@iosSimulatorArm64:
     serialization:
       enabled: false  # default, based on ${format}: enabled when specified
       format: null  # default
-      version: 1.11.0  # default
+      version: 1.13.0  # default
     suppressWarnings: false  # default
     verbose: false  # default
     version: 2.5.0-RC2  # default
