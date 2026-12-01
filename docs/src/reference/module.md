@@ -693,7 +693,7 @@ plugin.
 | Attribute          | Default      | Description                                        |
 |--------------------|--------------|----------------------------------------------------|
 | `enabled: boolean` | `false`      | Enable the Kotlin DataFrame compiler plugin        |  
-| `version: string`  | `1.0.0-rc01` | The version of the Kotlin DataFrame library to use |  
+| `version: string`  | `1.0.0-rc02` | The version of the Kotlin DataFrame library to use |  
 
 #### `settings.kotlin.jsPlainObjects`
 

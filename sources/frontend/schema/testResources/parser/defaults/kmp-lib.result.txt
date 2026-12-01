@@ -114,7 +114,7 @@ Fragments:
         ]
         dataframe: <default> {
           enabled: <default> false
-          version: <default> 1.0.0-rc01
+          version: <default> 1.0.0-rc02
         }
         debug: <default> null
         explicitApi: <default> disable
@@ -328,7 +328,7 @@ Fragments:
         ]
         dataframe: <default> {
           enabled: <default> false
-          version: <default> 1.0.0-rc01
+          version: <default> 1.0.0-rc02
         }
         debug: <default> null
         explicitApi: <default> disable
@@ -538,7 +538,7 @@ Fragments:
         ]
         dataframe: <default> {
           enabled: <default> false
-          version: <default> 1.0.0-rc01
+          version: <default> 1.0.0-rc02
         }
         debug: <default> null
         explicitApi: <default> disable
@@ -751,7 +751,7 @@ Fragments:
         ]
         dataframe: <default> {
           enabled: <default> false
-          version: <default> 1.0.0-rc01
+          version: <default> 1.0.0-rc02
         }
         debug: <default> null
         explicitApi: <default> disable
@@ -960,7 +960,7 @@ Fragments:
         ]
         dataframe: <default> {
           enabled: <default> false
-          version: <default> 1.0.0-rc01
+          version: <default> 1.0.0-rc02
         }
         debug: <default> null
         explicitApi: <default> disable
@@ -1172,7 +1172,7 @@ Fragments:
         ]
         dataframe: <default> {
           enabled: <default> false
-          version: <default> 1.0.0-rc01
+          version: <default> 1.0.0-rc02
         }
         debug: <default> null
         explicitApi: <default> disable
@@ -1382,7 +1382,7 @@ Fragments:
         ]
         dataframe: <default> {
           enabled: <default> false
-          version: <default> 1.0.0-rc01
+          version: <default> 1.0.0-rc02
         }
         debug: <default> null
         explicitApi: <default> disable
@@ -1592,7 +1592,7 @@ Fragments:
         ]
         dataframe: <default> {
           enabled: <default> false
-          version: <default> 1.0.0-rc01
+          version: <default> 1.0.0-rc02
         }
         debug: <default> null
         explicitApi: <default> disable
@@ -1805,7 +1805,7 @@ Fragments:
         ]
         dataframe: <default> {
           enabled: <default> false
-          version: <default> 1.0.0-rc01
+          version: <default> 1.0.0-rc02
         }
         debug: <default> null
         explicitApi: <default> disable
@@ -2018,7 +2018,7 @@ Fragments:
         ]
         dataframe: <default> {
           enabled: <default> false
-          version: <default> 1.0.0-rc01
+          version: <default> 1.0.0-rc02
         }
         debug: <default> null
         explicitApi: <default> disable
@@ -2228,7 +2228,7 @@ Fragments:
         ]
         dataframe: <default> {
           enabled: <default> false
-          version: <default> 1.0.0-rc01
+          version: <default> 1.0.0-rc02
         }
         debug: <default> null
         explicitApi: <default> disable
@@ -2441,7 +2441,7 @@ Fragments:
         ]
         dataframe: <default> {
           enabled: <default> false
-          version: <default> 1.0.0-rc01
+          version: <default> 1.0.0-rc02
         }
         debug: <default> null
         explicitApi: <default> disable
@@ -2651,7 +2651,7 @@ Fragments:
         ]
         dataframe: <default> {
           enabled: <default> false
-          version: <default> 1.0.0-rc01
+          version: <default> 1.0.0-rc02
         }
         debug: <default> null
         explicitApi: <default> disable
@@ -2863,7 +2863,7 @@ Fragments:
         ]
         dataframe: <default> {
           enabled: <default> false
-          version: <default> 1.0.0-rc01
+          version: <default> 1.0.0-rc02
         }
         debug: <default> null
         explicitApi: <default> disable
@@ -3073,7 +3073,7 @@ Fragments:
         ]
         dataframe: <default> {
           enabled: <default> false
-          version: <default> 1.0.0-rc01
+          version: <default> 1.0.0-rc02
         }
         debug: <default> null
         explicitApi: <default> disable
@@ -3286,7 +3286,7 @@ Fragments:
         ]
         dataframe: <default> {
           enabled: <default> false
-          version: <default> 1.0.0-rc01
+          version: <default> 1.0.0-rc02
         }
         debug: <default> null
         explicitApi: <default> disable
@@ -3496,7 +3496,7 @@ Fragments:
         ]
         dataframe: <default> {
           enabled: <default> false
-          version: <default> 1.0.0-rc01
+          version: <default> 1.0.0-rc02
         }
         debug: <default> null
         explicitApi: <default> disable
@@ -3709,7 +3709,7 @@ Fragments:
         ]
         dataframe: <default> {
           enabled: <default> false
-          version: <default> 1.0.0-rc01
+          version: <default> 1.0.0-rc02
         }
         debug: <default> null
         explicitApi: <default> disable
@@ -3919,7 +3919,7 @@ Fragments:
         ]
         dataframe: <default> {
           enabled: <default> false
-          version: <default> 1.0.0-rc01
+          version: <default> 1.0.0-rc02
         }
         debug: <default> null
         explicitApi: <default> disable
@@ -4132,7 +4132,7 @@ Fragments:
         ]
         dataframe: <default> {
           enabled: <default> false
-          version: <default> 1.0.0-rc01
+          version: <default> 1.0.0-rc02
         }
         debug: <default> null
         explicitApi: <default> disable

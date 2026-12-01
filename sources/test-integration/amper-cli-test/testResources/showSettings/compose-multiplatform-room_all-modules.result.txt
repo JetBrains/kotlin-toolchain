@@ -73,7 +73,7 @@ settings@android:
     compilerPlugins: []  # default
     dataframe:
       enabled: false  # default
-      version: 1.0.0-rc01  # default
+      version: 1.0.0-rc02  # default
     explicitApi: disable  # default
     freeCompilerArgs: null  # default
     ksp:
@@ -174,7 +174,7 @@ settings@iosSimulatorArm64:
     compilerPlugins: []  # default
     dataframe:
       enabled: false  # default
-      version: 1.0.0-rc01  # default
+      version: 1.0.0-rc02  # default
     explicitApi: disable  # default
     freeCompilerArgs: null  # default
     ksp:
@@ -282,7 +282,7 @@ settings@jvm:
     compilerPlugins: []  # default
     dataframe:
       enabled: false  # default
-      version: 1.0.0-rc01  # default
+      version: 1.0.0-rc02  # default
     explicitApi: disable  # default
     freeCompilerArgs: null  # default
     ksp:
@@ -387,7 +387,7 @@ settings@iosArm64+iosSimulatorArm64:
     compilerPlugins: []  # default
     dataframe:
       enabled: false  # default
-      version: 1.0.0-rc01  # default
+      version: 1.0.0-rc02  # default
     explicitApi: disable  # default
     freeCompilerArgs:
       - -Xexpect-actual-classes  # module.yaml
@@ -519,7 +519,7 @@ settings@jvm+android+iosArm64+iosSimulatorArm64:
     compilerPlugins: []  # default
     dataframe:
       enabled: false  # default
-      version: 1.0.0-rc01  # default
+      version: 1.0.0-rc02  # default
     explicitApi: disable  # default
     freeCompilerArgs:
       - -Xexpect-actual-classes  # module.yaml
@@ -637,7 +637,7 @@ settings@jvm:
     compilerPlugins: []  # default
     dataframe:
       enabled: false  # default
-      version: 1.0.0-rc01  # default
+      version: 1.0.0-rc02  # default
     explicitApi: disable  # default
     freeCompilerArgs:
       - -Xexpect-actual-classes  # module.yaml
@@ -775,7 +775,7 @@ settings@android:
     compilerPlugins: []  # default
     dataframe:
       enabled: false  # default
-      version: 1.0.0-rc01  # default
+      version: 1.0.0-rc02  # default
     explicitApi: disable  # default
     freeCompilerArgs:
       - -Xexpect-actual-classes  # module.yaml
@@ -881,7 +881,7 @@ settings@iosArm64:
     compilerPlugins: []  # default
     dataframe:
       enabled: false  # default
-      version: 1.0.0-rc01  # default
+      version: 1.0.0-rc02  # default
     explicitApi: disable  # default
     freeCompilerArgs:
       - -Xexpect-actual-classes  # module.yaml
@@ -984,7 +984,7 @@ settings@iosSimulatorArm64:
     compilerPlugins: []  # default
     dataframe:
       enabled: false  # default
-      version: 1.0.0-rc01  # default
+      version: 1.0.0-rc02  # default
     explicitApi: disable  # default
     freeCompilerArgs:
       - -Xexpect-actual-classes  # module.yaml

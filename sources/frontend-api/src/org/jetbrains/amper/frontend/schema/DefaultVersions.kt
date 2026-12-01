@@ -27,7 +27,7 @@ object DefaultVersions {
     /*managed_default*/ val androidMinApiLevel = 24
     /*managed_default*/ val compose = "1.12.2"
     /*managed_default*/ val composeHotReload = "1.3.0"
-    /*managed_default*/ val dataframe = "1.0.0-rc01"
+    /*managed_default*/ val dataframe = "1.0.0-rc02"
     /*managed_default*/ val jdk = 25
     /*managed_default*/ val junitPlatform = "6.1.3"
     /*managed_default*/ val kotlin = "2.5.0-RC2"
