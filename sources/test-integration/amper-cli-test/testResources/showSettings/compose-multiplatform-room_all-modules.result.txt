@@ -108,7 +108,7 @@ settings@android:
   ktor:
     applyBom: true  # default
     enabled: false  # default
-    version: 3.6.0  # default
+    version: 3.6.2  # default
   lombok:
     enabled: false  # default
     version: 1.18.48  # default
@@ -209,7 +209,7 @@ settings@iosSimulatorArm64:
   ktor:
     applyBom: true  # default
     enabled: false  # default
-    version: 3.6.0  # default
+    version: 3.6.2  # default
   publishing:
     artifactId: null  # default, from ${name}
     checksums:
@@ -317,7 +317,7 @@ settings@jvm:
   ktor:
     applyBom: true  # default
     enabled: false  # default
-    version: 3.6.0  # default
+    version: 3.6.2  # default
   lombok:
     enabled: false  # default
     version: 1.18.48  # default
@@ -428,7 +428,7 @@ settings@iosArm64+iosSimulatorArm64:
   ktor:
     applyBom: true  # default
     enabled: false  # default
-    version: 3.6.0  # default
+    version: 3.6.2  # default
   publishing:
     artifactId: null  # default, from ${name}
     checksums:
@@ -560,7 +560,7 @@ settings@jvm+android+iosArm64+iosSimulatorArm64:
   ktor:
     applyBom: true  # default
     enabled: false  # default
-    version: 3.6.0  # default
+    version: 3.6.2  # default
   lombok:
     enabled: false  # default
     version: 1.18.48  # default
@@ -679,7 +679,7 @@ settings@jvm:
   ktor:
     applyBom: true  # default
     enabled: false  # default
-    version: 3.6.0  # default
+    version: 3.6.2  # default
   lombok:
     enabled: false  # default
     version: 1.18.48  # default
@@ -817,7 +817,7 @@ settings@android:
   ktor:
     applyBom: true  # default
     enabled: false  # default
-    version: 3.6.0  # default
+    version: 3.6.2  # default
   lombok:
     enabled: false  # default
     version: 1.18.48  # default
@@ -923,7 +923,7 @@ settings@iosArm64:
   ktor:
     applyBom: true  # default
     enabled: false  # default
-    version: 3.6.0  # default
+    version: 3.6.2  # default
   publishing:
     artifactId: null  # default, from ${name}
     checksums:
@@ -1026,7 +1026,7 @@ settings@iosSimulatorArm64:
   ktor:
     applyBom: true  # default
     enabled: false  # default
-    version: 3.6.0  # default
+    version: 3.6.2  # default
   publishing:
     artifactId: null  # default, from ${name}
     checksums:

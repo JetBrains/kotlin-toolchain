@@ -164,7 +164,7 @@ Fragments:
       ktor: <default> {
         applyBom: <default> true
         enabled: <default> false
-        version: <default> 3.6.0
+        version: <default> 3.6.2
       }
       lombok: <default> {
         enabled: <default> false
@@ -377,7 +377,7 @@ Fragments:
       ktor: <default> {
         applyBom: <default> true
         enabled: <default> false
-        version: <default> 3.6.0
+        version: <default> 3.6.2
       }
       lombok: <default> {
         enabled: <default> false

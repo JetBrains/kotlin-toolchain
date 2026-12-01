@@ -1,7 +1,7 @@
 Fragments:
   main
     External dependencies:
-      BomDependency(coordinates=io.ktor:ktor-bom:3.6.0, trace=FileWithRangeTrace(file=built-in-catalogue.yaml, range=25:4..25:18, precedingValue=null))
+      BomDependency(coordinates=io.ktor:ktor-bom:3.6.2, trace=FileWithRangeTrace(file=built-in-catalogue.yaml, range=25:4..25:18, precedingValue=null))
       MavenDependency(coordinates=org.jetbrains.compose.animation:animation-graphics:1.12.2, trace=FileWithRangeTrace(file=built-in-catalogue.yaml, range=4:4..4:30, precedingValue=null), compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.compose.animation:animation:1.12.2, trace=FileWithRangeTrace(file=built-in-catalogue.yaml, range=3:4..3:22, precedingValue=null), compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.compose.components:components-animatedimage:1.12.2, trace=FileWithRangeTrace(file=built-in-catalogue.yaml, range=18:4..18:45, precedingValue=null), compile=true, runtime=true, exported=false)
@@ -46,7 +46,7 @@ Fragments:
 
   test
     External dependencies:
-      BomDependency(coordinates=io.ktor:ktor-bom:3.6.0, trace=FileWithRangeTrace(file=built-in-catalogue.yaml, range=25:4..25:18, precedingValue=null))
+      BomDependency(coordinates=io.ktor:ktor-bom:3.6.2, trace=FileWithRangeTrace(file=built-in-catalogue.yaml, range=25:4..25:18, precedingValue=null))
       MavenDependency(coordinates=org.jetbrains.compose.animation:animation-graphics:1.12.2, trace=FileWithRangeTrace(file=built-in-catalogue.yaml, range=4:4..4:30, precedingValue=null), compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.compose.animation:animation:1.12.2, trace=FileWithRangeTrace(file=built-in-catalogue.yaml, range=3:4..3:22, precedingValue=null), compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.compose.components:components-animatedimage:1.12.2, trace=FileWithRangeTrace(file=built-in-catalogue.yaml, range=18:4..18:45, precedingValue=null), compile=true, runtime=true, exported=false)
