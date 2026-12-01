@@ -17,9 +17,9 @@
 set -e -u
 
 # The version of the Kotlin Toolchain (and CLI) distribution to provision and use
-kotlin_cli_version=0.15.0-dev-4669
+kotlin_cli_version=0.15.0-dev-4675
 # Establish chain of trust from here by specifying exact checksum of Kotlin Toolchain (and CLI) distribution to be run
-kotlin_cli_sha256=bcd3e12a55a272cb05d9a1df28744e97991bbfce5455f39af185370b1804982b
+kotlin_cli_sha256=ef339da6fd2411bf6ba200b3778d2bc06bb10164248a86eb21f3742243484bd1
 
 KOTLIN_CLI_DOWNLOAD_ROOT="${KOTLIN_CLI_DOWNLOAD_ROOT:-https://packages.jetbrains.team/maven/p/amper/amper}"
 
