@@ -282,13 +282,12 @@ class MavenDependencyNodeWithContext internal constructor(
             val swiftPMDependenciesMetadata = dependencies[2] as DependencyFileImpl?
             val parentsClosure = this.withTransitiveParents()
             children.map { it as MavenDependencyImpl }.mapNotNull { mavenDependency ->
-                context
-                    .getOrCreateNode(mavenDependency, this)
-                    // skip children that form cyclic dependencies
-                    .let { child ->
-                        child.takeIf { !child.formsCycle(parentsClosure) }
-                            .also { if (it == null) child.context.nodeParents.remove(this) }
-                    }
+                // The parent edge is added only for a kept child: a dropped child never becomes a
+                // parent, so the nodes computing their children concurrently never see the edge
+                // the drop removes.
+                context.getOrCreateNode(mavenDependency)
+                    .takeIf { child -> !child.formsCycle(parentsClosure) }
+                    ?.also { child -> child.context.nodeParents.add(this) }
             } + dependencyConstraints.map {
                 context.getOrCreateConstraintNode(it as MavenDependencyConstraintImpl, this)
             } + swiftPMDependenciesMetadata?.let {
@@ -331,17 +330,19 @@ class MavenDependencyNodeWithContext internal constructor(
     /**
      * Check that adding the node is safe, i.e., doesn't lead to a cycle in the dependency graph.
      *
-     * This method uses the precalculated list of its parents (if it has the only parent) to optimize
-     * performance (avoiding traversing parents' hierarchy for each child).
-     * If it has more than one parent, then the actual parents closure is calculated
+     * This method uses the precalculated ancestors of the potential parent (if the node has no parents
+     * yet) to optimize performance (avoiding traversing parents' hierarchy for each child).
+     * If it has any parents, then the actual parents closure is calculated
      * (because the node might have been referenced from several places and not all of them are known
-     * at the moment precalculated parents closure is calculated.)
+     * at the moment precalculated new parent closure is calculated.)
      */
-    private fun DependencyNode.formsCycle(precalculatedParentsClosure: Set<DependencyNode>): Boolean {
-        return if (this.parents.size == 1) {
-            precalculatedParentsClosure.any { it.key == this.key }
+    private fun DependencyNode.formsCycle(precalculatedNewParentClosure: Set<DependencyNode>): Boolean {
+        return if (this.parents.isEmpty()) {
+            precalculatedNewParentClosure.any { it.key == this.key }
         } else {
-            this.transitiveParents().any { it.key == this.key }
+            // The potential parent's ancestors are checked together with the child's own ones: the
+            // parent edge is added to the graph only for a kept child, so the walk can't see it here.
+            (this.transitiveParents() + precalculatedNewParentClosure).any { it.key == this.key }
         }
     }
 

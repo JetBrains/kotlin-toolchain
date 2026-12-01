@@ -86,7 +86,7 @@ class Context internal constructor(
      */
     fun toMavenDependencyNode(coordinates: MavenCoordinates, isBom: Boolean = false): MavenDependencyNodeWithContext {
         val mavenDependency = createOrReuseDependency(coordinates, isBom = isBom)
-        return getOrCreateNode(mavenDependency,null)
+        return getOrCreateNode(mavenDependency)
     }
 
     /**
@@ -98,10 +98,9 @@ class Context internal constructor(
      * might be different from that of the given [dependency], but its "desired" [MavenDependencyNode.originalVersion] is
      * guaranteed to match.
      */
-    internal fun getOrCreateNode(dependency: MavenDependencyImpl, parentNode: DependencyNodeWithContext?): MavenDependencyNodeWithContext =
+    internal fun getOrCreateNode(dependency: MavenDependencyImpl): MavenDependencyNodeWithContext =
         nodesByMavenDependency
             .computeIfAbsent(dependency) { MavenDependencyNodeWithContext(templateContext = this, dependency) }
-            .apply { parentNode?.let { context.nodeParents.add(parentNode) } }
 
     internal fun getOrCreateConstraintNode(dependencyConstraint: MavenDependencyConstraintImpl, parentNode: DependencyNodeWithContext?): MavenDependencyConstraintNodeWithContext =
         constraintsByMavenDependency
