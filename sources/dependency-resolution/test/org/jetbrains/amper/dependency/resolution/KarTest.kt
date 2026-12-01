@@ -8,6 +8,7 @@ import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutio
 import org.jetbrains.amper.dependency.resolution.diagnostics.Severity
 import org.jetbrains.amper.dependency.resolution.diagnostics.SimpleMessage
 import org.jetbrains.amper.test.dr.toMavenNode
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
@@ -31,17 +32,25 @@ import kotlin.test.assertTrue
  * of the library are packed into a single xz-compressed archive, and the root module declares
  * the variants of all platforms itself, there are no platform modules for them.
  *
- * The publication is real, produced by the Kotlin Gradle plugin from the fixture project in
- * `sources/dependency-resolution/testData/kar/kar-sample/gradle-project` and installed into a fresh
- * mavenLocal repository by each test.
+ * The publication is real, produced by the Kotlin Gradle plugin from the fixture Gradle projects in
+ * `testData/kar` and generated into a local Maven repository before the tests, see [KarTestFixtures].
  */
 class KarTest : BaseDRTest() {
 
-    /** The fixture publication of the KAR sample, see the README in this directory. */
-    private val karFixtureRepositoryPath: Path = testDataPath / "kar" / "repository"
+    /** The generated fixture repository, see [KarTestFixtures] and the README in `testData/kar`. */
+    private suspend fun karFixtureRepositoryPath(): Path = KarTestFixtures.getRepository()
 
     @TempDir
     lateinit var tmpDir: Path
+
+    /**
+     * Generates the fixture repository before the tests, so a cold run pays the Gradle build here,
+     * outside the time budget of a test, and not in the first test.
+     */
+    @BeforeEach
+    suspend fun generateFixture() {
+        KarTestFixtures.getRepository()
+    }
 
     /**
      * A variant of a KAR library declares the own capability of the root module next to the capability
@@ -641,33 +650,33 @@ class KarTest : BaseDRTest() {
 
     /**
      * Creates the root of the resolution of the KAR publication with the given [coordinates] for the given
-     * [platforms], with the fixture repository installed into a fresh mavenLocal.
-     * With [mutateModuleMetadata], the installed Gradle module metadata is replaced with its result.
-     * With [mutateRepository], the installed mavenLocal is modified, e.g., an artifact is removed from it.
+     * [platforms], against a fresh copy of the generated fixture repository.
+     * With [mutateModuleMetadata], the Gradle module metadata of the copy is replaced with its result.
+     * With [mutateRepository], the copy is modified, e.g., an artifact is removed from it.
      * Each of the [extraDependencies] is added to the root as one more dependency, resolved for its own
      * [platforms][Pair.second], e.g., the legacy module the KAR publication replaces.
      * The [blocklist] is the dependencies blocklist of every created context.
      */
-    private fun rootOfKarPublicationInMavenLocal(
+    private suspend fun rootOfKarPublicationInMavenLocal(
         coordinates: String,
         platforms: Set<ResolutionPlatform>,
         mutateModuleMetadata: ((String) -> String)? = null,
-        mutateRepository: (Path) -> Unit = {},
+        mutateRepository: ((Path) -> Unit)? = null,
         extraDependencies: List<Pair<String, Set<ResolutionPlatform>>> = emptyList(),
         blocklist: Set<MavenGroupAndArtifact> = emptySet(),
     ): RootDependencyNodeWithContext {
         val testCacheRoot = (tmpDir / UUID.randomUUID().toString().substring(0, 8)).createDirectories()
-        val mavenLocal = MavenLocalRepository(testCacheRoot / ".m2.test")
-        karFixtureRepositoryPath.copyToRecursively(
-            mavenLocal.repository.createDirectories(),
-            followLinks = false,
-            overwrite = false,
-        )
-        mutateRepository(mavenLocal.repository)
+        // Every test resolves against its own copy of the generated fixture repository: the download stage
+        // of a Kotlin Archive writes its decompression cache next to the archive, and a test that
+        // corrupts the fixture must not touch the repository of the other tests.
+        val repository = (testCacheRoot / ".m2.test").createDirectories()
+        karFixtureRepositoryPath().copyToRecursively(repository, followLinks = false, overwrite = false)
+        mutateRepository?.invoke(repository)
+        val mavenLocalRepository = MavenLocalRepository(repository)
 
         mutateModuleMetadata?.let { mutate ->
             val parts = coordinates.split(":")
-            val moduleFile = mavenLocal.repository /
+            val moduleFile = mavenLocalRepository.repository /
                     parts[0].split(".").joinToString("/") / parts[1] / parts[2] /
                     "${parts[1]}-${parts[2]}.module"
             moduleFile.writeText(mutate(moduleFile.readText()))
@@ -681,7 +690,7 @@ class KarTest : BaseDRTest() {
                 this.scope = ResolutionScope.COMPILE
                 this.platforms = platformsOfDependency
                 this.repositories = [MAVEN_LOCAL]
-                this.cache = mavenLocalCacheBuilder(testCacheRoot, mavenLocal)
+                this.cache = mavenLocalCacheBuilder(testCacheRoot, mavenLocalRepository)
                 this.dependenciesBlocklist = blocklist
             }
         }

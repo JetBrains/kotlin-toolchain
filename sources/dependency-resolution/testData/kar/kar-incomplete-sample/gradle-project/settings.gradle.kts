@@ -4,13 +4,13 @@
 
 pluginManagement {
     repositories {
-        mavenCentral()
+        maven("https://cache-redirector.jetbrains.com/repo.maven.apache.org/maven2")
         gradlePluginPortal()
     }
 }
 dependencyResolutionManagement {
     repositories {
-        mavenCentral()
+        maven("https://cache-redirector.jetbrains.com/repo.maven.apache.org/maven2")
     }
 }
 rootProject.name = "kar-incomplete-sample"

@@ -22,41 +22,19 @@ kotlin {
     }
 }
 
+// The tests publish this project into the repository they generate their fixture in, given with the
+// `fixtureRepositoryUrl` property. A run without the property publishes into build/repo for a look.
+// The test that generates the fixture also removes the `iosArm64` klibs from the published archive
+// afterwards, so the incomplete fixture is the same on every host.
+val fixtureRepositoryUrl = providers.gradleProperty("fixtureRepositoryUrl")
+    .orElse(layout.buildDirectory.dir("repo").map { it.asFile.toURI().toString() })
+    .get()
+
 publishing {
     repositories {
         maven {
             name = "fixture"
-            url = uri(layout.buildDirectory.dir("repo"))
+            url = uri(fixtureRepositoryUrl)
         }
     }
-}
-
-// The task 'generateExpectedKarXzArchiveForKotlinToolchainTests' publishes
-// the kar.xz archive and its metadata (the pom.xml and *.module files)
-// to the places where the Kotlin Toolchain tests expect to find them.
-// Simply run it to renew the etalon test files.
-//
-// Note: jvm/android module of the publication and sources are not packaged to KAR archive, they are not used in
-// Kotlin Toolchain tests
-val publishedFiles = layout.buildDirectory.dir("repo/org/jetbrains/amper/test")
-
-val installIntoDependencyResolutionTests = tasks.register<Copy>("installIntoDependencyResolutionTests") {
-    dependsOn("publishAllPublicationsToFixtureRepository")
-    from(publishedFiles) {
-        include("kar-incomplete-sample/1.0/*.pom", "kar-incomplete-sample/1.0/*.module", "kar-incomplete-sample/1.0/*.kar.xz")
-    }
-    into(rootProject.file("../../repository/org/jetbrains/amper/test"))
-}
-
-val installIntoKotlinArchiveTests = tasks.register<Copy>("installIntoKotlinArchiveTests") {
-    dependsOn("publishAllPublicationsToFixtureRepository")
-    from(layout.buildDirectory.dir("repo/org/jetbrains/amper/test/kar-incomplete-sample/1.0")) {
-        include("kar-incomplete-sample-1.0.kar.xz", "kar-incomplete-sample-1.0.module")
-    }
-    into(rootProject.file("../../../../../libraries/kotlin-archive/testResources/kar-incomplete-sample"))
-}
-
-// Regenerates every fixture of the publication at once.
-tasks.register("generateExpectedKarXzArchiveForKotlinToolchainTests") {
-    dependsOn(installIntoDependencyResolutionTests, installIntoKotlinArchiveTests)
 }

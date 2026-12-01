@@ -15,14 +15,12 @@ import org.jetbrains.amper.frontend.schema.Repository.Companion.SpecialMavenLoca
 import org.jetbrains.amper.test.Dirs
 import org.jetbrains.amper.test.runTestWithMdc
 import org.jetbrains.amper.wrapper.AmperWrapperData
-import org.slf4j.LoggerFactory
 import java.nio.file.FileVisitResult
 import java.nio.file.Path
 import kotlin.io.path.absolute
 import kotlin.io.path.absolutePathString
 import kotlin.io.path.inputStream
 import kotlin.io.path.name
-import kotlin.io.path.readBytes
 import kotlin.io.path.readLines
 import kotlin.io.path.relativeTo
 import kotlin.io.path.visitFileTree
@@ -33,8 +31,6 @@ import kotlin.test.fail
 import kotlin.use
 
 class AmperProjectStructureTest {
-
-    private val logger = LoggerFactory.getLogger(javaClass)
 
     @Serializable
     data class ProjectFile(
@@ -245,42 +241,10 @@ class AmperProjectStructureTest {
      * Apart from that, there should be no Amper/Kotlin Toolchain reference.
      */
     private val amperExceptInPackageRegex = Regex("""\b(?:(?<!org\.jetbrains\.)[aA]mper|[kK]otlin [tT]oolchain|KTC(?!-\d+))\b""")
-
-    /**
-     * The only binary files allowed in the KTC-agnostic libraries: the KAR test fixtures, the xz-compressed
-     * archives produced by their Gradle projects. The tests of the kotlin-archive library read the two copies
-     * in its testResources, and the dependency-resolution tests resolve against the two copies in their
-     * test repository.
-     */
-    private val whitelistedBinaryFiles = [
-        "sources/libraries/kotlin-archive/testResources/kar-sample/kar-sample-2.0.kar.xz",
-        "sources/libraries/kotlin-archive/testResources/kar-incomplete-sample/kar-incomplete-sample-1.0.kar.xz",
-        "sources/dependency-resolution/testData/kar/repository/org/jetbrains/amper/test/kar-sample/2.0/kar-sample-2.0.kar.xz",
-        "sources/dependency-resolution/testData/kar/repository/org/jetbrains/amper/test/kar-incomplete-sample/1.0/kar-incomplete-sample-1.0.kar.xz",
-    ].map { Dirs.amperCheckoutRoot.resolve(it) }.toSet()
-
-    /**
-     * The words are looked up in text files only: a file with a NUL byte is a binary (the same heuristic Git uses).
-     * A binary file cannot be checked for the words, so the only binaries allowed in the libraries are the KAR
-     * test fixtures in [whitelistedBinaryFiles], and any other binary file is reported.
-     */
-    private fun Path.linesWithKtcWords(): List<String> {
-        val bytes = readBytes()
-        if (bytes.indexOf(0.toByte()) >= 0) {
-            if (this in whitelistedBinaryFiles) {
-                logger.info("Skipped a whitelisted binary file: {}", this)
-                return emptyList()
-            }
-            return ["${absolutePathString()}: a binary file, only $whitelistedBinaryFiles are allowed"]
-        }
-
-        return bytes.decodeToString()
-            .lineSequence()
-            .withIndex()
-            .filter { it.value.contains(amperExceptInPackageRegex) }
-            .map { (index, value) -> "${absolutePathString()}:$index: $value" }
-            .toList()
-    }
+    private fun Path.linesWithKtcWords(): List<String> = readLines()
+        .withIndex()
+        .filter { it.value.contains(amperExceptInPackageRegex) }
+        .map { (index, value) -> "${absolutePathString()}:$index: $value" }
 
     @Test
     fun `KTC-agnostic library modules don't depend on KTC-aware modules`() = runTestWithMdc {

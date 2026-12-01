@@ -10,6 +10,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.jetbrains.amper.jar.copyZipDirectoryTo
 import org.jetbrains.amper.jar.useZipFile
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
 import java.util.zip.CRC32
@@ -20,7 +21,6 @@ import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.outputStream
 import kotlin.io.path.readBytes
 import kotlin.io.path.readText
-import kotlin.io.path.toPath
 import kotlin.io.path.writeBytes
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -33,6 +33,14 @@ class KotlinArchiveTest {
     @TempDir
     lateinit var tempDir: Path
 
+    /** The generated fixture repository, resolved before each test: the test bodies don't suspend. */
+    private lateinit var fixtureRepository: Path
+
+    @BeforeEach
+    suspend fun generateFixture() {
+        fixtureRepository = KarSampleFixture.getRepository()
+    }
+
     /**
      * This test checks that a compressed archive is decompressed into the given file, and nothing else is written.
      */
@@ -40,7 +48,7 @@ class KotlinArchiveTest {
     fun `compressed archive is decompressed`() {
         val decompressed = tempDir.resolve("decompressed.kar")
 
-        KotlinArchive.decompressKarXz(resource(KAR_SAMPLE), decompressed)
+        KotlinArchive.decompressKarXz(fixtureFile(KAR_SAMPLE), decompressed)
 
         assertTrue("platform/mingwX64/default/manifest" in decompressed.entryNames())
         assertEquals([decompressed], tempDir.listDirectoryEntries())
@@ -64,7 +72,7 @@ class KotlinArchiveTest {
      */
     @Test
     fun `decompressed file that isn't zip is invalid`() {
-        for (content in ["not a zip".encodeToByteArray(), resource(KAR_SAMPLE).readBytes()]) {
+        for (content in ["not a zip".encodeToByteArray(), fixtureFile(KAR_SAMPLE).readBytes()]) {
             val decompressed = tempDir.resolve("broken.kar")
             decompressed.writeBytes(content)
 
@@ -82,7 +90,7 @@ class KotlinArchiveTest {
     @Test
     fun `decompressed file without kar extension is invalid`() {
         val decompressed = tempDir.resolve("kar-sample-2.0.zip")
-        KotlinArchive.decompressKarXz(resource(KAR_SAMPLE), decompressed)
+        KotlinArchive.decompressKarXz(fixtureFile(KAR_SAMPLE), decompressed)
 
         assertEquals(
             "kar-sample-2.0.zip: its name doesn't end with .kar",
@@ -115,7 +123,7 @@ class KotlinArchiveTest {
      */
     @Test
     fun `truncated compressed archive is invalid`() {
-        val sample = resource(KAR_SAMPLE).readBytes()
+        val sample = fixtureFile(KAR_SAMPLE).readBytes()
 
         assertEquals(
             "truncated.kar.xz: it is truncated",
@@ -235,10 +243,10 @@ class KotlinArchiveTest {
      */
     @Test
     fun `incomplete archive has no klibs of unbuilt platform`() {
-        val rootModule = resource("kar-incomplete-sample/kar-incomplete-sample-1.0.module").readText()
+        val rootModule = fixtureFile("kar-incomplete-sample/1.0/kar-incomplete-sample-1.0.module").readText()
         assertTrue("iosArm64ApiElements-published" in rootModule.variantsWithFile("kar-incomplete-sample-1.0.kar.xz"))
 
-        val archive = decompressed("kar-incomplete-sample/kar-incomplete-sample-1.0.kar.xz")
+        val archive = decompressed("kar-incomplete-sample/1.0/kar-incomplete-sample-1.0.kar.xz")
         assertNull(archive.platformKlibs("iosArm64"))
         val linuxKlibs = archive.platformKlibs("linuxX64")!!
         assertEquals("kar-incomplete-sample-1.0-linuxX64.klib", linuxKlibs.klib.targetFileName)
@@ -290,17 +298,17 @@ class KotlinArchiveTest {
         assertEquals("paths-mingwX64-paths-cinterop-answer.klib", cinteropKlib.targetFileName)
     }
 
-    private fun resource(name: String): Path =
-        checkNotNull(javaClass.classLoader.getResource(name)) { "No test resource $name" }.toURI().toPath()
+    /** The file [relativePath] of the generated fixture publications, e.g. `kar-sample/2.0/kar-sample-2.0.kar.xz`. */
+    private fun fixtureFile(relativePath: String): Path = KarSampleFixture.file(fixtureRepository, relativePath)
 
     /**
-     * Returns the archive decompressed from the test resource [compressedResource] into `<name>.kar`,
+     * Returns the archive decompressed from the fixture file [compressedResource] into `<name>.kar`,
      * as the published `<name>.kar.xz` is decompressed.
      */
     private fun decompressed(compressedResource: String): KotlinArchive {
         val name = compressedResource.substringAfterLast('/').removeSuffix(".kar.xz")
         val decompressed = tempDir.resolve("$name.kar")
-        KotlinArchive.decompressKarXz(resource(compressedResource), decompressed)
+        KotlinArchive.decompressKarXz(fixtureFile(compressedResource), decompressed)
         return KotlinArchive(decompressed)
     }
 
@@ -363,7 +371,7 @@ class KotlinArchiveTest {
     private fun Path.entryNames(): Set<String> = useZipFile { zip -> zip.entries().asSequence().map { it.name }.toSet() }
 
     private companion object {
-        const val KAR_SAMPLE = "kar-sample/kar-sample-2.0.kar.xz"
+        const val KAR_SAMPLE = "kar-sample/2.0/kar-sample-2.0.kar.xz"
 
         /**
          * The bytes an xz stream starts with: `FD`, `7zXZ` and `00`.

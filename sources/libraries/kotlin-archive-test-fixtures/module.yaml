@@ -1,0 +1,20 @@
+product: jvm/lib
+
+description: Test fixtures of the Kotlin Archive format. The publications of the fixture Gradle projects are
+  generated into a local Maven repository and cached by a fingerprint of their sources.
+
+apply:
+  - //sources/common.module-template.yaml
+  - //sources/used-in-idea.module-template.yaml
+
+dependencies:
+  - $libs.xz
+  - $libs.gradle.toolingApi
+  # Runs the generation only when the tracked inputs change
+  - //sources/libraries/incremental-cache
+  - //sources/libraries/stdlib-extended
+
+settings:
+  jvm:
+    # Like the other libraries used from IDEA (max 21), so the lowest version 11
+    release: 11

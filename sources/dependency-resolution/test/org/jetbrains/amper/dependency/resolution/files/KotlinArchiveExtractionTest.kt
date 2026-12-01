@@ -8,15 +8,17 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import org.jetbrains.amper.dependency.resolution.BaseDRTest
+import org.jetbrains.amper.dependency.resolution.KarTestFixtures
 import org.jetbrains.kotlin.archive.InvalidKotlinArchiveException
 import org.jetbrains.kotlin.archive.KotlinArchive
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
 import java.util.zip.ZipFile
-import kotlin.io.path.Path
 import kotlin.io.path.appendText
 import kotlin.io.path.copyTo
 import kotlin.io.path.deleteExisting
+import kotlin.io.path.exists
 import kotlin.io.path.fileSize
 import kotlin.io.path.getLastModifiedTime
 import kotlin.io.path.listDirectoryEntries
@@ -39,7 +41,7 @@ import kotlin.test.assertTrue
  * Every test runs on its own instance with its own [tempDir] (JUnit's per-method lifecycle), so the
  * decompressed archive copy, the extraction directory and the lock files are per-test: a test
  * corrupts only its own files, and the class stays correct with its methods running concurrently.
- * The only shared thing is the fixture archive in `testData`, which is read-only.
+ * The only shared thing is the generated fixture repository (see [KarTestFixtures]), which is read-only.
  */
 class KotlinArchiveExtractionTest : BaseDRTest() {
 
@@ -53,25 +55,39 @@ class KotlinArchiveExtractionTest : BaseDRTest() {
         get() = cacheDir.resolve("${KotlinArchiveExtraction.VERSION}/mingwX64")
 
     /**
-     * The decompressed sample archive; a test can corrupt it to check that it isn't read again.
+     * Generates the fixture repository before the tests, so a cold run pays the Gradle build here,
+     * outside the time budget of a test, and not in the first test.
      */
-    private val karSample: Path by lazy {
-        val compressed = Path("testData/kar/repository/org/jetbrains/amper/test/kar-sample/2.0/kar-sample-2.0.kar.xz")
+    @BeforeEach
+    suspend fun generateFixture() {
+        KarTestFixtures.getRepository()
+    }
+
+    private suspend fun compressedKarSampleFixture(): Path =
+        KarTestFixtures.getRepository().resolve("org/jetbrains/amper/test/kar-sample/2.0/kar-sample-2.0.kar.xz")
+
+    /**
+     * The decompressed sample archive, produced once per test: a test can corrupt it to check
+     * that it isn't read again.
+     */
+    private suspend fun karSample(): Path {
         val kar = tempDir.resolve("kar-sample-2.0.kar")
-        KotlinArchive.decompressKarXz(compressed, kar)
-        kar
+        if (!kar.exists()) {
+            KotlinArchive.decompressKarXz(compressedKarSampleFixture(), kar)
+        }
+        return kar
     }
 
     private suspend fun platformFiles(platformName: String = "mingwX64"): PlatformFiles =
-        KotlinArchiveExtraction.platformFiles(karSample, platformName, cacheDir)
+        KotlinArchiveExtraction.platformFiles(karSample(), platformName, cacheDir)
 
     /**
      * Copies the fixture compressed archive into [tempDir], since the decompressed archive
      * and its record are produced next to it.
      */
-    private fun compressedKarSample(): Path {
+    private suspend fun compressedKarSample(): Path {
         val compressed = tempDir.resolve("kar-sample-2.0.kar.xz")
-        Path("testData/kar/repository/org/jetbrains/amper/test/kar-sample/2.0/kar-sample-2.0.kar.xz").copyTo(compressed)
+        compressedKarSampleFixture().copyTo(compressed)
         return compressed
     }
 
@@ -151,7 +167,7 @@ class KotlinArchiveExtractionTest : BaseDRTest() {
     fun `extracted klibs are reused without reading archive`() = runDrTest {
         val klibs = platformFiles().klibs
         val modificationTime = klibs.first().getLastModifiedTime()
-        karSample.writeText("not an archive anymore")
+        karSample().writeText("not an archive anymore")
 
         assertEquals(klibs, platformFiles().klibs)
         assertEquals(modificationTime, klibs.first().getLastModifiedTime())
@@ -201,6 +217,7 @@ class KotlinArchiveExtractionTest : BaseDRTest() {
      */
     @Test
     fun `concurrent extractions get same files`() = runDrTest {
+        val karSample = karSample()
         val results = coroutineScope {
             List(8) {
                 async { KotlinArchiveExtraction.platformFiles(karSample, "mingwX64", cacheDir) }
@@ -228,7 +245,7 @@ class KotlinArchiveExtractionTest : BaseDRTest() {
         val absent = platformFiles("macosArm64")
         assertTrue(absent.klibs.isEmpty())
         assertNull(absent.resources)
-        karSample.writeText("not an archive anymore")
+        karSample().writeText("not an archive anymore")
 
         val remembered = platformFiles("macosArm64")
         assertTrue(remembered.klibs.isEmpty())
@@ -245,7 +262,7 @@ class KotlinArchiveExtractionTest : BaseDRTest() {
 
         assertEquals(platformDir.resolve("kar-sample-2.0-mingwX64.kotlin_resources.zip"), resources)
         assertTrue("embed/kar-sample/mingwX64Main.txt" in resources.entryNames())
-        karSample.writeText("not an archive anymore")
+        karSample().writeText("not an archive anymore")
         assertEquals(resources, platformFiles().resources)
     }
 
@@ -254,7 +271,7 @@ class KotlinArchiveExtractionTest : BaseDRTest() {
      */
     @Test
     fun `invalid archive isn't extracted`() = runDrTest {
-        karSample.writeText("not an archive")
+        karSample().writeText("not an archive")
 
         repeat(2) {
             val exception = assertFailsWith<InvalidKotlinArchiveException> { platformFiles() }
@@ -270,6 +287,7 @@ class KotlinArchiveExtractionTest : BaseDRTest() {
      */
     @Test
     fun `zip damaged after the first entry is reported on each extraction`() = runDrTest {
+        val karSample = karSample()
         val content = karSample.readBytes()
         karSample.writeBytes(content.copyOf(content.size / 2))
 
