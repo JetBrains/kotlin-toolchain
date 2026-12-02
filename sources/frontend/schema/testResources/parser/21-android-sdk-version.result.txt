@@ -15,6 +15,7 @@ Fragments:
         applicationId: com.example.app
         compileSdk: {
           apiLevel: 32
+          minorApiLevel: <default> 0
         }
         namespace: <default> com.example.app
         targetSdk: <default> 32
@@ -42,6 +43,7 @@ Fragments:
         applicationId: com.example.app
         compileSdk: {
           apiLevel: 32
+          minorApiLevel: <default> 0
         }
         namespace: <default> com.example.app
         targetSdk: <default> 32

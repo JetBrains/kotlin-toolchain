@@ -2,45 +2,15 @@ Module shared
 │ - main
 │ - scope = COMPILE
 │ - platforms = [iosArm64]
-├─── shared:iosArm64:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│         ╰─── org.jetbrains.compose.foundation:foundation-iosarm64:#composeDefaultVersion
-│              ╰─── org.jetbrains.compose.animation:animation:#composeDefaultVersion
-│                   ╰─── org.jetbrains.compose.animation:animation-iosarm64:#composeDefaultVersion
-│                        ╰─── org.jetbrains.compose.animation:animation-core:#composeDefaultVersion
-│                             ╰─── org.jetbrains.compose.animation:animation-core-iosarm64:#composeDefaultVersion
-│                                  ╰─── org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0
-├─── shared:apple:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
-├─── shared:common:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
-├─── shared:ios:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
-├─── shared:native:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
-├─── shared:iosArm64:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion
-│         ╰─── org.jetbrains.compose.runtime:runtime-iosarm64:#composeDefaultVersion
-│              ╰─── androidx.compose.runtime:runtime:1.12.1
-│                   ╰─── androidx.compose.runtime:runtime-iosarm64:1.12.1
-│                        ╰─── org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0
 ├─── shared:iosArm64:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
 │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion
 │         ╰─── org.jetbrains.compose.components:components-resources-iosArm64:#composeDefaultVersion
-│              ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
-├─── shared:apple:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
+│              ╰─── org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0
 ├─── shared:apple:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
 │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion (*)
-├─── shared:common:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
 ├─── shared:common:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
 │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion (*)
-├─── shared:ios:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
 ├─── shared:ios:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
 │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion (*)
-├─── shared:native:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
 ╰─── shared:native:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
      ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion (*)

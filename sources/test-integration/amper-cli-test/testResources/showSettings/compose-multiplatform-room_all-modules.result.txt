@@ -7,7 +7,7 @@ settings@android:
     buildToolsVersion: 37.0.0  # default
     compileSdk:
       apiLevel: 37  # default
-      minorApiLevel: 0  # default
+      minorApiLevel: 2  # default, based on ${apiLevel}: default minor version (2) if the major is also the default, or 0 if the major is set explicitly
       sdkExtension: null  # default
     desugaring:
       enabled: false  # default
@@ -460,7 +460,7 @@ settings@jvm+android+iosArm64+iosSimulatorArm64:
     buildToolsVersion: 37.0.0  # default
     compileSdk:
       apiLevel: 37  # default
-      minorApiLevel: 0  # default
+      minorApiLevel: 2  # default, based on ${apiLevel}: default minor version (2) if the major is also the default, or 0 if the major is set explicitly
       sdkExtension: null  # default
     desugaring:
       enabled: false  # default
@@ -718,7 +718,7 @@ settings@android:
     buildToolsVersion: 37.0.0  # default
     compileSdk:
       apiLevel: 37  # default
-      minorApiLevel: 0  # default
+      minorApiLevel: 2  # default, based on ${apiLevel}: default minor version (2) if the major is also the default, or 0 if the major is set explicitly
       sdkExtension: null  # default
     desugaring:
       enabled: false  # default

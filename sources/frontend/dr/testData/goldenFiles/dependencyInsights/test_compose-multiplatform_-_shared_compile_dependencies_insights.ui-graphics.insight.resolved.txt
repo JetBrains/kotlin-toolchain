@@ -8,14 +8,28 @@ Module shared
 │              ╰─── org.jetbrains.compose.animation:animation:#composeDefaultVersion
 │                   ╰─── org.jetbrains.compose.animation:animation-iosarm64:#composeDefaultVersion
 │                        ╰─── org.jetbrains.compose.ui:ui-graphics:#composeDefaultVersion
+├─── shared:iosArm64:org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│         ╰─── org.jetbrains.compose.material3:material3-iosarm64:#composeDefaultVersion
+│              ╰─── org.jetbrains.compose.animation:animation-core:#composeDefaultVersion
+│                   ╰─── org.jetbrains.compose.animation:animation-core-iosarm64:#composeDefaultVersion
+│                        ╰─── org.jetbrains.compose.ui:ui-graphics:#composeDefaultVersion
 ├─── shared:apple:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
 │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
+├─── shared:apple:org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 ├─── shared:common:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
 │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
+├─── shared:common:org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 ├─── shared:ios:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
 │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
+├─── shared:ios:org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 ├─── shared:native:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
 │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
+├─── shared:native:org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 ├─── shared:iosArm64:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
 │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion
 │         ╰─── org.jetbrains.compose.components:components-resources-iosArm64:#composeDefaultVersion

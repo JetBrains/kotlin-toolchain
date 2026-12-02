@@ -4,234 +4,363 @@ Module ios-app
 │ - platforms = [iosArm64]
 ├─── ios-app:iosArm64:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
 │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
+│         ╰─── org.jetbrains.compose.foundation:foundation-iosarm64:#composeDefaultVersion
+│              ├─── androidx.collection:collection:1.6.0
+│              │    ╰─── androidx.collection:collection-iosarm64:1.6.0
+│              │         ├─── androidx.annotation:annotation:1.9.1
+│              │         │    ╰─── androidx.annotation:annotation-iosarm64:1.9.1
+│              │         │         ╰─── org.jetbrains.kotlin:kotlin-stdlib:1.9.24 -> #kotlinVersion
+│              │         │              ╰─── org.jetbrains.kotlin:kotlin-stdlib-common:#kotlinVersion (c)
+│              │         ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> #kotlinVersion (*)
+│              ├─── androidx.graphics:graphics-shapes:1.1.0
+│              │    ╰─── androidx.graphics:graphics-shapes-iosarm64:1.1.0
+│              │         ├─── androidx.annotation:annotation:1.9.1 (*)
+│              │         ├─── androidx.collection:collection:1.5.0 -> 1.6.0 (*)
+│              │         ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.0.21 -> #kotlinVersion (*)
+│              ├─── org.jetbrains.compose.animation:animation:#composeDefaultVersion
+│              │    ╰─── org.jetbrains.compose.animation:animation-iosarm64:#composeDefaultVersion
+│              │         ├─── androidx.collection:collection:1.6.0 (*)
+│              │         ├─── org.jetbrains.compose.animation:animation-core:#composeDefaultVersion
+│              │         │    ╰─── org.jetbrains.compose.animation:animation-core-iosarm64:#composeDefaultVersion
+│              │         │         ├─── androidx.collection:collection:1.6.0 (*)
+│              │         │         ├─── org.jetbrains.compose.collection-internal:collection:1.10.0
+│              │         │         │    ╰─── androidx.collection:collection:1.5.0 -> 1.6.0 (*)
+│              │         │         ├─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion
+│              │         │         │    ╰─── org.jetbrains.compose.runtime:runtime-iosarm64:#composeDefaultVersion
+│              │         │         │         ├─── androidx.compose.runtime:runtime:1.13.0
+│              │         │         │         │    ╰─── androidx.compose.runtime:runtime-iosarm64:1.13.0
+│              │         │         │         │         ├─── androidx.collection:collection:1.6.0 (*)
+│              │         │         │         │         ├─── androidx.compose.runtime:runtime-annotation:1.13.0
+│              │         │         │         │         │    ╰─── androidx.compose.runtime:runtime-annotation-iosarm64:1.13.0
+│              │         │         │         │         │         ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
+│              │         │         │         │         ├─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
+│              │         │         │         │         ├─── org.jetbrains.kotlinx:atomicfu:0.28.0 -> 0.32.1
+│              │         │         │         │         │    ╰─── org.jetbrains.kotlinx:atomicfu-iosarm64:0.32.1
+│              │         │         │         │         │         ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.2.0 -> #kotlinVersion (*)
+│              │         │         │         │         ╰─── org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0 -> 1.11.0
+│              │         │         │         │              ╰─── org.jetbrains.kotlinx:kotlinx-coroutines-core-iosarm64:1.11.0
+│              │         │         │         │                   ├─── org.jetbrains.kotlinx:atomicfu:0.32.1 (*)
+│              │         │         │         │                   ├─── org.jetbrains.kotlinx:atomicfu:0.23.1 -> 0.32.1 (*)
+│              │         │         │         │                   ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
+│              │         │         │         ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
+│              │         │         ├─── org.jetbrains.compose.ui:ui:#composeDefaultVersion
+│              │         │         │    ╰─── org.jetbrains.compose.ui:ui-iosarm64:#composeDefaultVersion
+│              │         │         │         ├─── androidx.annotation:annotation:1.9.1 (*)
+│              │         │         │         ├─── androidx.collection:collection:1.6.0 (*)
+│              │         │         │         ├─── androidx.compose.runtime:runtime-retain:1.13.0
+│              │         │         │         │    ╰─── androidx.compose.runtime:runtime-retain-iosarm64:1.13.0
+│              │         │         │         │         ├─── androidx.collection:collection:1.5.0 -> 1.6.0 (*)
+│              │         │         │         │         ├─── androidx.compose.runtime:runtime:1.13.0 (*)
+│              │         │         │         │         ├─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
+│              │         │         │         │         ├─── org.jetbrains.kotlinx:atomicfu:0.28.0 -> 0.32.1 (*)
+│              │         │         │         │         ╰─── org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0 -> 1.11.0 (*)
+│              │         │         │         ├─── androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0
+│              │         │         │         │    ╰─── androidx.lifecycle:lifecycle-viewmodel-compose-iosarm64:2.11.0
+│              │         │         │         │         ├─── androidx.annotation:annotation:1.9.1 (*)
+│              │         │         │         │         ├─── androidx.compose.runtime:runtime:1.11.0 -> 1.13.0 (*)
+│              │         │         │         │         ├─── androidx.compose.runtime:runtime-saveable:1.11.0 -> 1.13.0
+│              │         │         │         │         │    ╰─── androidx.compose.runtime:runtime-saveable-iosarm64:1.13.0
+│              │         │         │         │         │         ├─── androidx.collection:collection:1.5.0 -> 1.6.0 (*)
+│              │         │         │         │         │         ├─── androidx.compose.runtime:runtime:1.13.0 (*)
+│              │         │         │         │         │         ├─── androidx.lifecycle:lifecycle-runtime-compose:2.10.0 -> 2.11.0
+│              │         │         │         │         │         │    ╰─── androidx.lifecycle:lifecycle-runtime-compose-iosarm64:2.11.0
+│              │         │         │         │         │         │         ├─── androidx.annotation:annotation:1.9.1 (*)
+│              │         │         │         │         │         │         ├─── androidx.compose.runtime:runtime:1.11.0 -> 1.13.0 (*)
+│              │         │         │         │         │         │         ├─── androidx.lifecycle:lifecycle-runtime:2.11.0
+│              │         │         │         │         │         │         │    ╰─── androidx.lifecycle:lifecycle-runtime-iosarm64:2.11.0
+│              │         │         │         │         │         │         │         ├─── androidx.annotation:annotation:1.9.1 (*)
+│              │         │         │         │         │         │         │         ├─── androidx.collection:collection:1.5.0 -> 1.6.0 (*)
+│              │         │         │         │         │         │         │         ├─── androidx.lifecycle:lifecycle-common:2.11.0
+│              │         │         │         │         │         │         │         │    ╰─── androidx.lifecycle:lifecycle-common-iosarm64:2.11.0
+│              │         │         │         │         │         │         │         │         ├─── androidx.annotation:annotation:1.9.1 (*)
+│              │         │         │         │         │         │         │         │         ├─── org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> #kotlinVersion (*)
+│              │         │         │         │         │         │         │         │         ├─── org.jetbrains.kotlinx:atomicfu:0.28.0 -> 0.32.1 (*)
+│              │         │         │         │         │         │         │         │         ╰─── org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0 -> 1.11.0 (*)
+│              │         │         │         │         │         │         │         ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> #kotlinVersion (*)
+│              │         │         │         │         │         │         ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> #kotlinVersion (*)
+│              │         │         │         │         │         ├─── androidx.savedstate:savedstate-compose:1.5.0
+│              │         │         │         │         │         │    ╰─── androidx.savedstate:savedstate-compose-iosarm64:1.5.0
+│              │         │         │         │         │         │         ├─── androidx.compose.runtime:runtime:1.11.0 -> 1.13.0 (*)
+│              │         │         │         │         │         │         ├─── androidx.savedstate:savedstate:1.5.0
+│              │         │         │         │         │         │         │    ╰─── androidx.savedstate:savedstate-iosarm64:1.5.0
+│              │         │         │         │         │         │         │         ├─── androidx.annotation:annotation:1.9.1 (*)
+│              │         │         │         │         │         │         │         ├─── androidx.collection:collection:1.5.0 -> 1.6.0 (*)
+│              │         │         │         │         │         │         │         ├─── androidx.lifecycle:lifecycle-common:2.9.2 -> 2.11.0 (*)
+│              │         │         │         │         │         │         │         ├─── org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> #kotlinVersion (*)
+│              │         │         │         │         │         │         │         ├─── org.jetbrains.kotlinx:atomicfu:0.28.0 -> 0.32.1 (*)
+│              │         │         │         │         │         │         │         ├─── org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0 -> 1.11.0 (*)
+│              │         │         │         │         │         │         │         ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.7.3 -> 1.13.0
+│              │         │         │         │         │         │         │              ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core-iosarm64:1.13.0
+│              │         │         │         │         │         │         │                   ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.4.10 -> #kotlinVersion (*)
+│              │         │         │         │         │         │         ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> #kotlinVersion (*)
+│              │         │         │         │         │         ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
+│              │         │         │         │         ├─── androidx.lifecycle:lifecycle-common:2.11.0 (*)
+│              │         │         │         │         ├─── androidx.lifecycle:lifecycle-runtime-compose:2.11.0 (*)
+│              │         │         │         │         ├─── androidx.lifecycle:lifecycle-viewmodel:2.11.0
+│              │         │         │         │         │    ╰─── androidx.lifecycle:lifecycle-viewmodel-iosarm64:2.11.0
+│              │         │         │         │         │         ├─── androidx.annotation:annotation:1.9.1 (*)
+│              │         │         │         │         │         ├─── androidx.collection:collection:1.5.0 -> 1.6.0 (*)
+│              │         │         │         │         │         ├─── org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> #kotlinVersion (*)
+│              │         │         │         │         │         ├─── org.jetbrains.kotlinx:atomicfu:0.28.0 -> 0.32.1 (*)
+│              │         │         │         │         │         ╰─── org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0 -> 1.11.0 (*)
+│              │         │         │         │         ├─── androidx.lifecycle:lifecycle-viewmodel-savedstate:2.11.0
+│              │         │         │         │         │    ╰─── androidx.lifecycle:lifecycle-viewmodel-savedstate-iosarm64:2.11.0
+│              │         │         │         │         │         ├─── androidx.annotation:annotation:1.9.1 (*)
+│              │         │         │         │         │         ├─── androidx.collection:collection:1.5.0 -> 1.6.0 (*)
+│              │         │         │         │         │         ├─── androidx.lifecycle:lifecycle-common:2.11.0 (*)
+│              │         │         │         │         │         ├─── androidx.lifecycle:lifecycle-viewmodel:2.11.0 (*)
+│              │         │         │         │         │         ├─── androidx.savedstate:savedstate:1.4.0 -> 1.5.0 (*)
+│              │         │         │         │         │         ├─── org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> #kotlinVersion (*)
+│              │         │         │         │         │         ├─── org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0 -> 1.11.0 (*)
+│              │         │         │         │         │         ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.7.3 -> 1.13.0 (*)
+│              │         │         │         │         ├─── org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> #kotlinVersion (*)
+│              │         │         │         │         ├─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.7.3 -> 1.13.0 (*)
+│              │         │         │         │         ╰─── org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0-beta01 (c)
+│              │         │         │         ├─── androidx.lifecycle:lifecycle-viewmodel-savedstate:2.11.0 (*)
+│              │         │         │         ├─── androidx.savedstate:savedstate-compose:1.4.0 -> 1.5.0 (*)
+│              │         │         │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose:2.9.6 -> 2.11.0-beta01
+│              │         │         │         │    ╰─── org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose-iosarm64:2.11.0-beta01
+│              │         │         │         │         ├─── androidx.lifecycle:lifecycle-runtime-compose:2.11.0-beta01 -> 2.11.0 (*)
+│              │         │         │         │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-common:2.11.0-beta01
+│              │         │         │         │         │    ├─── androidx.lifecycle:lifecycle-common:2.11.0-beta01 -> 2.11.0 (*)
+│              │         │         │         │         │    ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
+│              │         │         │         │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-runtime:2.11.0-beta01
+│              │         │         │         │         │    ├─── androidx.lifecycle:lifecycle-runtime:2.11.0-beta01 -> 2.11.0 (*)
+│              │         │         │         │         │    ├─── org.jetbrains.androidx.lifecycle:lifecycle-common:2.11.0-beta01 (*)
+│              │         │         │         │         │    ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
+│              │         │         │         │         ├─── org.jetbrains.compose.runtime:runtime:1.9.3 -> #composeDefaultVersion (*)
+│              │         │         │         │         ├─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
+│              │         │         │         │         ╰─── org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0-beta01 (c)
+│              │         │         │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-viewmodel:2.9.6 -> 2.11.0-beta01
+│              │         │         │         │    ├─── androidx.lifecycle:lifecycle-viewmodel:2.11.0-beta01 -> 2.11.0 (*)
+│              │         │         │         │    ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
+│              │         │         │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-savedstate:2.9.6 -> 2.11.0-beta01
+│              │         │         │         │    ├─── androidx.lifecycle:lifecycle-viewmodel-savedstate:2.11.0-beta01 -> 2.11.0 (*)
+│              │         │         │         │    ├─── org.jetbrains.androidx.lifecycle:lifecycle-common:2.11.0-beta01 (*)
+│              │         │         │         │    ├─── org.jetbrains.androidx.lifecycle:lifecycle-viewmodel:2.11.0-beta01 (*)
+│              │         │         │         │    ├─── org.jetbrains.androidx.savedstate:savedstate:1.3.6
+│              │         │         │         │    │    ╰─── androidx.savedstate:savedstate:1.3.3 -> 1.5.0 (*)
+│              │         │         │         │    ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
+│              │         │         │         ├─── org.jetbrains.androidx.navigationevent:navigationevent-compose:1.1.0
+│              │         │         │         │    ╰─── org.jetbrains.androidx.navigationevent:navigationevent-compose-iosarm64:1.1.0
+│              │         │         │         │         ├─── androidx.navigationevent:navigationevent-compose:1.1.1
+│              │         │         │         │         │    ╰─── androidx.navigationevent:navigationevent-compose-iosarm64:1.1.1
+│              │         │         │         │         │         ├─── androidx.compose.runtime:runtime:1.11.0-rc01 -> 1.13.0 (*)
+│              │         │         │         │         │         ├─── androidx.navigationevent:navigationevent:1.1.1
+│              │         │         │         │         │         │    ╰─── androidx.navigationevent:navigationevent-iosarm64:1.1.1
+│              │         │         │         │         │         │         ├─── androidx.annotation:annotation:1.9.1 (*)
+│              │         │         │         │         │         │         ├─── androidx.collection:collection:1.5.0 -> 1.6.0 (*)
+│              │         │         │         │         │         │         ├─── androidx.compose.runtime:runtime-annotation:1.9.0 -> 1.13.0 (*)
+│              │         │         │         │         │         │         ├─── org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> #kotlinVersion (*)
+│              │         │         │         │         │         │         ├─── org.jetbrains.kotlinx:atomicfu:0.28.0 -> 0.32.1 (*)
+│              │         │         │         │         │         │         ╰─── org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0 -> 1.11.0 (*)
+│              │         │         │         │         │         ├─── org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> #kotlinVersion (*)
+│              │         │         │         │         │         ╰─── org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0 -> 1.11.0 (*)
+│              │         │         │         │         ├─── org.jetbrains.compose.runtime:runtime:1.11.0 -> #composeDefaultVersion (*)
+│              │         │         │         │         ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
+│              │         │         │         ├─── org.jetbrains.compose.annotation-internal:annotation:1.10.0
+│              │         │         │         │    ╰─── androidx.annotation:annotation:1.9.1 (*)
+│              │         │         │         ├─── org.jetbrains.compose.collection-internal:collection:1.10.0 (*)
+│              │         │         │         ├─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
+│              │         │         │         ├─── org.jetbrains.compose.runtime:runtime-saveable:#composeDefaultVersion
+│              │         │         │         │    ╰─── org.jetbrains.compose.runtime:runtime-saveable-iosarm64:#composeDefaultVersion
+│              │         │         │         │         ├─── androidx.compose.runtime:runtime-saveable:1.13.0 (*)
+│              │         │         │         │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose:2.9.6 -> 2.11.0-beta01 (*)
+│              │         │         │         │         ├─── org.jetbrains.androidx.savedstate:savedstate-compose:1.3.6
+│              │         │         │         │         │    ╰─── org.jetbrains.androidx.savedstate:savedstate-compose-uikitarm64:1.3.6
+│              │         │         │         │         │         ├─── androidx.savedstate:savedstate-compose:1.3.3 -> 1.5.0 (*)
+│              │         │         │         │         │         ├─── org.jetbrains.androidx.savedstate:savedstate:1.3.6 (*)
+│              │         │         │         │         │         ╰─── org.jetbrains.compose.runtime:runtime:1.9.3 -> #composeDefaultVersion (*)
+│              │         │         │         │         ├─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
+│              │         │         │         │         ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
+│              │         │         │         ├─── org.jetbrains.compose.ui:ui-backhandler:#composeDefaultVersion
+│              │         │         │         │    ╰─── org.jetbrains.compose.ui:ui-backhandler-iosarm64:#composeDefaultVersion
+│              │         │         │         │         ├─── androidx.annotation:annotation:1.9.1 (*)
+│              │         │         │         │         ├─── org.jetbrains.androidx.navigationevent:navigationevent-compose:1.1.0 (*)
+│              │         │         │         │         ├─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
+│              │         │         │         │         ├─── org.jetbrains.compose.ui:ui-util:#composeDefaultVersion
+│              │         │         │         │         │    ╰─── org.jetbrains.compose.ui:ui-util-iosarm64:#composeDefaultVersion
+│              │         │         │         │         │         ├─── androidx.collection:collection:1.6.0 (*)
+│              │         │         │         │         │         ├─── org.jetbrains.compose.collection-internal:collection:1.10.0 (*)
+│              │         │         │         │         │         ├─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
+│              │         │         │         │         │         ├─── org.jetbrains.compose.ui:ui-uikit:#composeDefaultVersion
+│              │         │         │         │         │         │    ╰─── org.jetbrains.compose.ui:ui-uikit-iosarm64:#composeDefaultVersion
+│              │         │         │         │         │         │         ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
+│              │         │         │         │         │         ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
+│              │         │         │         │         ├─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
+│              │         │         │         │         ╰─── org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0 -> 1.11.0 (*)
+│              │         │         │         ├─── org.jetbrains.compose.ui:ui-geometry:#composeDefaultVersion
+│              │         │         │         │    ╰─── org.jetbrains.compose.ui:ui-geometry-iosarm64:#composeDefaultVersion
+│              │         │         │         │         ├─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
+│              │         │         │         │         ├─── org.jetbrains.compose.ui:ui-util:#composeDefaultVersion (*)
+│              │         │         │         │         ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
+│              │         │         │         ├─── org.jetbrains.compose.ui:ui-graphics:#composeDefaultVersion
+│              │         │         │         │    ╰─── org.jetbrains.compose.ui:ui-graphics-iosarm64:#composeDefaultVersion
+│              │         │         │         │         ├─── androidx.annotation:annotation:1.9.1 (*)
+│              │         │         │         │         ├─── androidx.collection:collection:1.6.0 (*)
+│              │         │         │         │         ├─── org.jetbrains.compose.collection-internal:collection:1.10.0 (*)
+│              │         │         │         │         ├─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
+│              │         │         │         │         ├─── org.jetbrains.compose.ui:ui-unit:#composeDefaultVersion
+│              │         │         │         │         │    ╰─── org.jetbrains.compose.ui:ui-unit-iosarm64:#composeDefaultVersion
+│              │         │         │         │         │         ├─── androidx.annotation:annotation:1.9.1 (*)
+│              │         │         │         │         │         ├─── androidx.collection:collection:1.6.0 (*)
+│              │         │         │         │         │         ├─── org.jetbrains.compose.annotation-internal:annotation:1.10.0 (*)
+│              │         │         │         │         │         ├─── org.jetbrains.compose.collection-internal:collection:1.10.0 (*)
+│              │         │         │         │         │         ├─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
+│              │         │         │         │         │         ├─── org.jetbrains.compose.ui:ui-geometry:#composeDefaultVersion (*)
+│              │         │         │         │         │         ├─── org.jetbrains.compose.ui:ui-util:#composeDefaultVersion (*)
+│              │         │         │         │         │         ├─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
+│              │         │         │         │         │         ╰─── org.jetbrains.kotlinx:atomicfu:0.28.0 -> 0.32.1 (*)
+│              │         │         │         │         ├─── org.jetbrains.compose.ui:ui-util:#composeDefaultVersion (*)
+│              │         │         │         │         ├─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
+│              │         │         │         │         ├─── org.jetbrains.kotlinx:atomicfu:0.28.0 -> 0.32.1 (*)
+│              │         │         │         │         ╰─── org.jetbrains.skiko:skiko:0.156.1
+│              │         │         │         │              ╰─── org.jetbrains.skiko:skiko-iosarm64:0.156.1
+│              │         │         │         │                   ├─── org.jetbrains.kotlin:kotlin-stdlib:2.4.20 -> #kotlinVersion (*)
+│              │         │         │         │                   ╰─── org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.0 -> 1.11.0 (*)
+│              │         │         │         ├─── org.jetbrains.compose.ui:ui-skiko:#composeDefaultVersion
+│              │         │         │         │    ╰─── org.jetbrains.compose.ui:ui-skiko-iosarm64:#composeDefaultVersion
+│              │         │         │         │         ├─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
+│              │         │         │         │         ├─── org.jetbrains.compose.ui:ui-graphics:#composeDefaultVersion (*)
+│              │         │         │         │         ├─── org.jetbrains.compose.ui:ui-text:#composeDefaultVersion
+│              │         │         │         │         │    ╰─── org.jetbrains.compose.ui:ui-text-iosarm64:#composeDefaultVersion
+│              │         │         │         │         │         ├─── androidx.collection:collection:1.6.0 (*)
+│              │         │         │         │         │         ├─── org.jetbrains.compose.collection-internal:collection:1.10.0 (*)
+│              │         │         │         │         │         ├─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
+│              │         │         │         │         │         ├─── org.jetbrains.compose.runtime:runtime-saveable:#composeDefaultVersion (*)
+│              │         │         │         │         │         ├─── org.jetbrains.compose.ui:ui-graphics:#composeDefaultVersion (*)
+│              │         │         │         │         │         ├─── org.jetbrains.compose.ui:ui-unit:#composeDefaultVersion (*)
+│              │         │         │         │         │         ├─── org.jetbrains.compose.ui:ui-util:#composeDefaultVersion (*)
+│              │         │         │         │         │         ├─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
+│              │         │         │         │         │         ├─── org.jetbrains.kotlinx:atomicfu:0.28.0 -> 0.32.1 (*)
+│              │         │         │         │         │         ╰─── org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0 -> 1.11.0 (*)
+│              │         │         │         │         ├─── org.jetbrains.compose.ui:ui-util:#composeDefaultVersion (*)
+│              │         │         │         │         ├─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
+│              │         │         │         │         ├─── org.jetbrains.kotlinx:atomicfu:0.28.0 -> 0.32.1 (*)
+│              │         │         │         │         ╰─── org.jetbrains.skiko:skiko:0.156.1 (*)
+│              │         │         │         ├─── org.jetbrains.compose.ui:ui-text:#composeDefaultVersion (*)
+│              │         │         │         ├─── org.jetbrains.compose.ui:ui-uikit:#composeDefaultVersion (*)
+│              │         │         │         ├─── org.jetbrains.compose.ui:ui-unit:#composeDefaultVersion (*)
+│              │         │         │         ├─── org.jetbrains.compose.ui:ui-util:#composeDefaultVersion (*)
+│              │         │         │         ├─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
+│              │         │         │         ├─── org.jetbrains.kotlinx:atomicfu:0.28.0 -> 0.32.1 (*)
+│              │         │         │         ╰─── org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0 -> 1.11.0 (*)
+│              │         │         ├─── org.jetbrains.compose.ui:ui-graphics:#composeDefaultVersion (*)
+│              │         │         ├─── org.jetbrains.compose.ui:ui-unit:#composeDefaultVersion (*)
+│              │         │         ├─── org.jetbrains.compose.ui:ui-util:#composeDefaultVersion (*)
+│              │         │         ├─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
+│              │         │         ├─── org.jetbrains.kotlinx:atomicfu:0.28.0 -> 0.32.1 (*)
+│              │         │         ╰─── org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0 -> 1.11.0 (*)
+│              │         ├─── org.jetbrains.compose.foundation:foundation-layout:#composeDefaultVersion
+│              │         │    ╰─── org.jetbrains.compose.foundation:foundation-layout-iosarm64:#composeDefaultVersion
+│              │         │         ├─── androidx.collection:collection:1.6.0 (*)
+│              │         │         ├─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
+│              │         │         ├─── org.jetbrains.compose.ui:ui:#composeDefaultVersion (*)
+│              │         │         ├─── org.jetbrains.compose.ui:ui-unit:#composeDefaultVersion (*)
+│              │         │         ├─── org.jetbrains.compose.ui:ui-util:#composeDefaultVersion (*)
+│              │         │         ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
+│              │         ├─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
+│              │         ├─── org.jetbrains.compose.ui:ui:#composeDefaultVersion (*)
+│              │         ├─── org.jetbrains.compose.ui:ui-geometry:#composeDefaultVersion (*)
+│              │         ├─── org.jetbrains.compose.ui:ui-graphics:#composeDefaultVersion (*)
+│              │         ├─── org.jetbrains.compose.ui:ui-util:#composeDefaultVersion (*)
+│              │         ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
+│              ├─── org.jetbrains.compose.foundation:foundation-layout:#composeDefaultVersion (*)
+│              ├─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
+│              ├─── org.jetbrains.compose.ui:ui:#composeDefaultVersion (*)
+│              ├─── org.jetbrains.compose.ui:ui-skiko:#composeDefaultVersion (*)
+│              ├─── org.jetbrains.compose.ui:ui-text:#composeDefaultVersion (*)
+│              ├─── org.jetbrains.compose.ui:ui-uikit:#composeDefaultVersion (*)
+│              ├─── org.jetbrains.compose.ui:ui-util:#composeDefaultVersion (*)
+│              ├─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
+│              ╰─── org.jetbrains.kotlinx:atomicfu:0.28.0 -> 0.32.1 (*)
 ├─── ios-app:iosArm64:org.jetbrains.compose.material3:material3:#composeDefaultVersion
 │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│         ╰─── org.jetbrains.compose.material3:material3-iosarm64:#composeDefaultVersion
+│              ├─── androidx.collection:collection:1.5.0 -> 1.6.0 (*)
+│              ├─── androidx.graphics:graphics-shapes:1.1.0 (*)
+│              ├─── org.jetbrains.compose.animation:animation-core:#composeDefaultVersion (*)
+│              ├─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
+│              ├─── org.jetbrains.compose.foundation:foundation-layout:#composeDefaultVersion (*)
+│              ├─── org.jetbrains.compose.material:material-ripple:#composeDefaultVersion
+│              │    ╰─── org.jetbrains.compose.material:material-ripple-iosarm64:#composeDefaultVersion
+│              │         ├─── androidx.collection:collection:1.5.0 -> 1.6.0 (*)
+│              │         ├─── org.jetbrains.compose.animation:animation:#composeDefaultVersion (*)
+│              │         ├─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
+│              │         ├─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
+│              │         ├─── org.jetbrains.compose.ui:ui-util:#composeDefaultVersion (*)
+│              │         ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
+│              ├─── org.jetbrains.compose.material3:material3-ripple:#composeDefaultVersion
+│              │    ╰─── org.jetbrains.compose.material3:material3-ripple-iosarm64:#composeDefaultVersion
+│              │         ├─── androidx.collection:collection:1.5.0 -> 1.6.0 (*)
+│              │         ├─── androidx.lifecycle:lifecycle-runtime:2.10.0 -> 2.11.0 (*)
+│              │         ├─── org.jetbrains.compose.animation:animation:#composeDefaultVersion (*)
+│              │         ├─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
+│              │         ├─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
+│              │         ├─── org.jetbrains.compose.ui:ui-util:#composeDefaultVersion (*)
+│              │         ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
+│              ├─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
+│              ├─── org.jetbrains.compose.ui:ui:#composeDefaultVersion (*)
+│              ├─── org.jetbrains.compose.ui:ui-backhandler:#composeDefaultVersion (*)
+│              ├─── org.jetbrains.compose.ui:ui-text:#composeDefaultVersion (*)
+│              ├─── org.jetbrains.compose.ui:ui-util:#composeDefaultVersion (*)
+│              ├─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
+│              ├─── org.jetbrains.kotlinx:atomicfu:0.28.0 -> 0.32.1 (*)
+│              ╰─── org.jetbrains.kotlinx:kotlinx-datetime:0.7.1
+│                   ╰─── org.jetbrains.kotlinx:kotlinx-datetime-iosarm64:0.7.1
+│                        ├─── org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> #kotlinVersion (*)
+│                        ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.6.2 -> 1.13.0 (*)
 ├─── ios-app:iosArm64:org.jetbrains.androidx.navigation:navigation-compose:2.9.1
 │    ╰─── org.jetbrains.androidx.navigation:navigation-compose:2.9.1
 │         ╰─── org.jetbrains.androidx.navigation:navigation-compose-uikitarm64:2.9.1
-│              ├─── androidx.annotation:annotation:1.9.1
-│              │    ╰─── androidx.annotation:annotation-iosarm64:1.9.1
-│              │         ╰─── org.jetbrains.kotlin:kotlin-stdlib:1.9.24 -> #kotlinVersion
-│              │              ╰─── org.jetbrains.kotlin:kotlin-stdlib-common:#kotlinVersion (c)
-│              ├─── androidx.collection:collection:1.5.0
-│              │    ╰─── androidx.collection:collection-iosarm64:1.5.0
-│              │         ├─── androidx.annotation:annotation:1.9.1 (*)
-│              │         ╰─── org.jetbrains.kotlin:kotlin-stdlib:1.9.24 -> #kotlinVersion (*)
-│              ├─── org.jetbrains.androidx.lifecycle:lifecycle-common:2.9.5
-│              │    ╰─── androidx.lifecycle:lifecycle-common:2.9.4
-│              │         ╰─── androidx.lifecycle:lifecycle-common-iosarm64:2.9.4
-│              │              ├─── androidx.annotation:annotation:1.9.1 (*)
-│              │              ├─── org.jetbrains.kotlin:kotlin-stdlib:2.0.21 -> #kotlinVersion (*)
-│              │              ├─── org.jetbrains.kotlinx:atomicfu:0.27.0
-│              │              │    ╰─── org.jetbrains.kotlinx:atomicfu-iosarm64:0.27.0
-│              │              │         ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.1.0 -> #kotlinVersion (*)
-│              │              ╰─── org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1
-│              │                   ╰─── org.jetbrains.kotlinx:kotlinx-coroutines-core-iosarm64:1.8.1
-│              │                        ├─── org.jetbrains.kotlinx:atomicfu:0.23.1 -> 0.27.0 (*)
-│              │                        ╰─── org.jetbrains.kotlin:kotlin-stdlib:1.9.21 -> #kotlinVersion (*)
-│              ├─── org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose:2.9.5
-│              │    ╰─── org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose-uikitarm64:2.9.5
-│              │         ├─── androidx.lifecycle:lifecycle-runtime-compose:2.9.4
-│              │         │    ╰─── androidx.lifecycle:lifecycle-runtime-compose-iosarm64:2.9.4
-│              │         │         ├─── androidx.annotation:annotation:1.9.1 (*)
-│              │         │         ├─── androidx.compose.runtime:runtime:1.9.0 -> 1.9.3
-│              │         │         │    ╰─── androidx.compose.runtime:runtime-iosarm64:1.9.3
-│              │         │         │         ├─── androidx.collection:collection:1.5.0 (*)
-│              │         │         │         ├─── androidx.compose.runtime:runtime-annotation:1.9.3
-│              │         │         │         │    ╰─── androidx.compose.runtime:runtime-annotation-iosarm64:1.9.3
-│              │         │         │         │         ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.0.21 -> #kotlinVersion (*)
-│              │         │         │         ├─── org.jetbrains.kotlin:kotlin-stdlib-common:2.0.21 -> #kotlinVersion
-│              │         │         │         │    ╰─── org.jetbrains.kotlin:kotlin-stdlib:#kotlinVersion (*)
-│              │         │         │         ├─── org.jetbrains.kotlinx:atomicfu:0.27.0 (*)
-│              │         │         │         ╰─── org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1 (*)
-│              │         │         ╰─── androidx.lifecycle:lifecycle-runtime:2.9.4
-│              │         │              ╰─── androidx.lifecycle:lifecycle-runtime-iosarm64:2.9.4
-│              │         │                   ├─── androidx.annotation:annotation:1.9.1 (*)
-│              │         │                   ├─── androidx.lifecycle:lifecycle-common:2.9.4 (*)
-│              │         │                   ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.0.21 -> #kotlinVersion (*)
-│              │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-common:2.9.5 (*)
-│              │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-runtime:2.9.5
-│              │         │    ╰─── androidx.lifecycle:lifecycle-runtime:2.9.4 (*)
-│              │         ╰─── org.jetbrains.compose.runtime:runtime:1.9.1 -> #composeDefaultVersion
-│              ├─── org.jetbrains.androidx.lifecycle:lifecycle-viewmodel:2.9.5
-│              │    ╰─── androidx.lifecycle:lifecycle-viewmodel:2.9.4
-│              │         ╰─── androidx.lifecycle:lifecycle-viewmodel-iosarm64:2.9.4
-│              │              ├─── androidx.annotation:annotation:1.9.1 (*)
-│              │              ├─── org.jetbrains.kotlin:kotlin-stdlib:2.0.21 -> #kotlinVersion (*)
-│              │              ╰─── org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1 (*)
-│              ├─── org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose:2.9.5
-│              │    ╰─── org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose-uikitarm64:2.9.5
-│              │         ├─── androidx.annotation:annotation:1.9.1 (*)
-│              │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-common:2.9.5 (*)
-│              │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-viewmodel:2.9.5 (*)
-│              │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-savedstate:2.9.5
-│              │         │    ╰─── androidx.lifecycle:lifecycle-viewmodel-savedstate:2.9.4
-│              │         │         ╰─── androidx.lifecycle:lifecycle-viewmodel-savedstate-iosarm64:2.9.4
-│              │         │              ├─── androidx.annotation:annotation:1.9.1 (*)
-│              │         │              ├─── androidx.lifecycle:lifecycle-common:2.9.4 (*)
-│              │         │              ├─── androidx.lifecycle:lifecycle-viewmodel:2.9.4 (*)
-│              │         │              ├─── androidx.savedstate:savedstate:1.3.1 -> 1.3.3
-│              │         │              │    ╰─── androidx.savedstate:savedstate-iosarm64:1.3.3
-│              │         │              │         ├─── androidx.annotation:annotation:1.9.1 (*)
-│              │         │              │         ├─── androidx.lifecycle:lifecycle-common:2.9.2 -> 2.9.4 (*)
-│              │         │              │         ├─── org.jetbrains.kotlin:kotlin-stdlib:2.0.21 -> #kotlinVersion (*)
-│              │         │              │         ├─── org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1 (*)
-│              │         │              │         ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.7.3 -> 1.13.0
-│              │         │              │              ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core-iosarm64:1.13.0
-│              │         │              │                   ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.4.10 -> #kotlinVersion (*)
-│              │         │              ├─── org.jetbrains.kotlin:kotlin-stdlib:2.0.21 -> #kotlinVersion (*)
-│              │         │              ├─── org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1 (*)
-│              │         │              ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.7.3 -> 1.13.0 (*)
-│              │         ├─── org.jetbrains.compose.runtime:runtime:1.9.0 -> #composeDefaultVersion
-│              │         ├─── org.jetbrains.compose.ui:ui:1.8.2
-│              │         │    ╰─── org.jetbrains.compose.ui:ui-uikitarm64:1.8.2
-│              │         │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-common:2.8.4 -> 2.9.5 (*)
-│              │         │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-runtime:2.8.4 -> 2.9.5 (*)
-│              │         │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose:2.8.4 -> 2.9.5 (*)
-│              │         │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-viewmodel:2.8.4 -> 2.9.5 (*)
-│              │         │         ├─── org.jetbrains.compose.annotation-internal:annotation:1.8.2
-│              │         │         │    ╰─── androidx.annotation:annotation:1.9.1 (*)
-│              │         │         ├─── org.jetbrains.compose.collection-internal:collection:1.8.2
-│              │         │         │    ├─── androidx.collection:collection:1.5.0 (*)
-│              │         │         │    ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.1.21 -> #kotlinVersion (*)
-│              │         │         ├─── org.jetbrains.compose.runtime:runtime:1.8.2 -> #composeDefaultVersion
-│              │         │         ├─── org.jetbrains.compose.runtime:runtime-saveable:1.8.2 -> 1.9.1
-│              │         │         │    ╰─── org.jetbrains.compose.runtime:runtime-saveable-uikitarm64:1.9.1
-│              │         │         │         ╰─── androidx.compose.runtime:runtime-saveable:1.9.3
-│              │         │         │              ╰─── androidx.compose.runtime:runtime-saveable-iosarm64:1.9.3
-│              │         │         │                   ├─── androidx.collection:collection:1.5.0 (*)
-│              │         │         │                   ├─── androidx.compose.runtime:runtime:1.9.3 (*)
-│              │         │         │                   ├─── androidx.lifecycle:lifecycle-runtime-compose:2.9.4 (*)
-│              │         │         │                   ├─── androidx.savedstate:savedstate-compose:1.3.3
-│              │         │         │                   │    ╰─── androidx.savedstate:savedstate-compose-iosarm64:1.3.3
-│              │         │         │                   │         ├─── androidx.compose.runtime:runtime:1.9.0 -> 1.9.3 (*)
-│              │         │         │                   │         ╰─── androidx.savedstate:savedstate:1.3.3 (*)
-│              │         │         │                   ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.0.21 -> #kotlinVersion (*)
-│              │         │         ├─── org.jetbrains.compose.ui:ui-backhandler:1.8.2
-│              │         │         │    ╰─── org.jetbrains.compose.ui:ui-backhandler-uikitarm64:1.8.2
-│              │         │         │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose:2.8.4 -> 2.9.5 (*)
-│              │         │         │         ├─── org.jetbrains.compose.annotation-internal:annotation:1.8.2 (*)
-│              │         │         │         ├─── org.jetbrains.compose.runtime:runtime:1.8.2 -> #composeDefaultVersion
-│              │         │         │         ├─── org.jetbrains.compose.ui:ui-util:1.8.2
-│              │         │         │         │    ╰─── org.jetbrains.compose.ui:ui-util-uikitarm64:1.8.2
-│              │         │         │         │         ├─── org.jetbrains.compose.collection-internal:collection:1.8.2 (*)
-│              │         │         │         │         ├─── org.jetbrains.compose.ui:ui-uikit:1.8.2
-│              │         │         │         │         │    ╰─── org.jetbrains.compose.ui:ui-uikit-uikitarm64:1.8.2
-│              │         │         │         │         ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.1.21 -> #kotlinVersion (*)
-│              │         │         │         ├─── org.jetbrains.kotlin:kotlin-stdlib:2.1.21 -> #kotlinVersion (*)
-│              │         │         │         ╰─── org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.0 -> 1.8.1 (*)
-│              │         │         ├─── org.jetbrains.compose.ui:ui-geometry:1.8.2
-│              │         │         │    ╰─── org.jetbrains.compose.ui:ui-geometry-uikitarm64:1.8.2
-│              │         │         │         ├─── org.jetbrains.compose.runtime:runtime:1.8.2 -> #composeDefaultVersion
-│              │         │         │         ├─── org.jetbrains.compose.ui:ui-util:1.8.2 (*)
-│              │         │         │         ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.1.21 -> #kotlinVersion (*)
-│              │         │         ├─── org.jetbrains.compose.ui:ui-graphics:1.8.2
-│              │         │         │    ╰─── org.jetbrains.compose.ui:ui-graphics-uikitarm64:1.8.2
-│              │         │         │         ├─── org.jetbrains.compose.annotation-internal:annotation:1.8.2 (*)
-│              │         │         │         ├─── org.jetbrains.compose.collection-internal:collection:1.8.2 (*)
-│              │         │         │         ├─── org.jetbrains.compose.runtime:runtime:1.8.2 -> #composeDefaultVersion
-│              │         │         │         ├─── org.jetbrains.compose.ui:ui-geometry:1.8.2 (*)
-│              │         │         │         ├─── org.jetbrains.compose.ui:ui-unit:1.8.2
-│              │         │         │         │    ╰─── org.jetbrains.compose.ui:ui-unit-uikitarm64:1.8.2
-│              │         │         │         │         ├─── org.jetbrains.compose.annotation-internal:annotation:1.8.2 (*)
-│              │         │         │         │         ├─── org.jetbrains.compose.runtime:runtime:1.8.2 -> #composeDefaultVersion
-│              │         │         │         │         ├─── org.jetbrains.compose.ui:ui-geometry:1.8.2 (*)
-│              │         │         │         │         ├─── org.jetbrains.compose.ui:ui-util:1.8.2 (*)
-│              │         │         │         │         ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.1.21 -> #kotlinVersion (*)
-│              │         │         │         ├─── org.jetbrains.compose.ui:ui-util:1.8.2 (*)
-│              │         │         │         ├─── org.jetbrains.kotlin:kotlin-stdlib:2.1.21 -> #kotlinVersion (*)
-│              │         │         │         ╰─── org.jetbrains.skiko:skiko:0.9.4.2
-│              │         │         │              ╰─── org.jetbrains.skiko:skiko-iosarm64:0.9.4.2
-│              │         │         │                   ├─── org.jetbrains.kotlinx:atomicfu:0.23.2 -> 0.27.0 (*)
-│              │         │         │                   ├─── org.jetbrains.kotlin:kotlin-stdlib:1.9.21 -> #kotlinVersion (*)
-│              │         │         │                   ╰─── org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.0 -> 1.8.1 (*)
-│              │         │         ├─── org.jetbrains.compose.ui:ui-text:1.8.2
-│              │         │         │    ╰─── org.jetbrains.compose.ui:ui-text-uikitarm64:1.8.2
-│              │         │         │         ├─── org.jetbrains.compose.annotation-internal:annotation:1.8.2 (*)
-│              │         │         │         ├─── org.jetbrains.compose.collection-internal:collection:1.8.2 (*)
-│              │         │         │         ├─── org.jetbrains.compose.runtime:runtime:1.8.2 -> #composeDefaultVersion
-│              │         │         │         ├─── org.jetbrains.compose.runtime:runtime-saveable:1.8.2 -> 1.9.1 (*)
-│              │         │         │         ├─── org.jetbrains.compose.ui:ui-geometry:1.8.2 (*)
-│              │         │         │         ├─── org.jetbrains.compose.ui:ui-graphics:1.8.2 (*)
-│              │         │         │         ├─── org.jetbrains.compose.ui:ui-unit:1.8.2 (*)
-│              │         │         │         ├─── org.jetbrains.compose.ui:ui-util:1.8.2 (*)
-│              │         │         │         ├─── org.jetbrains.kotlin:kotlin-stdlib:2.1.21 -> #kotlinVersion (*)
-│              │         │         │         ├─── org.jetbrains.kotlinx:atomicfu:0.23.2 -> 0.27.0 (*)
-│              │         │         │         ├─── org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.0 -> 1.8.1 (*)
-│              │         │         │         ╰─── org.jetbrains.skiko:skiko:0.9.4.2 (*)
-│              │         │         ├─── org.jetbrains.compose.ui:ui-uikit:1.8.2 (*)
-│              │         │         ├─── org.jetbrains.compose.ui:ui-unit:1.8.2 (*)
-│              │         │         ├─── org.jetbrains.compose.ui:ui-util:1.8.2 (*)
-│              │         │         ├─── org.jetbrains.kotlin:kotlin-stdlib:2.1.21 -> #kotlinVersion (*)
-│              │         │         ├─── org.jetbrains.kotlinx:atomicfu:0.23.2 -> 0.27.0 (*)
-│              │         │         ├─── org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.0 -> 1.8.1 (*)
-│              │         │         ╰─── org.jetbrains.skiko:skiko:0.9.4.2 (*)
-│              │         ├─── org.jetbrains.kotlin:kotlin-stdlib:2.1.21 -> #kotlinVersion (*)
-│              │         ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.7.3 -> 1.13.0 (*)
-│              ├─── org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-savedstate:2.9.5 (*)
+│              ├─── androidx.annotation:annotation:1.9.1 (*)
+│              ├─── androidx.collection:collection:1.5.0 -> 1.6.0 (*)
+│              ├─── org.jetbrains.androidx.lifecycle:lifecycle-common:2.9.5 -> 2.11.0-beta01 (*)
+│              ├─── org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose:2.9.5 -> 2.11.0-beta01 (*)
+│              ├─── org.jetbrains.androidx.lifecycle:lifecycle-viewmodel:2.9.5 -> 2.11.0-beta01 (*)
+│              ├─── org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose:2.9.5 -> 2.11.0-beta01
+│              │    ╰─── org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose-iosarm64:2.11.0-beta01
+│              │         ├─── androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0-beta01 -> 2.11.0 (*)
+│              │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-common:2.11.0-beta01 (*)
+│              │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-viewmodel:2.11.0-beta01 (*)
+│              │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-savedstate:2.11.0-beta01 (*)
+│              │         ├─── org.jetbrains.compose.runtime:runtime:1.11.0-rc01 -> #composeDefaultVersion (*)
+│              │         ├─── org.jetbrains.compose.runtime:runtime-saveable:1.11.0-rc01 -> #composeDefaultVersion (*)
+│              │         ├─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
+│              │         ╰─── org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose:2.11.0-beta01 (c)
+│              ├─── org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-savedstate:2.9.5 -> 2.11.0-beta01 (*)
 │              ├─── org.jetbrains.androidx.navigation:navigation-common:2.9.1
 │              │    ╰─── org.jetbrains.androidx.navigation:navigation-common-iosarm64:2.9.1
 │              │         ├─── androidx.annotation:annotation:1.9.1 (*)
-│              │         ├─── androidx.collection:collection:1.5.0 (*)
-│              │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-common:2.9.5 (*)
-│              │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-runtime:2.9.5 (*)
-│              │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-viewmodel:2.9.5 (*)
-│              │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-savedstate:2.9.5 (*)
-│              │         ├─── org.jetbrains.androidx.savedstate:savedstate:1.3.5
-│              │         │    ╰─── androidx.savedstate:savedstate:1.3.3 (*)
+│              │         ├─── androidx.collection:collection:1.5.0 -> 1.6.0 (*)
+│              │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-common:2.9.5 -> 2.11.0-beta01 (*)
+│              │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-runtime:2.9.5 -> 2.11.0-beta01 (*)
+│              │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-viewmodel:2.9.5 -> 2.11.0-beta01 (*)
+│              │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-savedstate:2.9.5 -> 2.11.0-beta01 (*)
+│              │         ├─── org.jetbrains.androidx.savedstate:savedstate:1.3.5 -> 1.3.6 (*)
 │              │         ├─── org.jetbrains.kotlin:kotlin-stdlib:2.1.21 -> #kotlinVersion (*)
 │              │         ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.7.3 -> 1.13.0 (*)
 │              ├─── org.jetbrains.androidx.navigation:navigation-runtime:2.9.1
 │              │    ╰─── org.jetbrains.androidx.navigation:navigation-runtime-iosarm64:2.9.1
 │              │         ├─── androidx.annotation:annotation:1.9.1 (*)
-│              │         ├─── androidx.collection:collection:1.5.0 (*)
-│              │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-common:2.9.5 (*)
-│              │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-runtime:2.9.5 (*)
-│              │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-viewmodel:2.9.5 (*)
-│              │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-savedstate:2.9.5 (*)
+│              │         ├─── androidx.collection:collection:1.5.0 -> 1.6.0 (*)
+│              │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-common:2.9.5 -> 2.11.0-beta01 (*)
+│              │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-runtime:2.9.5 -> 2.11.0-beta01 (*)
+│              │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-viewmodel:2.9.5 -> 2.11.0-beta01 (*)
+│              │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-savedstate:2.9.5 -> 2.11.0-beta01 (*)
 │              │         ├─── org.jetbrains.androidx.navigation:navigation-common:2.9.1 (*)
-│              │         ├─── org.jetbrains.androidx.savedstate:savedstate:1.3.5 (*)
+│              │         ├─── org.jetbrains.androidx.savedstate:savedstate:1.3.5 -> 1.3.6 (*)
 │              │         ├─── org.jetbrains.kotlin:kotlin-stdlib:2.1.21 -> #kotlinVersion (*)
-│              │         ├─── org.jetbrains.kotlinx:atomicfu:0.23.2 -> 0.27.0 (*)
+│              │         ├─── org.jetbrains.kotlinx:atomicfu:0.23.2 -> 0.32.1 (*)
 │              │         ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.7.3 -> 1.13.0 (*)
-│              ├─── org.jetbrains.androidx.savedstate:savedstate:1.3.5 (*)
-│              ├─── org.jetbrains.androidx.savedstate:savedstate-compose:1.3.5
-│              │    ╰─── org.jetbrains.androidx.savedstate:savedstate-compose-uikitarm64:1.3.5
-│              │         ├─── androidx.savedstate:savedstate-compose:1.3.3 (*)
-│              │         ├─── org.jetbrains.androidx.savedstate:savedstate:1.3.5 (*)
-│              │         ╰─── org.jetbrains.compose.runtime:runtime:1.9.1 -> #composeDefaultVersion
-│              ├─── org.jetbrains.compose.animation:animation:1.8.2
-│              │    ╰─── org.jetbrains.compose.animation:animation-uikitarm64:1.8.2
-│              │         ├─── org.jetbrains.compose.animation:animation-core:1.8.2
-│              │         │    ╰─── org.jetbrains.compose.animation:animation-core-uikitarm64:1.8.2
-│              │         │         ├─── org.jetbrains.compose.annotation-internal:annotation:1.8.2 (*)
-│              │         │         ├─── org.jetbrains.compose.collection-internal:collection:1.8.2 (*)
-│              │         │         ├─── org.jetbrains.compose.runtime:runtime:1.8.2 -> #composeDefaultVersion
-│              │         │         ├─── org.jetbrains.compose.ui:ui:1.8.2 (*)
-│              │         │         ├─── org.jetbrains.compose.ui:ui-unit:1.8.2 (*)
-│              │         │         ├─── org.jetbrains.compose.ui:ui-util:1.8.2 (*)
-│              │         │         ├─── org.jetbrains.kotlin:kotlin-stdlib:2.1.21 -> #kotlinVersion (*)
-│              │         │         ├─── org.jetbrains.kotlinx:atomicfu:0.23.2 -> 0.27.0 (*)
-│              │         │         ╰─── org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.0 -> 1.8.1 (*)
-│              │         ├─── org.jetbrains.compose.collection-internal:collection:1.8.2 (*)
-│              │         ├─── org.jetbrains.compose.foundation:foundation-layout:1.8.2
-│              │         │    ╰─── org.jetbrains.compose.foundation:foundation-layout-uikitarm64:1.8.2
-│              │         │         ├─── org.jetbrains.compose.annotation-internal:annotation:1.8.2 (*)
-│              │         │         ├─── org.jetbrains.compose.collection-internal:collection:1.8.2 (*)
-│              │         │         ├─── org.jetbrains.compose.runtime:runtime:1.8.2 -> #composeDefaultVersion
-│              │         │         ├─── org.jetbrains.compose.ui:ui:1.8.2 (*)
-│              │         │         ├─── org.jetbrains.compose.ui:ui-util:1.8.2 (*)
-│              │         │         ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.1.21 -> #kotlinVersion (*)
-│              │         ├─── org.jetbrains.compose.runtime:runtime:1.8.2 -> #composeDefaultVersion
-│              │         ├─── org.jetbrains.compose.ui:ui:1.8.2 (*)
-│              │         ├─── org.jetbrains.compose.ui:ui-geometry:1.8.2 (*)
-│              │         ├─── org.jetbrains.compose.ui:ui-util:1.8.2 (*)
-│              │         ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.1.21 -> #kotlinVersion (*)
-│              ├─── org.jetbrains.compose.animation:animation-core:1.8.2 (*)
-│              ├─── org.jetbrains.compose.foundation:foundation-layout:1.8.2 (*)
-│              ├─── org.jetbrains.compose.runtime:runtime:1.9.1 -> #composeDefaultVersion
-│              ├─── org.jetbrains.compose.runtime:runtime-saveable:1.9.1 (*)
-│              ├─── org.jetbrains.compose.ui:ui-backhandler:1.8.2 (*)
+│              ├─── org.jetbrains.androidx.savedstate:savedstate:1.3.5 -> 1.3.6 (*)
+│              ├─── org.jetbrains.androidx.savedstate:savedstate-compose:1.3.5 -> 1.3.6 (*)
+│              ├─── org.jetbrains.compose.animation:animation:1.8.2 -> #composeDefaultVersion (*)
+│              ├─── org.jetbrains.compose.animation:animation-core:1.8.2 -> #composeDefaultVersion (*)
+│              ├─── org.jetbrains.compose.foundation:foundation-layout:1.8.2 -> #composeDefaultVersion (*)
+│              ├─── org.jetbrains.compose.runtime:runtime:1.9.1 -> #composeDefaultVersion (*)
+│              ├─── org.jetbrains.compose.runtime:runtime-saveable:1.9.1 -> #composeDefaultVersion (*)
+│              ├─── org.jetbrains.compose.ui:ui-backhandler:1.8.2 -> #composeDefaultVersion (*)
 │              ├─── org.jetbrains.kotlin:kotlin-stdlib:2.1.21 -> #kotlinVersion (*)
 │              ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.7.3 -> 1.13.0 (*)
 ├─── ios-app:iosArm64:org.jetbrains.compose.material:material-icons-extended:1.7.3
@@ -239,40 +368,41 @@ Module ios-app
 │         ╰─── org.jetbrains.compose.material:material-icons-extended-uikitarm64:1.7.3
 │              ├─── org.jetbrains.compose.material:material-icons-core:1.7.3
 │              │    ╰─── org.jetbrains.compose.material:material-icons-core-uikitarm64:1.7.3
-│              │         ├─── org.jetbrains.compose.ui:ui:1.7.3 -> 1.8.2 (*)
-│              │         ├─── org.jetbrains.compose.ui:ui-graphics:1.7.3 -> 1.8.2 (*)
-│              │         ├─── org.jetbrains.compose.ui:ui-unit:1.7.3 -> 1.8.2 (*)
-│              │         ╰─── org.jetbrains.kotlin:kotlin-stdlib-common:1.9.24 -> #kotlinVersion (*)
-│              ├─── org.jetbrains.compose.ui:ui:1.7.3 -> 1.8.2 (*)
-│              ╰─── org.jetbrains.compose.ui:ui-graphics:1.7.3 -> 1.8.2 (*)
+│              │         ├─── org.jetbrains.compose.ui:ui:1.7.3 -> #composeDefaultVersion (*)
+│              │         ├─── org.jetbrains.compose.ui:ui-graphics:1.7.3 -> #composeDefaultVersion (*)
+│              │         ├─── org.jetbrains.compose.ui:ui-unit:1.7.3 -> #composeDefaultVersion (*)
+│              │         ╰─── org.jetbrains.kotlin:kotlin-stdlib-common:1.9.24 -> #kotlinVersion
+│              │              ╰─── org.jetbrains.kotlin:kotlin-stdlib:#kotlinVersion (*)
+│              ├─── org.jetbrains.compose.ui:ui:1.7.3 -> #composeDefaultVersion (*)
+│              ╰─── org.jetbrains.compose.ui:ui-graphics:1.7.3 -> #composeDefaultVersion (*)
 ├─── ios-app:apple:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
+│    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
 ├─── ios-app:apple:org.jetbrains.compose.material3:material3:#composeDefaultVersion
-│    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 ├─── ios-app:apple:org.jetbrains.androidx.navigation:navigation-compose:2.9.1
 │    ╰─── org.jetbrains.androidx.navigation:navigation-compose:2.9.1 (*)
 ├─── ios-app:apple:org.jetbrains.compose.material:material-icons-extended:1.7.3
 │    ╰─── org.jetbrains.compose.material:material-icons-extended:1.7.3 (*)
 ├─── ios-app:common:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
+│    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
 ├─── ios-app:common:org.jetbrains.compose.material3:material3:#composeDefaultVersion
-│    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 ├─── ios-app:common:org.jetbrains.androidx.navigation:navigation-compose:2.9.1
 │    ╰─── org.jetbrains.androidx.navigation:navigation-compose:2.9.1 (*)
 ├─── ios-app:common:org.jetbrains.compose.material:material-icons-extended:1.7.3
 │    ╰─── org.jetbrains.compose.material:material-icons-extended:1.7.3 (*)
 ├─── ios-app:ios:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
+│    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
 ├─── ios-app:ios:org.jetbrains.compose.material3:material3:#composeDefaultVersion
-│    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 ├─── ios-app:ios:org.jetbrains.androidx.navigation:navigation-compose:2.9.1
 │    ╰─── org.jetbrains.androidx.navigation:navigation-compose:2.9.1 (*)
 ├─── ios-app:ios:org.jetbrains.compose.material:material-icons-extended:1.7.3
 │    ╰─── org.jetbrains.compose.material:material-icons-extended:1.7.3 (*)
 ├─── ios-app:native:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
+│    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
 ├─── ios-app:native:org.jetbrains.compose.material3:material3:#composeDefaultVersion
-│    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 ├─── ios-app:native:org.jetbrains.androidx.navigation:navigation-compose:2.9.1
 │    ╰─── org.jetbrains.androidx.navigation:navigation-compose:2.9.1 (*)
 ├─── ios-app:native:org.jetbrains.compose.material:material-icons-extended:1.7.3
@@ -296,8 +426,8 @@ Module ios-app
 │    │    ╰─── io.insert-koin:koin-compose:unspecified -> 4.2.0-alpha2
 │    │         ╰─── io.insert-koin:koin-compose-iosarm64:4.2.0-alpha2
 │    │              ├─── io.insert-koin:koin-core:4.2.0-alpha2 (*)
-│    │              ├─── org.jetbrains.compose.runtime:runtime:1.9.1 -> #composeDefaultVersion
-│    │              ├─── org.jetbrains.compose.foundation:foundation:1.9.1 -> #composeDefaultVersion
+│    │              ├─── org.jetbrains.compose.runtime:runtime:1.9.1 -> #composeDefaultVersion (*)
+│    │              ├─── org.jetbrains.compose.foundation:foundation:1.9.1 -> #composeDefaultVersion (*)
 │    │              ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
 │    ├─── shared:iosArm64:io.insert-koin:koin-compose-viewmodel:unspecified
 │    │    ╰─── io.insert-koin:koin-compose-viewmodel:unspecified -> 4.2.0-alpha2
@@ -306,10 +436,10 @@ Module ios-app
 │    │              ├─── io.insert-koin:koin-core-viewmodel:4.2.0-alpha2
 │    │              │    ╰─── io.insert-koin:koin-core-viewmodel-iosarm64:4.2.0-alpha2
 │    │              │         ├─── io.insert-koin:koin-core:4.2.0-alpha2 (*)
-│    │              │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-viewmodel:2.9.5 (*)
-│    │              │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-savedstate:2.9.5 (*)
+│    │              │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-viewmodel:2.9.5 -> 2.11.0-beta01 (*)
+│    │              │         ├─── org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-savedstate:2.9.5 -> 2.11.0-beta01 (*)
 │    │              │         ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
-│    │              ├─── org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose:2.9.5 (*)
+│    │              ├─── org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose:2.9.5 -> 2.11.0-beta01 (*)
 │    │              ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
 │    ├─── shared:iosArm64:io.insert-koin:koin-compose-viewmodel-navigation:unspecified
 │    │    ╰─── io.insert-koin:koin-compose-viewmodel-navigation:unspecified -> 4.2.0-alpha2
@@ -318,9 +448,9 @@ Module ios-app
 │    │              ├─── org.jetbrains.androidx.navigation:navigation-compose:2.9.1 (*)
 │    │              ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
 │    ├─── shared:iosArm64:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
+│    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
 │    ├─── shared:iosArm64:org.jetbrains.compose.material3:material3:#composeDefaultVersion
-│    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 │    ├─── shared:iosArm64:org.jetbrains.androidx.navigation:navigation-compose:2.9.1
 │    │    ╰─── org.jetbrains.androidx.navigation:navigation-compose:2.9.1 (*)
 │    ├─── shared:iosArm64:org.jetbrains.compose.material:material-icons-extended:1.7.3
@@ -334,9 +464,9 @@ Module ios-app
 │    ├─── shared:apple:io.insert-koin:koin-compose-viewmodel-navigation:unspecified
 │    │    ╰─── io.insert-koin:koin-compose-viewmodel-navigation:unspecified -> 4.2.0-alpha2 (*)
 │    ├─── shared:apple:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
+│    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
 │    ├─── shared:apple:org.jetbrains.compose.material3:material3:#composeDefaultVersion
-│    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 │    ├─── shared:apple:org.jetbrains.androidx.navigation:navigation-compose:2.9.1
 │    │    ╰─── org.jetbrains.androidx.navigation:navigation-compose:2.9.1 (*)
 │    ├─── shared:apple:org.jetbrains.compose.material:material-icons-extended:1.7.3
@@ -350,9 +480,9 @@ Module ios-app
 │    ├─── shared:common:io.insert-koin:koin-compose-viewmodel-navigation:unspecified
 │    │    ╰─── io.insert-koin:koin-compose-viewmodel-navigation:unspecified -> 4.2.0-alpha2 (*)
 │    ├─── shared:common:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
+│    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
 │    ├─── shared:common:org.jetbrains.compose.material3:material3:#composeDefaultVersion
-│    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 │    ├─── shared:common:org.jetbrains.androidx.navigation:navigation-compose:2.9.1
 │    │    ╰─── org.jetbrains.androidx.navigation:navigation-compose:2.9.1 (*)
 │    ├─── shared:common:org.jetbrains.compose.material:material-icons-extended:1.7.3
@@ -366,9 +496,9 @@ Module ios-app
 │    ├─── shared:ios:io.insert-koin:koin-compose-viewmodel-navigation:unspecified
 │    │    ╰─── io.insert-koin:koin-compose-viewmodel-navigation:unspecified -> 4.2.0-alpha2 (*)
 │    ├─── shared:ios:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
+│    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
 │    ├─── shared:ios:org.jetbrains.compose.material3:material3:#composeDefaultVersion
-│    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 │    ├─── shared:ios:org.jetbrains.androidx.navigation:navigation-compose:2.9.1
 │    │    ╰─── org.jetbrains.androidx.navigation:navigation-compose:2.9.1 (*)
 │    ├─── shared:ios:org.jetbrains.compose.material:material-icons-extended:1.7.3
@@ -382,9 +512,9 @@ Module ios-app
 │    ├─── shared:native:io.insert-koin:koin-compose-viewmodel-navigation:unspecified
 │    │    ╰─── io.insert-koin:koin-compose-viewmodel-navigation:unspecified -> 4.2.0-alpha2 (*)
 │    ├─── shared:native:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
+│    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
 │    ├─── shared:native:org.jetbrains.compose.material3:material3:#composeDefaultVersion
-│    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 │    ├─── shared:native:org.jetbrains.androidx.navigation:navigation-compose:2.9.1
 │    │    ╰─── org.jetbrains.androidx.navigation:navigation-compose:2.9.1 (*)
 │    ├─── shared:native:org.jetbrains.compose.material:material-icons-extended:1.7.3
@@ -393,10 +523,7 @@ Module ios-app
 │    │    ╰─── io.insert-koin:koin-bom:4.2.0-alpha2
 │    │         ╰─── io.insert-koin:koin-compose-viewmodel-navigation:4.2.0-alpha2 (c)
 │    ├─── shared:iosArm64:org.jetbrains.kotlinx:kotlinx-datetime:0.7.1
-│    │    ╰─── org.jetbrains.kotlinx:kotlinx-datetime:0.7.1
-│    │         ╰─── org.jetbrains.kotlinx:kotlinx-datetime-iosarm64:0.7.1
-│    │              ├─── org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> #kotlinVersion (*)
-│    │              ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.6.2 -> 1.13.0 (*)
+│    │    ╰─── org.jetbrains.kotlinx:kotlinx-datetime:0.7.1 (*)
 │    ├─── shared:iosArm64:org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0
 │    │    ╰─── org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0
 │    │         ╰─── org.jetbrains.kotlinx:kotlinx-serialization-json-iosarm64:1.13.0
@@ -404,9 +531,9 @@ Module ios-app
 │    │              ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0 (*)
 │    ├─── Module ui
 │    │    ├─── ui:iosArm64:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
 │    │    ├─── ui:iosArm64:org.jetbrains.compose.material3:material3:#composeDefaultVersion
-│    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 │    │    ├─── ui:iosArm64:org.jetbrains.androidx.navigation:navigation-compose:2.9.1
 │    │    │    ╰─── org.jetbrains.androidx.navigation:navigation-compose:2.9.1 (*)
 │    │    ├─── ui:iosArm64:org.jetbrains.compose.material:material-icons-extended:1.7.3
@@ -420,9 +547,9 @@ Module ios-app
 │    │    ├─── ui:iosArm64:io.insert-koin:koin-compose-viewmodel-navigation:unspecified
 │    │    │    ╰─── io.insert-koin:koin-compose-viewmodel-navigation:unspecified -> 4.2.0-alpha2 (*)
 │    │    ├─── ui:apple:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
 │    │    ├─── ui:apple:org.jetbrains.compose.material3:material3:#composeDefaultVersion
-│    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 │    │    ├─── ui:apple:org.jetbrains.androidx.navigation:navigation-compose:2.9.1
 │    │    │    ╰─── org.jetbrains.androidx.navigation:navigation-compose:2.9.1 (*)
 │    │    ├─── ui:apple:org.jetbrains.compose.material:material-icons-extended:1.7.3
@@ -436,9 +563,9 @@ Module ios-app
 │    │    ├─── ui:apple:io.insert-koin:koin-compose-viewmodel-navigation:unspecified
 │    │    │    ╰─── io.insert-koin:koin-compose-viewmodel-navigation:unspecified -> 4.2.0-alpha2 (*)
 │    │    ├─── ui:common:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
 │    │    ├─── ui:common:org.jetbrains.compose.material3:material3:#composeDefaultVersion
-│    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 │    │    ├─── ui:common:org.jetbrains.androidx.navigation:navigation-compose:2.9.1
 │    │    │    ╰─── org.jetbrains.androidx.navigation:navigation-compose:2.9.1 (*)
 │    │    ├─── ui:common:org.jetbrains.compose.material:material-icons-extended:1.7.3
@@ -452,9 +579,9 @@ Module ios-app
 │    │    ├─── ui:common:io.insert-koin:koin-compose-viewmodel-navigation:unspecified
 │    │    │    ╰─── io.insert-koin:koin-compose-viewmodel-navigation:unspecified -> 4.2.0-alpha2 (*)
 │    │    ├─── ui:ios:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
 │    │    ├─── ui:ios:org.jetbrains.compose.material3:material3:#composeDefaultVersion
-│    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 │    │    ├─── ui:ios:org.jetbrains.androidx.navigation:navigation-compose:2.9.1
 │    │    │    ╰─── org.jetbrains.androidx.navigation:navigation-compose:2.9.1 (*)
 │    │    ├─── ui:ios:org.jetbrains.compose.material:material-icons-extended:1.7.3
@@ -468,9 +595,9 @@ Module ios-app
 │    │    ├─── ui:ios:io.insert-koin:koin-compose-viewmodel-navigation:unspecified
 │    │    │    ╰─── io.insert-koin:koin-compose-viewmodel-navigation:unspecified -> 4.2.0-alpha2 (*)
 │    │    ├─── ui:native:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
 │    │    ├─── ui:native:org.jetbrains.compose.material3:material3:#composeDefaultVersion
-│    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 │    │    ├─── ui:native:org.jetbrains.androidx.navigation:navigation-compose:2.9.1
 │    │    │    ╰─── org.jetbrains.androidx.navigation:navigation-compose:2.9.1 (*)
 │    │    ├─── ui:native:org.jetbrains.compose.material:material-icons-extended:1.7.3
@@ -494,9 +621,14 @@ Module ios-app
 │    │    ├─── ui:iosArm64:org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0, implicit (because Kotlinx Serialization is enabled)
 │    │    │    ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0 (*)
 │    │    ├─── ui:iosArm64:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
 │    │    ├─── ui:iosArm64:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
 │    │    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion
+│    │    │         ╰─── org.jetbrains.compose.components:components-resources-iosArm64:#composeDefaultVersion
+│    │    │              ├─── org.jetbrains.kotlin:kotlin-stdlib:2.2.20 -> #kotlinVersion (*)
+│    │    │              ├─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
+│    │    │              ├─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
+│    │    │              ╰─── org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0 (*)
 │    │    ├─── ui:apple:io.insert-koin:koin-bom:4.2.0-alpha2
 │    │    │    ╰─── io.insert-koin:koin-bom:4.2.0-alpha2 (*)
 │    │    ├─── ui:apple:org.jetbrains.kotlinx:kotlinx-datetime:0.7.1
@@ -508,9 +640,9 @@ Module ios-app
 │    │    ├─── ui:apple:org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0, implicit (because Kotlinx Serialization is enabled)
 │    │    │    ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0 (*)
 │    │    ├─── ui:apple:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
 │    │    ├─── ui:apple:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion (*)
 │    │    ├─── ui:common:io.insert-koin:koin-bom:4.2.0-alpha2
 │    │    │    ╰─── io.insert-koin:koin-bom:4.2.0-alpha2 (*)
 │    │    ├─── ui:common:org.jetbrains.kotlinx:kotlinx-datetime:0.7.1
@@ -522,9 +654,9 @@ Module ios-app
 │    │    ├─── ui:common:org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0, implicit (because Kotlinx Serialization is enabled)
 │    │    │    ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0 (*)
 │    │    ├─── ui:common:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
 │    │    ├─── ui:common:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion (*)
 │    │    ├─── ui:ios:io.insert-koin:koin-bom:4.2.0-alpha2
 │    │    │    ╰─── io.insert-koin:koin-bom:4.2.0-alpha2 (*)
 │    │    ├─── ui:ios:org.jetbrains.kotlinx:kotlinx-datetime:0.7.1
@@ -536,9 +668,9 @@ Module ios-app
 │    │    ├─── ui:ios:org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0, implicit (because Kotlinx Serialization is enabled)
 │    │    │    ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0 (*)
 │    │    ├─── ui:ios:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
 │    │    ├─── ui:ios:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion (*)
 │    │    ├─── ui:native:io.insert-koin:koin-bom:4.2.0-alpha2
 │    │    │    ╰─── io.insert-koin:koin-bom:4.2.0-alpha2 (*)
 │    │    ├─── ui:native:org.jetbrains.kotlinx:kotlinx-datetime:0.7.1
@@ -550,9 +682,9 @@ Module ios-app
 │    │    ├─── ui:native:org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0, implicit (because Kotlinx Serialization is enabled)
 │    │    │    ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0 (*)
 │    │    ├─── ui:native:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
 │    │    ╰─── ui:native:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │         ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion
+│    │         ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion (*)
 │    ├─── Module fyp
 │    │    ├─── fyp:iosArm64:io.insert-koin:koin-core:unspecified
 │    │    │    ╰─── io.insert-koin:koin-core:unspecified -> 4.2.0-alpha2 (*)
@@ -563,9 +695,9 @@ Module ios-app
 │    │    ├─── fyp:iosArm64:io.insert-koin:koin-compose-viewmodel-navigation:unspecified
 │    │    │    ╰─── io.insert-koin:koin-compose-viewmodel-navigation:unspecified -> 4.2.0-alpha2 (*)
 │    │    ├─── fyp:iosArm64:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
 │    │    ├─── fyp:iosArm64:org.jetbrains.compose.material3:material3:#composeDefaultVersion
-│    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 │    │    ├─── fyp:iosArm64:org.jetbrains.androidx.navigation:navigation-compose:2.9.1
 │    │    │    ╰─── org.jetbrains.androidx.navigation:navigation-compose:2.9.1 (*)
 │    │    ├─── fyp:iosArm64:org.jetbrains.compose.material:material-icons-extended:1.7.3
@@ -579,9 +711,9 @@ Module ios-app
 │    │    ├─── fyp:apple:io.insert-koin:koin-compose-viewmodel-navigation:unspecified
 │    │    │    ╰─── io.insert-koin:koin-compose-viewmodel-navigation:unspecified -> 4.2.0-alpha2 (*)
 │    │    ├─── fyp:apple:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
 │    │    ├─── fyp:apple:org.jetbrains.compose.material3:material3:#composeDefaultVersion
-│    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 │    │    ├─── fyp:apple:org.jetbrains.androidx.navigation:navigation-compose:2.9.1
 │    │    │    ╰─── org.jetbrains.androidx.navigation:navigation-compose:2.9.1 (*)
 │    │    ├─── fyp:apple:org.jetbrains.compose.material:material-icons-extended:1.7.3
@@ -595,9 +727,9 @@ Module ios-app
 │    │    ├─── fyp:common:io.insert-koin:koin-compose-viewmodel-navigation:unspecified
 │    │    │    ╰─── io.insert-koin:koin-compose-viewmodel-navigation:unspecified -> 4.2.0-alpha2 (*)
 │    │    ├─── fyp:common:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
 │    │    ├─── fyp:common:org.jetbrains.compose.material3:material3:#composeDefaultVersion
-│    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 │    │    ├─── fyp:common:org.jetbrains.androidx.navigation:navigation-compose:2.9.1
 │    │    │    ╰─── org.jetbrains.androidx.navigation:navigation-compose:2.9.1 (*)
 │    │    ├─── fyp:common:org.jetbrains.compose.material:material-icons-extended:1.7.3
@@ -611,9 +743,9 @@ Module ios-app
 │    │    ├─── fyp:ios:io.insert-koin:koin-compose-viewmodel-navigation:unspecified
 │    │    │    ╰─── io.insert-koin:koin-compose-viewmodel-navigation:unspecified -> 4.2.0-alpha2 (*)
 │    │    ├─── fyp:ios:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
 │    │    ├─── fyp:ios:org.jetbrains.compose.material3:material3:#composeDefaultVersion
-│    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 │    │    ├─── fyp:ios:org.jetbrains.androidx.navigation:navigation-compose:2.9.1
 │    │    │    ╰─── org.jetbrains.androidx.navigation:navigation-compose:2.9.1 (*)
 │    │    ├─── fyp:ios:org.jetbrains.compose.material:material-icons-extended:1.7.3
@@ -627,9 +759,9 @@ Module ios-app
 │    │    ├─── fyp:native:io.insert-koin:koin-compose-viewmodel-navigation:unspecified
 │    │    │    ╰─── io.insert-koin:koin-compose-viewmodel-navigation:unspecified -> 4.2.0-alpha2 (*)
 │    │    ├─── fyp:native:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
 │    │    ├─── fyp:native:org.jetbrains.compose.material3:material3:#composeDefaultVersion
-│    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 │    │    ├─── fyp:native:org.jetbrains.androidx.navigation:navigation-compose:2.9.1
 │    │    │    ╰─── org.jetbrains.androidx.navigation:navigation-compose:2.9.1 (*)
 │    │    ├─── fyp:native:org.jetbrains.compose.material:material-icons-extended:1.7.3
@@ -645,9 +777,9 @@ Module ios-app
 │    │    ├─── fyp:iosArm64:org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0, implicit (because Kotlinx Serialization is enabled)
 │    │    │    ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0 (*)
 │    │    ├─── fyp:iosArm64:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
 │    │    ├─── fyp:iosArm64:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion (*)
 │    │    ├─── fyp:apple:io.insert-koin:koin-bom:4.2.0-alpha2
 │    │    │    ╰─── io.insert-koin:koin-bom:4.2.0-alpha2 (*)
 │    │    ├─── fyp:apple:org.jetbrains.kotlinx:kotlinx-datetime:0.7.1
@@ -659,9 +791,9 @@ Module ios-app
 │    │    ├─── fyp:apple:org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0, implicit (because Kotlinx Serialization is enabled)
 │    │    │    ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0 (*)
 │    │    ├─── fyp:apple:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
 │    │    ├─── fyp:apple:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion (*)
 │    │    ├─── fyp:common:io.insert-koin:koin-bom:4.2.0-alpha2
 │    │    │    ╰─── io.insert-koin:koin-bom:4.2.0-alpha2 (*)
 │    │    ├─── fyp:common:org.jetbrains.kotlinx:kotlinx-datetime:0.7.1
@@ -673,9 +805,9 @@ Module ios-app
 │    │    ├─── fyp:common:org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0, implicit (because Kotlinx Serialization is enabled)
 │    │    │    ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0 (*)
 │    │    ├─── fyp:common:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
 │    │    ├─── fyp:common:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion (*)
 │    │    ├─── fyp:ios:io.insert-koin:koin-bom:4.2.0-alpha2
 │    │    │    ╰─── io.insert-koin:koin-bom:4.2.0-alpha2 (*)
 │    │    ├─── fyp:ios:org.jetbrains.kotlinx:kotlinx-datetime:0.7.1
@@ -687,9 +819,9 @@ Module ios-app
 │    │    ├─── fyp:ios:org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0, implicit (because Kotlinx Serialization is enabled)
 │    │    │    ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0 (*)
 │    │    ├─── fyp:ios:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
 │    │    ├─── fyp:ios:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion (*)
 │    │    ├─── fyp:native:io.insert-koin:koin-bom:4.2.0-alpha2
 │    │    │    ╰─── io.insert-koin:koin-bom:4.2.0-alpha2 (*)
 │    │    ├─── fyp:native:org.jetbrains.kotlinx:kotlinx-datetime:0.7.1
@@ -701,9 +833,9 @@ Module ios-app
 │    │    ├─── fyp:native:org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0, implicit (because Kotlinx Serialization is enabled)
 │    │    │    ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0 (*)
 │    │    ├─── fyp:native:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
 │    │    ╰─── fyp:native:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │         ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion
+│    │         ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion (*)
 │    ├─── Module list
 │    │    ├─── list:iosArm64:io.insert-koin:koin-core:unspecified
 │    │    │    ╰─── io.insert-koin:koin-core:unspecified -> 4.2.0-alpha2 (*)
@@ -714,9 +846,9 @@ Module ios-app
 │    │    ├─── list:iosArm64:io.insert-koin:koin-compose-viewmodel-navigation:unspecified
 │    │    │    ╰─── io.insert-koin:koin-compose-viewmodel-navigation:unspecified -> 4.2.0-alpha2 (*)
 │    │    ├─── list:iosArm64:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
 │    │    ├─── list:iosArm64:org.jetbrains.compose.material3:material3:#composeDefaultVersion
-│    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 │    │    ├─── list:iosArm64:org.jetbrains.androidx.navigation:navigation-compose:2.9.1
 │    │    │    ╰─── org.jetbrains.androidx.navigation:navigation-compose:2.9.1 (*)
 │    │    ├─── list:iosArm64:org.jetbrains.compose.material:material-icons-extended:1.7.3
@@ -730,9 +862,9 @@ Module ios-app
 │    │    ├─── list:apple:io.insert-koin:koin-compose-viewmodel-navigation:unspecified
 │    │    │    ╰─── io.insert-koin:koin-compose-viewmodel-navigation:unspecified -> 4.2.0-alpha2 (*)
 │    │    ├─── list:apple:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
 │    │    ├─── list:apple:org.jetbrains.compose.material3:material3:#composeDefaultVersion
-│    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 │    │    ├─── list:apple:org.jetbrains.androidx.navigation:navigation-compose:2.9.1
 │    │    │    ╰─── org.jetbrains.androidx.navigation:navigation-compose:2.9.1 (*)
 │    │    ├─── list:apple:org.jetbrains.compose.material:material-icons-extended:1.7.3
@@ -746,9 +878,9 @@ Module ios-app
 │    │    ├─── list:common:io.insert-koin:koin-compose-viewmodel-navigation:unspecified
 │    │    │    ╰─── io.insert-koin:koin-compose-viewmodel-navigation:unspecified -> 4.2.0-alpha2 (*)
 │    │    ├─── list:common:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
 │    │    ├─── list:common:org.jetbrains.compose.material3:material3:#composeDefaultVersion
-│    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 │    │    ├─── list:common:org.jetbrains.androidx.navigation:navigation-compose:2.9.1
 │    │    │    ╰─── org.jetbrains.androidx.navigation:navigation-compose:2.9.1 (*)
 │    │    ├─── list:common:org.jetbrains.compose.material:material-icons-extended:1.7.3
@@ -762,9 +894,9 @@ Module ios-app
 │    │    ├─── list:ios:io.insert-koin:koin-compose-viewmodel-navigation:unspecified
 │    │    │    ╰─── io.insert-koin:koin-compose-viewmodel-navigation:unspecified -> 4.2.0-alpha2 (*)
 │    │    ├─── list:ios:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
 │    │    ├─── list:ios:org.jetbrains.compose.material3:material3:#composeDefaultVersion
-│    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 │    │    ├─── list:ios:org.jetbrains.androidx.navigation:navigation-compose:2.9.1
 │    │    │    ╰─── org.jetbrains.androidx.navigation:navigation-compose:2.9.1 (*)
 │    │    ├─── list:ios:org.jetbrains.compose.material:material-icons-extended:1.7.3
@@ -778,9 +910,9 @@ Module ios-app
 │    │    ├─── list:native:io.insert-koin:koin-compose-viewmodel-navigation:unspecified
 │    │    │    ╰─── io.insert-koin:koin-compose-viewmodel-navigation:unspecified -> 4.2.0-alpha2 (*)
 │    │    ├─── list:native:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
 │    │    ├─── list:native:org.jetbrains.compose.material3:material3:#composeDefaultVersion
-│    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 │    │    ├─── list:native:org.jetbrains.androidx.navigation:navigation-compose:2.9.1
 │    │    │    ╰─── org.jetbrains.androidx.navigation:navigation-compose:2.9.1 (*)
 │    │    ├─── list:native:org.jetbrains.compose.material:material-icons-extended:1.7.3
@@ -801,9 +933,9 @@ Module ios-app
 │    │    │    ├─── model:iosArm64:io.insert-koin:koin-compose-viewmodel-navigation:unspecified
 │    │    │    │    ╰─── io.insert-koin:koin-compose-viewmodel-navigation:unspecified -> 4.2.0-alpha2 (*)
 │    │    │    ├─── model:iosArm64:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│    │    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
+│    │    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
 │    │    │    ├─── model:iosArm64:org.jetbrains.compose.material3:material3:#composeDefaultVersion
-│    │    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    │    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 │    │    │    ├─── model:iosArm64:org.jetbrains.androidx.navigation:navigation-compose:2.9.1
 │    │    │    │    ╰─── org.jetbrains.androidx.navigation:navigation-compose:2.9.1 (*)
 │    │    │    ├─── model:iosArm64:org.jetbrains.compose.material:material-icons-extended:1.7.3
@@ -817,9 +949,9 @@ Module ios-app
 │    │    │    ├─── model:apple:io.insert-koin:koin-compose-viewmodel-navigation:unspecified
 │    │    │    │    ╰─── io.insert-koin:koin-compose-viewmodel-navigation:unspecified -> 4.2.0-alpha2 (*)
 │    │    │    ├─── model:apple:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│    │    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
+│    │    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
 │    │    │    ├─── model:apple:org.jetbrains.compose.material3:material3:#composeDefaultVersion
-│    │    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    │    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 │    │    │    ├─── model:apple:org.jetbrains.androidx.navigation:navigation-compose:2.9.1
 │    │    │    │    ╰─── org.jetbrains.androidx.navigation:navigation-compose:2.9.1 (*)
 │    │    │    ├─── model:apple:org.jetbrains.compose.material:material-icons-extended:1.7.3
@@ -833,9 +965,9 @@ Module ios-app
 │    │    │    ├─── model:common:io.insert-koin:koin-compose-viewmodel-navigation:unspecified
 │    │    │    │    ╰─── io.insert-koin:koin-compose-viewmodel-navigation:unspecified -> 4.2.0-alpha2 (*)
 │    │    │    ├─── model:common:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│    │    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
+│    │    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
 │    │    │    ├─── model:common:org.jetbrains.compose.material3:material3:#composeDefaultVersion
-│    │    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    │    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 │    │    │    ├─── model:common:org.jetbrains.androidx.navigation:navigation-compose:2.9.1
 │    │    │    │    ╰─── org.jetbrains.androidx.navigation:navigation-compose:2.9.1 (*)
 │    │    │    ├─── model:common:org.jetbrains.compose.material:material-icons-extended:1.7.3
@@ -849,9 +981,9 @@ Module ios-app
 │    │    │    ├─── model:ios:io.insert-koin:koin-compose-viewmodel-navigation:unspecified
 │    │    │    │    ╰─── io.insert-koin:koin-compose-viewmodel-navigation:unspecified -> 4.2.0-alpha2 (*)
 │    │    │    ├─── model:ios:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│    │    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
+│    │    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
 │    │    │    ├─── model:ios:org.jetbrains.compose.material3:material3:#composeDefaultVersion
-│    │    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    │    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 │    │    │    ├─── model:ios:org.jetbrains.androidx.navigation:navigation-compose:2.9.1
 │    │    │    │    ╰─── org.jetbrains.androidx.navigation:navigation-compose:2.9.1 (*)
 │    │    │    ├─── model:ios:org.jetbrains.compose.material:material-icons-extended:1.7.3
@@ -865,9 +997,9 @@ Module ios-app
 │    │    │    ├─── model:native:io.insert-koin:koin-compose-viewmodel-navigation:unspecified
 │    │    │    │    ╰─── io.insert-koin:koin-compose-viewmodel-navigation:unspecified -> 4.2.0-alpha2 (*)
 │    │    │    ├─── model:native:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
-│    │    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
+│    │    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
 │    │    │    ├─── model:native:org.jetbrains.compose.material3:material3:#composeDefaultVersion
-│    │    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    │    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 │    │    │    ├─── model:native:org.jetbrains.androidx.navigation:navigation-compose:2.9.1
 │    │    │    │    ╰─── org.jetbrains.androidx.navigation:navigation-compose:2.9.1 (*)
 │    │    │    ├─── model:native:org.jetbrains.compose.material:material-icons-extended:1.7.3
@@ -883,9 +1015,9 @@ Module ios-app
 │    │    │    ├─── model:iosArm64:org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0, implicit (because Kotlinx Serialization is enabled)
 │    │    │    │    ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0 (*)
 │    │    │    ├─── model:iosArm64:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion
+│    │    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
 │    │    │    ├─── model:iosArm64:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion
+│    │    │    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion (*)
 │    │    │    ├─── model:apple:io.insert-koin:koin-bom:4.2.0-alpha2
 │    │    │    │    ╰─── io.insert-koin:koin-bom:4.2.0-alpha2 (*)
 │    │    │    ├─── model:apple:org.jetbrains.kotlinx:kotlinx-datetime:0.7.1
@@ -897,9 +1029,9 @@ Module ios-app
 │    │    │    ├─── model:apple:org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0, implicit (because Kotlinx Serialization is enabled)
 │    │    │    │    ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0 (*)
 │    │    │    ├─── model:apple:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion
+│    │    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
 │    │    │    ├─── model:apple:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion
+│    │    │    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion (*)
 │    │    │    ├─── model:common:io.insert-koin:koin-bom:4.2.0-alpha2
 │    │    │    │    ╰─── io.insert-koin:koin-bom:4.2.0-alpha2 (*)
 │    │    │    ├─── model:common:org.jetbrains.kotlinx:kotlinx-datetime:0.7.1
@@ -911,9 +1043,9 @@ Module ios-app
 │    │    │    ├─── model:common:org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0, implicit (because Kotlinx Serialization is enabled)
 │    │    │    │    ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0 (*)
 │    │    │    ├─── model:common:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion
+│    │    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
 │    │    │    ├─── model:common:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion
+│    │    │    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion (*)
 │    │    │    ├─── model:ios:io.insert-koin:koin-bom:4.2.0-alpha2
 │    │    │    │    ╰─── io.insert-koin:koin-bom:4.2.0-alpha2 (*)
 │    │    │    ├─── model:ios:org.jetbrains.kotlinx:kotlinx-datetime:0.7.1
@@ -925,9 +1057,9 @@ Module ios-app
 │    │    │    ├─── model:ios:org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0, implicit (because Kotlinx Serialization is enabled)
 │    │    │    │    ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0 (*)
 │    │    │    ├─── model:ios:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion
+│    │    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
 │    │    │    ├─── model:ios:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion
+│    │    │    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion (*)
 │    │    │    ├─── model:native:io.insert-koin:koin-bom:4.2.0-alpha2
 │    │    │    │    ╰─── io.insert-koin:koin-bom:4.2.0-alpha2 (*)
 │    │    │    ├─── model:native:org.jetbrains.kotlinx:kotlinx-datetime:0.7.1
@@ -939,17 +1071,17 @@ Module ios-app
 │    │    │    ├─── model:native:org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0, implicit (because Kotlinx Serialization is enabled)
 │    │    │    │    ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0 (*)
 │    │    │    ├─── model:native:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion
+│    │    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
 │    │    │    ╰─── model:native:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │         ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion
+│    │    │         ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion (*)
 │    │    ├─── list:iosArm64:org.jetbrains.kotlin:kotlin-stdlib:#kotlinVersion, implicit
 │    │    │    ╰─── org.jetbrains.kotlin:kotlin-stdlib:#kotlinVersion (*)
 │    │    ├─── list:iosArm64:org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0, implicit (because Kotlinx Serialization is enabled)
 │    │    │    ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0 (*)
 │    │    ├─── list:iosArm64:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
 │    │    ├─── list:iosArm64:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion (*)
 │    │    ├─── list:apple:io.insert-koin:koin-bom:4.2.0-alpha2
 │    │    │    ╰─── io.insert-koin:koin-bom:4.2.0-alpha2 (*)
 │    │    ├─── list:apple:org.jetbrains.kotlinx:kotlinx-datetime:0.7.1
@@ -961,9 +1093,9 @@ Module ios-app
 │    │    ├─── list:apple:org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0, implicit (because Kotlinx Serialization is enabled)
 │    │    │    ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0 (*)
 │    │    ├─── list:apple:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
 │    │    ├─── list:apple:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion (*)
 │    │    ├─── list:common:io.insert-koin:koin-bom:4.2.0-alpha2
 │    │    │    ╰─── io.insert-koin:koin-bom:4.2.0-alpha2 (*)
 │    │    ├─── list:common:org.jetbrains.kotlinx:kotlinx-datetime:0.7.1
@@ -975,9 +1107,9 @@ Module ios-app
 │    │    ├─── list:common:org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0, implicit (because Kotlinx Serialization is enabled)
 │    │    │    ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0 (*)
 │    │    ├─── list:common:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
 │    │    ├─── list:common:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion (*)
 │    │    ├─── list:ios:io.insert-koin:koin-bom:4.2.0-alpha2
 │    │    │    ╰─── io.insert-koin:koin-bom:4.2.0-alpha2 (*)
 │    │    ├─── list:ios:org.jetbrains.kotlinx:kotlinx-datetime:0.7.1
@@ -989,9 +1121,9 @@ Module ios-app
 │    │    ├─── list:ios:org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0, implicit (because Kotlinx Serialization is enabled)
 │    │    │    ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0 (*)
 │    │    ├─── list:ios:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
 │    │    ├─── list:ios:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion (*)
 │    │    ├─── list:native:io.insert-koin:koin-bom:4.2.0-alpha2
 │    │    │    ╰─── io.insert-koin:koin-bom:4.2.0-alpha2 (*)
 │    │    ├─── list:native:org.jetbrains.kotlinx:kotlinx-datetime:0.7.1
@@ -1003,17 +1135,17 @@ Module ios-app
 │    │    ├─── list:native:org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0, implicit (because Kotlinx Serialization is enabled)
 │    │    │    ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0 (*)
 │    │    ├─── list:native:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion
+│    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
 │    │    ╰─── list:native:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │         ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion
+│    │         ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion (*)
 │    ├─── shared:iosArm64:org.jetbrains.kotlin:kotlin-stdlib:#kotlinVersion, implicit
 │    │    ╰─── org.jetbrains.kotlin:kotlin-stdlib:#kotlinVersion (*)
 │    ├─── shared:iosArm64:org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0, implicit (because Kotlinx Serialization is enabled)
 │    │    ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0 (*)
 │    ├─── shared:iosArm64:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion
+│    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
 │    ├─── shared:iosArm64:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion
+│    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion (*)
 │    ├─── shared:apple:io.insert-koin:koin-bom:4.2.0-alpha2
 │    │    ╰─── io.insert-koin:koin-bom:4.2.0-alpha2 (*)
 │    ├─── shared:apple:org.jetbrains.kotlinx:kotlinx-datetime:0.7.1
@@ -1025,9 +1157,9 @@ Module ios-app
 │    ├─── shared:apple:org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0, implicit (because Kotlinx Serialization is enabled)
 │    │    ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0 (*)
 │    ├─── shared:apple:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion
+│    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
 │    ├─── shared:apple:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion
+│    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion (*)
 │    ├─── shared:common:io.insert-koin:koin-bom:4.2.0-alpha2
 │    │    ╰─── io.insert-koin:koin-bom:4.2.0-alpha2 (*)
 │    ├─── shared:common:org.jetbrains.kotlinx:kotlinx-datetime:0.7.1
@@ -1039,9 +1171,9 @@ Module ios-app
 │    ├─── shared:common:org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0, implicit (because Kotlinx Serialization is enabled)
 │    │    ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0 (*)
 │    ├─── shared:common:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion
+│    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
 │    ├─── shared:common:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion
+│    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion (*)
 │    ├─── shared:ios:io.insert-koin:koin-bom:4.2.0-alpha2
 │    │    ╰─── io.insert-koin:koin-bom:4.2.0-alpha2 (*)
 │    ├─── shared:ios:org.jetbrains.kotlinx:kotlinx-datetime:0.7.1
@@ -1053,9 +1185,9 @@ Module ios-app
 │    ├─── shared:ios:org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0, implicit (because Kotlinx Serialization is enabled)
 │    │    ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0 (*)
 │    ├─── shared:ios:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion
+│    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
 │    ├─── shared:ios:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion
+│    │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion (*)
 │    ├─── shared:native:io.insert-koin:koin-bom:4.2.0-alpha2
 │    │    ╰─── io.insert-koin:koin-bom:4.2.0-alpha2 (*)
 │    ├─── shared:native:org.jetbrains.kotlinx:kotlinx-datetime:0.7.1
@@ -1067,36 +1199,36 @@ Module ios-app
 │    ├─── shared:native:org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0, implicit (because Kotlinx Serialization is enabled)
 │    │    ╰─── org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0 (*)
 │    ├─── shared:native:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion
+│    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
 │    ╰─── shared:native:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
-│         ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion
+│         ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion (*)
 ├─── ios-app:iosArm64:org.jetbrains.kotlin:kotlin-stdlib:#kotlinVersion, implicit
 │    ╰─── org.jetbrains.kotlin:kotlin-stdlib:#kotlinVersion (*)
 ├─── ios-app:iosArm64:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion
+│    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
 ├─── ios-app:iosArm64:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
-│    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion
+│    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion (*)
 ├─── ios-app:apple:org.jetbrains.kotlin:kotlin-stdlib:#kotlinVersion, implicit
 │    ╰─── org.jetbrains.kotlin:kotlin-stdlib:#kotlinVersion (*)
 ├─── ios-app:apple:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion
+│    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
 ├─── ios-app:apple:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
-│    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion
+│    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion (*)
 ├─── ios-app:common:org.jetbrains.kotlin:kotlin-stdlib:#kotlinVersion, implicit
 │    ╰─── org.jetbrains.kotlin:kotlin-stdlib:#kotlinVersion (*)
 ├─── ios-app:common:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion
+│    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
 ├─── ios-app:common:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
-│    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion
+│    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion (*)
 ├─── ios-app:ios:org.jetbrains.kotlin:kotlin-stdlib:#kotlinVersion, implicit
 │    ╰─── org.jetbrains.kotlin:kotlin-stdlib:#kotlinVersion (*)
 ├─── ios-app:ios:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion
+│    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
 ├─── ios-app:ios:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
-│    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion
+│    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion (*)
 ├─── ios-app:native:org.jetbrains.kotlin:kotlin-stdlib:#kotlinVersion, implicit
 │    ╰─── org.jetbrains.kotlin:kotlin-stdlib:#kotlinVersion (*)
 ├─── ios-app:native:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
-│    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion
+│    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion (*)
 ╰─── ios-app:native:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
-     ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion
+     ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion (*)

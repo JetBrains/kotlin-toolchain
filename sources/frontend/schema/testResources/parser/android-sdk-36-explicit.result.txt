@@ -11,10 +11,11 @@ Fragments:
       android: {
         applicationId: com.example.app
         compileSdk: {
-          apiLevel: 37
+          apiLevel: 36
+          minorApiLevel: <default> 0
         }
         namespace: <default> com.example.app
-        targetSdk: <default> 37
+        targetSdk: <default> 36
       }
     }
 
@@ -32,10 +33,11 @@ Fragments:
       android: {
         applicationId: com.example.app
         compileSdk: {
-          apiLevel: 37
+          apiLevel: 36
+          minorApiLevel: <default> 0
         }
         namespace: <default> com.example.app
-        targetSdk: <default> 37
+        targetSdk: <default> 36
       }
     }
 

@@ -16,7 +16,10 @@ import org.jetbrains.amper.frontend.api.SchemaDoc
 import org.jetbrains.amper.frontend.api.SchemaNode
 import org.jetbrains.amper.frontend.api.Shorthand
 import org.jetbrains.amper.frontend.api.TraceableString
+import org.jetbrains.amper.frontend.api.isDefault
 import org.jetbrains.amper.frontend.publishingSettings
+import org.jetbrains.amper.frontend.tree.ReferenceNode
+import org.jetbrains.amper.frontend.tree.RefinedTreeNode
 import java.util.*
 import kotlin.io.path.Path
 import kotlin.math.absoluteValue
@@ -124,13 +127,23 @@ class AndroidSettings : SchemaNode() {
 }
 
 class AndroidCompileSdkVersion : SchemaNode() {
+
+    class AndroidCompileSdkMinorDefaultTransform : ReferenceNode.TransformFunction<Int> {
+        override fun transform(node: RefinedTreeNode): Int =
+            if (node.trace.isDefault) DefaultVersions.androidCompileApiLevelMinor else 0
+    }
+
     @Shorthand
     @SchemaDoc("The Android API level to compile the project against.")
     @KnownIntValues(37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21)
-    val apiLevel by value(AndroidVersion(DefaultVersions.androidCompileApiLevel))
+    val apiLevel by value(AndroidVersion(DefaultVersions.androidCompileApiLevelMajor))
 
     @SchemaDoc("Minor API level of the Android API.")
-    val minorApiLevel by value(0)
+    val minorApiLevel by referenceValue(
+        property = ::apiLevel,
+        description = "default minor version (${DefaultVersions.androidCompileApiLevelMinor}) if the major is also the default, or 0 if the major is set explicitly",
+        transformValue = AndroidCompileSdkMinorDefaultTransform(),
+    )
 
     @SchemaDoc("The Android SDK extension level to compile the project against. " +
             "[Read more](https://developer.android.com/guide/sdk-extensions)")

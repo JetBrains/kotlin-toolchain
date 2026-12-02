@@ -30,7 +30,7 @@
           "group": "org.jetbrains.compose.material3",
           "module": "material3",
           "version": {
-            "requires": "1.12.0-alpha03"
+            "requires": "1.13.0"
           }
         },
         {
@@ -51,14 +51,14 @@
           "group": "org.jetbrains.compose.runtime",
           "module": "runtime",
           "version": {
-            "requires": "1.12.2"
+            "requires": "1.13.0"
           }
         },
         {
           "group": "org.jetbrains.compose.components",
           "module": "components-resources",
           "version": {
-            "requires": "1.12.2"
+            "requires": "1.13.0"
           }
         }
       ],
@@ -90,7 +90,7 @@
           "group": "org.jetbrains.compose.material3",
           "module": "material3",
           "version": {
-            "requires": "1.12.0-alpha03"
+            "requires": "1.13.0"
           }
         },
         {
@@ -111,14 +111,14 @@
           "group": "org.jetbrains.compose.runtime",
           "module": "runtime",
           "version": {
-            "requires": "1.12.2"
+            "requires": "1.13.0"
           }
         },
         {
           "group": "org.jetbrains.compose.components",
           "module": "components-resources",
           "version": {
-            "requires": "1.12.2"
+            "requires": "1.13.0"
           }
         }
       ],

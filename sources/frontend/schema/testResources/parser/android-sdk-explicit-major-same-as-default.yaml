@@ -1,0 +1,10 @@
+product: android/app
+
+settings:
+  android:
+    applicationId: com.example.app
+    compileSdk:
+      # This major API level is aligned with the default on purpose: the test verifies that the minor API level
+      # is 0 when the major level is set explicitly, even if the value is the same as the default.
+      # `do syncVersions` keeps this value in sync with the default via the managed_default marker.
+      apiLevel: 37 # managed_default: androidCompileApiLevelMajor

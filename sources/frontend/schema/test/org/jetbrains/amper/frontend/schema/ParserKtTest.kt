@@ -153,7 +153,17 @@ internal class ParserKtTest : FrontendTestCaseBase(Path("testResources") / "pars
 
     @Test
     fun `check android sdk version 37 is accepted`() {
-        aomTest("android-sdk-37")
+        aomTest("android-sdk-37-shorthand")
+    }
+
+    @Test
+    fun `minor api level is 0 when the major api level is explicitly set to the default value`() {
+        aomTest("android-sdk-explicit-major-same-as-default")
+    }
+
+    @Test
+    fun `minor api level is 0 when the major api level is explicitly set to a non-default value`() {
+        aomTest("android-sdk-36-explicit")
     }
 
     @Test

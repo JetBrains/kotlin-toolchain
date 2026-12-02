@@ -32,15 +32,18 @@ plugins:
       minSupportedJUnitPlatform: 1.14.3
       defaultsForUsers:
         android:
-          # Releases: https://developer.android.com/tools/releases/build-tools
+          # Releases: https://developer.android.com/tools/releases/build-tools (it seems it's not updated since 2023)
           # This somewhat depends on the AGP version—it shouldn't be _less_ than the default supported by the AGP (but can be higher):
           # https://developer.android.com/build/releases/agp-9-3-0-release-notes
           # We still might want to keep it updated and somewhat on par with compile SDK (but, apparently, it doesn't have to be)
+          # A good source of truth for available build tools versions:
+          # https://dl.google.com/android/repository/repository2-3.xml (look for `build-tools;`)
           buildTools: 37.0.0
           # https://developer.android.com/about/versions
           # There is also this link: https://developer.android.com/tools/releases/platforms, however, it seems to be updated with a delay
           # It might be worth also checking https://apilevels.com/ for the latest stable.
-          compileApiLevel: 37
+          compileApiLevelMajor: 37
+          compileApiLevelMinor: 2
           # https://github.com/google/desugar_jdk_libs/blob/master/CHANGELOG.md
           # The desugar library spec format must be supported by the D8 version bundled with our AGP (see 'agp' in libs.versions.toml).
           desugarJdkLibs: 2.1.5

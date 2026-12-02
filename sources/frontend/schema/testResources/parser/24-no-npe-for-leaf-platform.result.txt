@@ -16,6 +16,7 @@ Fragments:
         applicationId: my-application
         compileSdk: {
           apiLevel: 33
+          minorApiLevel: <default> 0
         }
         minSdk: 30
         namespace: com.example.namespace
@@ -66,6 +67,7 @@ Fragments:
         applicationId: my-application
         compileSdk: {
           apiLevel: 33
+          minorApiLevel: <default> 0
         }
         minSdk: 30
         namespace: com.example.namespace
@@ -111,6 +113,7 @@ Fragments:
         applicationId: my-application
         compileSdk: {
           apiLevel: 33
+          minorApiLevel: <default> 0
         }
         minSdk: 30
         namespace: com.example.namespace
@@ -159,6 +162,7 @@ Fragments:
         applicationId: my-application
         compileSdk: {
           apiLevel: 33
+          minorApiLevel: <default> 0
         }
         minSdk: 30
         namespace: com.example.namespace
@@ -203,6 +207,7 @@ Fragments:
         applicationId: my-application
         compileSdk: {
           apiLevel: 33
+          minorApiLevel: <default> 0
         }
         minSdk: 30
         namespace: com.example.namespace
@@ -250,6 +255,7 @@ Fragments:
         applicationId: my-application
         compileSdk: {
           apiLevel: 33
+          minorApiLevel: <default> 0
         }
         minSdk: 30
         namespace: com.example.namespace
@@ -295,6 +301,7 @@ Fragments:
         applicationId: my-application
         compileSdk: {
           apiLevel: 33
+          minorApiLevel: <default> 0
         }
         minSdk: 30
         namespace: com.example.namespace
@@ -340,6 +347,7 @@ Fragments:
         applicationId: my-application
         compileSdk: {
           apiLevel: 33
+          minorApiLevel: <default> 0
         }
         minSdk: 30
         namespace: com.example.namespace
@@ -388,6 +396,7 @@ Fragments:
         applicationId: my-application
         compileSdk: {
           apiLevel: 33
+          minorApiLevel: <default> 0
         }
         minSdk: 30
         namespace: com.example.namespace
@@ -436,6 +445,7 @@ Fragments:
         applicationId: my-application
         compileSdk: {
           apiLevel: 33
+          minorApiLevel: <default> 0
         }
         minSdk: 30
         namespace: com.example.namespace
@@ -483,6 +493,7 @@ Fragments:
         applicationId: my-application
         compileSdk: {
           apiLevel: 33
+          minorApiLevel: <default> 0
         }
         minSdk: 30
         namespace: com.example.namespace
@@ -528,6 +539,7 @@ Fragments:
         applicationId: my-application
         compileSdk: {
           apiLevel: 33
+          minorApiLevel: <default> 0
         }
         minSdk: 30
         namespace: com.example.namespace
@@ -576,6 +588,7 @@ Fragments:
         applicationId: my-application
         compileSdk: {
           apiLevel: 33
+          minorApiLevel: <default> 0
         }
         minSdk: 30
         namespace: com.example.namespace
@@ -625,6 +638,7 @@ Fragments:
         applicationId: my-application
         compileSdk: {
           apiLevel: 33
+          minorApiLevel: <default> 0
         }
         minSdk: 30
         namespace: com.example.namespace
@@ -670,6 +684,7 @@ Fragments:
         applicationId: my-application
         compileSdk: {
           apiLevel: 33
+          minorApiLevel: <default> 0
         }
         minSdk: 30
         namespace: com.example.namespace
@@ -718,6 +733,7 @@ Fragments:
         applicationId: my-application
         compileSdk: {
           apiLevel: 33
+          minorApiLevel: <default> 0
         }
         minSdk: 30
         namespace: com.example.namespace

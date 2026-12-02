@@ -217,7 +217,7 @@ class AndroidProjectsTest : CliTestBase() {
             "build-tools;37.0.0",
             "cmdline-tools;latest",
             "platform-tools",
-            "platforms;android-37.0",
+            "platforms;android-37.2",
         ]
         assertEquals(unacceptedLicenses.map { it.requiredBy }.sorted(), expectedComponents)
     }

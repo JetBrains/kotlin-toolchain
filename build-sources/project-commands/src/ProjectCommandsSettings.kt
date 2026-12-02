@@ -64,7 +64,8 @@ interface DefaultVersions {
 @Configurable
 interface AndroidVersions {
     val buildTools: String
-    val compileApiLevel: Int
+    val compileApiLevelMajor: Int
+    val compileApiLevelMinor: Int
     val desugarJdkLibs: String
     val minApiLevel: Int
 }

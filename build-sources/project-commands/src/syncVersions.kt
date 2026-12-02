@@ -34,10 +34,19 @@ class VersionUpdater(val amperRootDir: Path) {
     val versionsCatalogToml = amperRootDir / "libs.versions.toml"
     val defaultVersionsKt = amperRootDir / "sources/frontend-api/src/org/jetbrains/amper/frontend/schema/DefaultVersions.kt"
 
+    /**
+     * The test data of the parser test that sets the compile SDK major API level explicitly
+     * to the same value as the default. The value is kept in sync with the default
+     * via the `managed_default` marker in the file.
+     */
+    val explicitMajorSameAsDefaultTestYaml =
+        amperRootDir / "sources/frontend/schema/testResources/parser/android-sdk-explicit-major-same-as-default.yaml"
+
     fun syncVersions(versions: Versions) {
         println("Making sure user-visible versions are aligned in Amper, docs, and examples...")
         updateVersionsCatalog(versions)
         updateDefaultVersionsKt(versions.defaultsForUsers)
+        updateExplicitMajorSameAsDefaultTestYaml(versions.defaultsForUsers.android.compileApiLevelMajor)
         updateKotlinCliWrappers(versions)
         updateWrapperTemplates(versions)
         println("Done.")
@@ -62,7 +71,8 @@ class VersionUpdater(val amperRootDir: Path) {
         defaultVersionsKt.replaceFileText { text ->
             text
                 .replaceDefaultVersionVariable(variableName = "androidBuildTools", newValue = defaultVersions.android.buildTools)
-                .replaceDefaultVersionIntVariable(variableName = "androidCompileApiLevel", newValue = defaultVersions.android.compileApiLevel)
+                .replaceDefaultVersionIntVariable(variableName = "androidCompileApiLevelMajor", newValue = defaultVersions.android.compileApiLevelMajor)
+                .replaceDefaultVersionIntVariable(variableName = "androidCompileApiLevelMinor", newValue = defaultVersions.android.compileApiLevelMinor)
                 .replaceDefaultVersionVariable(variableName = "androidDesugarJdkLibs", newValue = defaultVersions.android.desugarJdkLibs)
                 .replaceDefaultVersionIntVariable(variableName = "androidMinApiLevel", newValue = defaultVersions.android.minApiLevel)
                 .replaceDefaultVersionVariable(variableName = "compose", newValue = defaultVersions.compose)
@@ -89,6 +99,15 @@ class VersionUpdater(val amperRootDir: Path) {
         regex = Regex("""/\*managed_default\*/\s*val\s+${Regex.escape(variableName)}\s*=\s*(\d+)"""),
         replacement = newValue.toString(),
     )
+
+    private fun updateExplicitMajorSameAsDefaultTestYaml(compileApiLevelMajor: Int) {
+        explicitMajorSameAsDefaultTestYaml.replaceFileText { text ->
+            text.replaceRegexGroup1(
+                regex = Regex("""apiLevel:\s*(\d+)\s*#\s*managed_default:\s*androidCompileApiLevelMajor"""),
+                replacement = compileApiLevelMajor.toString(),
+            )
+        }
+    }
 
     private fun updateKotlinCliWrappers(versions: Versions) {
         val shellWrapperText =

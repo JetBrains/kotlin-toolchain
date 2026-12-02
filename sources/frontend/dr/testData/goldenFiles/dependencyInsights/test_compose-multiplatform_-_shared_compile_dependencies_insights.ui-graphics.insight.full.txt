@@ -12,9 +12,13 @@ Module shared
 │              │         │         ├─── org.jetbrains.compose.ui:ui:#composeDefaultVersion
 │              │         │         │    ╰─── org.jetbrains.compose.ui:ui-iosarm64:#composeDefaultVersion
 │              │         │         │         ├─── org.jetbrains.compose.ui:ui-graphics:#composeDefaultVersion
-│              │         │         │         ╰─── org.jetbrains.compose.ui:ui-text:#composeDefaultVersion
-│              │         │         │              ╰─── org.jetbrains.compose.ui:ui-text-iosarm64:#composeDefaultVersion
-│              │         │         │                   ╰─── org.jetbrains.compose.ui:ui-graphics:#composeDefaultVersion
+│              │         │         │         ├─── org.jetbrains.compose.ui:ui-skiko:#composeDefaultVersion
+│              │         │         │         │    ╰─── org.jetbrains.compose.ui:ui-skiko-iosarm64:#composeDefaultVersion
+│              │         │         │         │         ├─── org.jetbrains.compose.ui:ui-graphics:#composeDefaultVersion
+│              │         │         │         │         ╰─── org.jetbrains.compose.ui:ui-text:#composeDefaultVersion
+│              │         │         │         │              ╰─── org.jetbrains.compose.ui:ui-text-iosarm64:#composeDefaultVersion
+│              │         │         │         │                   ╰─── org.jetbrains.compose.ui:ui-graphics:#composeDefaultVersion
+│              │         │         │         ╰─── org.jetbrains.compose.ui:ui-text:#composeDefaultVersion (*)
 │              │         │         ╰─── org.jetbrains.compose.ui:ui-graphics:#composeDefaultVersion
 │              │         ├─── org.jetbrains.compose.foundation:foundation-layout:#composeDefaultVersion
 │              │         │    ╰─── org.jetbrains.compose.foundation:foundation-layout-iosarm64:#composeDefaultVersion
@@ -23,15 +27,40 @@ Module shared
 │              │         ╰─── org.jetbrains.compose.ui:ui-graphics:#composeDefaultVersion
 │              ├─── org.jetbrains.compose.foundation:foundation-layout:#composeDefaultVersion (*)
 │              ├─── org.jetbrains.compose.ui:ui:#composeDefaultVersion (*)
+│              ├─── org.jetbrains.compose.ui:ui-skiko:#composeDefaultVersion (*)
+│              ╰─── org.jetbrains.compose.ui:ui-text:#composeDefaultVersion (*)
+├─── shared:iosArm64:org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│         ╰─── org.jetbrains.compose.material3:material3-iosarm64:#composeDefaultVersion
+│              ├─── org.jetbrains.compose.animation:animation-core:#composeDefaultVersion (*)
+│              ├─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
+│              ├─── org.jetbrains.compose.foundation:foundation-layout:#composeDefaultVersion (*)
+│              ├─── org.jetbrains.compose.material:material-ripple:#composeDefaultVersion
+│              │    ╰─── org.jetbrains.compose.material:material-ripple-iosarm64:#composeDefaultVersion
+│              │         ├─── org.jetbrains.compose.animation:animation:#composeDefaultVersion (*)
+│              │         ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
+│              ├─── org.jetbrains.compose.material3:material3-ripple:#composeDefaultVersion
+│              │    ╰─── org.jetbrains.compose.material3:material3-ripple-iosarm64:#composeDefaultVersion
+│              │         ├─── org.jetbrains.compose.animation:animation:#composeDefaultVersion (*)
+│              │         ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
+│              ├─── org.jetbrains.compose.ui:ui:#composeDefaultVersion (*)
 │              ╰─── org.jetbrains.compose.ui:ui-text:#composeDefaultVersion (*)
 ├─── shared:apple:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
 │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
+├─── shared:apple:org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 ├─── shared:common:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
 │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
+├─── shared:common:org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 ├─── shared:ios:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
 │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
+├─── shared:ios:org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 ├─── shared:native:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
 │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
+├─── shared:native:org.jetbrains.compose.material3:material3:#composeDefaultVersion
+│    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
 ├─── shared:iosArm64:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
 │    ╰─── org.jetbrains.compose.components:components-resources:#composeDefaultVersion
 │         ╰─── org.jetbrains.compose.components:components-resources-iosArm64:#composeDefaultVersion

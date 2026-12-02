@@ -13,7 +13,7 @@ Fragments:
         buildToolsVersion: <default> 37.0.0
         compileSdk: <default> {
           apiLevel: <default> 37
-          minorApiLevel: <default> 0
+          minorApiLevel: <default> 2
           sdkExtension: <default> null
         }
         desugaring: <default> {
@@ -225,7 +225,7 @@ Fragments:
         buildToolsVersion: <default> 37.0.0
         compileSdk: <default> {
           apiLevel: <default> 37
-          minorApiLevel: <default> 0
+          minorApiLevel: <default> 2
           sdkExtension: <default> null
         }
         desugaring: <default> {
@@ -435,7 +435,7 @@ Fragments:
         buildToolsVersion: <default> 37.0.0
         compileSdk: <default> {
           apiLevel: <default> 37
-          minorApiLevel: <default> 0
+          minorApiLevel: <default> 2
           sdkExtension: <default> null
         }
         desugaring: <default> {
@@ -648,7 +648,7 @@ Fragments:
         buildToolsVersion: <default> 37.0.0
         compileSdk: <default> {
           apiLevel: <default> 37
-          minorApiLevel: <default> 0
+          minorApiLevel: <default> 2
           sdkExtension: <default> null
         }
         desugaring: <default> {
@@ -858,7 +858,7 @@ Fragments:
         buildToolsVersion: <default> 37.0.0
         compileSdk: <default> {
           apiLevel: <default> 37
-          minorApiLevel: <default> 0
+          minorApiLevel: <default> 2
           sdkExtension: <default> null
         }
         desugaring: <default> {
@@ -1071,7 +1071,7 @@ Fragments:
         buildToolsVersion: <default> 37.0.0
         compileSdk: <default> {
           apiLevel: <default> 37
-          minorApiLevel: <default> 0
+          minorApiLevel: <default> 2
           sdkExtension: <default> null
         }
         desugaring: <default> {
