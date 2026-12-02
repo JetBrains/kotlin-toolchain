@@ -10,13 +10,23 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.jetbrains.amper.jar.copyZipDirectoryTo
 import org.jetbrains.amper.jar.useZipFile
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.io.TempDir
+import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
 import java.nio.file.Path
 import java.util.zip.CRC32
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import kotlin.io.path.createDirectories
+import kotlin.io.path.createParentDirectories
+import kotlin.io.path.createTempDirectory
+import kotlin.io.path.deleteExisting
+import kotlin.io.path.div
+import kotlin.io.path.exists
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.outputStream
 import kotlin.io.path.readBytes
@@ -28,17 +38,29 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
+/**
+ * The archives this class reads are the publications of the KAR test projects: `kar-sample` and
+ * `kar-incomplete-sample` of the `org.jetbrains.amper.test` group, published once into the Maven
+ * repository [PUBLICATIONS_REPOSITORY] by the Gradle projects in
+ * `sources/dependency-resolution/testData/kar-gradle`, see the README there for how to publish them
+ * again. Every test downloads the publications it reads from the repository.
+ */
 class KotlinArchiveTest {
 
     @TempDir
     lateinit var tempDir: Path
 
-    /** The generated fixture repository, resolved before each test: the test bodies don't suspend. */
-    private lateinit var fixtureRepository: Path
+    /** The directory the published test publications are downloaded into for this test. */
+    private lateinit var fixtureFilesDir: Path
 
     @BeforeEach
-    suspend fun generateFixture() {
-        fixtureRepository = KarSampleFixture.getRepository()
+    fun createFixtureFilesDir() {
+        fixtureFilesDir = createTempDirectory("kotlin-archive-test-publications")
+    }
+
+    @AfterEach
+    fun deleteFixtureFilesDir() {
+        fixtureFilesDir.toFile().deleteRecursively()
     }
 
     /**
@@ -62,8 +84,8 @@ class KotlinArchiveTest {
     fun `decompressed archive is named after its file`() {
         val archive = karSample()
 
-        assertEquals(tempDir.resolve("kar-sample-2.0.kar"), archive.path)
-        assertEquals("kar-sample-2.0-js.klib", archive.platformKlibs("js")!!.klib.targetFileName)
+        assertEquals(tempDir.resolve("kar-sample-1.2.0.kar"), archive.path)
+        assertEquals("kar-sample-1.2.0-js.klib", archive.platformKlibs("js")!!.klib.targetFileName)
     }
 
     /**
@@ -89,11 +111,11 @@ class KotlinArchiveTest {
      */
     @Test
     fun `decompressed file without kar extension is invalid`() {
-        val decompressed = tempDir.resolve("kar-sample-2.0.zip")
+        val decompressed = tempDir.resolve("kar-sample-1.2.0.zip")
         KotlinArchive.decompressKarXz(fixtureFile(KAR_SAMPLE), decompressed)
 
         assertEquals(
-            "kar-sample-2.0.zip: its name doesn't end with .kar",
+            "kar-sample-1.2.0.zip: its name doesn't end with .kar",
             assertFailsWith<InvalidKotlinArchiveException> { KotlinArchive(decompressed) }.message,
         )
     }
@@ -166,10 +188,10 @@ class KotlinArchiveTest {
         val archive = karSample()
         val klibs = archive.platformKlibs("mingwX64")!!
 
-        assertEquals("kar-sample-2.0-mingwX64.klib", klibs.klib.targetFileName)
+        assertEquals("kar-sample-1.2.0-mingwX64.klib", klibs.klib.targetFileName)
         assertTrue("default/manifest" in archive.repack(klibs.klib).entryNames())
         val cinteropKlib = klibs.cinteropKlibs.single()
-        assertEquals("kar-sample-2.0-mingwX64-kar-sample-cinterop-answer.klib", cinteropKlib.targetFileName)
+        assertEquals("kar-sample-1.2.0-mingwX64-kar-sample-cinterop-answer.klib", cinteropKlib.targetFileName)
         assertTrue("default/targets/mingw_x64/native/cstubs.bc" in archive.repack(cinteropKlib).entryNames())
     }
 
@@ -182,7 +204,7 @@ class KotlinArchiveTest {
         val archive = karSample()
         val klibs = archive.platformKlibs("iosArm64")!!
 
-        assertEquals("kar-sample-2.0-iosArm64.klib", klibs.klib.targetFileName)
+        assertEquals("kar-sample-1.2.0-iosArm64.klib", klibs.klib.targetFileName)
         assertTrue("default/manifest" in archive.repack(klibs.klib).entryNames())
         assertEquals([], klibs.cinteropKlibs)
     }
@@ -195,7 +217,7 @@ class KotlinArchiveTest {
         val archive = karSample()
         val klibs = archive.platformKlibs("js")!!
 
-        assertEquals("kar-sample-2.0-js.klib", klibs.klib.targetFileName)
+        assertEquals("kar-sample-1.2.0-js.klib", klibs.klib.targetFileName)
         assertTrue("default/manifest" in archive.repack(klibs.klib).entryNames())
         assertEquals([], klibs.cinteropKlibs)
     }
@@ -217,7 +239,7 @@ class KotlinArchiveTest {
         val archive = karSample()
         val resources = archive.platformResources("mingwX64")!!
 
-        assertEquals("kar-sample-2.0-mingwX64.kotlin_resources.zip", resources.targetFileName)
+        assertEquals("kar-sample-1.2.0-mingwX64.kotlin_resources.zip", resources.targetFileName)
         assertEquals(
             setOf(
                 "embed/kar-sample/commonMain.txt",
@@ -243,13 +265,13 @@ class KotlinArchiveTest {
      */
     @Test
     fun `incomplete archive has no klibs of unbuilt platform`() {
-        val rootModule = fixtureFile("kar-incomplete-sample/1.0/kar-incomplete-sample-1.0.module").readText()
-        assertTrue("iosArm64ApiElements-published" in rootModule.variantsWithFile("kar-incomplete-sample-1.0.kar.xz"))
+        val rootModule = fixtureFile("kar-incomplete-sample/1.1.0/kar-incomplete-sample-1.1.0.module").readText()
+        assertTrue("iosArm64ApiElements-published" in rootModule.variantsWithFile("kar-incomplete-sample-1.1.0.kar.xz"))
 
-        val archive = decompressed("kar-incomplete-sample/1.0/kar-incomplete-sample-1.0.kar.xz")
+        val archive = decompressed("kar-incomplete-sample/1.1.0/kar-incomplete-sample-1.1.0.kar.xz")
         assertNull(archive.platformKlibs("iosArm64"))
         val linuxKlibs = archive.platformKlibs("linuxX64")!!
-        assertEquals("kar-incomplete-sample-1.0-linuxX64.klib", linuxKlibs.klib.targetFileName)
+        assertEquals("kar-incomplete-sample-1.1.0-linuxX64.klib", linuxKlibs.klib.targetFileName)
         assertEquals(1, linuxKlibs.cinteropKlibs.size)
     }
 
@@ -298,8 +320,36 @@ class KotlinArchiveTest {
         assertEquals("paths-mingwX64-paths-cinterop-answer.klib", cinteropKlib.targetFileName)
     }
 
-    /** The file [relativePath] of the generated fixture publications, e.g. `kar-sample/2.0/kar-sample-2.0.kar.xz`. */
-    private fun fixtureFile(relativePath: String): Path = KarSampleFixture.file(fixtureRepository, relativePath)
+    /**
+     * The file [relativePath] of the published test publications, e.g. `kar-sample/1.2.0/kar-sample-1.2.0.kar.xz`,
+     * downloaded into the directory of this test.
+     */
+    private fun fixtureFile(relativePath: String): Path {
+        val file = fixtureFilesDir / groupDirectory / relativePath
+        if (!file.exists()) {
+            file.createParentDirectories()
+            download("$PUBLICATIONS_REPOSITORY/$groupDirectory/$relativePath", file)
+        }
+        return file
+    }
+
+    /**
+     * Downloads with redirects followed: the repository answers a download request with a redirect.
+     */
+    private val httpClient = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build()
+
+    /**
+     * Downloads [url] into [file], and rejects the error page a repository returns instead of a
+     * missing file.
+     */
+    private fun download(url: String, file: Path) {
+        val request = HttpRequest.newBuilder(URI(url)).GET().build()
+        val response = httpClient.send(request, HttpResponse.BodyHandlers.ofFile(file))
+        if (response.statusCode() != 200) {
+            file.deleteExisting()
+            error("Downloading $url failed: HTTP ${response.statusCode()}")
+        }
+    }
 
     /**
      * Returns the archive decompressed from the fixture file [compressedResource] into `<name>.kar`,
@@ -371,7 +421,16 @@ class KotlinArchiveTest {
     private fun Path.entryNames(): Set<String> = useZipFile { zip -> zip.entries().asSequence().map { it.name }.toSet() }
 
     private companion object {
-        const val KAR_SAMPLE = "kar-sample/2.0/kar-sample-2.0.kar.xz"
+        /** The group of the test publications, as a path inside the repository. */
+        val groupDirectory = "org.jetbrains.amper.test".replace(".", "/")
+
+        /**
+         * The Maven repository the publications are published into by the Gradle test projects,
+         * see the README of the test projects.
+         */
+        const val PUBLICATIONS_REPOSITORY = "https://packages.jetbrains.team/maven/p/amper/amper"
+
+        const val KAR_SAMPLE = "kar-sample/1.2.0/kar-sample-1.2.0.kar.xz"
 
         /**
          * The bytes an xz stream starts with: `FD`, `7zXZ` and `00`.

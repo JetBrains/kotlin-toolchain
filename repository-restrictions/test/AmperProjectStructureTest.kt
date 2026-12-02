@@ -241,9 +241,18 @@ class AmperProjectStructureTest {
      * Apart from that, there should be no Amper/Kotlin Toolchain reference.
      */
     private val amperExceptInPackageRegex = Regex("""\b(?:(?<!org\.jetbrains\.)[aA]mper|[kK]otlin [tT]oolchain|KTC(?!-\d+))\b""")
+
+    /**
+     * The URL of the Maven repository holding the published test publications that the tests of the
+     * `kotlin-archive` library download: the only reference to this repository allowed in a
+     * KTC-agnostic library, apart from the `org.jetbrains.amper` package root.
+     */
+    private val publishedTestPublicationsRepository = "https://packages.jetbrains.team/maven/p/amper/amper"
+
     private fun Path.linesWithKtcWords(): List<String> = readLines()
         .withIndex()
         .filter { it.value.contains(amperExceptInPackageRegex) }
+        .filterNot { publishedTestPublicationsRepository in it.value }
         .map { (index, value) -> "${absolutePathString()}:$index: $value" }
 
     @Test

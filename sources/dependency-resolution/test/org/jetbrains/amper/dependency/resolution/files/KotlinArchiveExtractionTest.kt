@@ -8,11 +8,13 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import org.jetbrains.amper.dependency.resolution.BaseDRTest
-import org.jetbrains.amper.dependency.resolution.KarTestFixtures
+import org.jetbrains.amper.dependency.resolution.KarPublications
+import org.jetbrains.amper.test.TempDirTestClassExtension
 import org.jetbrains.kotlin.archive.InvalidKotlinArchiveException
 import org.jetbrains.kotlin.archive.KotlinArchive
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.io.TempDir
+import org.junit.jupiter.api.extension.RegisterExtension
 import java.nio.file.Path
 import java.util.zip.ZipFile
 import kotlin.io.path.appendText
@@ -41,7 +43,9 @@ import kotlin.test.assertTrue
  * Every test runs on its own instance with its own [tempDir] (JUnit's per-method lifecycle), so the
  * decompressed archive copy, the extraction directory and the lock files are per-test: a test
  * corrupts only its own files, and the class stays correct with its methods running concurrently.
- * The only shared thing is the generated fixture repository (see [KarTestFixtures]), which is read-only.
+ * The only shared thing is the repository of the KAR test publications resolved for the class (see
+ * [KarPublications]), which is read-only. The publications are published once by the Gradle test
+ * projects in `testData/kar-gradle`, see the README there for how to publish them again.
  */
 class KotlinArchiveExtractionTest : BaseDRTest() {
 
@@ -55,23 +59,24 @@ class KotlinArchiveExtractionTest : BaseDRTest() {
         get() = cacheDir.resolve("${KotlinArchiveExtraction.VERSION}/mingwX64")
 
     /**
-     * Generates the fixture repository before the tests, so a cold run pays the Gradle build here,
-     * outside the time budget of a test, and not in the first test.
+     * Resolves the publications into the repository of the class before the tests, so the first test
+     * doesn't pay the resolution.
      */
     @BeforeEach
-    suspend fun generateFixture() {
-        KarTestFixtures.getRepository()
+    suspend fun resolvePublications() {
+        KarPublications.repository(sharedTempDir.path)
     }
 
     private suspend fun compressedKarSampleFixture(): Path =
-        KarTestFixtures.getRepository().resolve("org/jetbrains/amper/test/kar-sample/2.0/kar-sample-2.0.kar.xz")
+        KarPublications.repository(sharedTempDir.path)
+            .resolve("org/jetbrains/amper/test/kar-sample/1.2.0/kar-sample-1.2.0.kar.xz")
 
     /**
      * The decompressed sample archive, produced once per test: a test can corrupt it to check
      * that it isn't read again.
      */
     private suspend fun karSample(): Path {
-        val kar = tempDir.resolve("kar-sample-2.0.kar")
+        val kar = tempDir.resolve("kar-sample-1.2.0.kar")
         if (!kar.exists()) {
             KotlinArchive.decompressKarXz(compressedKarSampleFixture(), kar)
         }
@@ -86,7 +91,7 @@ class KotlinArchiveExtractionTest : BaseDRTest() {
      * and its record are produced next to it.
      */
     private suspend fun compressedKarSample(): Path {
-        val compressed = tempDir.resolve("kar-sample-2.0.kar.xz")
+        val compressed = tempDir.resolve("kar-sample-1.2.0.kar.xz")
         compressedKarSampleFixture().copyTo(compressed)
         return compressed
     }
@@ -100,7 +105,7 @@ class KotlinArchiveExtractionTest : BaseDRTest() {
         val compressed = compressedKarSample()
 
         val kar = KotlinArchiveExtraction.decompressedArchive(compressed)
-        assertEquals(tempDir.resolve("kar-sample-2.0.kar"), kar)
+        assertEquals(tempDir.resolve("kar-sample-1.2.0.kar"), kar)
         assertTrue("platform/mingwX64/default/manifest" in kar.entryNames())
         compressed.writeText("not an xz file anymore")
 
@@ -134,10 +139,10 @@ class KotlinArchiveExtractionTest : BaseDRTest() {
         val klib = files.klibs.first()
         val cinteropKlib = files.klibs.single { it.name.endsWith("-kar-sample-cinterop-answer.klib") }
         val resources = files.resources!!
-        assertEquals(platformDir.resolve("kar-sample-2.0-mingwX64.klib"), klib)
+        assertEquals(platformDir.resolve("kar-sample-1.2.0-mingwX64.klib"), klib)
         assertTrue("default/manifest" in klib.entryNames())
-        assertEquals(platformDir.resolve("kar-sample-2.0-mingwX64-kar-sample-cinterop-answer.klib"), cinteropKlib)
-        assertEquals(platformDir.resolve("kar-sample-2.0-mingwX64.kotlin_resources.zip"), resources)
+        assertEquals(platformDir.resolve("kar-sample-1.2.0-mingwX64-kar-sample-cinterop-answer.klib"), cinteropKlib)
+        assertEquals(platformDir.resolve("kar-sample-1.2.0-mingwX64.kotlin_resources.zip"), resources)
         assertEquals(
             setOf(klib, cinteropKlib, resources, platformDir.resolve(KotlinArchiveExtraction.EXTRACTED_FILES)),
             platformDir.listDirectoryEntries().toSet(),
@@ -227,9 +232,9 @@ class KotlinArchiveExtractionTest : BaseDRTest() {
         assertEquals(1, results.map { (it.klibs + listOfNotNull(it.resources)).map { file -> file.name } }.distinct().size)
         assertEquals(
             setOf(
-                platformDir.resolve("kar-sample-2.0-mingwX64.klib"),
-                platformDir.resolve("kar-sample-2.0-mingwX64-kar-sample-cinterop-answer.klib"),
-                platformDir.resolve("kar-sample-2.0-mingwX64.kotlin_resources.zip"),
+                platformDir.resolve("kar-sample-1.2.0-mingwX64.klib"),
+                platformDir.resolve("kar-sample-1.2.0-mingwX64-kar-sample-cinterop-answer.klib"),
+                platformDir.resolve("kar-sample-1.2.0-mingwX64.kotlin_resources.zip"),
                 platformDir.resolve(KotlinArchiveExtraction.EXTRACTED_FILES),
             ),
             platformDir.listDirectoryEntries().toSet(),
@@ -260,7 +265,7 @@ class KotlinArchiveExtractionTest : BaseDRTest() {
     fun `platform resources are repacked as the legacy archive`() = runDrTest {
         val resources = platformFiles().resources!!
 
-        assertEquals(platformDir.resolve("kar-sample-2.0-mingwX64.kotlin_resources.zip"), resources)
+        assertEquals(platformDir.resolve("kar-sample-1.2.0-mingwX64.kotlin_resources.zip"), resources)
         assertTrue("embed/kar-sample/mingwX64Main.txt" in resources.entryNames())
         karSample().writeText("not an archive anymore")
         assertEquals(resources, platformFiles().resources)
@@ -275,7 +280,7 @@ class KotlinArchiveExtractionTest : BaseDRTest() {
 
         repeat(2) {
             val exception = assertFailsWith<InvalidKotlinArchiveException> { platformFiles() }
-            assertEquals("kar-sample-2.0.kar: its content isn't a zip file", exception.message)
+            assertEquals("kar-sample-1.2.0.kar: its content isn't a zip file", exception.message)
         }
         assertFalse(platformDir.toFile().exists())
         assertEquals(setOf(platformDir.parent.resolve("mingwX64.lock")), platformDir.parent.listDirectoryEntries().toSet())
@@ -293,10 +298,16 @@ class KotlinArchiveExtractionTest : BaseDRTest() {
 
         repeat(2) {
             val exception = assertFailsWith<InvalidKotlinArchiveException> { platformFiles() }
-            assertEquals("kar-sample-2.0.kar: its content isn't a zip file", exception.message)
+            assertEquals("kar-sample-1.2.0.kar: its content isn't a zip file", exception.message)
         }
     }
 
     private fun Path.entryNames(): Set<String> =
         ZipFile(toFile()).use { zip -> zip.entries().asSequence().map { it.name }.toSet() }
+
+    private companion object {
+        @JvmStatic
+        @RegisterExtension
+        private val sharedTempDir = TempDirTestClassExtension()
+    }
 }

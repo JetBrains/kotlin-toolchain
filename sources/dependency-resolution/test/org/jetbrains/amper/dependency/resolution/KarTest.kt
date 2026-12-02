@@ -7,9 +7,11 @@ package org.jetbrains.amper.dependency.resolution
 import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutionDiagnostics
 import org.jetbrains.amper.dependency.resolution.diagnostics.Severity
 import org.jetbrains.amper.dependency.resolution.diagnostics.SimpleMessage
+import org.jetbrains.amper.test.TempDirTestClassExtension
 import org.jetbrains.amper.test.dr.toMavenNode
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.RegisterExtension
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
 import java.util.*
@@ -32,25 +34,26 @@ import kotlin.test.assertTrue
  * of the library are packed into a single xz-compressed archive, and the root module declares
  * the variants of all platforms itself, there are no platform modules for them.
  *
- * The publication is real, produced by the Kotlin Gradle plugin from the fixture Gradle projects in
- * `testData/kar` and generated into a local Maven repository before the tests, see [KarTestFixtures].
+ * The publications are published once by the Gradle test projects in `testData/kar-gradle`, see the
+ * README there for how to publish them again, and resolved into the repository of the class before
+ * the tests run, see [KarPublications].
  */
 class KarTest : BaseDRTest() {
 
-    /** The generated fixture repository, see [KarTestFixtures] and the README in `testData/kar`. */
-    private suspend fun karFixtureRepositoryPath(): Path = KarTestFixtures.getRepository()
+    /** The repository of the KAR test publications resolved for this class, see [KarPublications]. */
+    private suspend fun karFixtureRepositoryPath(): Path = KarPublications.repository(sharedTempDir.path)
+
+    /**
+     * Resolves the publications into the repository of the class before the tests, so the first test
+     * doesn't pay the resolution.
+     */
+    @BeforeEach
+    suspend fun resolvePublications() {
+        KarPublications.repository(sharedTempDir.path)
+    }
 
     @TempDir
     lateinit var tmpDir: Path
-
-    /**
-     * Generates the fixture repository before the tests, so a cold run pays the Gradle build here,
-     * outside the time budget of a test, and not in the first test.
-     */
-    @BeforeEach
-    suspend fun generateFixture() {
-        KarTestFixtures.getRepository()
-    }
 
     /**
      * A variant of a KAR library declares the own capability of the root module next to the capability
@@ -59,9 +62,9 @@ class KarTest : BaseDRTest() {
      * with the files of the platform extracted from it.
      */
     @Test
-    fun `valid KAR publication is resolved from mavenLocal`() = runDrTest {
-        val root = rootOfKarPublicationInMavenLocal(
-            "org.jetbrains.amper.test:kar-sample:2.0",
+    fun `valid KAR publication is resolved`() = runDrTest {
+        val root = rootOfKarPublication(
+            "org.jetbrains.amper.test:kar-sample:1.2.0",
             setOf(ResolutionPlatform.MINGW_X64),
         )
 
@@ -70,15 +73,15 @@ class KarTest : BaseDRTest() {
             transitive = false,
             expected = """
                 root
-                ╰─── org.jetbrains.amper.test:kar-sample:2.0
+                ╰─── org.jetbrains.amper.test:kar-sample:1.2.0
             """.trimIndent(),
         )
 
         downloadAndAssertFiles(
             [
-                "kar-sample-2.0-mingwX64-kar-sample-cinterop-answer.klib",
-                "kar-sample-2.0-mingwX64.klib",
-                "kar-sample-2.0-mingwX64.kotlin_resources.zip",
+                "kar-sample-1.2.0-mingwX64-kar-sample-cinterop-answer.klib",
+                "kar-sample-1.2.0-mingwX64.klib",
+                "kar-sample-1.2.0-mingwX64.kotlin_resources.zip",
             ],
             root,
         )
@@ -88,7 +91,7 @@ class KarTest : BaseDRTest() {
         // extracted from the archive replace it.
         val karSample = root.children.single() as MavenDependencyNode
         assertEquals(
-            ["kar-sample-2.0-mingwX64.kotlin_resources.zip"],
+            ["kar-sample-1.2.0-mingwX64.kotlin_resources.zip"],
             karSample.dependency.kmpResourcesFiles.mapNotNull { it.path?.name },
         )
     }
@@ -99,8 +102,8 @@ class KarTest : BaseDRTest() {
      */
     @Test
     fun `archive entries are replaced with extracted files once`() = runDrTest {
-        val root = rootOfKarPublicationInMavenLocal(
-            "org.jetbrains.amper.test:kar-sample:2.0",
+        val root = rootOfKarPublication(
+            "org.jetbrains.amper.test:kar-sample:1.2.0",
             setOf(ResolutionPlatform.MINGW_X64),
             mutateModuleMetadata = {
                 it.withDuplicatedArchiveFileOf("mingwX64ApiElements-published")
@@ -114,11 +117,11 @@ class KarTest : BaseDRTest() {
 
         // The files are asserted raw, not through a helper that deduplicates them.
         assertEquals(
-            ["kar-sample-2.0-mingwX64.klib", "kar-sample-2.0-mingwX64-kar-sample-cinterop-answer.klib"],
+            ["kar-sample-1.2.0-mingwX64.klib", "kar-sample-1.2.0-mingwX64-kar-sample-cinterop-answer.klib"],
             karSample.dependency.files().mapNotNull { it.path?.name },
         )
         assertEquals(
-            ["kar-sample-2.0-mingwX64.kotlin_resources.zip"],
+            ["kar-sample-1.2.0-mingwX64.kotlin_resources.zip"],
             karSample.dependency.kmpResourcesFiles.mapNotNull { it.path?.name },
         )
     }
@@ -129,8 +132,8 @@ class KarTest : BaseDRTest() {
      */
     @Test
     fun `archive never appears among the files`() = runDrTest {
-        val root = rootOfKarPublicationInMavenLocal(
-            "org.jetbrains.amper.test:kar-sample:2.0",
+        val root = rootOfKarPublication(
+            "org.jetbrains.amper.test:kar-sample:1.2.0",
             setOf(ResolutionPlatform.MINGW_X64),
         )
 
@@ -148,8 +151,8 @@ class KarTest : BaseDRTest() {
      */
     @Test
     fun `variant without compression attribute is rejected`() = runDrTest {
-        val root = rootOfKarPublicationInMavenLocal(
-            "org.jetbrains.amper.test:kar-sample:2.0",
+        val root = rootOfKarPublication(
+            "org.jetbrains.amper.test:kar-sample:1.2.0",
             setOf(ResolutionPlatform.IOS_ARM64),
             mutateModuleMetadata = { it.withoutCompressionAttributeOf("iosArm64ApiElements-published") },
         )
@@ -165,8 +168,8 @@ class KarTest : BaseDRTest() {
      */
     @Test
     fun `capability with a non-platform suffix is accepted`() = runDrTest {
-        val root = rootOfKarPublicationInMavenLocal(
-            "org.jetbrains.amper.test:kar-sample:2.0",
+        val root = rootOfKarPublication(
+            "org.jetbrains.amper.test:kar-sample:1.2.0",
             setOf(ResolutionPlatform.IOS_ARM64),
             mutateModuleMetadata = { it.withRenamedReplacedCapability("iosArm64ApiElements-published") },
         )
@@ -176,7 +179,7 @@ class KarTest : BaseDRTest() {
             transitive = false,
             expected = """
                 root
-                ╰─── org.jetbrains.amper.test:kar-sample:2.0
+                ╰─── org.jetbrains.amper.test:kar-sample:1.2.0
             """.trimIndent(),
         )
     }
@@ -188,18 +191,18 @@ class KarTest : BaseDRTest() {
      */
     @Test
     fun `klibs of the platform are extracted from the archive`() = runDrTest {
-        val root = rootOfKarPublicationInMavenLocal(
-            "org.jetbrains.amper.test:kar-sample:2.0",
+        val root = rootOfKarPublication(
+            "org.jetbrains.amper.test:kar-sample:1.2.0",
             setOf(ResolutionPlatform.LINUX_X64),
         )
 
         doTest(root, transitive = false)
         downloadAndAssertFiles(
             [
-                "kar-sample-2.0-linuxX64-kar-sample-cinterop-answer.klib",
-                "kar-sample-2.0-linuxX64.klib",
-                "kar-sample-2.0-linuxX64.kotlin_resources.zip",
-                "kar-sample-2.0-sources.jar",
+                "kar-sample-1.2.0-linuxX64-kar-sample-cinterop-answer.klib",
+                "kar-sample-1.2.0-linuxX64.klib",
+                "kar-sample-1.2.0-linuxX64.kotlin_resources.zip",
+                "kar-sample-1.2.0-sources.jar",
             ],
             root,
             withSources = true,
@@ -207,7 +210,7 @@ class KarTest : BaseDRTest() {
 
         val karSample = root.children.single() as MavenDependencyNode
         assertEquals(
-            ["kar-sample-2.0-linuxX64.kotlin_resources.zip"],
+            ["kar-sample-1.2.0-linuxX64.kotlin_resources.zip"],
             karSample.dependency.kmpResourcesFiles.mapNotNull { it.path?.name },
         )
     }
@@ -220,18 +223,18 @@ class KarTest : BaseDRTest() {
      */
     @Test
     fun `platform sources are picked up from the all-in-one jar`() = runDrTest {
-        val root = rootOfKarPublicationInMavenLocal(
-            "org.jetbrains.amper.test:kar-sample:2.0",
+        val root = rootOfKarPublication(
+            "org.jetbrains.amper.test:kar-sample:1.2.0",
             setOf(ResolutionPlatform.LINUX_X64),
         )
 
         doTest(root, transitive = false)
         downloadAndAssertFiles(
             [
-                "kar-sample-2.0-linuxX64-kar-sample-cinterop-answer.klib",
-                "kar-sample-2.0-linuxX64.klib",
-                "kar-sample-2.0-linuxX64.kotlin_resources.zip",
-                "kar-sample-2.0-sources.jar",
+                "kar-sample-1.2.0-linuxX64-kar-sample-cinterop-answer.klib",
+                "kar-sample-1.2.0-linuxX64.klib",
+                "kar-sample-1.2.0-linuxX64.kotlin_resources.zip",
+                "kar-sample-1.2.0-sources.jar",
             ],
             root,
             withSources = true,
@@ -240,7 +243,7 @@ class KarTest : BaseDRTest() {
         val karSample = root.children.single() as MavenDependencyNode
         val sourcesJar = karSample.dependency.files(withSources = true)
             .filterIsInstance<DependencyFileImpl>()
-            .single { it.fileName == "kar-sample-2.0-sources.jar" }
+            .single { it.fileName == "kar-sample-1.2.0-sources.jar" }
             .getPath()
         assertNotNull(sourcesJar)
         val entries = sourcesJar.entryNames()
@@ -258,19 +261,19 @@ class KarTest : BaseDRTest() {
      */
     @Test
     fun `js and wasm klibs are extracted from the archive`() = runDrTest {
-        val jsRoot = rootOfKarPublicationInMavenLocal(
-            "org.jetbrains.amper.test:kar-sample:2.0",
+        val jsRoot = rootOfKarPublication(
+            "org.jetbrains.amper.test:kar-sample:1.2.0",
             setOf(ResolutionPlatform.JS),
         )
-        val wasmRoot = rootOfKarPublicationInMavenLocal(
-            "org.jetbrains.amper.test:kar-sample:2.0",
+        val wasmRoot = rootOfKarPublication(
+            "org.jetbrains.amper.test:kar-sample:1.2.0",
             setOf(ResolutionPlatform.WASM_JS),
         )
 
         doTest(jsRoot, transitive = false)
         doTest(wasmRoot, transitive = false)
-        downloadAndAssertFiles(["kar-sample-2.0-js.klib", "kar-sample-2.0-js.kotlin_resources.zip"], jsRoot)
-        downloadAndAssertFiles(["kar-sample-2.0-wasmJs.klib", "kar-sample-2.0-wasmJs.kotlin_resources.zip"], wasmRoot)
+        downloadAndAssertFiles(["kar-sample-1.2.0-js.klib", "kar-sample-1.2.0-js.kotlin_resources.zip"], jsRoot)
+        downloadAndAssertFiles(["kar-sample-1.2.0-wasmJs.klib", "kar-sample-1.2.0-wasmJs.kotlin_resources.zip"], wasmRoot)
     }
 
     /**
@@ -279,13 +282,13 @@ class KarTest : BaseDRTest() {
      */
     @Test
     fun `jvm library is resolved through available-at`() = runDrTest {
-        val root = rootOfKarPublicationInMavenLocal(
-            "org.jetbrains.amper.test:kar-sample:2.0",
+        val root = rootOfKarPublication(
+            "org.jetbrains.amper.test:kar-sample:1.2.0",
             setOf(ResolutionPlatform.JVM),
         )
 
         doTest(root, transitive = false)
-        downloadAndAssertFiles(["kar-sample-jvm-2.0.jar"], root)
+        downloadAndAssertFiles(["kar-sample-jvm-1.2.0.jar"], root)
     }
 
     /**
@@ -295,8 +298,8 @@ class KarTest : BaseDRTest() {
      */
     @Test
     fun `incomplete archive is reported for the missing platform`() = runDrTest {
-        val root = rootOfKarPublicationInMavenLocal(
-            "org.jetbrains.amper.test:kar-incomplete-sample:1.0",
+        val root = rootOfKarPublication(
+            "org.jetbrains.amper.test:kar-incomplete-sample:1.1.0",
             setOf(ResolutionPlatform.IOS_ARM64),
         )
 
@@ -312,8 +315,8 @@ class KarTest : BaseDRTest() {
      */
     @Test
     fun `several archives are rejected`() = runDrTest {
-        val root = rootOfKarPublicationInMavenLocal(
-            "org.jetbrains.amper.test:kar-sample:2.0",
+        val root = rootOfKarPublication(
+            "org.jetbrains.amper.test:kar-sample:1.2.0",
             setOf(ResolutionPlatform.LINUX_X64),
             mutateModuleMetadata = { it.withRenamedArchiveUrlOf("linuxX64ResourcesElements-published") },
         )
@@ -330,11 +333,11 @@ class KarTest : BaseDRTest() {
      */
     @Test
     fun `failed archive download is attempted once`() = runDrTest {
-        val root = rootOfKarPublicationInMavenLocal(
-            "org.jetbrains.amper.test:kar-sample:2.0",
+        val root = rootOfKarPublication(
+            "org.jetbrains.amper.test:kar-sample:1.2.0",
             setOf(ResolutionPlatform.LINUX_X64),
             mutateRepository = { repository ->
-                repository.resolve("org/jetbrains/amper/test/kar-sample/2.0/kar-sample-2.0.kar.xz").deleteExisting()
+                repository.resolve("org/jetbrains/amper/test/kar-sample/1.2.0/kar-sample-1.2.0.kar.xz").deleteExisting()
             },
         )
 
@@ -356,11 +359,11 @@ class KarTest : BaseDRTest() {
      */
     @Test
     fun `invalid archive is reported with the reason`() = runDrTest {
-        val root = rootOfKarPublicationInMavenLocal(
-            "org.jetbrains.amper.test:kar-sample:2.0",
+        val root = rootOfKarPublication(
+            "org.jetbrains.amper.test:kar-sample:1.2.0",
             setOf(ResolutionPlatform.LINUX_X64),
             mutateRepository = { repository ->
-                repository.resolve("org/jetbrains/amper/test/kar-sample/2.0/kar-sample-2.0.kar.xz")
+                repository.resolve("org/jetbrains/amper/test/kar-sample/1.2.0/kar-sample-1.2.0.kar.xz")
                     .writeText("not an xz file")
             },
         )
@@ -369,9 +372,9 @@ class KarTest : BaseDRTest() {
         downloadAndAssertFiles([], root)
         val message = assertTheOnlyNonInfoMessage(root, DependencyResolutionDiagnostics.InvalidKotlinArchive)
         val simpleMessage = assertIs<SimpleMessage>(message)
-        assertEquals("The Kotlin Archive kar-sample-2.0.kar.xz is invalid", simpleMessage.text)
+        assertEquals("The Kotlin Archive kar-sample-1.2.0.kar.xz is invalid", simpleMessage.text)
         assertEquals(
-            "reason: org.jetbrains.kotlin.archive.InvalidKotlinArchiveException: kar-sample-2.0.kar.xz: it isn't an xz file",
+            "reason: org.jetbrains.kotlin.archive.InvalidKotlinArchiveException: kar-sample-1.2.0.kar.xz: it isn't an xz file",
             simpleMessage.extra,
         )
     }
@@ -383,17 +386,17 @@ class KarTest : BaseDRTest() {
      */
     @Test
     fun `multiplatform source sets are repacked from the archive`() = runDrTest {
-        val root = rootOfKarPublicationInMavenLocal(
-            "org.jetbrains.amper.test:kar-sample:2.0",
+        val root = rootOfKarPublication(
+            "org.jetbrains.amper.test:kar-sample:1.2.0",
             setOf(ResolutionPlatform.LINUX_X64, ResolutionPlatform.MINGW_X64),
         )
 
         doTest(root, verifyMessages = false, transitive = false)
         downloadAndAssertFiles(
             [
-                "kar-sample-commonMain-2.0.klib",
-                "kar-sample-desktopMain-2.0.klib",
-                "kar-sample-nativeMain-2.0.klib",
+                "kar-sample-commonMain-1.2.0.klib",
+                "kar-sample-desktopMain-1.2.0.klib",
+                "kar-sample-nativeMain-1.2.0.klib",
                 "org.jetbrains.amper.test_kar-sample-cinterop-answer.klib",
             ],
             root,
@@ -411,10 +414,10 @@ class KarTest : BaseDRTest() {
      */
     @Test
     fun `legacy js module is substituted by the KAR library`() = runDrTest {
-        val root = rootOfKarPublicationInMavenLocal(
-            "org.jetbrains.amper.test:kar-sample:2.0",
+        val root = rootOfKarPublication(
+            "org.jetbrains.amper.test:kar-sample:1.2.0",
             setOf(ResolutionPlatform.JS),
-            extraDependencies = ["org.jetbrains.amper.test:kar-sample-js:1.0" to setOf(ResolutionPlatform.JS)],
+            extraDependencies = ["org.jetbrains.amper.test:kar-sample-js:1.1.0" to setOf(ResolutionPlatform.JS)],
         )
 
         doTest(
@@ -422,14 +425,14 @@ class KarTest : BaseDRTest() {
             transitive = false,
             expected = """
                 root
-                ├─── org.jetbrains.amper.test:kar-sample:2.0
-                ╰─── org.jetbrains.amper.test:kar-sample-js:1.0 -> 2.0 (substituted by org.jetbrains.amper.test:kar-sample:2.0)
-                     ╰─── org.jetbrains.amper.test:kar-sample:2.0
+                ├─── org.jetbrains.amper.test:kar-sample:1.2.0
+                ╰─── org.jetbrains.amper.test:kar-sample-js:1.1.0 -> 1.2.0 (substituted by org.jetbrains.amper.test:kar-sample:1.2.0)
+                     ╰─── org.jetbrains.amper.test:kar-sample:1.2.0
             """.trimIndent(),
         )
 
         downloadAndAssertFiles(
-            ["kar-sample-2.0-js.klib", "kar-sample-2.0-js.kotlin_resources.zip"],
+            ["kar-sample-1.2.0-js.klib", "kar-sample-1.2.0-js.kotlin_resources.zip"],
             root,
         )
     }
@@ -442,10 +445,10 @@ class KarTest : BaseDRTest() {
      */
     @Test
     fun `legacy js module of the same version is unresolved`() = runDrTest {
-        val root = rootOfKarPublicationInMavenLocal(
-            "org.jetbrains.amper.test:kar-sample:2.0",
+        val root = rootOfKarPublication(
+            "org.jetbrains.amper.test:kar-sample:1.2.0",
             setOf(ResolutionPlatform.JS),
-            extraDependencies = ["org.jetbrains.amper.test:kar-sample-js:2.0" to setOf(ResolutionPlatform.JS)],
+            extraDependencies = ["org.jetbrains.amper.test:kar-sample-js:1.2.0" to setOf(ResolutionPlatform.JS)],
         )
 
         doTest(root, verifyMessages = false, transitive = false)
@@ -463,28 +466,28 @@ class KarTest : BaseDRTest() {
      */
     @Test
     fun `legacy js module is substituted across contexts`() = runDrTest {
-        val root = rootOfKarPublicationInMavenLocal(
-            "org.jetbrains.amper.test:kar-sample:2.0",
+        val root = rootOfKarPublication(
+            "org.jetbrains.amper.test:kar-sample:1.2.0",
             setOf(ResolutionPlatform.IOS_ARM64),
             extraDependencies = [
-                "org.jetbrains.amper.test:kar-sample:2.0" to setOf(ResolutionPlatform.JS),
-                "org.jetbrains.amper.test:kar-sample-js:1.0" to setOf(ResolutionPlatform.JS),
+                "org.jetbrains.amper.test:kar-sample:1.2.0" to setOf(ResolutionPlatform.JS),
+                "org.jetbrains.amper.test:kar-sample-js:1.1.0" to setOf(ResolutionPlatform.JS),
             ],
         )
 
         doTest(root, transitive = false)
         downloadAndAssertFiles(
             [
-                "kar-sample-2.0-iosArm64.klib",
-                "kar-sample-2.0-iosArm64.kotlin_resources.zip",
-                "kar-sample-2.0-js.klib",
-                "kar-sample-2.0-js.kotlin_resources.zip",
+                "kar-sample-1.2.0-iosArm64.klib",
+                "kar-sample-1.2.0-iosArm64.kotlin_resources.zip",
+                "kar-sample-1.2.0-js.klib",
+                "kar-sample-1.2.0-js.kotlin_resources.zip",
             ],
             root,
         )
 
         val legacyJsModule = root.children[2] as MavenDependencyNode
-        assertEquals("org.jetbrains.amper.test:kar-sample:2.0", legacyJsModule.dependency.substitutedBy?.toPrettyString())
+        assertEquals("org.jetbrains.amper.test:kar-sample:1.2.0", legacyJsModule.dependency.substitutedBy?.toPrettyString())
     }
 
     /**
@@ -495,10 +498,10 @@ class KarTest : BaseDRTest() {
      */
     @Test
     fun `newer legacy js module raises the library to its version`() = runDrTest {
-        val root = rootOfKarPublicationInMavenLocal(
-            "org.jetbrains.amper.test:kar-sample:2.0",
+        val root = rootOfKarPublication(
+            "org.jetbrains.amper.test:kar-sample:1.2.0",
             setOf(ResolutionPlatform.JS),
-            extraDependencies = ["org.jetbrains.amper.test:kar-sample-js:3.0" to setOf(ResolutionPlatform.JS)],
+            extraDependencies = ["org.jetbrains.amper.test:kar-sample-js:1.3.0" to setOf(ResolutionPlatform.JS)],
         )
 
         doTest(
@@ -506,20 +509,20 @@ class KarTest : BaseDRTest() {
             transitive = false,
             expected = """
                 root
-                ├─── org.jetbrains.amper.test:kar-sample:2.0 -> 3.0
-                │    ╰─── org.jetbrains.amper.test:kar-sample-js:3.0
-                │         ╰─── org.jetbrains.amper.test:kar-sample:3.0 (c)
-                ╰─── org.jetbrains.amper.test:kar-sample-js:3.0 (*)
+                ├─── org.jetbrains.amper.test:kar-sample:1.2.0 -> 1.3.0
+                │    ╰─── org.jetbrains.amper.test:kar-sample-js:1.3.0
+                │         ╰─── org.jetbrains.amper.test:kar-sample:1.3.0 (c)
+                ╰─── org.jetbrains.amper.test:kar-sample-js:1.3.0 (*)
             """.trimIndent(),
         )
 
-        downloadAndAssertFiles(["kar-sample-js-3.0.klib"], root)
+        downloadAndAssertFiles(["kar-sample-js-1.3.0.klib"], root)
 
         val library = root.children[0] as MavenDependencyNode
-        assertEquals("3.0", library.dependency.version)
+        assertEquals("1.3.0", library.dependency.version)
         val legacyJsModule = root.children[1] as MavenDependencyNode
         assertNull(legacyJsModule.dependency.substitutedBy)
-        assertEquals(["kar-sample-js-3.0.klib"], legacyJsModule.dependency.files().mapNotNull { it.path?.name })
+        assertEquals(["kar-sample-js-1.3.0.klib"], legacyJsModule.dependency.files().mapNotNull { it.path?.name })
     }
 
     /**
@@ -531,21 +534,21 @@ class KarTest : BaseDRTest() {
      */
     @Test
     fun `newer legacy js module is resolved next to the KAR library`() = runDrTest {
-        val root = rootOfKarPublicationInMavenLocal(
-            "org.jetbrains.amper.test:kar-sample:2.0",
+        val root = rootOfKarPublication(
+            "org.jetbrains.amper.test:kar-sample:1.2.0",
             setOf(ResolutionPlatform.JS),
-            extraDependencies = ["org.jetbrains.amper.test:kar-sample-js:3.0" to setOf(ResolutionPlatform.JS)],
+            extraDependencies = ["org.jetbrains.amper.test:kar-sample-js:1.3.0" to setOf(ResolutionPlatform.JS)],
             mutateRepository = { repository ->
-                val legacyJsModule = repository.resolve("org/jetbrains/amper/test/kar-sample-js/3.0")
-                (legacyJsModule / "kar-sample-js-3.0.module").deleteExisting()
-                (legacyJsModule / "kar-sample-js-3.0.pom").writeText(
+                val legacyJsModule = repository.resolve("org/jetbrains/amper/test/kar-sample-js/1.3.0")
+                (legacyJsModule / "kar-sample-js-1.3.0.module").deleteExisting()
+                (legacyJsModule / "kar-sample-js-1.3.0.pom").writeText(
                     """
                         <?xml version="1.0" encoding="UTF-8"?>
                         <project xmlns="http://maven.apache.org/POM/4.0.0">
                           <modelVersion>4.0.0</modelVersion>
                           <groupId>org.jetbrains.amper.test</groupId>
                           <artifactId>kar-sample-js</artifactId>
-                          <version>3.0</version>
+                          <version>1.3.0</version>
                           <packaging>klib</packaging>
                         </project>
                     """.trimIndent()
@@ -559,17 +562,17 @@ class KarTest : BaseDRTest() {
             transitive = false,
             expected = """
                 root
-                ├─── org.jetbrains.amper.test:kar-sample:2.0
-                │    ╰─── org.jetbrains.amper.test:kar-sample-js:2.0 -> 3.0
-                ╰─── org.jetbrains.amper.test:kar-sample-js:3.0
+                ├─── org.jetbrains.amper.test:kar-sample:1.2.0
+                │    ╰─── org.jetbrains.amper.test:kar-sample-js:1.2.0 -> 1.3.0
+                ╰─── org.jetbrains.amper.test:kar-sample-js:1.3.0
             """.trimIndent(),
         )
 
         downloadAndAssertFiles(
             [
-                "kar-sample-2.0-js.klib",
-                "kar-sample-2.0-js.kotlin_resources.zip",
-                "kar-sample-js-3.0.klib",
+                "kar-sample-1.2.0-js.klib",
+                "kar-sample-1.2.0-js.kotlin_resources.zip",
+                "kar-sample-js-1.3.0.klib",
             ],
             root,
         )
@@ -581,10 +584,10 @@ class KarTest : BaseDRTest() {
      */
     @Test
     fun `legacy root is aligned with the KAR root`() = runDrTest {
-        val root = rootOfKarPublicationInMavenLocal(
-            "org.jetbrains.amper.test:kar-sample:2.0",
+        val root = rootOfKarPublication(
+            "org.jetbrains.amper.test:kar-sample:1.2.0",
             setOf(ResolutionPlatform.JS),
-            extraDependencies = ["org.jetbrains.amper.test:kar-sample:1.0" to setOf(ResolutionPlatform.JS)],
+            extraDependencies = ["org.jetbrains.amper.test:kar-sample:1.1.0" to setOf(ResolutionPlatform.JS)],
         )
 
         doTest(
@@ -592,13 +595,13 @@ class KarTest : BaseDRTest() {
             transitive = false,
             expected = """
                 root
-                ├─── org.jetbrains.amper.test:kar-sample:2.0
-                ╰─── org.jetbrains.amper.test:kar-sample:1.0 -> 2.0
+                ├─── org.jetbrains.amper.test:kar-sample:1.2.0
+                ╰─── org.jetbrains.amper.test:kar-sample:1.1.0 -> 1.2.0
             """.trimIndent(),
         )
 
         downloadAndAssertFiles(
-            ["kar-sample-2.0-js.klib", "kar-sample-2.0-js.kotlin_resources.zip"],
+            ["kar-sample-1.2.0-js.klib", "kar-sample-1.2.0-js.kotlin_resources.zip"],
             root,
         )
     }
@@ -609,19 +612,19 @@ class KarTest : BaseDRTest() {
      */
     @Test
     fun `blocklisted legacy js module is not substituted`() = runDrTest {
-        val root = rootOfKarPublicationInMavenLocal(
-            "org.jetbrains.amper.test:kar-sample:2.0",
+        val root = rootOfKarPublication(
+            "org.jetbrains.amper.test:kar-sample:1.2.0",
             setOf(ResolutionPlatform.JS),
-            extraDependencies = ["org.jetbrains.amper.test:kar-sample-js:1.0" to setOf(ResolutionPlatform.JS)],
+            extraDependencies = ["org.jetbrains.amper.test:kar-sample-js:1.1.0" to setOf(ResolutionPlatform.JS)],
             blocklist = [MavenGroupAndArtifact("org.jetbrains.amper.test", "kar-sample-js")].toSet(),
         )
 
         doTest(root, transitive = false)
         downloadAndAssertFiles(
             [
-                "kar-sample-2.0-js.klib",
-                "kar-sample-2.0-js.kotlin_resources.zip",
-                "kar-sample-js-1.0.klib",
+                "kar-sample-1.2.0-js.klib",
+                "kar-sample-1.2.0-js.kotlin_resources.zip",
+                "kar-sample-js-1.1.0.klib",
             ],
             root,
         )
@@ -634,8 +637,8 @@ class KarTest : BaseDRTest() {
      */
     @Test
     fun `publishing coordinates of a KAR dependency`() = runDrTest {
-        val root = rootOfKarPublicationInMavenLocal(
-            "org.jetbrains.amper.test:kar-sample:2.0",
+        val root = rootOfKarPublication(
+            "org.jetbrains.amper.test:kar-sample:1.2.0",
             setOf(ResolutionPlatform.JS),
         )
 
@@ -643,21 +646,21 @@ class KarTest : BaseDRTest() {
 
         val karSample = root.children.single() as MavenDependencyNode
         assertEquals(
-            MavenCoordinates("org.jetbrains.amper.test", "kar-sample", "2.0"),
+            MavenCoordinates("org.jetbrains.amper.test", "kar-sample", "1.2.0"),
             karSample.getMavenCoordinatesForPublishing(),
         )
     }
 
     /**
      * Creates the root of the resolution of the KAR publication with the given [coordinates] for the given
-     * [platforms], against a fresh copy of the generated fixture repository.
+     * [platforms], against a fresh copy of the fixture repository.
      * With [mutateModuleMetadata], the Gradle module metadata of the copy is replaced with its result.
      * With [mutateRepository], the copy is modified, e.g., an artifact is removed from it.
      * Each of the [extraDependencies] is added to the root as one more dependency, resolved for its own
      * [platforms][Pair.second], e.g., the legacy module the KAR publication replaces.
      * The [blocklist] is the dependencies blocklist of every created context.
      */
-    private suspend fun rootOfKarPublicationInMavenLocal(
+    private suspend fun rootOfKarPublication(
         coordinates: String,
         platforms: Set<ResolutionPlatform>,
         mutateModuleMetadata: ((String) -> String)? = null,
@@ -666,7 +669,7 @@ class KarTest : BaseDRTest() {
         blocklist: Set<MavenGroupAndArtifact> = emptySet(),
     ): RootDependencyNodeWithContext {
         val testCacheRoot = (tmpDir / UUID.randomUUID().toString().substring(0, 8)).createDirectories()
-        // Every test resolves against its own copy of the generated fixture repository: the download stage
+        // Every test resolves against its own copy of the fixture repository: the download stage
         // of a Kotlin Archive writes its decompression cache next to the archive, and a test that
         // corrupts the fixture must not touch the repository of the other tests.
         val repository = (testCacheRoot / ".m2.test").createDirectories()
@@ -740,10 +743,10 @@ class KarTest : BaseDRTest() {
     private fun String.withRenamedArchiveUrlOf(variantName: String): String {
         val variantStart = indexOf("\"$variantName\"")
         require(variantStart >= 0) { "No variant $variantName in the fixture module metadata" }
-        val url = "\"url\": \"kar-sample-2.0.kar.xz\""
+        val url = "\"url\": \"kar-sample-1.2.0.kar.xz\""
         val urlStart = indexOf(url, variantStart)
         require(urlStart >= 0) { "No archive url in the variant $variantName" }
-        return replaceRange(urlStart, urlStart + url.length, "\"url\": \"kar-sample-2.0-copy.kar.xz\"")
+        return replaceRange(urlStart, urlStart + url.length, "\"url\": \"kar-sample-1.2.0-copy.kar.xz\"")
     }
 
     /**
@@ -758,7 +761,7 @@ class KarTest : BaseDRTest() {
         val filesOpen = indexOf('[', filesStart)
         val filesClose = indexOf(']', filesOpen)
         val fileEntry = substring(filesOpen + 1, filesClose)
-        require(fileEntry.contains("kar-sample-2.0.kar.xz")) { "No archive entry in the variant $variantName" }
+        require(fileEntry.contains("kar-sample-1.2.0.kar.xz")) { "No archive entry in the variant $variantName" }
         return substring(0, filesClose) + ",$fileEntry" + substring(filesClose)
     }
 
@@ -776,5 +779,11 @@ class KarTest : BaseDRTest() {
         localRepository = MavenLocalRepository(cacheRoot / ".m2.cache.test")
         readOnlyExternalRepositories = []
         mavenLocalRepository = customMavenLocalRepository
+    }
+
+    private companion object {
+        @JvmStatic
+        @RegisterExtension
+        private val sharedTempDir = TempDirTestClassExtension()
     }
 }

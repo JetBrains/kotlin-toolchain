@@ -14,8 +14,6 @@ dependencies:
   - //sources/libraries/compress
 
 test-dependencies:
-  # Generates the KAR test fixtures from the Gradle projects in testData
-  - //sources/libraries/kotlin-archive-test-fixtures
   # Runs the suspend test setup methods of this class
   - $kotlin.reflect
   # Reads the Gradle module metadata of the test archives

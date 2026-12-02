@@ -32,8 +32,6 @@ dependencies:
 
 test-dependencies:
   - //sources/test-base
-  # Generates the KAR test fixtures from the Gradle projects in testData/kar
-  - //sources/libraries/kotlin-archive-test-fixtures
   - //sources/libraries/stdlib-extended
   - $libs.opentelemetry.sdkTesting
   - $libs.system.stubs.jupiter

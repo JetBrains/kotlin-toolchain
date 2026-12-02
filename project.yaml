@@ -79,7 +79,6 @@ modules:
   - sources/libraries/junit-tag-expressions
   - sources/libraries/klibs-io-notifier-client
   - sources/libraries/kotlin-archive
-  - sources/libraries/kotlin-archive-test-fixtures
   - sources/libraries/kotlin-compiler-messages
   - sources/libraries/kotlin-native-rules
   - sources/libraries/kotlin-project-structure-metadata
