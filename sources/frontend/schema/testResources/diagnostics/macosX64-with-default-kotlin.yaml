@@ -1,3 +1,3 @@
 product:
   type: lib
-  platforms: [ <![Error] The `macosX64` platform is no longer supported since Kotlin `2.5.0-Beta1`, and this module uses `2.5.0-RC2`. Remove `macosX64` from `product.platforms`, or use a Kotlin version lower than `2.5.0-Beta1`.!>macosX64<!>, macosArm64 ]
+  platforms: [ <![Error] The `macosX64` platform is no longer supported since Kotlin `2.5.0-Beta1`, and this module uses `2.5.0`. Remove `macosX64` from `product.platforms`, or use a Kotlin version lower than `2.5.0-Beta1`.!>macosX64<!>, macosArm64 ]

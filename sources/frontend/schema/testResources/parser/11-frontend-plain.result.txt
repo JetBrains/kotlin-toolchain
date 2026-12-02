@@ -2,7 +2,7 @@ Fragments:
   common
     External dependencies:
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-reflect:1.8.10, trace=FileWithRangeTrace(file=11-frontend-plain.yaml, range=20:4..20:46, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.yaml:snakeyaml:2.0, trace=FileWithRangeTrace(file=11-frontend-plain.yaml, range=21:4..21:26, precedingValue=null), compile=true, runtime=true, exported=false)
     Src folders:
       src
@@ -30,8 +30,8 @@ Fragments:
     External dependencies:
       MavenDependency(coordinates=com.fasterxml.jackson.module:jackson-module-kotlin:2.14.+, trace=FileWithRangeTrace(file=11-frontend-plain.yaml, range=27:4..27:61, precedingValue=null), compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-reflect:1.8.10, trace=FileWithRangeTrace(file=11-frontend-plain.yaml, range=20:4..20:46, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test-junit5:2.5.0-RC2, trace=TransformedValueTrace(description=because the test engine is junit-5, sourceValue=SchemaValue(property = org.jetbrains.amper.frontend.schema.Settings.junit, value = JUNIT5), definitionTrace=DefaultTrace, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0, trace=DefaultTrace, compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test-junit5:2.5.0, trace=TransformedValueTrace(description=because the test engine is junit-5, sourceValue=SchemaValue(property = org.jetbrains.amper.frontend.schema.Settings.junit, value = JUNIT5), definitionTrace=DefaultTrace, precedingValue=null), compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test:1.8.10, trace=FileWithRangeTrace(file=11-frontend-plain.yaml, range=24:4..24:43, precedingValue=null), compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.junit.jupiter:junit-jupiter-api:5.9.2, trace=FileWithRangeTrace(file=11-frontend-plain.yaml, range=25:4..25:45, precedingValue=null), compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.junit.jupiter:junit-jupiter-engine:5.9.2, trace=FileWithRangeTrace(file=11-frontend-plain.yaml, range=26:4..26:48, precedingValue=null), compile=true, runtime=true, exported=false)
@@ -62,7 +62,7 @@ Fragments:
   jvm
     External dependencies:
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-reflect:1.8.10, trace=FileWithRangeTrace(file=11-frontend-plain.yaml, range=20:4..20:46, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0, trace=DefaultTrace, compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.yaml:snakeyaml:2.0, trace=FileWithRangeTrace(file=11-frontend-plain.yaml, range=21:4..21:26, precedingValue=null), compile=true, runtime=true, exported=false)
     Src folders:
       src@jvm
@@ -91,8 +91,8 @@ Fragments:
     External dependencies:
       MavenDependency(coordinates=com.fasterxml.jackson.module:jackson-module-kotlin:2.14.+, trace=FileWithRangeTrace(file=11-frontend-plain.yaml, range=27:4..27:61, precedingValue=null), compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-reflect:1.8.10, trace=FileWithRangeTrace(file=11-frontend-plain.yaml, range=20:4..20:46, precedingValue=null), compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test-junit5:2.5.0-RC2, trace=TransformedValueTrace(description=because the test engine is junit-5, sourceValue=SchemaValue(property = org.jetbrains.amper.frontend.schema.Settings.junit, value = JUNIT5), definitionTrace=DefaultTrace, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0, trace=DefaultTrace, compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test-junit5:2.5.0, trace=TransformedValueTrace(description=because the test engine is junit-5, sourceValue=SchemaValue(property = org.jetbrains.amper.frontend.schema.Settings.junit, value = JUNIT5), definitionTrace=DefaultTrace, precedingValue=null), compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test:1.8.10, trace=FileWithRangeTrace(file=11-frontend-plain.yaml, range=24:4..24:43, precedingValue=null), compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.junit.jupiter:junit-jupiter-api:5.9.2, trace=FileWithRangeTrace(file=11-frontend-plain.yaml, range=25:4..25:45, precedingValue=null), compile=true, runtime=true, exported=false)
       MavenDependency(coordinates=org.junit.jupiter:junit-jupiter-engine:5.9.2, trace=FileWithRangeTrace(file=11-frontend-plain.yaml, range=26:4..26:48, precedingValue=null), compile=true, runtime=true, exported=false)

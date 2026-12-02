@@ -4,9 +4,9 @@ Fragments:
       MavenDependency(coordinates=androidx.activity:activity-compose:1.6.1, trace=FileWithRangeTrace(file=dependency-flags-exported.yaml, range=3:4..3:54, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=androidx.appcompat:appcompat:1.6.1, trace=FileWithRangeTrace(file=dependency-flags-exported.yaml, range=4:4..4:48, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=androidx.core:core-ktx:1.9.0, trace=FileWithRangeTrace(file=dependency-flags-exported.yaml, range=5:4..6:20, precedingValue=null), compile=true, runtime=true, exported=true)
-      MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.5.0, trace=DefaultTrace, compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.5.0, trace=DefaultTrace, compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0, trace=DefaultTrace, compile=true, runtime=true, exported=false)
     Src folders:
       src
     Fragment dependencies:
@@ -23,10 +23,10 @@ Fragments:
       MavenDependency(coordinates=androidx.activity:activity-compose:1.6.1, trace=FileWithRangeTrace(file=dependency-flags-exported.yaml, range=3:4..3:54, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=androidx.appcompat:appcompat:1.6.1, trace=FileWithRangeTrace(file=dependency-flags-exported.yaml, range=4:4..4:48, precedingValue=null), compile=true, runtime=true, exported=true)
       MavenDependency(coordinates=androidx.core:core-ktx:1.9.0, trace=FileWithRangeTrace(file=dependency-flags-exported.yaml, range=5:4..6:20, precedingValue=null), compile=true, runtime=true, exported=true)
-      MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0-RC2, trace=DefaultTrace, compile=true, runtime=true, exported=false)
-      MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test-junit5:2.5.0-RC2, trace=TransformedValueTrace(description=because the test engine is junit-5, sourceValue=SchemaValue(property = org.jetbrains.amper.frontend.schema.Settings.junit, value = JUNIT5), definitionTrace=DefaultTrace, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.5.0, trace=DefaultTrace, compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.5.0, trace=DefaultTrace, compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0, trace=DefaultTrace, compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test-junit5:2.5.0, trace=TransformedValueTrace(description=because the test engine is junit-5, sourceValue=SchemaValue(property = org.jetbrains.amper.frontend.schema.Settings.junit, value = JUNIT5), definitionTrace=DefaultTrace, precedingValue=null), compile=true, runtime=true, exported=false)
     Src folders:
       test
     Fragment dependencies:

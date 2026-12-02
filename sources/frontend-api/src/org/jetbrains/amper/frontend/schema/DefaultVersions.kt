@@ -31,7 +31,7 @@ object DefaultVersions {
     /*managed_default*/ val dataframe = "1.0.0-rc02"
     /*managed_default*/ val jdk = 25
     /*managed_default*/ val junitPlatform = "6.1.3"
-    /*managed_default*/ val kotlin = "2.5.0-RC2"
+    /*managed_default*/ val kotlin = "2.5.0"
     /*managed_default*/ val kotlinxRpc = "0.10.4"
     /*managed_default*/ val kotlinxSerialization = "1.13.0"
     /*managed_default*/ val ksp = "2.3.14"
