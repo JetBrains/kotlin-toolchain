@@ -5,7 +5,6 @@ description: Test fixtures of the Kotlin Archive format. The publications of the
 
 apply:
   - //sources/common.module-template.yaml
-  - //sources/used-in-idea.module-template.yaml
 
 dependencies:
   - $libs.xz
@@ -13,8 +12,4 @@ dependencies:
   # Runs the generation only when the tracked inputs change
   - //sources/libraries/incremental-cache
   - //sources/libraries/stdlib-extended
-
-settings:
-  jvm:
-    # Like the other libraries used from IDEA (max 21), so the lowest version 11
-    release: 11
+  - $libs.slf4j.api

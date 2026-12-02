@@ -15,20 +15,16 @@ group = "org.jetbrains.amper.test"
 version = "1.0"
 
 kotlin {
-    js()
+    js { nodejs() }
 }
 
-// The tests publish this project into the repository they generate their fixture in, given with the
-// `fixtureRepositoryUrl` property. A run without the property publishes into build/repo for a look.
-val fixtureRepositoryUrl = providers.gradleProperty("fixtureRepositoryUrl")
-    .orElse(layout.buildDirectory.dir("repo").map { it.asFile.toURI().toString() })
-    .get()
-
+// The project publishes into its own build/repo, and the test that generates the fixture copies the
+// publications into the repository it generates.
 publishing {
     repositories {
         maven {
             name = "fixture"
-            url = uri(fixtureRepositoryUrl)
+            url = layout.buildDirectory.dir("repo").get().asFile.toURI()
         }
     }
 }

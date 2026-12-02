@@ -9,11 +9,14 @@ import kotlinx.coroutines.withContext
 import org.gradle.tooling.GradleConnector
 import org.jetbrains.amper.incrementalcache.IncrementalCache
 import org.jetbrains.amper.stdlib.hashing.hash
+import org.slf4j.LoggerFactory
 import java.net.URI
 import java.nio.file.Path
 import kotlin.io.path.Path
 import kotlin.io.path.absolute
+import kotlin.io.path.copyToRecursively
 import kotlin.io.path.createDirectories
+import kotlin.io.path.deleteRecursively
 import kotlin.io.path.div
 import kotlin.io.path.isRegularFile
 import kotlin.io.path.listDirectoryEntries
@@ -40,12 +43,15 @@ class KotlinArchiveFixture(
     private val distributionUrl: String = distributionUrlOf(gradleVersion),
 ) {
 
+    private val logger = LoggerFactory.getLogger(KotlinArchiveFixture::class.java)
+
     /**
      * Returns the local Maven repository with the publications of the [projects], generating a new one
      * when the tracked inputs changed since the last generation.
      *
      * The publications are built by the `publishAllPublicationsToFixtureRepository` task of each project,
-     * which publishes into the repository given with the `fixtureRepositoryUrl` property.
+     * which publishes into the `build/repo` repository of the project, copied into the generated
+     * repository after the build.
      *
      * Each entry of [archivesMissingPlatforms] makes the publication in its module directory (the path of
      * the entry inside the repository, e.g., `org/example/test/sample/1.0`) incomplete:
@@ -100,7 +106,12 @@ class KotlinArchiveFixture(
         val repository = consumerRoot / "%04d".format(lastGeneration + 1) / REPOSITORY
         repository.createDirectories()
 
-        for (project in projects) publishPublication(project, repository)
+        // The projects publish one at a time: a build is a Gradle daemon, a Kotlin compiler daemon and
+        // the native toolchain processes of its targets, and a cold generation running them all at once
+        // doesn't fit into a build agent.
+        for (project in projects) {
+            publishGradleProject(project, repository)
+        }
         for (missingPlatform in archivesMissingPlatforms) {
             makePublicationIncomplete(repository / missingPlatform.key, missingPlatform.value)
         }
@@ -109,27 +120,17 @@ class KotlinArchiveFixture(
 
     /**
      * Publishes the publications of the [project] into the [repository] with the Gradle Tooling API.
+     *
+     * The project publishes into its own `build/repo` repository, and its publications are copied into
+     * the shared [repository] after the build. Publishing into a stable directory of the project lets
+     * the build reuse the configuration cache of the previous generation, and the repository is
+     * recreated before every build, so a publication that stopped being published doesn't stay in it.
+     *
      * The build runs without the Gradle daemon, so nothing outlives the test run.
      */
-    private fun publishPublication(project: Path, repository: Path) {
+    private fun publishGradleProject(project: Path, repository: Path) {
         try {
-            GradleConnector.newConnector()
-                .useGradleUserHomeDir(gradleUserHome.toFile())
-                .useDistribution(URI(distributionUrl))
-                .forProjectDirectory(project.toFile())
-                .connect()
-                .use { connection ->
-                    connection.newBuild()
-                        .withArguments(
-                            "publishAllPublicationsToFixtureRepository",
-                            "--console=plain",
-                            "-PfixtureRepositoryUrl=${repository.toUri()}",
-                        )
-                        .setJvmArguments("-Dorg.gradle.daemon=false")
-                        .setStandardOutput(System.out)
-                        .setStandardError(System.err)
-                        .run()
-                }
+            publishWithRetry(project)
         } catch (e: Exception) {
             throw IllegalStateException(
                 "Generating the fixture failed: the Gradle build of $project didn't succeed. " +
@@ -137,6 +138,52 @@ class KotlinArchiveFixture(
                 e,
             )
         }
+        (project / "build" / PROJECT_REPOSITORY_NAME).copyToRecursively(repository, followLinks = false, overwrite = true)
+    }
+
+    /**
+     * Publishes build, running it up to [PUBLISH_ATTEMPTS] times: under the load of a full test run
+     * the machine can kill the Gradle daemon, and a retry usually succeeds, because the outputs of
+     * the killed build are still in place.
+     */
+    private fun publishWithRetry(project: Path) {
+        var attemptsLeft = PUBLISH_ATTEMPTS
+        while (attemptsLeft > 0) {
+            try {
+                runPublishBuild(project)
+                return
+            } catch (e: Exception) {
+                attemptsLeft--
+                if (attemptsLeft == 0) throw e
+                logger.info("The Gradle build of {} failed, retrying it", project, e)
+            }
+        }
+    }
+
+    /**
+     * Publishes build of the [project] with the Gradle Tooling API. The project publishes into
+     * its own `build/repo` repository, recreated before the build.
+     */
+    private fun runPublishBuild(project: Path) {
+        val projectRepository = project / "build" / PROJECT_REPOSITORY_NAME
+        projectRepository.deleteRecursively()
+        GradleConnector.newConnector()
+            .useGradleUserHomeDir(gradleUserHome.toFile())
+            .useDistribution(URI(distributionUrl))
+            .forProjectDirectory(project.toFile())
+            .connect()
+            .use { connection ->
+                connection.newBuild()
+                    .withArguments(
+                        "publishAllPublicationsToFixtureRepository",
+                        "--console=plain",
+                        "--configuration-cache",
+                    )
+                    .setJvmArguments("-Dorg.gradle.daemon=false")
+                    .setStandardOutput(System.out)
+                    .setStandardError(System.err)
+                    .run()
+            }
     }
 
     /**
@@ -171,13 +218,21 @@ class KotlinArchiveFixture(
         /** The name of the generated directory, and the key of its path in the cache state. */
         private const val REPOSITORY = "repository"
 
+        /** The name of the Maven repository every project publishes into, under its own build directory. */
+        private const val PROJECT_REPOSITORY_NAME = "repo"
+
         private const val CACHE_STATE = "cache-state"
 
         /**
-         * The version of the generation itself: publishing and stripping. The cache
+         * The version of the generation itself: publishing, copying and stripping. The cache
          * discards its state when it changes, so every fixture is generated again.
          */
-        private const val GENERATOR_VERSION = "kotlin archive fixture generator 1"
+        private const val GENERATOR_VERSION = "kotlin archive fixture generator 2"
+
+        /**
+         * The number of attempts to publish build of a test Gradle project.
+         */
+        private const val PUBLISH_ATTEMPTS = 2
     }
 }
 

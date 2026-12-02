@@ -27,6 +27,5 @@ this directory:
 
 The generation runs only when the tracked inputs change, the four projects and the Gradle version, so a
 warm test run doesn't run Gradle at all. The publications stay in the state produced by Gradle.
-The generated repository lives in `build/shared test caches/kotlin archive test fixtures` of the checkout on
-a developer machine, and in the weekly directory of the agent's persistent cache on TeamCity; delete that
-directory to force a regeneration.
+The generated repository lives in `kotlin archive test fixtures` in the system temp directory;
+delete that directory to force a regeneration.
