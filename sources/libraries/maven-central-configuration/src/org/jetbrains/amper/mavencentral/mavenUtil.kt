@@ -8,7 +8,7 @@ import org.jetbrains.amper.stdlib.url.CustomizableUrl
 
 /**
  * Provides URL of Maven Central.
- * By default, cache-redirector is used for accessing Maven Central.
+ * By default, canonical Maven Central URL is used.
  * Default value can be overridden by env variable "KOTLIN_DEFAULT_MAVEN_CENTRAL_URL".
  *
  * The resulting default value might be further overridden in a particular project module by specifying
