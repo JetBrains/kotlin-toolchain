@@ -14,7 +14,8 @@ No test runs Gradle: publishing is a manual step, described below.
         - the JVM module `kar-sample-jvm:1.2.0` reached through `available-at`.
     - `kar-sample-1.0/kar-sample` publishes an older version of the library in a pre-KAR format.
     - `kar-sample-3.0/kar-sample` publishes a newer version of the library in a pre-KAR format.
-    - Both (`1.0` and `3.0`) publish the JS module `kar-sample-js` next to the root module, that doesn't exist for version `2.0`.
+    - Both (`1.0` and `3.0`) publish the JS module `kar-sample-js` next to the root module. The JS
+      module doesn't exist for version `2.0`.
 - `kar-incomplete-sample` publishes `kar-incomplete-sample:1.1.0` with
   `kotlin.allowIncompleteKotlinArchivePublication=true`: the archive has no `iosArm64` klibs,
   while the root module still declares the `iosArm64` variants.
