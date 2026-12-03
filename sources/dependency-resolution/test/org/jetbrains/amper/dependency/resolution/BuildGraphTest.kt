@@ -1561,14 +1561,6 @@ class BuildGraphTest : BaseDRTest() {
     fun `check gradle metadata dependency on maven bom published without packaging type`(testInfo: TestInfo) = runSlowDrTest {
         val root = doTestByFile(
             testInfo,
-            repositories = listOf(
-                MavenCentral,
-                MavenRepository("https://www.jetbrains.com/intellij-repository/releases"),
-                MavenRepository("https://cache-redirector.jetbrains.com/intellij-dependencies"),
-                MavenRepository("https://download.jetbrains.com/teamcity-repository"),
-                MavenRepository("https://packages.jetbrains.team/maven/p/dpgpv/maven"),
-                MavenRepository("https://packages.jetbrains.team/maven/p/grazi/grazie-platform-public"),
-            ),
             scope = ResolutionScope.RUNTIME,
             dependency = listOf(
                 "com.github.ben-manes.caffeine:caffeine:3.1.2",
