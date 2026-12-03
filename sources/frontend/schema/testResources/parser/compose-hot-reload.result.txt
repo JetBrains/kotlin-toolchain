@@ -65,9 +65,3 @@ Repositories:
     resolve: true
     username: null
     password: null
-  - id: amper-hot-reload-dev
-    url: https://packages.jetbrains.team/maven/p/amper/compose-hot-reload
-    publish: false
-    resolve: true
-    username: null
-    password: null
