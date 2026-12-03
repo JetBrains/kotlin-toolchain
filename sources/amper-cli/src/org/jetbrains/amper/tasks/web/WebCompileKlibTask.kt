@@ -45,7 +45,7 @@ import org.jetbrains.amper.tasks.artifacts.KotlinJavaSourceDirArtifact
 import org.jetbrains.amper.tasks.artifacts.Selectors
 import org.jetbrains.amper.tasks.artifacts.api.Quantifier
 import org.jetbrains.amper.tasks.identificationPhrase
-import org.jetbrains.amper.tasks.native.filterKLibs
+import org.jetbrains.amper.tasks.native.filterLoadableKLibs
 import org.jetbrains.amper.telemetry.setListAttribute
 import org.jetbrains.amper.telemetry.spanBuilder
 import org.jetbrains.amper.telemetry.use
@@ -105,7 +105,7 @@ internal abstract class WebCompileKlibTask(
             .filterIsInstance<ResolveExternalDependenciesTask.Result>()
             .flatMap { it.compileClasspath }
             .distinct()
-            .filterKLibs()
+            .filterLoadableKLibs()
             .toList()
 
         logger.debug(

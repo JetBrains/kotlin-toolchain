@@ -41,7 +41,7 @@ import org.jetbrains.amper.tasks.SourceRoot
 import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.tasks.artifacts.ArtifactTaskBase
 import org.jetbrains.amper.tasks.identificationPhrase
-import org.jetbrains.amper.tasks.native.filterKLibs
+import org.jetbrains.amper.tasks.native.filterLoadableKLibs
 import org.jetbrains.amper.telemetry.setListAttribute
 import org.jetbrains.amper.telemetry.spanBuilder
 import org.jetbrains.amper.telemetry.use
@@ -102,7 +102,7 @@ internal abstract class WebLinkTask(
             .filterIsInstance<ResolveExternalDependenciesTask.Result>()
             .flatMap { it.runtimeClasspath } // runtime dependencies including transitive
             .distinct()
-            .filterKLibs()
+            .filterLoadableKLibs()
             .toList()
 
         val includeArtifact = dependenciesResult

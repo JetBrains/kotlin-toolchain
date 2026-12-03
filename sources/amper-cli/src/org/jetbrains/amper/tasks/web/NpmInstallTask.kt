@@ -23,7 +23,7 @@ import org.jetbrains.amper.processes.output.ProcessOutputMode
 import org.jetbrains.amper.tasks.ResolveExternalDependenciesTask
 import org.jetbrains.amper.tasks.TaskOutputRoot
 import org.jetbrains.amper.tasks.TaskResult
-import org.jetbrains.amper.tasks.native.filterKLibs
+import org.jetbrains.amper.tasks.native.filterLoadableKLibs
 import org.jetbrains.amper.tasks.web.NpmInstallTask.Companion.json
 import org.jetbrains.amper.telemetry.spanBuilder
 import org.jetbrains.amper.telemetry.use
@@ -58,7 +58,7 @@ class NpmInstallTask(
             .filterIsInstance<ResolveExternalDependenciesTask.Result>()
             .flatMap { it.runtimeClasspath }
             .distinct()
-            .filterKLibs()
+            .filterLoadableKLibs()
 
         val nodeModulesPath = incrementalCache.executeForFiles(
             "${taskName.id.value}-extract-npm-dependencies",
