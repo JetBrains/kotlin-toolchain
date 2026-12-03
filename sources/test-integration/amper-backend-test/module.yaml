@@ -2,20 +2,15 @@ product: jvm/lib
 
 description: Integration test utilities for the Amper backend.
 
-dependencies:
+test-dependencies:
   - //sources/amper-cli
   - //sources/amper-compose-hot-reload
+  - //sources/amper-telemetry
   - //sources/core
-  - //sources/core-intellij
   - //sources/frontend-api
   - //sources/frontend/schema
-
-test-dependencies:
-  - //sources/amper-telemetry
   - //sources/libraries/telemetry
   - //sources/test-base
-  - $libs.gradle.toolingApi: compile-only
-  - $libs.android.tools.ddmlib: compile-only
   - $libs.kotlinx.coroutines.core
 
 apply:

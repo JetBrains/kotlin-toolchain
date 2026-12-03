@@ -4,7 +4,6 @@ description: Amper CLI tests in mobile scenarios.
 
 test-dependencies:
   - //sources/libraries/apple-simulator-manager
-  - //sources/libraries/serialization-extended
   - //sources/test-base
   - $libs.kotlinx.coroutines.test
   - $libs.maven.artifact
@@ -16,10 +15,3 @@ tasks:
   testJvm:
     # To build&publish the CLI distribution and scripts required for wrapper-based tests
     dependsOn: [ :amper-cli:uploadLocal@amper-distribution ]
-
-dependencies:
-  - $kotlin.serialization.json
-
-settings:
-  kotlin:
-    serialization: enabled

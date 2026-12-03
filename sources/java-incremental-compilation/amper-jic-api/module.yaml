@@ -8,7 +8,6 @@ apply:
 
 dependencies:
   - $kotlin.serialization.core
-  - $kotlin.serialization.json
   - //sources/libraries/serialization-extended
 
 settings:

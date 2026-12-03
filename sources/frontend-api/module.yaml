@@ -12,17 +12,14 @@ dependencies:
   - //sources/amper-problem-reporting
   - //sources/core: exported
   - //sources/extensibility/amper-extensibility-schema-model: exported
-  - //sources/libraries/stdlib-extended
+  - //sources/libraries/stdlib-extended: compile-only
   - //sources/amper-swift-pm-resolution-model
   - $libs.intellij.platform.core
   - $libs.intellij.platform.util
   - $libs.maven.artifact
 
 test-dependencies:
-  - //sources/core-intellij
-  - //sources/frontend/plain/yaml-psi
   - //sources/test-base
-  - $libs.intellij.platform.coreImpl
 
 settings:
   kotlin:

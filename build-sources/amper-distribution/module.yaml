@@ -21,7 +21,7 @@ dependencies:
   - //sources/amper-maven-publish
   - //sources/amper-wrapper
   - //sources/libraries/stdlib-extended
-  - $libs.ktor.client.java
   - $libs.apacheCommons.compress
   - $libs.bouncycastle.bcpg
-  - $libs.slf4j.simple
+  - $libs.ktor.client.java: runtime-only
+  - $libs.slf4j.simple: runtime-only

@@ -14,14 +14,11 @@ repositories:
     url: https://www.jetbrains.com/intellij-repository/snapshots
 
 dependencies:
-  - //sources/amper-build-info
   - //sources/amper-telemetry
   - //sources/java-incremental-compilation/amper-jic-api
   - //sources/java-incremental-compilation/jvm-inc-builder
 
   - $libs.kotlinx.coroutines.core
-  - $libs.slf4j.api
-  - $libs.slf4j.simple
+  - $libs.slf4j.simple: runtime-only
   - $libs.intellij.jps.build.dependency.graph
   - org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0
-  - $libs.opentelemetry.sdk.common

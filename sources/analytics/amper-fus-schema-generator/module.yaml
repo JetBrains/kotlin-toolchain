@@ -8,7 +8,6 @@ description: Generates the FUS schema for analytics
 dependencies:
   - //sources/amper-build-info
   - //sources/analytics/amper-fus-analytics
-  - //sources/libraries/stdlib-extended
   - $kotlin.serialization.json
   - $libs.jetbrains.fus.scheme
   - io.github.java-diff-utils:java-diff-utils:4.12

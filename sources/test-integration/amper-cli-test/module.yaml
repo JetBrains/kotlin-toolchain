@@ -26,7 +26,6 @@ test-dependencies:
   - $libs.jetbrains.fus.validation # for the FUS LogEvent model
   - $libs.junit.jupiter.params
   - $libs.kotlinx.coroutines.test
-  - $libs.maven.artifact # just for ComparableVersion
   - $libs.teamcity.serviceMessages # to parse service messages in tests
   - $libs.compose.hot.reload.orchestration
   - $libs.compose.hot.reload.core

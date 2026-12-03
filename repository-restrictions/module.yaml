@@ -7,7 +7,6 @@ apply:
 
 test-dependencies:
   - //sources/amper-wrapper
-  - //sources/core
   - //sources/frontend/schema
   - //sources/test-base
   - $libs.charleskorn.kaml

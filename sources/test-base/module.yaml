@@ -19,7 +19,7 @@ dependencies:
   - $libs.opentelemetry.sdk: exported
   - $libs.slf4j.api: exported
   - $libs.tinylog.impl
-  - $libs.tinylog.slf4j
+  - $libs.tinylog.slf4j: runtime-only
   - $libs.mordant: exported
   - $kotlin.test.junit5
   - $libs.jna
@@ -36,9 +36,6 @@ dependencies:
   - //sources/libraries/stdlib-extended
   - //sources/libraries/system-info
   - //sources/libraries/telemetry
-
-test-dependencies:
-  - //sources/amper-telemetry
 
 settings:
   kotlin:

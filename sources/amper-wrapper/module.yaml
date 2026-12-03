@@ -10,4 +10,3 @@ dependencies:
   - //sources/core
   - //sources/libraries/system-info
   - //sources/libraries/stdlib-extended
-  - $libs.slf4j.api

@@ -13,9 +13,6 @@ repositories:
 dependencies:
   - //sources/java-incremental-compilation/intellij-build-zip
 
-  - $libs.kotlinx.coroutines.core
-  - $libs.opentelemetry.api
-  - $libs.slf4j.api
 
   #  JPS
   - $libs.intellij.jps.build.dependency.graph

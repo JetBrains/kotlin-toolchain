@@ -17,6 +17,5 @@ apply:
 
 dependencies:
   # WARNING: No dependencies on amper-specific modules are permitted here!
-  - $libs.kotlinx.coroutines.core
   - $libs.kotlin.poet
   - $libs.slf4j.api

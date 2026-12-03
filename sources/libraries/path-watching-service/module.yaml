@@ -5,9 +5,10 @@ apply:
 
 dependencies:
   - $libs.kotlinx.coroutines.core
-  - $libs.tinylog.slf4j
+  - $libs.slf4j.api
 
 test-dependencies:
   - //sources/libraries/system-info
   - $libs.kotlinx.coroutines.test
-  - $libs.tinylog.impl
+  - $libs.tinylog.impl: runtime-only
+  - $libs.tinylog.slf4j: runtime-only

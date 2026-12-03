@@ -10,7 +10,6 @@ dependencies:
   - $kotlin.serialization.json
   - $libs.bouncycastle.bcpkix
   - $libs.bouncycastle.bcprov
-  - $libs.kotlinx.coroutines.core
   - $libs.ktor.client.core: exported # HttpStatusCode is part of AppStoreConnectException
   - $libs.slf4j.api
 

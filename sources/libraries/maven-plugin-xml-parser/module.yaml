@@ -8,7 +8,6 @@ apply:
   - //sources/used-in-idea.module-template.yaml
 
 dependencies:
-  - $kotlin.serialization.cbor
   - $libs.xmlutil.serialization
 
 settings:

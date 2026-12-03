@@ -11,7 +11,6 @@ apply:
 
 dependencies:
   - $kotlin.serialization.json
-  - $libs.kotlinx.coroutines.core
   - ../libraries/serialization-extended
 
 settings:

@@ -10,8 +10,6 @@ dependencies:
   - //sources/dependency-resolution
   - //sources/frontend/schema
   - //sources/frontend/dr
-  - //sources/amper-build-info
   - //sources/amper-maven-plugin-download
   - //sources/libraries/maven-plugin-xml-parser: exported
-  - $libs.xmlutil.serialization
   - $libs.slf4j.api

@@ -10,7 +10,6 @@ dependencies:
   - //sources/libraries/path-watching-service
   - //sources/core
   - //sources/frontend/dr
-  - //sources/libraries/stdlib-extended
   - $libs.kotlinx.coroutines.slf4j
   - $libs.tinylog.impl
   - $libs.compose.hot.reload.core

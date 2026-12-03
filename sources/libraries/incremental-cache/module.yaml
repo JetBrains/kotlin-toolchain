@@ -17,7 +17,7 @@ dependencies:
   - $libs.slf4j.api
 
 test-dependencies:
-  - $libs.slf4j.simple
+  - $libs.slf4j.simple: runtime-only
   - $libs.system.stubs.jupiter
 
 settings:

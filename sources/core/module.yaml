@@ -18,7 +18,6 @@ dependencies:
   - $libs.apacheCommons.compress
   - $libs.slf4j.api
   - $libs.ktor.client.core: exported # exported because HttpClient is in the public API
-  - $libs.ktor.client.auth
   - $libs.ktor.client.encoding
   - $libs.ktor.client.okhttp
   - $libs.jna.platform

@@ -23,7 +23,6 @@ dependencies:
   - //sources/amper-problem-reporting: exported
   - //sources/libraries/telemetry
   - //sources/libraries/incremental-cache
-  - //sources/libraries/maven-central-configuration
   - $kotlin.serialization.json
   - $libs.slf4j.api
   - $libs.intellij.platform.util

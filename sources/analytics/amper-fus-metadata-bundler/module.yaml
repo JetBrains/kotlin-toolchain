@@ -10,7 +10,7 @@ dependencies:
   - $libs.ktor.client.contentNegotiation
   - $libs.ktor.client.java
   - $libs.ktor.serialization.kotlinx.json
-  - $libs.slf4j.simple
+  - $libs.slf4j.simple: runtime-only
 
 settings:
   kotlin:

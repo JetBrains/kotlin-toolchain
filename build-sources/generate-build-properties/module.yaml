@@ -9,7 +9,7 @@ apply:
 dependencies:
   - $libs.kotlin.poet
   - $libs.org.eclipse.jgit
-  - $libs.slf4j.simple
+  - $libs.slf4j.simple: runtime-only
 
 pluginInfo:
   settingsClass: Settings
