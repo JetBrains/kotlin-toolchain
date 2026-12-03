@@ -54,7 +54,7 @@ abstract class AmperCliWithWrapperTestBase {
             val match = amperCliDistRegex.matchEntire(urlPath)
             if (match != null && (match.groups["mavenMetadata"] != null || match.groups["version"]!!.value != "1.0-SNAPSHOT")) {
                 // we only want to serve 1.0-SNAPSHOT from local m2 (and serve other versions from the real maven)
-                WwwResult.Download(url = "https://packages.jetbrains.team/maven/p/amper/amper/$urlPath")
+                WwwResult.Download(url = "https://cache-redirector.jetbrains.com/packages.jetbrains.team/maven/p/amper/amper/$urlPath")
             } else {
                 WwwResult.LocalFile
             }

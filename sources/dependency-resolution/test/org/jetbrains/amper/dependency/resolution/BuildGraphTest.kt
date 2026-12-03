@@ -2019,7 +2019,10 @@ class BuildGraphTest : BaseDRTest() {
         doTest(
             testInfo,
             scope = ResolutionScope.RUNTIME,
-            repositories = listOf(REDIRECTOR_MAVEN_CENTRAL, MavenRepository("https://packages.jetbrains.team/maven/p/amper/amper")),
+            repositories = listOf(
+                REDIRECTOR_MAVEN_CENTRAL,
+                MavenRepository("https://cache-redirector.jetbrains.com/packages.jetbrains.team/maven/p/amper/amper")
+            ),
             expected = """
                 root
                 ╰─── org.jetbrains.amper:amper-dr-test-bom-usages:1.0

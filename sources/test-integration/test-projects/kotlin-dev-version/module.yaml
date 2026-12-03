@@ -9,7 +9,7 @@ product:
 
 # We need this repo for the dev stdlib
 repositories:
-  - https://packages.jetbrains.team/maven/p/kt/bootstrap
+  - https://cache-redirector.jetbrains.com/packages.jetbrains.team/maven/p/kt/bootstrap
 
 settings:
   kotlin:

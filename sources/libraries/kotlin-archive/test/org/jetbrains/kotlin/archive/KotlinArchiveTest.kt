@@ -428,7 +428,7 @@ class KotlinArchiveTest {
          * The Maven repository the publications are published into by the Gradle test projects,
          * see the README of the test projects.
          */
-        const val PUBLICATIONS_REPOSITORY = "https://packages.jetbrains.team/maven/p/amper/amper"
+        const val PUBLICATIONS_REPOSITORY = "https://cache-redirector.jetbrains.com/packages.jetbrains.team/maven/p/amper/amper"
 
         const val KAR_SAMPLE = "kar-sample/1.2.0/kar-sample-1.2.0.kar.xz"
 

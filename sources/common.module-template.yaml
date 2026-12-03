@@ -26,7 +26,7 @@ repositories:
   - id: teamcity-repository
     url: https://cache-redirector.jetbrains.com/download.jetbrains.com/teamcity-repository
   - id: product-analytics
-    url: https://packages.jetbrains.team/maven/p/apl/product-analytics-platform-public
+    url: https://cache-redirector.jetbrains.com/packages.jetbrains.team/maven/p/apl/product-analytics-platform-public
 
 settings:
   publishing:

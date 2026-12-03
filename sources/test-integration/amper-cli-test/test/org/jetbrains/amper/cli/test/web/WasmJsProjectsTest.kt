@@ -238,7 +238,7 @@ class WasmJsProjectsTest : CliTestBase() {
             product: wasm-js/app
 
             repositories:
-              - https://packages.jetbrains.team/maven/p/cmp/dev/
+              - https://cache-redirector.jetbrains.com/packages.jetbrains.team/maven/p/cmp/dev/
 
             dependencies:
               - ${'$'}compose.foundation

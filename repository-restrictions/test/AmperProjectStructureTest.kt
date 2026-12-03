@@ -247,7 +247,7 @@ class AmperProjectStructureTest {
      * `kotlin-archive` library download: the only reference to this repository allowed in a
      * KTC-agnostic library, apart from the `org.jetbrains.amper` package root.
      */
-    private val publishedTestPublicationsRepository = "https://packages.jetbrains.team/maven/p/amper/amper"
+    private val publishedTestPublicationsRepository = "/packages.jetbrains.team/maven/p/amper/amper"
 
     private fun Path.linesWithKtcWords(): List<String> = readLines()
         .withIndex()
