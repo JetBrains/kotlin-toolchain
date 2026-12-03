@@ -14,8 +14,6 @@ dependencies:
   - //sources/libraries/compress
 
 test-dependencies:
-  # Runs the suspend test setup methods of this class
-  - $kotlin.reflect
   # Reads the Gradle module metadata of the test archives
   - $kotlin.serialization.json
 
