@@ -187,11 +187,11 @@ private fun parseAndDiagnosePluginTree(
             )
             return null
         }
-        projectContext.frontendPathResolver.loadVirtualFile(pluginFilepath)
+        pluginFilepath
     }
 
     val collecting = CollectingProblemReporter()
-    context(collecting + problemReporter, projectContext.frontendPathResolver, projectContext.projectRoot) {
+    context(collecting + problemReporter, projectContext.contentProvider, projectContext.projectRoot) {
         val tree = readTree(
             file = pluginFile,
             declaration = pluginYamlDeclaration,

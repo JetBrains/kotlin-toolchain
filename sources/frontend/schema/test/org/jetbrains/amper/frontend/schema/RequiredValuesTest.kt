@@ -8,10 +8,11 @@ import kotlinx.coroutines.runBlocking
 import org.jetbrains.amper.frontend.aomBuilder.doReadProjectModel
 import org.jetbrains.amper.frontend.helpers.FrontendTestCaseBase
 import org.jetbrains.amper.frontend.helpers.diagnosticsTest
-import org.jetbrains.amper.frontend.helpers.readProjectContextWithTestFrontendResolver
+import org.jetbrains.amper.frontend.helpers.readTestProjectContext
 import org.jetbrains.amper.problems.reporting.CollectingProblemReporter
 import org.junit.jupiter.api.Tag
 import kotlin.io.path.Path
+import kotlin.io.path.absolute
 import kotlin.io.path.div
 import kotlin.io.path.relativeTo
 import kotlin.test.Test
@@ -46,13 +47,13 @@ class RequiredValuesTest : FrontendTestCaseBase(Path("testResources") / "require
 
     @Test
     fun `invalid modules`() {
-        val testProjectDir = base.resolve("multi-module-with-invalids")
+        val testProjectDir = base.resolve("multi-module-with-invalids").absolute()
         val problemReporter = CollectingProblemReporter()
-        val model = with(problemReporter) {
-            val context = readProjectContextWithTestFrontendResolver(testProjectDir)
+        val model = context(problemReporter) {
+            val context = readTestProjectContext(testProjectDir)
             runBlocking { context.doReadProjectModel(pluginData = emptyList(), mavenPluginXmls = emptyList()) }
         }
-        val actual = model.unreadableModuleFiles.map { it.toNioPath().relativeTo(testProjectDir) }
+        val actual = model.unreadableModuleFiles.map { it.relativeTo(testProjectDir) }
         val expectedUnreadableModulePaths = listOf(Path("b/module.yaml"), Path("c/module.yaml"))
         assertEquals(expectedUnreadableModulePaths, actual)
         assertEquals(2, problemReporter.problems.size)

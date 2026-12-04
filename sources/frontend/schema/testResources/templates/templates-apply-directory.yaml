@@ -1,0 +1,4 @@
+product: jvm/app
+
+apply:
+  - ./templates-apply-directory-dir

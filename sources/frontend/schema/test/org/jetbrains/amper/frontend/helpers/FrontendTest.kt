@@ -40,15 +40,18 @@ abstract class FrontendTest(
 
     protected val problemReporter = CollectingProblemReporter()
 
-    protected val pathResolver = TestFrontendPathResolver()
+    /**
+     * The content provider that strips the expected-diagnostic annotations from the test input files.
+     */
+    protected val contentProvider = testFileContentProvider()
 
     /**
      * Default test project context.
      */
     protected val projectContext = TestProjectContext(
-        projectRoot = AmperFrontendProjectRoot(pathResolver.loadVirtualFile(goldenFilesDir)),
-        amperModuleFiles = [pathResolver.loadVirtualFile(inputPath)],
-        frontendPathResolver = pathResolver,
+        projectRoot = AmperFrontendProjectRoot(goldenFilesDir),
+        amperModuleFiles = [inputPath],
+        contentProvider = contentProvider,
     )
 
     protected open val expectPostfix: String = ".result.txt"

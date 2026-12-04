@@ -4,7 +4,6 @@
 
 package org.jetbrains.amper.frontend.helpers
 
-import com.intellij.psi.PsiFile
 import org.jetbrains.amper.problems.reporting.BuildProblem
 import org.jetbrains.amper.problems.reporting.FileBuildProblemSource
 import org.jetbrains.amper.problems.reporting.FileWithRangeBuildProblemSource
@@ -25,21 +24,13 @@ private val R_DIAG_END = Regex.escape(DIAGNOSTIC_END)
 private val DIAGNOSTIC_REGEX = """$R_DIAG_END|$R_DIAG_START_LB(.*?)$R_DIAG_START_RB"""
     .toRegex(RegexOption.DOT_MATCHES_ALL)
 
-// The transformation is serialized, because it modifies PSI documents, which is not safe to do concurrently:
-// module files with annotations may be read from several threads at the same time, and the IntelliJ command
-// processor is not prepared for concurrent document writes.
-// TODO: Can be removed when we use a different parser that doesn't operate on PSI files.
-private val removeDiagnosticAnnotationsLock = Any()
-
-fun PsiFile.removeDiagnosticAnnotations(): PsiFile = synchronized(removeDiagnosticAnnotationsLock) {
-    val newFile = copy() as PsiFile
-    val newText = newFile.text.removeDiagnosticAnnotations()
-    val document = newFile.viewProvider.document
-    document.setText(newText)
-    newFile
-}
-
-private fun String.removeDiagnosticAnnotations(): String {
+/**
+ * Removes the expected-diagnostic annotations (`<!...!>` and `<!>`) from the given text.
+ *
+ * The test input files carry the annotations, but the frontend must parse the text without them, and the reported
+ * positions are calculated against the cleared text.
+ */
+internal fun String.removeDiagnosticAnnotations(): String {
     return replace(DIAGNOSTIC_REGEX, "")
 }
 

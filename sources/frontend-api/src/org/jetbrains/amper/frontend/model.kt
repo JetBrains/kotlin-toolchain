@@ -4,10 +4,7 @@
 
 package org.jetbrains.amper.frontend
 
-import com.intellij.openapi.vfs.VirtualFile
-import org.jetbrains.amper.core.UsedInIdePlugin
 import java.nio.file.Path
-import kotlin.io.path.absolute
 
 /**
  * The Kotlin project model.
@@ -31,7 +28,7 @@ interface Model {
      * If not empty, the corresponding errors have been reported via the
      * [ProblemReporter][org.jetbrains.amper.problems.reporting.ProblemReporter] passed when creating this [Model].
      */
-    val unreadableModuleFiles: Set<VirtualFile>
+    val unreadableModuleFiles: Set<Path>
 
     /**
      * All amper plugins *registered* in this project.
@@ -43,14 +40,4 @@ interface Model {
      * @return a module with the given [AmperModule.userReadableName] or `null` if no such module exists.
      */
     fun getModuleByNameOrNull(name: String): AmperModule?
-}
-
-/**
- * Gets the [AmperModule] that was read from the given [moduleFile] in this [Model], or null if there is no such
- * module.
- */
-@UsedInIdePlugin
-fun Model.getModule(moduleFile: VirtualFile): AmperModule? {
-    val moduleFilePath = moduleFile.parent?.toNioPath()?.normalize()?.absolute()
-    return modules.find { it.source.moduleDir.normalize().absolute() == moduleFilePath }
 }

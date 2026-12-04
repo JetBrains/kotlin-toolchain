@@ -4,18 +4,19 @@
 
 package org.jetbrains.amper.frontend.catalogs
 
-import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.childrenOfType
+import org.jetbrains.amper.frontend.FileContentProvider
 import org.jetbrains.amper.frontend.FileVersionCatalog
-import org.jetbrains.amper.frontend.FrontendPathResolver
 import org.jetbrains.amper.frontend.VersionCatalog
 import org.jetbrains.amper.frontend.api.TraceableString
 import org.jetbrains.amper.frontend.api.asTrace
+import org.jetbrains.amper.frontend.createTomlFile
 import org.toml.lang.psi.TomlFile
 import org.toml.lang.psi.TomlInlineTable
 import org.toml.lang.psi.TomlKey
 import org.toml.lang.psi.TomlKeyValue
+import java.nio.file.Path
 import org.toml.lang.psi.TomlKeyValueOwner
 import org.toml.lang.psi.TomlLiteral
 import org.toml.lang.psi.TomlTable
@@ -43,7 +44,7 @@ private data class TomlLibraryDefinition(
 )
 
 private class TomlCatalog(
-    override val location: VirtualFile,
+    override val location: Path,
     private val libraries: Map<String, TomlLibraryDefinition>,
 ) : FileVersionCatalog {
     override val entries: Map<String, TraceableString>
@@ -58,10 +59,13 @@ private class TomlCatalog(
  * 1. `[versions]` and `[libraries]` sections, no `[plugins]` or `[bundles]`
  * 2. versions or version refs, no version constraints
  */
-internal fun FrontendPathResolver.parseGradleVersionCatalog(
-    catalogFile: VirtualFile
+internal fun parseGradleVersionCatalog(
+    catalogFile: Path,
+    contentProvider: FileContentProvider,
 ): VersionCatalog? {
-    val psiFile = toPsiFile(catalogFile) as? TomlFile ?: return null
+    val content = contentProvider.getContent(catalogFile) ?: return null
+    @Suppress("DEPRECATION")
+    val psiFile = createTomlFile(catalogFile, content, contentProvider.parsingProject)
     val libraries = psiFile.parseCatalogLibraries() ?: return null
     return TomlCatalog(catalogFile, libraries)
 }

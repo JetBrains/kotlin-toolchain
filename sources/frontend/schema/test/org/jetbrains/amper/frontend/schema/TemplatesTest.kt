@@ -37,4 +37,12 @@ internal class TemplatesTest : FrontendTestCaseBase(Path("testResources") / "tem
     fun `empty apply list file`() {
         aomTest("templates-empty-apply")
     }
+
+    @Test
+    fun `apply pointing to a directory is reported as unresolved template`() {
+        aomTest(
+            "templates-apply-directory",
+            expectedError = "Cannot find template file `templates-apply-directory-dir`",
+        )
+    }
 }

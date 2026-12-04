@@ -4,7 +4,6 @@
 
 package org.jetbrains.amper.frontend.aomBuilder
 
-import com.intellij.openapi.vfs.VirtualFile
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Fragment
 import org.jetbrains.amper.frontend.FragmentDependencyType
@@ -44,7 +43,7 @@ class DefaultLeafFragment(
     isTest: Boolean,
     externalDependencies: List<Notation>,
     relevantSettings: Settings,
-    moduleFile: VirtualFile,
+    moduleFile: Path,
 ) : DefaultFragment(seed, module, isTest, externalDependencies, relevantSettings, moduleFile),
     LeafFragment {
 
@@ -61,7 +60,7 @@ open class DefaultFragment(
     final override val isTest: Boolean,
     override var externalDependencies: List<Notation>,
     override val settings: Settings,
-    moduleFile: VirtualFile,
+    moduleFile: Path,
 ) : Fragment {
     final override val modifier = seed.modifier
 
@@ -83,9 +82,9 @@ open class DefaultFragment(
 
     override val sourceRoots: List<Path> by lazy {
         when (module.layout) {
-            Layout.DEFAULT -> listOf(moduleFile.parent.toNioPath() / "${if (isTest) "test" else "src"}$modifier")
+            Layout.DEFAULT -> listOf(moduleFile.parent / "${if (isTest) "test" else "src"}$modifier")
             Layout.MAVEN_LIKE -> {
-                val sourcesRoot = moduleFile.parent.toNioPath() / "src"
+                val sourcesRoot = moduleFile.parent / "src"
                 listOf(
                     sourcesRoot / (if (isTest) "test" else "main") / "java",
                     sourcesRoot / (if (isTest) "test" else "main") / "kotlin",
@@ -96,9 +95,9 @@ open class DefaultFragment(
 
     override val resourcesPath: Path by lazy {
         when (module.layout) {
-            Layout.DEFAULT -> moduleFile.parent.toNioPath() / "${if (isTest) "testResources" else "resources"}$modifier"
+            Layout.DEFAULT -> moduleFile.parent / "${if (isTest) "testResources" else "resources"}$modifier"
             Layout.MAVEN_LIKE -> {
-                moduleFile.parent.toNioPath() / "src" / (if (isTest) "test" else "main") / "resources"
+                moduleFile.parent / "src" / (if (isTest) "test" else "main") / "resources"
             }
         }
     }
@@ -108,14 +107,14 @@ open class DefaultFragment(
             return@lazy null
         }
         // Maven-like layout is not supported for modules with native targets anyway
-        moduleFile.parent.toNioPath() / "cinterop$modifier"
+        moduleFile.parent / "cinterop$modifier"
     }
 
     override val composeResourcesPath: Path by lazy {
         when (module.layout) {
-            Layout.DEFAULT -> moduleFile.parent.toNioPath().resolve("${if (isTest) "testComposeResources" else "composeResources"}$modifier")
+            Layout.DEFAULT -> moduleFile.parent.resolve("${if (isTest) "testComposeResources" else "composeResources"}$modifier")
             Layout.MAVEN_LIKE -> {
-                moduleFile.parent.toNioPath() / "src" / (if (isTest) "test" else "main") / "composeResources"
+                moduleFile.parent / "src" / (if (isTest) "test" else "main") / "composeResources"
             }
         }
     }
@@ -125,10 +124,10 @@ open class DefaultFragment(
 
         SourceAndroidConventionPaths(
             // We are safe to use just src because Maven layout is supported only in jvm/app and jvm/lib product types.
-            manifestPath = moduleFile.parent.toNioPath() / "src" / "AndroidManifest.xml",
-            resourcesPath = moduleFile.parent.toNioPath() / "res",
-            assetsPath = moduleFile.parent.toNioPath() / "assets",
-            jniLibsPath = moduleFile.parent.toNioPath() / "jniLibs",
+            manifestPath = moduleFile.parent / "src" / "AndroidManifest.xml",
+            resourcesPath = moduleFile.parent / "res",
+            assetsPath = moduleFile.parent / "assets",
+            jniLibsPath = moduleFile.parent / "jniLibs",
         )
     }
 
@@ -301,7 +300,7 @@ internal fun createFragments(
         val testCtx = if (isTest) setOf(TestCtx) else EmptyContexts
         val selectedContexts = testCtx +
                 platforms.map { PlatformCtx(it.pretty) } +
-                PathCtx(ctx.moduleFile.toNioPath())
+                PathCtx(ctx.moduleFile)
         val fragmentBase = ctx.refiner.refineTree(
             // We are only interested in a subset of a `Module` properties that is a `FragmentBase`.
             tree = truncateTree(ctx.mergedTree, DeclarationOfFragmentBase),

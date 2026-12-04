@@ -5,7 +5,6 @@
 package org.jetbrains.amper.frontend
 
 import com.intellij.openapi.util.NlsSafe
-import com.intellij.openapi.vfs.VirtualFile
 import org.jetbrains.amper.core.UsedInIdePlugin
 import org.jetbrains.amper.frontend.plugins.AmperMavenPluginDescription
 import org.jetbrains.amper.frontend.plugins.CheckFromPlugin
@@ -123,7 +122,7 @@ interface AmperModule {
     val usedCatalog: VersionCatalog
 
     @UsedInIdePlugin
-    val usedTemplates: List<VirtualFile>
+    val usedTemplates: List<Path>
 
     val mavenResolveRepositories: List<ResolutionRepository>
 

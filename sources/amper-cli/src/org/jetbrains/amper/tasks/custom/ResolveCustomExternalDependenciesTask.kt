@@ -4,7 +4,6 @@
 
 package org.jetbrains.amper.tasks.custom
 
-import com.intellij.openapi.vfs.VirtualFile
 import io.opentelemetry.api.GlobalOpenTelemetry
 import org.jetbrains.amper.CliReportingMavenResolver
 import org.jetbrains.amper.cli.telemetry.setAmperModule
@@ -246,7 +245,7 @@ internal class ResolveCustomExternalDependenciesTask(
             @Deprecated("Old mechanism. Use normal Kotlin API to expose things in the model")
             override val parts: ClassBasedSet<ModulePart<*>> = hostModule.parts
             override val usedCatalog: VersionCatalog = hostModule.usedCatalog
-            override val usedTemplates: List<VirtualFile> = emptyList()
+            override val usedTemplates: List<Path> = emptyList()
             override val tasksFromPlugins: List<TaskFromPluginDescription> = emptyList()
             override val layout: Layout = hostModule.layout
             override val amperMavenPluginsDescriptions: List<AmperMavenPluginDescription> = emptyList()

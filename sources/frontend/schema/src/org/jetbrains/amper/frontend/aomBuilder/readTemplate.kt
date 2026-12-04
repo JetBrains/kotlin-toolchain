@@ -4,17 +4,14 @@
 
 package org.jetbrains.amper.frontend.aomBuilder
 
-import com.intellij.openapi.vfs.VirtualFile
 import org.jetbrains.amper.core.UsedInIdePlugin
 import org.jetbrains.amper.frontend.EmptyVersionCatalog
-import org.jetbrains.amper.frontend.FrontendPathResolver
+import org.jetbrains.amper.frontend.FileContentProvider
 import org.jetbrains.amper.frontend.VersionCatalog
 import org.jetbrains.amper.frontend.api.TraceablePath
-import org.jetbrains.amper.frontend.api.asTrace
 import org.jetbrains.amper.frontend.catalogs.builtInCatalog
 import org.jetbrains.amper.frontend.contexts.DefaultInheritance
 import org.jetbrains.amper.frontend.contexts.MainTestInheritance
-import org.jetbrains.amper.frontend.contexts.PathCtx
 import org.jetbrains.amper.frontend.contexts.PathInheritance
 import org.jetbrains.amper.frontend.contexts.plus
 import org.jetbrains.amper.frontend.diagnostics.TemplateApplicationLoop
@@ -36,6 +33,7 @@ import org.jetbrains.amper.frontend.types.SchemaTypingContext
 import org.jetbrains.amper.problems.reporting.ProblemReporter
 import org.jetbrains.amper.stdlib.graphs.depthFirstDetectLoops
 import java.nio.file.Path
+import kotlin.io.path.isRegularFile
 
 /**
  * Reads the effective [VersionCatalog] for the given [templateFile].
@@ -44,9 +42,9 @@ import java.nio.file.Path
  */
 @UsedInIdePlugin
 context(_: ProblemReporter)
-fun AmperProjectContext.readEffectiveCatalogForTemplate(templateFile: VirtualFile): VersionCatalog =
+fun AmperProjectContext.readEffectiveCatalogForTemplate(templateFile: Path): VersionCatalog =
     context(
-        frontendPathResolver,
+        contentProvider,
         projectRoot,
         // We can use default typing context for this purpose because currently nothing can introduce catalogs apart
         // from builtin functionality. When bundled plugin templates are implemented, we'll need to pass the
@@ -59,13 +57,13 @@ fun AmperProjectContext.readEffectiveCatalogForTemplate(templateFile: VirtualFil
         )
         val mergedTrees = mergeTrees(trees)
         val refiner = TreeRefiner(
-            PathInheritance(templateGraph = templateGraph, rootPath = templateFile.toNioPath()) +
+            PathInheritance(templateGraph = templateGraph, rootPath = templateFile) +
                     MainTestInheritance +
                     DefaultInheritance
         )
         val completeTemplate = refiner.refineTree(
             mergedTrees,
-            listOf(PathCtx(templateFile.toNioPath(), templateFile.asPsi().asTrace()))
+            listOf(templateFile.asPathCtx())
         ).completeTree()?.instance<Template>()
         val builtinCatalog = completeTemplate?.settings?.builtInCatalog() ?: EmptyVersionCatalog
         builtinCatalog + projectVersionsCatalog
@@ -91,22 +89,20 @@ internal data class ModuleTreesReadResult(
  * @return [ModuleTreesReadResult] containing all the trees and the graph of template applications
  * @see ModuleTreesReadResult
  */
-context(_: ProblemReporter, types: SchemaTypingContext, _: FrontendPathResolver, _: AmperFrontendProjectRoot)
+context(_: ProblemReporter, types: SchemaTypingContext, contentProvider: FileContentProvider, _: AmperFrontendProjectRoot)
 internal fun readWithTemplates(
-    file: VirtualFile,
+    file: Path,
     fileDeclaration: SchemaObjectDeclaration,
     templatesCache: MutableMap<Path, MappingNode> = hashMapOf(),
 ): ModuleTreesReadResult {
-    val filePath = file.toNioPath()
-    val pathContext = PathCtx(filePath, file.asPsi().asTrace())
-    val rootTree = readTree(file, fileDeclaration, pathContext)
+    val rootTree = readTree(file, fileDeclaration, file.asPathCtx())
 
     val templateEdges = mutableMapOf<Path, Set<TraceablePath>>()
     val allTemplateTrees = mutableListOf<MappingNode>()
 
     val queue = ArrayDeque<Path>()
     val startTemplates = rootTree.extractApplyPaths()
-    templateEdges[filePath] = startTemplates.toSet()
+    templateEdges[file] = startTemplates.toSet()
     queue.addAll(startTemplates.map { it.value })
 
     val visitedTemplates = mutableSetOf<Path>()
@@ -119,9 +115,8 @@ internal fun readWithTemplates(
         // synchronized to guarantee that every template is read (and diagnosed) only once.
         val templateTree = synchronized(templatesCache) {
             templatesCache.getOrPut(templatePath) {
-                val templateVirtual = templatePath.asVirtualOrNull() ?: continue@loop
-                val psiFile = templateVirtual.asPsiOrNull() ?: continue@loop
-                readTree(templateVirtual, types.templateDeclaration, PathCtx(templatePath, psiFile.asTrace()))
+                if (!templatePath.isRegularFile()) continue@loop
+                readTree(templatePath, types.templateDeclaration, templatePath.asPathCtx())
             }
         }
         allTemplateTrees.add(templateTree)
@@ -137,7 +132,7 @@ internal fun readWithTemplates(
         }
     }
 
-    analyzeAndReportTemplateLoops(filePath, templateEdges)
+    analyzeAndReportTemplateLoops(file, templateEdges)
 
     return ModuleTreesReadResult(
         trees = listOf(rootTree) + allTemplateTrees,

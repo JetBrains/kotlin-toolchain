@@ -64,7 +64,7 @@ internal fun Model.modelDependencies(): Set<Path> = buildSet {
 
         // included templates
         module.usedTemplates.forEach { template ->
-            add(template.toNioPath())
+            add(template)
         }
 
         // catalog
@@ -79,7 +79,7 @@ internal fun Model.modelDependencies(): Set<Path> = buildSet {
 private fun VersionCatalog.modelDependencies(): Set<Path> = buildSet {
     when (this@modelDependencies) {
         is CompositeVersionCatalog -> catalogs.forEach { addAll(it.modelDependencies()) }
-        is FileVersionCatalog -> add(location.toNioPath())
+        is FileVersionCatalog -> add(location)
         is InMemoryVersionCatalog -> Unit  // Nothing here
     }
 }

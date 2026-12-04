@@ -49,67 +49,75 @@ object MockProjectInitializer {
 
     private var ourDisposable: Disposable? = null
 
-    @Synchronized
-    fun initMockProject(intelliJApplicationConfigurator: IntelliJApplicationConfigurator): Project {
-        val latest = latestConfigurator
-        check(latest == null || latest === intelliJApplicationConfigurator) {
-            """
+    private var currentProject: Project? = null
+
+    private val projectCreationLock = Any()
+
+    fun initMockProject(intelliJApplicationConfigurator: IntelliJApplicationConfigurator): Project =
+        synchronized(projectCreationLock) {
+            val latest = latestConfigurator
+            check(latest == null || latest === intelliJApplicationConfigurator) {
+                """
                 Only one configurator can be used at a time.
                 old: ${latest?.javaClass?.name} $latest
                 new: ${intelliJApplicationConfigurator.javaClass.name} $intelliJApplicationConfigurator
             """.trimIndent()
+            }
+
+            val previousDisposable = ourDisposable
+            if (previousDisposable != null) {
+                // If the MockProjectInitializer.initMockProject is called more than once within the current JVM session,
+                // we want to fully initialize new instances of the IntelliJ MockApplication and the MockProject.
+                // Since the Application is a singleton saved in the ApplicationManager.getApplication() we first need
+                // to dispose and nullify the previous one.
+                //
+                // initMockProject can be called again in the following situation:
+                // In delegated Gradle builds there is a Gradle daemon that reuses the current JVM (and thus doesn't create
+                // a new instance of the MockProjectInitializer singleton) between different KTC commands.
+
+                Disposer.dispose(previousDisposable)
+                @Suppress("UnstableApiUsage")
+                ApplicationManager.setApplication(null)
+            }
+
+            return spanBuilder("Init mock IntelliJ project").useWithoutCoroutines {
+                // We don't want the Mock IDEA logs to be printed to the stdout without the terminal;
+                // Thus we force them to the org.slf4j.Logger.
+                // And we use DEBUG level to hide them from the users by default.
+                Logger.setFactory { DebugLogger() }
+
+                System.setProperty("idea.home.path", "") // TODO: Is it correct?
+
+                // Tells the IntelliJ Platform code not to use the APIs added to the IntelliJ coroutine fork on top of Kotlin
+                // vanilla coroutines. We exclude the IntelliJ fork from dependencies in Amper, so only vanilla coroutines APIs are available
+                System.setProperty("ide.can.use.coroutines.fork", "false")
+
+                disableEdtChecks()
+
+                val disposable = Disposer.newDisposable()
+                val appEnv = CoreApplicationEnvironment(disposable)
+                ourDisposable = disposable
+                appEnv.registerLangAppServices()
+                @Suppress("UnstableApiUsage")
+                appEnv.application.registerService(ReadActionCache::class.java, ReadActionCacheImpl())
+                intelliJApplicationConfigurator.registerApplicationExtensions(appEnv.application)
+
+                val projectEnv = CoreProjectEnvironment(appEnv.parentDisposable, appEnv)
+                intelliJApplicationConfigurator.registerProjectExtensions(projectEnv.project)
+
+                @Suppress("UnstableApiUsage")
+                Registry.markAsLoaded()
+
+                latestConfigurator = intelliJApplicationConfigurator
+                currentProject = projectEnv.project
+                projectEnv.project
+            }
         }
 
-        val previousDisposable = ourDisposable
-        if (previousDisposable != null) {
-            // If the MockProjectInitializer.initMockProject is called more than once within the current JVM session,
-            // we want to fully initialize new instances of the IntelliJ MockApplication and the MockProject.
-            // Since the Application is a singleton saved in the ApplicationManager.getApplication() we first need
-            // to dispose and nullify the previous one.
-            //
-            // initMockProject can be called twice at least in the following situations:
-            // 1. In Gradle-based Amper there is a Gradle demon that reuses the current JVM (and thus doesn't create
-            // a new instance of the MockProjectInitializer singleton) between different Amper commands.
-            // 2. Some tests create new instances of the FrontendPathResolver several times,
-            // and each FrontendPathResolver calls initMockProject() thus reusing the Applications.
-
-            Disposer.dispose(previousDisposable)
-            @Suppress("UnstableApiUsage")
-            ApplicationManager.setApplication(null)
+    fun getOrCreateMockProject(intelliJApplicationConfigurator: IntelliJApplicationConfigurator): Project =
+        synchronized(projectCreationLock) {
+            currentProject ?: initMockProject(intelliJApplicationConfigurator)
         }
-
-        return spanBuilder("Init mock IntelliJ project").useWithoutCoroutines {
-            // We don't want the Mock IDEA logs to be printed to the stdout without the terminal;
-            // Thus we force them to the org.slf4j.Logger.
-            // And we use DEBUG level to hide them from the users by default.
-            Logger.setFactory { DebugLogger() }
-
-            System.setProperty("idea.home.path", "") // TODO: Is it correct?
-
-            // Tells the IntelliJ Platform code not to use the APIs added to the IntelliJ coroutine fork on top of Kotlin
-            // vanilla coroutines. We exclude the IntelliJ fork from dependencies in Amper, so only vanilla coroutines APIs are available
-            System.setProperty("ide.can.use.coroutines.fork", "false")
-
-            disableEdtChecks()
-
-            val disposable = Disposer.newDisposable()
-            val appEnv = CoreApplicationEnvironment(disposable)
-            ourDisposable = disposable
-            appEnv.registerLangAppServices()
-            @Suppress("UnstableApiUsage")
-            appEnv.application.registerService(ReadActionCache::class.java, ReadActionCacheImpl())
-            intelliJApplicationConfigurator.registerApplicationExtensions(appEnv.application)
-
-            val projectEnv = CoreProjectEnvironment(appEnv.parentDisposable, appEnv)
-            intelliJApplicationConfigurator.registerProjectExtensions(projectEnv.project)
-
-            @Suppress("UnstableApiUsage")
-            Registry.markAsLoaded()
-
-            latestConfigurator = intelliJApplicationConfigurator
-            projectEnv.project
-        }
-    }
 
     private fun disableEdtChecks() {
         val edt = EDT::class.java

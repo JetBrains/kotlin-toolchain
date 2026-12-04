@@ -4,7 +4,6 @@
 
 package org.jetbrains.amper.frontend.processing
 
-import com.intellij.psi.PsiDirectory
 import org.jetbrains.amper.frontend.api.DefaultTrace
 import org.jetbrains.amper.frontend.api.ResolvedReferenceTrace
 import org.jetbrains.amper.frontend.api.Trace
@@ -20,9 +19,11 @@ import org.jetbrains.amper.frontend.tree.mergeTrees
 import org.jetbrains.amper.frontend.tree.withTrace
 import org.jetbrains.amper.frontend.types.SchemaTypingContext
 import org.jetbrains.amper.frontend.types.generated.*
+import java.nio.file.Path
+import kotlin.io.path.name
 
 context(_: SchemaTypingContext)
-internal fun MappingNode.configurePluginDefaults(moduleDir: PsiDirectory, product: ModuleProduct): MappingNode =
+internal fun MappingNode.configurePluginDefaults(moduleDir: Path, product: ModuleProduct): MappingNode =
     if (product.type == ProductType.JVM_AMPER_PLUGIN) {
         mergeTrees(
             this,

@@ -8,7 +8,6 @@ import kotlinx.coroutines.runBlocking
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.aomBuilder.doReadProjectModel
 import org.jetbrains.amper.frontend.helpers.FrontendTestCaseBase
-import org.jetbrains.amper.frontend.helpers.TestFrontendPathResolver
 import org.jetbrains.amper.frontend.helpers.TestProjectContext
 import org.jetbrains.amper.frontend.project.AmperFrontendProjectRoot
 import org.jetbrains.amper.frontend.schema.DefaultVersions
@@ -65,12 +64,10 @@ internal class NotBlankFallbackTest : FrontendTestCaseBase(Path("testResources")
 
     private fun readSingleModule(caseName: String): AmperModule {
         val problemReporter = CollectingProblemReporter()
-        val pathResolver = TestFrontendPathResolver()
-        val moduleFile = pathResolver.loadVirtualFile((base / "$caseName.yaml").absolute())
+        val moduleFile = (base / "$caseName.yaml").absolute()
         val projectContext = TestProjectContext(
-            projectRoot = AmperFrontendProjectRoot(pathResolver.loadVirtualFile(base.absolute())),
+            projectRoot = AmperFrontendProjectRoot(base.absolute()),
             amperModuleFiles = [moduleFile],
-            frontendPathResolver = pathResolver,
         )
         val model = context(problemReporter) {
             runBlocking { projectContext.doReadProjectModel(pluginData = emptyList(), mavenPluginXmls = emptyList()) }

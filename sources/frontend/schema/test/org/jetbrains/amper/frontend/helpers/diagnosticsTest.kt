@@ -10,6 +10,7 @@ import org.jetbrains.amper.problems.reporting.BuildProblem
 import java.io.File
 import kotlin.io.path.absolutePathString
 import kotlin.io.path.div
+import kotlin.test.fail
 
 fun FrontendTestCaseBase.diagnosticsTest(
     caseName: String,
@@ -32,13 +33,12 @@ private class DiagnosticsTestRun(
     }
 
     override fun getInputContent(): String {
-        // Fix paths, so they will point to the resources.
-        val inputFile = pathResolver.loadVirtualFile(inputPath)
-        val cleared = pathResolver.toPsiFile(inputFile)!!.text
-        val additionalModules = additionalPaths.map { pathResolver.loadVirtualFile((goldenFilesDir / it)) }
+        val cleared = contentProvider.getContent(inputPath) ?: fail("No content for $inputPath")
+        val additionalModules = additionalPaths.map { goldenFilesDir / it }
 
-        with(problemReporter) {
-            val moduleFiles = listOf(inputFile).plus(additionalModules).sortedBy { it.path }
+        // We only need to collect the diagnostics
+        val _ = context(problemReporter) {
+            val moduleFiles = listOf(inputPath).plus(additionalModules).sorted()
             runBlocking {
                 projectContext.copy(amperModuleFiles = moduleFiles)
                     .readProjectModel(pluginData = emptyList(), mavenPluginXmls = emptyList())

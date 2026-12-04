@@ -312,3 +312,5 @@ typealias TraceablePath = TraceableValue<Path>
 typealias TraceableEnum<T> = TraceableValue<T>
 
 fun <T> T.asTraceable(trace: Trace) = TraceableValue(this, trace)
+
+fun Path.asTrace(): FileTrace = FileTraceImpl(this)

@@ -23,7 +23,7 @@ suspend fun preparePlugins(
         val seenPluginIds = hashSetOf<String>()
         val pluginInfos = projectContext.enabledLocalAmperPluginModuleFiles.associateNotNull { pluginModuleFile ->
             val pluginManifest = spanBuilder("Read plugin manifest").use {
-                context(projectContext.frontendPathResolver, projectContext.projectRoot) {
+                context(projectContext.contentProvider, projectContext.projectRoot) {
                     parsePluginManifestFromModuleFile(
                         moduleFile = pluginModuleFile,
                     )
@@ -34,7 +34,7 @@ suspend fun preparePlugins(
                 return@associateNotNull null
             }
 
-            pluginModuleFile.parent.toNioPath() to pluginManifest
+            pluginModuleFile.parent to pluginManifest
         }
 
         if (pluginInfos.isEmpty()) {

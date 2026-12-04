@@ -7,7 +7,7 @@ package org.jetbrains.amper.frontend
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.amper.frontend.aomBuilder.doReadProjectModel
 import org.jetbrains.amper.frontend.helpers.FrontendTestCaseBase
-import org.jetbrains.amper.frontend.helpers.readProjectContextWithTestFrontendResolver
+import org.jetbrains.amper.frontend.helpers.readTestProjectContext
 import org.jetbrains.amper.problems.reporting.CollectingProblemReporter
 import kotlin.io.path.Path
 import kotlin.io.path.div
@@ -40,7 +40,7 @@ class FindEffectiveJvmMainClassTest : FrontendTestCaseBase(Path("testResources")
         val problemReporter = CollectingProblemReporter()
         return context(problemReporter) {
             runBlocking {
-                readProjectContextWithTestFrontendResolver(base / projectName)
+                readTestProjectContext(base / projectName)
                     .doReadProjectModel(pluginData = emptyList(), mavenPluginXmls = emptyList())
             }.modules
                 .single()

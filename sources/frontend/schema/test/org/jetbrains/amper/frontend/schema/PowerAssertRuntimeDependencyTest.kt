@@ -8,7 +8,7 @@ import kotlinx.coroutines.runBlocking
 import org.jetbrains.amper.frontend.MavenDependencyBase
 import org.jetbrains.amper.frontend.aomBuilder.doReadProjectModel
 import org.jetbrains.amper.frontend.helpers.FrontendTestCaseBase
-import org.jetbrains.amper.frontend.helpers.readProjectContextWithTestFrontendResolver
+import org.jetbrains.amper.frontend.helpers.readTestProjectContext
 import org.jetbrains.amper.problems.reporting.CollectingProblemReporter
 import kotlin.io.path.Path
 import kotlin.io.path.div
@@ -23,7 +23,7 @@ internal class PowerAssertRuntimeDependencyTest :
     fun `PowerAssert runtime is injected only starting with Kotlin 2_4`() {
         val model = context(CollectingProblemReporter()) {
             runBlocking {
-                readProjectContextWithTestFrontendResolver(base)
+                readTestProjectContext(base)
                     .doReadProjectModel(pluginData = [], mavenPluginXmls = [])
             }
         }

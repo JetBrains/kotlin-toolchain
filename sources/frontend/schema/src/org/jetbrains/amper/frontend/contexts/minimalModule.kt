@@ -4,8 +4,7 @@
 
 package org.jetbrains.amper.frontend.contexts
 
-import com.intellij.openapi.vfs.VirtualFile
-import org.jetbrains.amper.frontend.FrontendPathResolver
+import org.jetbrains.amper.frontend.FileContentProvider
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.frontend.api.TraceableValue
 import org.jetbrains.amper.frontend.api.isExplicitlySet
@@ -27,6 +26,7 @@ import org.jetbrains.amper.problems.reporting.BuildProblemType
 import org.jetbrains.amper.problems.reporting.CollectingProblemReporter
 import org.jetbrains.amper.problems.reporting.ProblemReporter
 import org.jetbrains.amper.problems.reporting.replayProblemsTo
+import java.nio.file.Path
 
 val MinimalModule.unwrapAliases get() = aliases?.mapValues { it.value.leaves }.orEmpty()
 
@@ -34,8 +34,8 @@ val defaultContextsInheritance by lazy {
     PlatformsInheritance() + MainTestInheritance + DefaultInheritance
 }
 
-context(problemReporter: ProblemReporter, _: FrontendPathResolver, _: AmperFrontendProjectRoot)
-internal fun tryReadMinimalModule(moduleFilePath: VirtualFile): MinimalModuleHolder? {
+context(problemReporter: ProblemReporter, _: FileContentProvider, _: AmperFrontendProjectRoot)
+internal fun tryReadMinimalModule(moduleFilePath: Path): MinimalModuleHolder? {
     val collectingReporter = CollectingProblemReporter()
     val minimalModule = context(collectingReporter) {
         val moduleTree = readTree(

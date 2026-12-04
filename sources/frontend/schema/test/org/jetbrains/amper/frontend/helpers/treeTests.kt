@@ -4,8 +4,7 @@
 
 package org.jetbrains.amper.frontend.helpers
 
-import com.intellij.openapi.vfs.VirtualFile
-import org.jetbrains.amper.frontend.FrontendPathResolver
+import org.jetbrains.amper.frontend.FileContentProvider
 import org.jetbrains.amper.frontend.aomBuilder.readWithTemplates
 import org.jetbrains.amper.frontend.contexts.Contexts
 import org.jetbrains.amper.frontend.contexts.DefaultInheritance
@@ -66,7 +65,7 @@ fun FrontendTestCaseBase.testRefineModule(
  */
 fun FrontendTestCaseBase.testRefineModuleWithTemplates(
     caseName: String,
-    selectedContexts: (VirtualFile) -> Contexts,
+    selectedContexts: (Path) -> Contexts,
     types: SchemaTypingContext = SchemaTypingContext(),
     expectPostfix: String = ".result.json",
 ) = TreeTestRun(
@@ -83,17 +82,16 @@ fun FrontendTestCaseBase.testRefineModuleWithTemplates(
  */
 fun FrontendTestCaseBase.readModuleWithTemplatesAndGetProblems(
     caseName: String,
-    selectedContexts: (VirtualFile) -> Contexts,
+    selectedContexts: (Path) -> Contexts,
     types: SchemaTypingContext = SchemaTypingContext(),
 ): List<BuildProblem> {
     val problemReporter = CollectingProblemReporter()
-    val pathResolver = TestFrontendPathResolver()
+    val contentProvider = testFileContentProvider()
     val inputPath = base.resolve("$caseName.yaml").absolute()
-    val inputVirtual = pathResolver.loadVirtualFile(inputPath)
-    val root = AmperFrontendProjectRoot(pathResolver.loadVirtualFile(base))
-    val _ = context(problemReporter, pathResolver, types, root) {
+    val root = AmperFrontendProjectRoot(base.absolute())
+    val _ = context(problemReporter, contentProvider, types, root) {
         val treeBuilder = readAndRefineModuleWithTemplates(selectedContexts)
-        treeBuilder(inputVirtual)
+        treeBuilder(inputPath)
     }
     return problemReporter.problems
 }
@@ -130,9 +128,8 @@ internal open class TreeTestRun(
     protected val diagnostics get() = problemReporter.problems
 
     protected fun doReadTree(inputPath: Path): TreeNode {
-        val inputVirtual = pathResolver.loadVirtualFile(inputPath)
-        val readTree = context(problemReporter, pathResolver, types, projectContext.projectRoot) {
-            treeBuilder(inputVirtual)
+        val readTree = context(problemReporter, contentProvider, types, projectContext.projectRoot) {
+            treeBuilder(inputPath)
         }
         assertNotNull(readTree)
         return readTree
@@ -146,7 +143,7 @@ internal open class TreeTestRun(
 }
 
 internal typealias TreeBuilderFunction =
-        context(ProblemReporter, SchemaTypingContext, FrontendPathResolver, AmperFrontendProjectRoot) (VirtualFile)
+        context(ProblemReporter, SchemaTypingContext, FileContentProvider, AmperFrontendProjectRoot) (Path)
         -> TreeNode
 
 /**
@@ -169,9 +166,8 @@ internal class DiagnosticsTreeTestRun(
         // Read tree to fill the diagnostics
         doReadTree(inputPath)
 
-        val virtualFile = pathResolver.loadVirtualFile(inputPath)
-        val psiFile = pathResolver.toPsiFile(virtualFile) ?: fail("PSI file for $inputPath not found")
-        return annotateTextWithDiagnostics(inputPath, psiFile.text, diagnostics) { it }
+        val clearedText = contentProvider.getContent(inputPath) ?: fail("No content for $inputPath")
+        return annotateTextWithDiagnostics(inputPath, clearedText, diagnostics) { it }
     }
 }
 
@@ -195,7 +191,7 @@ internal fun readAndRefineModule(
 }
 
 // Helper function read the module with templates and refine it with selected contexts.
-internal fun readAndRefineModuleWithTemplates(contexts: (VirtualFile) -> Contexts): TreeBuilderFunction = { file ->
+internal fun readAndRefineModuleWithTemplates(contexts: (Path) -> Contexts): TreeBuilderFunction = { file ->
     val minimalModule = checkNotNull(tryReadMinimalModule(file)) { "Failed to read minimal module for $file" }
     val templateResult = readWithTemplates(
         file = file,
@@ -204,7 +200,7 @@ internal fun readAndRefineModuleWithTemplates(contexts: (VirtualFile) -> Context
     val resultTree = mergeTrees(templateResult.trees)
     val pathInheritance = PathInheritance(
         templateGraph = templateResult.templateGraph,
-        rootPath = file.toNioPath(),
+        rootPath = file,
     )
     val combinedInheritance =
         minimalModule.platformsInheritance + pathInheritance + MainTestInheritance + DefaultInheritance

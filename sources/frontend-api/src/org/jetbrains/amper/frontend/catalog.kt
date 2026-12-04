@@ -4,9 +4,9 @@
 
 package org.jetbrains.amper.frontend
 
-import com.intellij.openapi.vfs.VirtualFile
 import org.jetbrains.amper.core.UsedInIdePlugin
 import org.jetbrains.amper.frontend.api.TraceableString
+import java.nio.file.Path
 
 /**
  * Version catalog. Currently, it supports only maven dependencies.
@@ -63,7 +63,7 @@ interface FileVersionCatalog : VersionCatalog {
     /**
      * The file defining this catalog.
      */
-    val location: VirtualFile
+    val location: Path
 }
 
 /**

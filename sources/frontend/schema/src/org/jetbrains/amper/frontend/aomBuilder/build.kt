@@ -4,12 +4,11 @@
 
 package org.jetbrains.amper.frontend.aomBuilder
 
-import com.intellij.openapi.vfs.VirtualFile
 import org.jetbrains.amper.core.UsedInIdePlugin
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.BomDependency
 import org.jetbrains.amper.frontend.DefaultScopedNotation
-import org.jetbrains.amper.frontend.FrontendPathResolver
+import org.jetbrains.amper.frontend.FileContentProvider
 import org.jetbrains.amper.frontend.LocalSwiftPMDependencyNotation
 import org.jetbrains.amper.frontend.MavenDependency
 import org.jetbrains.amper.frontend.Model
@@ -18,12 +17,10 @@ import org.jetbrains.amper.frontend.RemoteSwiftPMDependencyNotation
 import org.jetbrains.amper.frontend.VersionCatalog
 import org.jetbrains.amper.frontend.aomBuilder.plugins.buildAndApplyPlugins
 import org.jetbrains.amper.frontend.api.Trace
-import org.jetbrains.amper.frontend.api.asTrace
 import org.jetbrains.amper.frontend.catalogs.builtInCatalog
 import org.jetbrains.amper.frontend.catalogs.substituteCatalogDependencies
 import org.jetbrains.amper.frontend.contexts.DefaultInheritance
 import org.jetbrains.amper.frontend.contexts.MainTestInheritance
-import org.jetbrains.amper.frontend.contexts.PathCtx
 import org.jetbrains.amper.frontend.contexts.PathInheritance
 import org.jetbrains.amper.frontend.contexts.plus
 import org.jetbrains.amper.frontend.contexts.tryReadMinimalModule
@@ -97,7 +94,7 @@ internal suspend fun AmperProjectContext.doReadProjectModel(
     mavenPluginXmls: List<MavenPluginXml>,
     systemInfo: SystemInfo = SystemInfo.CurrentHost,
 ): Model = context(
-    frontendPathResolver,
+    contentProvider,
     projectRoot,
     SchemaTypingContext(pluginData, mavenPluginXmls),
     systemInfo,
@@ -142,16 +139,16 @@ internal suspend fun AmperProjectContext.doReadProjectModel(
 context(
     problemReporter: ProblemReporter,
     types: SchemaTypingContext,
-    pathResolver: FrontendPathResolver,
+    contentProvider: FileContentProvider,
     _: AmperFrontendProjectRoot,
     _: SystemInfo,
 )
 internal fun readModuleMergedTree(
-    moduleFile: VirtualFile,
+    moduleFile: Path,
     projectVersionsCatalog: VersionCatalog?,
     templatesCache: MutableMap<Path, MappingNode> = hashMapOf(),
 ): ModuleBuildCtx? {
-    val moduleCtx = PathCtx(moduleFile.toNioPath(), moduleFile.asPsi().asTrace())
+    val moduleCtx = moduleFile.asPathCtx()
 
     // Read the initial module file.
     // FIXME Reuse single read tree both for module building and minimal module building
@@ -160,14 +157,14 @@ internal fun readModuleMergedTree(
     // Read the whole module and used templates (including nested ones).
     val treesReadResult = readWithTemplates(moduleFile, types.moduleDeclaration, templatesCache)
 
-    val modulePsiDir = pathResolver.toPsiDirectory(moduleFile.parent) ?: error("A module file necessarily has a parent")
+    val moduleDir = moduleFile.parent ?: error("A module file necessarily has a parent")
 
     val preProcessedTree = mergeTrees(treesReadResult.trees)
-        .configurePluginDefaults(moduleDir = modulePsiDir, product = minimalModule.module.product)
+        .configurePluginDefaults(moduleDir = moduleDir, product = minimalModule.module.product)
 
     val pathInheritance = PathInheritance(
         templateGraph = treesReadResult.templateGraph,
-        rootPath = moduleFile.toNioPath(),
+        rootPath = moduleFile,
     )
     val combinedInheritance = minimalModule.platformsInheritance +
             pathInheritance +
@@ -222,7 +219,7 @@ context(_: ProblemReporter, _: SchemaTypingContext, _: AmperFrontendProjectRoot)
 private suspend fun initializeModuleDependencies(
     modules: List<ModuleBuildCtx>,
 ): List<ModuleBuildCtx> {
-    val dir2module = modules.associate { it.moduleFile.parent.toNioPath() to it.module }
+    val dir2module = modules.associate { it.moduleFile.parent to it.module }
     // The same unresolved dependency may be requested from several modules that are processed concurrently.
     val reportedUnresolvedModules = ConcurrentHashMap.newKeySet<Trace>()
 
@@ -245,7 +242,7 @@ private fun ModuleBuildCtx.initializeFragmentsAndDependencies(
         it.resolveInternalDependency(
             moduleDir2module,
             reportedUnresolvedModules,
-            moduleFile.parent.toNioPath(),
+            moduleFile.parent,
         )
     }
 

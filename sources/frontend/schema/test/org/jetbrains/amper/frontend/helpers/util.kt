@@ -4,9 +4,7 @@
 
 package org.jetbrains.amper.frontend.helpers
 
-import com.intellij.openapi.vfs.VirtualFile
-import com.intellij.psi.PsiFile
-import org.jetbrains.amper.frontend.FrontendPathResolver
+import org.jetbrains.amper.frontend.FileContentProvider
 import org.jetbrains.amper.frontend.VersionCatalog
 import org.jetbrains.amper.frontend.project.AmperFrontendProjectRoot
 import org.jetbrains.amper.frontend.project.AmperProjectContext
@@ -27,47 +25,33 @@ class TestSystemInfo(
 
 data class TestProjectContext(
     override val projectRoot: AmperFrontendProjectRoot,
-    override val amperModuleFiles: List<VirtualFile>,
-    override val frontendPathResolver: FrontendPathResolver,
+    override val amperModuleFiles: List<Path>,
+    override val contentProvider: FileContentProvider = testFileContentProvider(),
 ) : AmperProjectContext {
-    override val enabledLocalAmperPluginModuleFiles = emptyList<VirtualFile>()
+    override val enabledLocalAmperPluginModuleFiles = emptyList<Path>()
     override val projectBuildDir: Path get() = projectRoot.path / "build"
     override var projectVersionsCatalog: VersionCatalog? = null
     override val externalMavenPlugins = emptyList<MavenPlugin>()
 }
 
 /**
- * Creates a [FrontendPathResolver] for tests.
- *
- * The difference with a real [FrontendPathResolver] is that it strips out diagnostic annotations from test PSI files.
- *
- * **Important:** any other test must also use a similarly-configured [FrontendPathResolver] because the mock IntellIJ
- * project inside is a singleton and must be initialized the same way.
+ * A [FileContentProvider] for tests: reads the content from disk, but strips the expected-diagnostic annotations
+ * (`<!...!>`) from it, so that the annotated test input files parse as if the annotations were not there.
  */
-@Suppress("TestFunctionName") // factory function convention
-internal fun TestFrontendPathResolver() = FrontendPathResolver(
-    intelliJApplicationConfigurator = ModifiablePsiIntelliJApplicationConfigurator,
-    transformPsiFile = PsiFile::removeDiagnosticAnnotations,
-)
+internal fun testFileContentProvider(): FileContentProvider = FileContentProvider { path ->
+    FileContentProvider.FromDisk.getContent(path)?.removeDiagnosticAnnotations()
+}
 
 /**
- * Reads the project context for the given test project, internally using a [TestFrontendPathResolver].
+ * Reads the project context for the given test project, using a [testFileContentProvider] that strips the
+ * expected-diagnostic annotations from the test input files.
  *
- * **It is not possible to use the real project context discovery and this function in the same JVM, because the mock
- * IntelliJ project is a singleton that must be consistently configured.**
+ * This is different from creating a [TestProjectContext], which is a fake context with a manually constructed list
+ * of modules. This function reads the project context from a real `project.yaml`/`module.yaml` file.
  *
- * * This is different from creating a [TestProjectContext], which is a fake context with a manually constructed list
- *   of modules. This function reads the project context from a real `project.yaml`/`module.yaml` file.
- * * This is also different from a plain [AmperProjectContext.create] call, because the [FrontendPathResolver]
- *   used here strips out diagnostic annotations from test PSI files and uses a special configurator for the mock
- *   IntelliJ project.
- *
- * @see TestFrontendPathResolver
+ * @see testFileContentProvider
  */
 context(problemReporter: ProblemReporter)
-internal fun readProjectContextWithTestFrontendResolver(testProjectDir: Path): AmperProjectContext {
-    val pathResolver = TestFrontendPathResolver()
-    val virtualProjectDir = pathResolver.loadVirtualFile(testProjectDir)
-    return StandaloneAmperProjectContext.create(virtualProjectDir, buildDir = null, pathResolver)
+internal fun readTestProjectContext(testProjectDir: Path): AmperProjectContext =
+    StandaloneAmperProjectContext.create(testProjectDir, buildDir = null, testFileContentProvider())
         ?: fail("Invalid project root: $testProjectDir")
-}

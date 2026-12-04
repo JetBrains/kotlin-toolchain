@@ -4,6 +4,7 @@
 
 package org.jetbrains.amper.frontend.schema
 
+import org.jetbrains.amper.frontend.FileContentProvider
 import org.jetbrains.amper.frontend.catalogs.parseGradleVersionCatalog
 import org.jetbrains.amper.frontend.helpers.FrontendTestCaseBase
 import org.jetbrains.amper.frontend.helpers.aomTest
@@ -29,24 +30,24 @@ internal class VersionCatalogTest : FrontendTestCaseBase(Path("testResources") /
     @Test
     fun `check simple gradle catalog`() {
         aomTest("simple-gradle-version-catalog") {
-            val catalogFile = frontendPathResolver.loadVirtualFile(base / "simple-gradle-version-catalog.toml")
-            projectVersionsCatalog = frontendPathResolver.parseGradleVersionCatalog(catalogFile)
+            val catalogFile = base / "simple-gradle-version-catalog.toml"
+            projectVersionsCatalog = parseGradleVersionCatalog(catalogFile, FileContentProvider.FromDisk)
         }
     }
 
     @Test
     fun `check desugaring library from version catalog`() {
         aomTest("desugaring-catalog-library") {
-            val catalogFile = frontendPathResolver.loadVirtualFile(base / "desugaring-catalog.toml")
-            projectVersionsCatalog = frontendPathResolver.parseGradleVersionCatalog(catalogFile)
+            val catalogFile = base / "desugaring-catalog.toml"
+            projectVersionsCatalog = parseGradleVersionCatalog(catalogFile, FileContentProvider.FromDisk)
         }
     }
 
     @Test
     fun `check desugaring library from version catalog without version`() {
         aomTest("desugaring-catalog-library-no-version") {
-            val catalogFile = frontendPathResolver.loadVirtualFile(base / "desugaring-catalog.toml")
-            projectVersionsCatalog = frontendPathResolver.parseGradleVersionCatalog(catalogFile)
+            val catalogFile = base / "desugaring-catalog.toml"
+            projectVersionsCatalog = parseGradleVersionCatalog(catalogFile, FileContentProvider.FromDisk)
         }
     }
 }

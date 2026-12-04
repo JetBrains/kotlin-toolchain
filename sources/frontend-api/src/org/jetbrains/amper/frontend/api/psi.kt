@@ -5,6 +5,7 @@
 package org.jetbrains.amper.frontend.api
 
 import com.intellij.openapi.editor.Document
+import com.intellij.openapi.util.Key
 import com.intellij.openapi.vfs.toNioPathOrNull
 import com.intellij.psi.PsiDirectory
 import com.intellij.psi.PsiElement
@@ -25,7 +26,7 @@ import java.nio.file.Path
  */
 fun PsiElement.asTrace(rangeInElement: IntRange? = null): FileTrace = if (this is PsiFileSystemItem) {
     require(rangeInElement == null) { "Range in element is unexpected for the file system item $this" }
-    FileTraceImpl(getOriginalFilePath())
+    getOriginalFilePath().asTrace()
 } else {
     val startOffset = textRange.startOffset
     val offsetRange = if (rangeInElement == null) {
@@ -41,8 +42,18 @@ fun PsiElement.asTrace(rangeInElement: IntRange? = null): FileTrace = if (this i
 
 fun PsiElement.getOriginalFilePath(): Path = getOriginalFilePathOrNull() ?: error(NO_VIRTUAL_FILE_ERROR)
 
+/**
+ * Marks this [PsiFile] that has no backing virtual file — e.g., one created in memory from text — as representing
+ * the file at [path], so that [getOriginalFilePath] and the traces of this file's elements point to [path].
+ */
+fun PsiFile.saveAssociatedFilePath(path: Path) {
+    putUserData(REPRESENTED_FILE_PATH, path)
+}
+
+private val REPRESENTED_FILE_PATH = Key.create<Path>("KTC_REPRESENTED_FILE_PATH")
+
 private fun PsiElement.getOriginalFilePathOrNull(): Path? = when (this) {
-    is PsiFile -> originalFile.virtualFile?.toNioPathOrNull()
+    is PsiFile -> originalFile.virtualFile?.toNioPathOrNull() ?: originalFile.getUserData(REPRESENTED_FILE_PATH)
     is PsiDirectory -> virtualFile.toNioPathOrNull()
     else -> containingFile.getOriginalFilePathOrNull()
 }

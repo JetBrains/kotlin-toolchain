@@ -6,16 +6,15 @@ package org.jetbrains.amper.frontend.tree.reading
 
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.util.Computable
-import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.util.childrenOfType
 import org.jetbrains.amper.core.UsedInIdePlugin
-import org.jetbrains.amper.frontend.FrontendPathResolver
-import org.jetbrains.amper.frontend.aomBuilder.asPsi
+import org.jetbrains.amper.frontend.FileContentProvider
 import org.jetbrains.amper.frontend.api.asTrace
 import org.jetbrains.amper.frontend.api.getOriginalFilePath
 import org.jetbrains.amper.frontend.asBuildProblemSource
 import org.jetbrains.amper.frontend.contexts.Context
 import org.jetbrains.amper.frontend.contexts.Contexts
+import org.jetbrains.amper.frontend.createYamlFile
 import org.jetbrains.amper.frontend.project.AmperFrontendProjectRoot
 import org.jetbrains.amper.frontend.reportBundleError
 import org.jetbrains.amper.frontend.tree.MappingNode
@@ -26,7 +25,6 @@ import org.jetbrains.amper.frontend.tree.swiftpm.diagnoseTestOnlySwiftPMDependen
 import org.jetbrains.amper.frontend.types.SchemaObjectDeclaration
 import org.jetbrains.amper.frontend.types.SchemaType
 import org.jetbrains.amper.problems.reporting.ProblemReporter
-import org.jetbrains.yaml.YAMLLanguage
 import org.jetbrains.yaml.psi.YAMLDocument
 import org.jetbrains.yaml.psi.YAMLFile
 import java.nio.file.Path
@@ -41,7 +39,8 @@ import kotlin.io.path.absolute
  * @param contexts the contexts of the whole file, e.g., a template context.
  */
 @UsedInIdePlugin
-context(_: ProblemReporter, _: FrontendPathResolver, projectRoot: AmperFrontendProjectRoot)
+@Deprecated("Use readTree with the Path API")
+context(_: ProblemReporter, projectRoot: AmperFrontendProjectRoot)
 fun readTree(
     file: YAMLFile,
     type: SchemaType.ObjectType,
@@ -68,28 +67,30 @@ fun readTree(
     } ?: MappingNode(emptyList(), type.declaration, file.asTrace(), rootContexts)
 }
 
-context(_: ProblemReporter, _: FrontendPathResolver, _: AmperFrontendProjectRoot)
+context(_: ProblemReporter, contentProvider: FileContentProvider, _: AmperFrontendProjectRoot)
 internal fun readTree(
-    file: VirtualFile,
+    file: Path,
     declaration: SchemaObjectDeclaration,
     vararg contexts: Context,
     unknownPropertiesMode: UnknownPropertiesParsingMode = UnknownPropertiesParsingMode.BestEffortAndReport,
     referenceParsingMode: ReferencesParsingMode = ReferencesParsingMode.IgnoreButWarn,
     parseContexts: Boolean = true,
 ): MappingNode {
-    val psiFile = file.asPsi()
+    val content = contentProvider.getContent(file)
+        // Unreadable files fall back to empty content as reading the project model must not throw
+        ?: ""
+    @Suppress("DEPRECATION")
+    val psiFile = createYamlFile(file, content, contentProvider.parsingProject)
     return ApplicationManager.getApplication().runReadAction(Computable {
-        when (psiFile.language) {
-            is YAMLLanguage -> readTree(
-                file = psiFile as YAMLFile,
-                type = declaration.toType(),
-                contexts = contexts,
-                unknownPropertiesMode = unknownPropertiesMode,
-                referenceParsingMode = referenceParsingMode,
-                parseContexts = parseContexts,
-            )
-            else -> error("Unsupported language: ${psiFile.language}")
-        }
+        @Suppress("DEPRECATION")
+        readTree(
+            file = psiFile,
+            type = declaration.toType(),
+            contexts = contexts,
+            unknownPropertiesMode = unknownPropertiesMode,
+            referenceParsingMode = referenceParsingMode,
+            parseContexts = parseContexts,
+        )
     })
 }
 
