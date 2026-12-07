@@ -1,0 +1,3 @@
+<component name="DependencyValidationManager">
+  <scope name="Frontend production sources" pattern="file[schema.main]:*//*||file[dr.main]:*//*||file[frontend-api.main]:*//*||file[yaml-psi.main]:*//*||file[toml-psi.main]:*//*||file[parserutil-stub.main]:*//*" />
+</component>

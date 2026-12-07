@@ -65,6 +65,10 @@ project.
   function with regular `return`.
 * Avoid `runCatching`. Prefer `try`/`catch` block with known expected exceptions. Log the exception if it is really unexpected on the normal code path.
 * Keep code simple and maintainable, avoid over-complicating of logic in code, avoid introducing unnecessary terms, entities, class fields, global variables.
+* In frontend production code (`sources/frontend/**`, `sources/frontend-api/**`), never read the content of the processed files
+  directly from the disk (`readText()`, `inputStream()`, `Files.readString()`, and the like). Read it via
+  `org.jetbrains.amper.frontend.FileContentProvider` instead. The frontend is reused in other environments, e.g. in the IDE,
+  where the state of a processed file can differ from its state on the disk.
 
 ## Architecture guidelines
 

@@ -62,6 +62,8 @@ fun interface FileContentProvider {
  * The content of this file read from the local file system, or `null` if it is not a regular file, or can't be read,
  * e.g., because of missing permissions.
  */
+// This is the implementation that the frontend delegates reading from the disk to: reading here is the point.
+@Suppress("USE_FILE_CONTENT_PROVIDER")
 private fun Path.readContentOrNull(): String? {
     if (!isRegularFile()) return null
     return try {
