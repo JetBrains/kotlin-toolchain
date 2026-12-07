@@ -6,6 +6,7 @@ package org.jetbrains.amper.jvm
 
 import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.frontend.Fragment
+import org.jetbrains.amper.frontend.FileContentProvider
 import org.jetbrains.amper.frontend.findEffectiveJvmMainClass
 import kotlin.io.path.pathString
 
@@ -21,7 +22,7 @@ internal fun List<Fragment>.getEffectiveJvmMainClass(): String {
     val module = first().module
     require(module.type.isApplication()) { "Attempting to get the main class for a non-application module" }
 
-    val effectiveMainClass = findEffectiveJvmMainClass()
+    val effectiveMainClass = context(FileContentProvider.FromDisk) { findEffectiveJvmMainClass() }
 
     if (effectiveMainClass == null) {
         userReadableError(

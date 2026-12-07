@@ -11,7 +11,6 @@ import java.util.*
 import kotlin.io.path.PathWalkOption
 import kotlin.io.path.isDirectory
 import kotlin.io.path.name
-import kotlin.io.path.readText
 import kotlin.io.path.walk
 
 /**
@@ -272,6 +271,7 @@ fun Fragment.ancestralPath(): Sequence<Fragment> = sequence {
  * If not found either, this function returns null.
  */
 @UsedInIdePlugin
+context(_: FileContentProvider)
 fun List<Fragment>.findEffectiveJvmMainClass(): String? {
     // TODO replace with unanimous setting getter
     val explicitMainClass = firstNotNullOfOrNull { it.settings.jvm.mainClass }
@@ -287,6 +287,7 @@ fun List<Fragment>.findEffectiveJvmMainClass(): String? {
  * Finds the fist source file named `main.kt` (ignoring case), if any, and returns the corresponding fqn.
  * This is the convention defined in Amper documentation.
  */
+context(_: FileContentProvider)
 private fun Fragment.findConventionalEntryPoint(): String? {
     for (sourceRoot in sourceRoots) {
         if (!sourceRoot.isDirectory()) {
@@ -310,4 +311,8 @@ private fun Fragment.findConventionalEntryPoint(): String? {
 
 private val packageRegex = "^package\\s+([\\w.]+)".toRegex(RegexOption.MULTILINE)
 
-private fun Path.readPackageName(): String? = packageRegex.find(readText())?.groupValues?.get(1)?.trim()
+context(contentProvider: FileContentProvider)
+private fun Path.readPackageName(): String? {
+    val content = contentProvider.getContent(this) ?: return null
+    return packageRegex.find(content)?.groupValues?.get(1)?.trim()
+}

@@ -14,6 +14,7 @@ import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.executablejar.writeExecutableJar
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
+import org.jetbrains.amper.frontend.FileContentProvider
 import org.jetbrains.amper.frontend.findEffectiveJvmMainClass
 import org.jetbrains.amper.frontend.jvmSettings
 import org.jetbrains.amper.incrementalcache.IncrementalCache
@@ -45,7 +46,9 @@ class ExecutableJarTask(
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(dependenciesResult: List<TaskResult>): Result {
         check(module.type.isApplication()) { "Illegal module type for ${ExecutableJarTask::class.name}: ${module.type}" }
-        val mainClass = module.fragments.filter { !it.isTest }.findEffectiveJvmMainClass()
+        val mainClass = context(FileContentProvider.FromDisk) {
+            module.fragments.filter { !it.isTest }.findEffectiveJvmMainClass()
+        }
 
         val compiledClasses = dependenciesResult
             .filterIsInstance<JvmCompileTask.Result>()

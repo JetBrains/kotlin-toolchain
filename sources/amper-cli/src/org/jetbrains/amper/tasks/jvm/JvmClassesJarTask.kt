@@ -8,6 +8,7 @@ import org.jetbrains.amper.engine.BuildTask
 import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
+import org.jetbrains.amper.frontend.FileContentProvider
 import org.jetbrains.amper.frontend.findEffectiveJvmMainClass
 import org.jetbrains.amper.incrementalcache.IncrementalCache
 import org.jetbrains.amper.jar.JarConfig
@@ -72,7 +73,9 @@ internal class JvmClassesJarTask(
             return null
         }
         // We don't want to fail here, because Android applications don't have a main function and that's normal
-        return module.fragments.filter { it.isTest == isTest }.findEffectiveJvmMainClass()
+        return context(FileContentProvider.FromDisk) {
+            module.fragments.filter { it.isTest == isTest }.findEffectiveJvmMainClass()
+        }
     }
 
     override fun createResult(jarPath: Path): AbstractJarTask.Result = Result(jarPath, platform, module)
