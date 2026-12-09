@@ -12,6 +12,7 @@ import com.google.devrel.gmscore.tools.apk.arsc.ResourceTableChunk
 import org.gradle.tooling.internal.consumer.ConnectorServices
 import org.jetbrains.amper.cli.test.CliTestBase
 import org.jetbrains.amper.cli.test.utils.assertStderrContains
+import org.jetbrains.amper.cli.test.utils.assertStderrDoesNotContain
 import org.jetbrains.amper.cli.test.utils.assertStdoutContains
 import org.jetbrains.amper.cli.test.utils.getTaskOutputPath
 import org.jetbrains.amper.cli.test.utils.runSlowTest
@@ -21,11 +22,13 @@ import org.jetbrains.amper.jar.useZipEntryStream
 import org.jetbrains.amper.jar.useZipFile
 import org.jetbrains.amper.test.AmperCliResult
 import org.jetbrains.amper.test.Dirs
+import org.jetbrains.amper.test.TempDirExtension
 import org.jetbrains.amper.test.android.AndroidTools
 import org.jetbrains.amper.test.processes.checkExitCodeIsZero
 import org.jf.dexlib2.DexFileFactory
 import org.jf.dexlib2.Opcodes
 import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.extension.RegisterExtension
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
 import java.nio.file.Path
@@ -51,6 +54,11 @@ import kotlin.test.fail
 
 @Tag("cli-test-group-android")
 class AndroidProjectsTest : CliTestBase() {
+
+    @RegisterExtension
+    val tempDirExt = TempDirExtension()
+    val tempDir: Path
+        get() = tempDirExt.path
 
     @Test
     fun `simple tests debug`() = runSlowTest {
@@ -220,6 +228,27 @@ class AndroidProjectsTest : CliTestBase() {
             "platforms;android-37.2",
         ]
         assertEquals(unacceptedLicenses.map { it.requiredBy }.sorted(), expectedComponents)
+    }
+
+    @Test
+    fun `should fail with a user-readable error when ANDROID_HOME cannot be created`() = runSlowTest {
+        val regularFile = (tempDir / "file-instead-of-dir").also {
+            it.writeText("this is a file, not a directory")
+        }
+        // broken situation, can happen with /home on macOS being a system-managed link to /System/Volumes/Data/home
+        val androidHome = regularFile / "sdk"
+        val result = runCli(
+            projectDir = testProject("android/simple"),
+            "build",
+            configureAndroidHome = false,
+            configureEnvironment = { put("ANDROID_HOME", androidHome.absolutePathString()) },
+            expectedExitCode = 1,
+            assertEmptyStdErr = false,
+        )
+
+        result.assertStderrContains("Could not create the Android SDK directory at '${androidHome.absolutePathString()}'")
+        result.assertStderrContains("Make sure the ANDROID_HOME (or ANDROID_SDK_ROOT) environment variable points to a valid, writable location")
+        result.assertStderrDoesNotContain("Internal error")
     }
 
     private val unacceptedLicenseLine = Regex("""• (?<licenseName>\S+) \(required by: \[(?<packages>[^]]+)]\)""")
