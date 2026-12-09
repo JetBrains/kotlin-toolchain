@@ -251,6 +251,20 @@ class AndroidProjectsTest : CliTestBase() {
         result.assertStderrDoesNotContain("Internal error")
     }
 
+    @Test
+    fun `should build a project without android targets even when ANDROID_HOME cannot be created`() = runSlowTest {
+        val regularFile = (tempDir / "file-instead-of-dir").also {
+            it.writeText("this is a file, not a directory")
+        }
+        val androidHome = regularFile / "sdk"
+        runCli(
+            projectDir = testProject("jvm-hello-world"),
+            "build",
+            configureAndroidHome = false,
+            configureEnvironment = { put("ANDROID_HOME", androidHome.absolutePathString()) },
+        )
+    }
+
     private val unacceptedLicenseLine = Regex("""• (?<licenseName>\S+) \(required by: \[(?<packages>[^]]+)]\)""")
     private val unacceptedLicensesErrorMessage = Regex("""ERROR: Some licenses have not been accepted in the Android SDK:\s+(${unacceptedLicenseLine.pattern}\s+)+These licenses are required to proceed with the command.""")
 
