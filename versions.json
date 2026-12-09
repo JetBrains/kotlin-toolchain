@@ -7,14 +7,14 @@
   {
     "version": "0.15",
     "title": "0.15.0",
-    "aliases": []
+    "aliases": [
+      "latest"
+    ]
   },
   {
     "version": "0.14",
     "title": "0.14.1",
-    "aliases": [
-      "latest"
-    ]
+    "aliases": []
   },
   {
     "version": "0.13",
