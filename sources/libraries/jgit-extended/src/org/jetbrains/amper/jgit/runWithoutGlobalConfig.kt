@@ -2,6 +2,8 @@
  * Copyright 2000-2026 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license.
  */
 
+package org.jetbrains.amper.jgit
+
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.lib.Config
 import org.eclipse.jgit.storage.file.FileBasedConfig
@@ -11,11 +13,14 @@ import kotlin.contracts.InvocationKind
 import kotlin.contracts.contract
 
 /**
- * Runs the provided [block] of code with an empty system and user git config.
+ * Runs the provided [block] of code with an empty system and user git config, ignoring the host machine's Git config.
  *
  * Any git operation (most importantly [Git.open]) within the given block will disregard the global git config of the machine.
+ *
+ * It is useful to avoid issues with config parameters that JGit does not support.
+ * For example, the `patience` diff algorithm isn't supported.
  */
-internal fun <T> runWithoutGlobalGitConfig(block: () -> T): T {
+fun <T> runWithoutGlobalGitConfig(block: () -> T): T {
     contract {
         callsInPlace(block, InvocationKind.EXACTLY_ONCE)
         returnsResultOf(block)

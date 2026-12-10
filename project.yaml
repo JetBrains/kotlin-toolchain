@@ -76,6 +76,7 @@ modules:
   - sources/libraries/gradle-module-metadata
   - sources/libraries/incremental-cache
   - sources/libraries/jetbrains-jdk-list
+  - sources/libraries/jgit-extended
   - sources/libraries/junit-tag-expressions
   - sources/libraries/klibs-io-notifier-client
   - sources/libraries/kotlin-archive
