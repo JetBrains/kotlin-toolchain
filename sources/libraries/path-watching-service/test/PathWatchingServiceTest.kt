@@ -6,7 +6,6 @@
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
@@ -15,7 +14,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.amper.fswatching.PathsChangedEvent
 import org.jetbrains.amper.fswatching.common.WatchServicePathWatchingService
 import org.jetbrains.amper.system.info.OsFamily
@@ -35,6 +34,7 @@ import kotlin.io.path.writeText
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.asserter
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 class PathWatchingServiceTest {
@@ -149,32 +149,40 @@ class PathWatchingServiceTest {
         vararg paths: Path,
         caseDescription: String,
     ) {
+        println("Testing for: $caseDescription")
+        val expectedPaths = paths.map { it.relativeTo(tempDir) }.toSet()
+        val allRecordedChanges = mutableSetOf<Path>()
         // Completes ~instantly on Linux/Windows but takes ~2 sec on macOS.
         // See sun.nio.fs.PollingWatchService.POLLING_INTERVAL
-        withTimeout(20.seconds) {
-            println("Testing for: $caseDescription")
-            val expectedPaths = paths.map { it.relativeTo(tempDir) }.toSet()
-            val allRecordedChanges = mutableSetOf<Path>()
-            while (true) {
-                val event = try {
-                    events.receive()
-                } catch (_: TimeoutCancellationException) {
-                    assertEquals(
-                        expected = expectedPaths,
-                        actual = allRecordedChanges,
-                        message = "$caseDescription: Timed out waiting for the expected paths to be reported",
-                    )
-                    break
-                }
+        withTimeoutOrNull(20.seconds) {
+            while (allRecordedChanges != expectedPaths) {
+                val event = events.receive()
                 allRecordedChanges.addAll(event.affectedPaths.map { it.relativeTo(tempDir) })
-                if (allRecordedChanges == expectedPaths) break // Good
                 val unexpectedPaths = allRecordedChanges - expectedPaths
                 if (unexpectedPaths.isNotEmpty()) {
                     asserter.fail("$caseDescription: Unexpected changes reported: $unexpectedPaths")
                 }
             }
-            println("$caseDescription: OK")
+        } ?: assertEquals(
+            expected = expectedPaths,
+            actual = allRecordedChanges,
+            message = "$caseDescription: Timed out waiting for the expected paths to be reported",
+        )
+        // A single file operation can be reported via multiple separate events (e.g., on Windows, a write is often
+        // reported as several ENTRY_MODIFY events that may be delivered via different WatchKey signals).
+        // The granularity of events is implementation-dependent, so we wait for the trailing events to arrive here.
+        // This way, they don't leak into the next test case, and we still check that they only contain expected paths.
+        withTimeoutOrNull(500.milliseconds) {
+            while (true) {
+                val event = events.receive()
+                allRecordedChanges.addAll(event.affectedPaths.map { it.relativeTo(tempDir) })
+                val unexpectedPaths = allRecordedChanges - expectedPaths
+                if (unexpectedPaths.isNotEmpty()) {
+                    asserter.fail("$caseDescription: Unexpected changes reported: $unexpectedPaths")
+                }
+            }
         }
+        println("$caseDescription: OK")
     }
 
     private fun Path.createHiddenFile(): Path = apply {
