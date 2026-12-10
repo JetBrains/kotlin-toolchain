@@ -4,8 +4,6 @@
 
 package org.jetbrains.amper.dependency.resolution
 
-import com.sun.net.httpserver.HttpExchange
-import com.sun.net.httpserver.HttpServer
 import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutionDiagnostics.HashesMismatch
 import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutionDiagnostics.SuccessfulDownload
 import org.jetbrains.amper.dependency.resolution.diagnostics.Severity
@@ -15,12 +13,8 @@ import org.jetbrains.amper.dependency.resolution.diagnostics.UnableToResolveDepe
 import org.jetbrains.amper.test.dr.toMavenCoordinates
 import org.junit.jupiter.api.TestInfo
 import org.junit.jupiter.api.io.TempDir
-import java.net.InetAddress
-import java.net.InetSocketAddress
 import java.nio.file.Path
-import java.security.MessageDigest
 import java.util.UUID
-import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.io.path.createDirectories
 import kotlin.io.path.div
@@ -280,33 +274,6 @@ class DownloadTest: BaseDRTest() {
             val guessedPath = pom.resolvedPath
             assertNotNull(guessedPath, "The LOCAL resolution must resolve the path where the missing file would be stored")
             assertFalse(guessedPath.exists())
-        }
-    }
-
-    private fun ByteArray.sha1(): String =
-        MessageDigest.getInstance("SHA-1").digest(this).joinToString("") { "%02x".format(it) }
-
-    /**
-     * Runs [block] against a repository served by a local HTTP server, which answers every request with [handler].
-     */
-    private suspend fun <T> withRepository(
-        handler: (HttpExchange) -> Unit,
-        block: suspend (MavenRepository) -> T,
-    ): T {
-        val server = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 10)
-        server.executor = Executors.newCachedThreadPool()
-        server.createContext("/") { exchange ->
-            try {
-                handler(exchange)
-            } finally {
-                exchange.close()
-            }
-        }
-        server.start()
-        try {
-            return block(MavenRepository("http://127.0.0.1:${server.address.port}"))
-        } finally {
-            server.stop(0)
         }
     }
 

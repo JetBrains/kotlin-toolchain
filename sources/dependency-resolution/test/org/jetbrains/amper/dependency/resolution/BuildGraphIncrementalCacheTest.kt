@@ -4,6 +4,7 @@
 
 package org.jetbrains.amper.dependency.resolution
 
+import com.sun.net.httpserver.HttpExchange
 import io.opentelemetry.api.OpenTelemetry
 import io.opentelemetry.sdk.OpenTelemetrySdk
 import io.opentelemetry.sdk.testing.exporter.InMemorySpanExporter
@@ -22,11 +23,19 @@ import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension
 import uk.org.webcompere.systemstubs.properties.SystemProperties
 import java.net.http.HttpClient
 import java.nio.file.Path
+import java.nio.file.attribute.FileTime
+import java.time.Instant
 import java.util.*
+import kotlin.io.path.createDirectories
 import kotlin.io.path.div
+import kotlin.io.path.exists
+import kotlin.io.path.ExperimentalPathApi
+import kotlin.io.path.setLastModifiedTime
+import kotlin.io.path.writeBytes
 import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 
 class BuildGraphIncrementalCacheTest : BaseDRTest() {
@@ -160,6 +169,170 @@ class BuildGraphIncrementalCacheTest : BaseDRTest() {
         }
 
     /**
+     * A resolution that failed on a missing artifact is recalculated once the artifact
+     * appears in the local storage, for example downloaded there by another resolution.
+     */
+    @Test
+    fun `failed resolution is recalculated when the artifact appears in the local storage`(testInfo: TestInfo) = runDrTest {
+        val coordinates = "org.example:lib:1.0".toMavenCoordinates()
+        val tmpDir = uniqueNestedTempDir()
+        val incrementalCachePath = tmpDir.resolve(".inc")
+        val localStorage = tmpDir.resolve(".amper")
+
+        withRepository(::serveFixture) { repository ->
+            withRepository({ exchange -> exchange.sendResponseHeaders(404, -1) }) { emptyRepository ->
+                // The first resolution fails: the repository doesn't have the artifact.
+                val failedGraph = resolveAndCheck(
+                    coordinates, testInfo, incrementalCachePath, localStorage = localStorage,
+                    repositories = listOf(emptyRepository),
+                    assertCorrectResolution = false,
+                    expectFromCache = false,
+                )
+                assertTheOnlyNonInfoMessage<UnableToResolveDependency>(failedGraph, Severity.ERROR)
+
+                // Another resolution downloads the artifact into the shared local storage.
+                resolveAndCheck(
+                    coordinates, testInfo, incrementalCachePath, localStorage = localStorage,
+                    repositories = listOf(repository),
+                    assertCorrectResolution = false,
+                )
+
+                // The failed resolution is recalculated and finds the artifact in the local storage.
+                val resolvedGraph = resolveAndCheck(
+                    coordinates, testInfo, incrementalCachePath, localStorage = localStorage,
+                    repositories = listOf(emptyRepository),
+                    assertCorrectResolution = false,
+                    expectFromCache = false,
+                )
+                resolvedGraph.verifyMessages()
+                val jar = (resolvedGraph.children.single() as MavenDependencyNode).dependency.files().single()
+                assertTrue(jar.resolvedPath?.exists() == true, "The artifact must be resolved from the local storage")
+            }
+        }
+    }
+
+    /**
+     * A LOCAL resolution that found no artifacts in the local storage is recalculated once
+     * they appear there, for example downloaded by a full resolution.
+     */
+    @Test
+    fun `failed LOCAL resolution is recalculated when the artifact appears in the local storage`(testInfo: TestInfo) = runDrTest {
+        val coordinates = "org.example:lib:1.0".toMavenCoordinates()
+        val tmpDir = uniqueNestedTempDir()
+        val incrementalCachePath = tmpDir.resolve(".inc")
+        val localStorage = tmpDir.resolve(".amper")
+
+        withRepository(::serveFixture) { repository ->
+            // The first LOCAL resolution fails: the local storage is empty.
+            val failedGraph = resolveAndCheck(
+                coordinates, testInfo, incrementalCachePath, localStorage = localStorage,
+                repositories = listOf(repository),
+                resolutionLevel = ResolutionLevel.LOCAL,
+                assertCorrectResolution = false,
+                expectFromCache = false,
+            )
+            // A missing artifact is expected at the LOCAL level, so the failure is reported with a warning.
+            assertTheOnlyNonInfoMessage<UnableToResolveDependency>(failedGraph, Severity.WARNING)
+
+            // A full resolution downloads the artifacts into the shared local storage.
+            resolveAndCheck(
+                coordinates, testInfo, incrementalCachePath, localStorage = localStorage,
+                repositories = listOf(repository),
+                assertCorrectResolution = false,
+            )
+
+            // The next LOCAL resolution is recalculated and picks up the downloaded artifacts.
+            val resolvedGraph = resolveAndCheck(
+                coordinates, testInfo, incrementalCachePath, localStorage = localStorage,
+                repositories = listOf(repository),
+                resolutionLevel = ResolutionLevel.LOCAL,
+                assertCorrectResolution = false,
+                expectFromCache = false,
+            )
+            resolvedGraph.verifyMessages()
+            val jar = (resolvedGraph.children.single() as MavenDependencyNode).dependency.files().single()
+            assertTrue(jar.resolvedPath?.exists() == true, "The LOCAL resolution must resolve the artifact from the local storage")
+        }
+    }
+
+    /**
+     * A resolution that downloaded all the files must be reused from the cache as is:
+     * the locations of the downloaded files are not tracked as dynamic inputs,
+     * they are already covered by the cache entry outputs.
+     */
+    @Test
+    fun `fully downloaded resolution is reused from the cache`(testInfo: TestInfo) = runDrTest {
+        val coordinates = "org.example:lib:1.0".toMavenCoordinates()
+        val tmpDir = uniqueNestedTempDir()
+        val incrementalCachePath = tmpDir.resolve(".inc")
+        val localStorage = tmpDir.resolve(".amper")
+
+        withRepository(::serveFixture) { repository ->
+            // The first resolution downloads the artifacts and populates the cache.
+            resolveAndCheck(
+                coordinates, testInfo, incrementalCachePath, localStorage = localStorage,
+                repositories = listOf(repository),
+                assertCorrectResolution = false,
+                expectFromCache = false,
+            )
+            // The next resolution is fully reused from the cache.
+            resolveAndCheck(
+                coordinates, testInfo, incrementalCachePath, localStorage = localStorage,
+                repositories = listOf(repository),
+                assertCorrectResolution = false,
+                expectFromCache = true,
+            )
+        }
+    }
+
+    /**
+     * An artifact installed into mavenLocal after a successful resolution must invalidate the cached
+     * resolution: the installed artifact is newer than the downloaded one, so the next resolution
+     * resolves the files from mavenLocal.
+     */
+    @Test
+    @OptIn(ExperimentalPathApi::class)
+    fun `resolution is recalculated when a newer artifact is installed into mavenLocal`(testInfo: TestInfo) = runDrTest {
+        val coordinates = "org.example:lib:1.0".toMavenCoordinates()
+        val tmpDir = uniqueNestedTempDir()
+        val incrementalCachePath = tmpDir.resolve(".inc")
+        val localStorage = tmpDir.resolve(".amper")
+        val mavenLocalStorage = tmpDir.resolve(".m2.test")
+
+        withRepository(::serveFixture) { repository ->
+            // The first resolution downloads the artifact from the repository into the local storage.
+            resolveAndCheck(
+                coordinates, testInfo, incrementalCachePath, localStorage = localStorage,
+                mavenLocalStorage = mavenLocalStorage,
+                repositories = listOf(MAVEN_LOCAL, repository),
+                assertCorrectResolution = false,
+                expectFromCache = false,
+            )
+
+            // A newer artifact is installed into mavenLocal.
+            val newerFileTime = FileTime.from(Instant.now().plusSeconds(3600))
+            val artifactDir = mavenLocalStorage.resolve("org/example/lib/1.0").createDirectories()
+            listOf("lib-1.0.pom", "lib-1.0.jar").forEach { fileName ->
+                val file = artifactDir.resolve(fileName)
+                file.writeBytes(libFixture().getValue("/org/example/lib/1.0/$fileName"))
+                file.setLastModifiedTime(newerFileTime)
+            }
+
+            // The resolution is recalculated and resolves the artifact from mavenLocal.
+            val resolvedGraph = resolveAndCheck(
+                coordinates, testInfo, incrementalCachePath, localStorage = localStorage,
+                mavenLocalStorage = mavenLocalStorage,
+                repositories = listOf(MAVEN_LOCAL, repository),
+                assertCorrectResolution = false,
+                expectFromCache = false,
+            )
+            val jar = (resolvedGraph.children.single() as MavenDependencyNode).dependency.files().single()
+            assertTrue(jar.resolvedPath?.startsWith(mavenLocalStorage) == true,
+                "The artifact must be resolved from mavenLocal, but was resolved to ${jar.resolvedPath}")
+        }
+    }
+
+    /**
      * Resolve a library with the given [coordinates].
      * The first run populates the incremental cache, all later runs should reuse it
      * (but only in case if no potentially recoverable error were reported during the resolution though).
@@ -173,6 +346,8 @@ class BuildGraphIncrementalCacheTest : BaseDRTest() {
         assertCorrectResolution: Boolean = true,
         repositories: List<Repository> = listOf(REDIRECTOR_MAVEN_CENTRAL),
         httpClient: HttpClient? = null,
+        resolutionLevel: ResolutionLevel = ResolutionLevel.NETWORK,
+        mavenLocalStorage: Path? = null,
     ): DependencyNode {
         val resolver = Resolver()
 
@@ -184,6 +359,7 @@ class BuildGraphIncrementalCacheTest : BaseDRTest() {
                 {
                     it()
                     readOnlyExternalRepositories = emptyList()
+                    mavenLocalStorage?.let { mavenLocalRepository = MavenLocalRepository(it) }
                 }
             }
             this.incrementalCache = IncrementalCache(
@@ -202,7 +378,7 @@ class BuildGraphIncrementalCacheTest : BaseDRTest() {
             children = listOf(context.toMavenDependencyNode(coordinates,false))
         )
 
-        val resolvedGraph = resolver.resolveDependencies(root).root
+        val resolvedGraph = resolver.resolveDependencies(root, resolutionLevel).root
 
         if (expectFromCache != null) {
             assertEquals(
@@ -221,6 +397,41 @@ class BuildGraphIncrementalCacheTest : BaseDRTest() {
             assertFiles(testInfo, resolvedGraph)
         }
         return resolvedGraph
+    }
+
+    /**
+     * Files of a simple library served by [serveFixture].
+     */
+    private fun libFixture(): Map<String, ByteArray> {
+        val pom = """
+            <project>
+              <modelVersion>4.0.0</modelVersion>
+              <groupId>org.example</groupId>
+              <artifactId>lib</artifactId>
+              <version>1.0</version>
+            </project>
+        """.trimIndent().toByteArray()
+        val jar = "stub jar".toByteArray()
+        return mapOf(
+            "/org/example/lib/1.0/lib-1.0.pom" to pom,
+            "/org/example/lib/1.0/lib-1.0.pom.sha1" to pom.sha1().toByteArray(),
+            "/org/example/lib/1.0/lib-1.0.jar" to jar,
+            "/org/example/lib/1.0/lib-1.0.jar.sha1" to jar.sha1().toByteArray(),
+        )
+    }
+
+    /**
+     * Serves [libFixture], answering 404 to everything else.
+     */
+    private fun serveFixture(exchange: HttpExchange) {
+        val content = libFixture()[exchange.requestURI.path]
+        when {
+            exchange.requestMethod == "HEAD" || content == null -> exchange.sendResponseHeaders(404, -1)
+            else -> {
+                exchange.sendResponseHeaders(200, content.size.toLong())
+                exchange.responseBody.write(content)
+            }
+        }
     }
 
     private fun createTestTelemetry(exporter: SpanExporter): OpenTelemetry {

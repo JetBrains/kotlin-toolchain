@@ -4,6 +4,8 @@
 
 package org.jetbrains.amper.dependency.resolution
 
+import com.sun.net.httpserver.HttpExchange
+import com.sun.net.httpserver.HttpServer
 import io.opentelemetry.api.OpenTelemetry
 import kotlinx.coroutines.test.TestScope
 import org.intellij.lang.annotations.Language
@@ -19,9 +21,13 @@ import org.jetbrains.amper.test.runTestRespectingDelays
 import org.junit.jupiter.api.TestInfo
 import org.junit.jupiter.api.fail
 import org.opentest4j.AssertionFailedError
+import java.net.InetAddress
+import java.net.InetSocketAddress
 import java.nio.ByteBuffer
 import java.nio.file.Path
+import java.security.MessageDigest
 import java.util.*
+import java.util.concurrent.Executors
 import kotlin.contracts.InvocationKind
 import kotlin.contracts.contract
 import kotlin.coroutines.CoroutineContext
@@ -436,6 +442,33 @@ abstract class BaseDRTest {
     private fun StringBuilder.ensureEndsWith(suffix: String = "/"): StringBuilder {
         if (!endsWith(suffix)) append(suffix)
         return this
+    }
+
+    protected fun ByteArray.sha1(): String =
+        MessageDigest.getInstance("SHA-1").digest(this).joinToString("") { "%02x".format(it) }
+
+    /**
+     * Runs [block] against a repository served by a local HTTP server, which answers every request with [handler].
+     */
+    protected suspend fun <T> withRepository(
+        handler: (HttpExchange) -> Unit,
+        block: suspend (MavenRepository) -> T,
+    ): T {
+        val server = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 10)
+        server.executor = Executors.newCachedThreadPool()
+        server.createContext("/") { exchange ->
+            try {
+                handler(exchange)
+            } finally {
+                exchange.close()
+            }
+        }
+        server.start()
+        try {
+            return block(MavenRepository("http://127.0.0.1:${server.address.port}"))
+        } finally {
+            server.stop(0)
+        }
     }
 
     protected fun computeHash(algorithm: String, data: ByteArray): Hasher {

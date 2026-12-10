@@ -47,6 +47,7 @@ import org.jetbrains.amper.dependency.resolution.files.readTextWithRetry
 import org.jetbrains.amper.dependency.resolution.metadata.xml.parseMetadata
 import org.jetbrains.amper.dependency.resolution.telemetry.debugSpanBuilder
 import org.jetbrains.amper.filechannels.writeFrom
+import org.jetbrains.amper.incrementalcache.getDynamicInputs
 import org.jetbrains.amper.telemetry.use
 import org.jetbrains.gradle.module.metadata.format.File
 import org.slf4j.LoggerFactory
@@ -323,19 +324,18 @@ open class DependencyFileImpl internal constructor(
             return null
 
         return fileCache.mavenLocalRepository.guessPath(dependency, fileName).takeIf {
-            // Dependencies are published to mavenLocal without checksums by default
-            // (neither by Gradle plugin nor by 'mvn install')
             isValidMavenLocalPath(it)
-                    /*&& getDependencyFile(
-                dependency, nameWithoutExtension, extension, isAutoAddedDocumentation,
-                // todo (AB) : Check that ERROR diagnostic bout non-matching checksum in maven Local is suppressed in case dependency was resolved from some external repo)
-                fileCache.copy(localRepository = mavenLocal)
-            ).hasMatchingChecksumLocally(
-                diagnosticsReporter, dependency.settings, it, ResolutionLevel.LOCAL
-            )*/
+                // If file is absent in mavenLocal now but will appear later, the upstream cache should be invalidated.
+                .also { isValid -> if (!isValid) getDynamicInputs().checkPathExistence(it) }
         }
     }
 
+    /**
+     * @return true if path exists and could be used (i.e., is up-to-date in case of SNAPSHOT dependency)
+     *
+     * Hash is not verified because dependencies are published to mavenLocal without checksums by default
+     * by both Gradle plugin and by 'mvn install'.
+     */
     protected open suspend fun isValidMavenLocalPath(path: Path) = path.exists()
 
     internal val diagnosticsReporter: DiagnosticReporter = CollectingDiagnosticReporter()

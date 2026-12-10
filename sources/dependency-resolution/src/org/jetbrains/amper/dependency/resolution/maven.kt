@@ -73,6 +73,7 @@ import org.jetbrains.amper.dependency.resolution.metadata.xml.Project
 import org.jetbrains.amper.dependency.resolution.metadata.xml.localRepository
 import org.jetbrains.amper.dependency.resolution.metadata.xml.parseSettings
 import org.jetbrains.amper.dependency.resolution.swiftpm.SwiftPMDependenciesMetadataNodeImpl
+import org.jetbrains.amper.incrementalcache.getDynamicInputs
 import org.jetbrains.amper.telemetry.use
 import org.jetbrains.gradle.module.metadata.format.AvailableAt
 import org.jetbrains.gradle.module.metadata.format.Capability
@@ -2885,12 +2886,27 @@ class MavenDependencyImpl internal constructor(
         // (including those produced by post-processing)
         ensureResolvedPaths()
 
+        trackMissingFiles(withSources)
+
         // todo (AB) : Do we need to repackage platform-specific sources?
         //  Before KAR, sources contained reachable sourceSets only, but with KAR, all-in-one sources contains all
         //  sourceSets. unrelated sources from different platform might be potentially mixed up.
 
         if (level == ResolutionLevel.NETWORK) {
             downloadState = getTargetDownloadState(downloadSources)
+        }
+    }
+
+    private suspend fun trackMissingFiles(withSources: Boolean) {
+        buildList {
+            addAll(filesRaw(withSources))
+            addAll(kmpResourcesFiles)
+            add(pom)
+            add(moduleFile)
+        }.forEach { file ->
+            file.getOrResolvePath()?.takeIf { !it.exists() }?.let {
+                getDynamicInputs().checkPathExistence(it)  // records the location of a still-missing file
+            }
         }
     }
 
@@ -3027,9 +3043,11 @@ class MavenDependencyImpl internal constructor(
             archiveFile.diagnosticsReporter.reset()
             archiveFile.download(context, archiveFile.diagnosticsReporter)
         }
-        val karXz = archiveFile.getOrResolvePath()
+        val karXzPath = archiveFile.getOrResolvePath()
+        val karXz = karXzPath
             ?.takeIf { it.exists() }
             ?: run {
+                karXzPath?.let { getDynamicInputs().checkPathExistence(it) }  // records the location of a still-missing file
                 if (level == ResolutionLevel.NETWORK) {
                     moduleFile.diagnosticsReporter.addMessages(archiveFile.diagnosticsReporter.getMessages())
                 }
