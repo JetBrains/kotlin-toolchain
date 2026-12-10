@@ -1,0 +1,12 @@
+product: jvm/app
+
+settings:
+  ktor:
+    enabled: true
+    version: 3.5.0
+    openApi:
+      enabled: true
+      codeInference: false
+      onlyCommented: true
+      debug: true
+      logDir: ktor-logs

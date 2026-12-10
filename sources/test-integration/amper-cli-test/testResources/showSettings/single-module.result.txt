@@ -77,6 +77,10 @@ settings@jvm:
   ktor:
     applyBom: true  # default
     enabled: false  # default
+    openApi:
+      codeInference: true  # default
+      enabled: false  # default
+      onlyCommented: false  # default
     version: 3.6.2  # default
   lombok:
     enabled: false  # default

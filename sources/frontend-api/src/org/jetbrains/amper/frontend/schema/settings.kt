@@ -19,6 +19,7 @@ import org.jetbrains.amper.frontend.api.SchemaNode
 import org.jetbrains.amper.frontend.api.Shorthand
 import org.jetbrains.amper.frontend.schema.kotlin.KotlinSettings
 import org.jetbrains.amper.frontend.userGuideUrl
+import java.nio.file.Path
 
 @SchemaDoc("JUnit version that is used for the module tests")
 enum class JUnitVersion(override val schemaValue: String, override val outdated: Boolean = false) : SchemaEnum {
@@ -67,6 +68,7 @@ class Settings : SchemaNode() {
     @ProductTypeSpecific(ProductType.MACOS_APP, ProductType.LINUX_APP, ProductType.WINDOWS_APP)
     val native by nullableValue<NativeSettings>()
 
+    @PlatformAgnostic // Versions must be aligned for module-wide DR; compiler plugins must be aligned for common code
     @SchemaDoc("Ktor server settings")
     val ktor: KtorSettings by nested()
 
@@ -155,7 +157,8 @@ class NativeSettings : SchemaNode() {
 class KtorSettings: SchemaNode() {
 
     @Shorthand
-    @SchemaDoc("Enable the Ktor server framework. This is just a convenience to generate library catalog entries for Ktor libraries.")
+    @SchemaDoc("Enable the Ktor server framework. This adds a BOM and catalog entries for Ktor libraries, and " +
+            "optionally enables the Ktor compiler plugin for OpenAPI generation.")
     val enabled by value(default = false)
 
     @SchemaDoc("The Ktor version used for the BOM and in the generated library catalog entries")
@@ -164,6 +167,36 @@ class KtorSettings: SchemaNode() {
 
     @SchemaDoc("Whether to apply the Ktor BOM or not")
     val applyBom by value(default = true)
+
+    @SchemaDoc("Configures the generation of [OpenAPI](https://ktor.io/docs/openapi-spec-generation.html) " +
+            "specifications based on the Ktor routing code, using the Ktor compiler plugin.")
+    val openApi: KtorOpenApiSettings by nested()
+}
+
+class KtorOpenApiSettings : SchemaNode() {
+
+    @Shorthand
+    @SchemaDoc("Enables the Ktor compiler plugin for OpenAPI route annotation code generation, and adds the " +
+            "`io.ktor:ktor-server-routing-openapi` runtime dependency (using the Ktor version from `settings.ktor.version`)")
+    val enabled by value(default = false)
+
+    @SchemaDoc("Whether the compiler should try to infer OpenAPI metadata from the routing code. " +
+            "Disable this if the inference produces incorrect results, or if you prefer to annotate your routes explicitly.")
+    val codeInference by value(default = true)
+
+    @SchemaDoc("Whether only routing calls with a preceding comment (KDoc or line comment) should be processed. " +
+            "By default, all routing calls are processed except those explicitly marked with `@ignore`.")
+    val onlyCommented by value(default = false)
+
+    @HiddenFromCompletion
+    @SchemaDoc("Enables debug logging in the Ktor compiler plugin for OpenAPI")
+    val debug by value(default = false)
+
+    @HiddenFromCompletion
+    @SchemaDoc("The directory where the Ktor compiler plugin writes its debug log file (`ktor-compiler-debug.log`) " +
+            "when `debug` is enabled. If not set, no debug log file is written. " +
+            "At the moment, the directory must already exist.")
+    val logDir by nullableValue<Path>()
 }
 
 class SpringBootSettings: SchemaNode() {

@@ -1,0 +1,7 @@
+product: jvm/lib
+
+settings:
+  ktor:
+    enabled: <![Warning] Ktor OpenAPI generation is enabled, but the Ktor server framework itself is not enabled. Set `settings.ktor.enabled` to `true` to also apply the Ktor BOM and generate library catalog entries for Ktor libraries.!>false<!>
+    openApi:
+      enabled: <![Warning] Ktor OpenAPI generation is enabled, but the Ktor server framework itself is not enabled. Set `settings.ktor.enabled` to `true` to also apply the Ktor BOM and generate library catalog entries for Ktor libraries.!>true<!>

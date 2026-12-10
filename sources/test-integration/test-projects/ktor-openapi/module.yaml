@@ -1,0 +1,23 @@
+product: jvm/app
+
+settings:
+  ktor:
+    enabled: true
+    openApi:
+      enabled: true
+      debug: true
+      logDir: openapi-logs
+  kotlin:
+    serialization: json
+  jvm:
+    mainClass: org.jetbrains.amper.test.ktor.openapi.ApplicationKt
+
+dependencies:
+  - $ktor.server.core
+  - $ktor.server.cio
+  - $ktor.server.contentNegotiation
+  - $ktor.serialization.kotlinx.json
+  - ch.qos.logback:logback-classic:1.5.18
+
+test-dependencies:
+  - $ktor.server.testHost

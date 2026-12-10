@@ -13,6 +13,7 @@ import org.jetbrains.amper.frontend.plugins.TaskFromPluginDescription
 import org.jetbrains.amper.frontend.schema.InternalSettings
 import org.jetbrains.amper.frontend.schema.JdkSettings
 import org.jetbrains.amper.frontend.schema.JvmSettings
+import org.jetbrains.amper.frontend.schema.KtorSettings
 import org.jetbrains.amper.frontend.schema.KotlinVersion
 import org.jetbrains.amper.frontend.schema.MavenPluginSettings
 import org.jetbrains.amper.frontend.schema.Module
@@ -265,6 +266,13 @@ val AmperModule.jdkSettings: JdkSettings get() = fragments.first { !it.isTest }.
  */
 // We don't have to go through all fragments, the JdkSettings are platform-agnostic.
 val AmperModule.testJdkSettings: JdkSettings get() = fragments.first { it.isTest }.settings.jvm.jdk
+
+/**
+ * Returns the Ktor settings for this module's production code.
+ */
+// We don't have to go through all fragments because these settings are platform-agnostic.
+// We also don't care about test fragments because the Ktor server is about the main code.
+val AmperModule.ktorSettings: KtorSettings get() = fragments.first { !it.isTest }.settings.ktor
 
 /**
  * Returns the internal settings for this module's production code.

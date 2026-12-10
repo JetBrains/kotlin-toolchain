@@ -1,0 +1,51 @@
+Fragments:
+  main
+    External dependencies:
+      BomDependency(coordinates=io.ktor:ktor-bom:3.6.2, trace=TransformedValueTrace(description=because Ktor is enabled and ktor.applyBom=true, sourceValue=SchemaValue(property = org.jetbrains.amper.frontend.schema.KtorSettings.enabled, value = true), definitionTrace=DefaultTrace, precedingValue=null))
+      MavenDependency(coordinates=io.ktor:ktor-server-routing-openapi:3.6.2, trace=TransformedValueTrace(description=because Ktor OpenAPI generation is enabled, sourceValue=SchemaValue(property = org.jetbrains.amper.frontend.schema.KtorOpenApiSettings.enabled, value = true), definitionTrace=DefaultTrace, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0, trace=DefaultTrace, compile=true, runtime=true, exported=false)
+    Src folders:
+      src
+    Fragment dependencies:
+    Settings: {
+      ktor: {
+        enabled: true
+        openApi: {
+          enabled: true
+        }
+      }
+    }
+
+  test
+    External dependencies:
+      BomDependency(coordinates=io.ktor:ktor-bom:3.6.2, trace=TransformedValueTrace(description=because Ktor is enabled and ktor.applyBom=true, sourceValue=SchemaValue(property = org.jetbrains.amper.frontend.schema.KtorSettings.enabled, value = true), definitionTrace=DefaultTrace, precedingValue=null))
+      MavenDependency(coordinates=io.ktor:ktor-server-routing-openapi:3.6.2, trace=TransformedValueTrace(description=because Ktor OpenAPI generation is enabled, sourceValue=SchemaValue(property = org.jetbrains.amper.frontend.schema.KtorOpenApiSettings.enabled, value = true), definitionTrace=DefaultTrace, precedingValue=null), compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-stdlib:2.5.0, trace=DefaultTrace, compile=true, runtime=true, exported=false)
+      MavenDependency(coordinates=org.jetbrains.kotlin:kotlin-test-junit5:2.5.0, trace=TransformedValueTrace(description=because the test engine is junit-5, sourceValue=SchemaValue(property = org.jetbrains.amper.frontend.schema.Settings.junit, value = JUNIT5), definitionTrace=DefaultTrace, precedingValue=null), compile=true, runtime=true, exported=false)
+    Src folders:
+      test
+    Fragment dependencies:
+      main (FRIEND)
+    Settings: {
+      ktor: {
+        enabled: true
+        openApi: {
+          enabled: true
+        }
+      }
+    }
+
+Artifacts:
+  isTest: false
+  [jvm]
+    Fragments:
+      main
+  isTest: true
+  [jvm]
+    Fragments:
+      test
+Repositories for resolution:
+  - id: mavenCentral
+    url: https://cache-redirector.jetbrains.com/kotlin/repo1.maven.org/maven2
+  - id: mavenGoogle
+    url: https://maven.google.com

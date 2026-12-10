@@ -91,6 +91,18 @@ fun Settings.compilerPluginsConfigurations(): List<CompilerPluginConfig> = build
         add(LombokCompilerPluginConfig(kotlinVersion = kotlin.version))
     }
 
+    if (ktor.openApi.enabled) {
+        add(
+            ktorCompilerPlugin(
+                ktorVersion = ktor.version,
+                openApiCodeInference = ktor.openApi.codeInference,
+                openApiOnlyCommented = ktor.openApi.onlyCommented,
+                openApiDebug = ktor.openApi.debug,
+                openApiLogDir = ktor.openApi.logDir,
+            )
+        )
+    }
+
     kotlin.compilerPlugins.forEach { plugin ->
         add(
             ThirdPartyCompilerPluginConfig(

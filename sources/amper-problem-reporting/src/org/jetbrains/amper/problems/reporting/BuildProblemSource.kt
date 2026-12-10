@@ -66,3 +66,24 @@ data class FileWithRangeBuildProblemSourceImpl(
     override val file: Path,
     override val range: SourceRange,
 ) : FileWithRangeBuildProblemSource
+
+/**
+ * Depending on the number of [FileBuildProblemSource]s among the main and other sources, this function returns a
+ * suitable potentially combined [BuildProblemSource]:
+ *
+ * * No file source -> return the main source
+ * * One file source -> return that single file source
+ * * More than one file source -> create and return an aggregated [MultipleLocationsBuildProblemSource]
+ */
+fun singleOrMultiBuildProblemSource(
+    mainSource: BuildProblemSource,
+    vararg otherSources: BuildProblemSource,
+    groupingMessage: String,
+): BuildProblemSource {
+    val fileSources = ([mainSource] + otherSources).filterIsInstance<FileBuildProblemSource>()
+    return when (fileSources.size) {
+        0 -> mainSource
+        1 -> fileSources.single()
+        else -> MultipleLocationsBuildProblemSource(sources = fileSources, groupingMessage = groupingMessage)
+    }
+}

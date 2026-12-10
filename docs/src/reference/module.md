@@ -828,6 +828,7 @@ dependencies:
 | `enabled: boolean`  | `false` | Enable the Ktor server framework. This is just a convenience to generate library catalog entries for Ktor libraries. |  
 | `version: string`   | `3.6.2` | The Ktor version used for the BOM and in the generated library catalog entries                                       |  
 | `applyBom: boolean` | `true`  | Whether to apply the Ktor BOM                                                                                        |
+| `openApi: object`   |         | Configures the generation of OpenAPI specifications. See [`settings.ktor.openApi`](#settingsktoropenapi).            |
 
 Example:
 
@@ -836,6 +837,31 @@ settings:
   ktor:
     enabled: true
     version: 2.3.2 # version customization
+```
+
+#### `settings.ktor.openApi`
+
+`settings.ktor.openApi` configures the [Ktor compiler plugin for OpenAPI](https://ktor.io/docs/openapi-spec-generation.html),
+which generates OpenAPI metadata based on the routing code.
+Enabling it requires Kotlin 2.4.0 or higher, and Ktor 3.4.0 or higher.
+The value can be the simple `enabled` string, or an object with the following attributes:
+
+| Attribute                | Default | Description                                                                                                                                                                                                       |
+|--------------------------|---------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `enabled: boolean`       | `false` | Enable the Ktor compiler plugin for OpenAPI route annotation code generation, and add the `io.ktor:ktor-server-routing-openapi` runtime dependency (using `settings.ktor.version`)                                  |
+| `codeInference: boolean` | `true`  | Whether the compiler should try to infer OpenAPI metadata from the routing code. Disable this if the inference produces incorrect results, or if you prefer to annotate your routes explicitly.                    |
+| `onlyCommented: boolean` | `false` | Whether only routing calls with a preceding comment (KDoc or line comment) should be processed. By default, all routing calls are processed except those explicitly marked with `@ignore`.                        |
+
+Example:
+
+```yaml
+settings:
+  ktor:
+    enabled: true
+    openApi:
+      enabled: true
+      codeInference: false
+      onlyCommented: true
 ```
 
 ### `settings.lombok`

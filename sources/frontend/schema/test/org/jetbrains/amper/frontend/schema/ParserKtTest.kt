@@ -147,6 +147,16 @@ internal class ParserKtTest : FrontendTestCaseBase(Path("testResources") / "pars
     }
 
     @Test
+    fun `check ktor openApi settings`() {
+        aomTest("ktor-openapi")
+    }
+
+    @Test
+    fun `check ktor openApi settings with custom version`() {
+        aomTest("ktor-openapi-custom-version")
+    }
+
+    @Test
     fun `check android sdk version`() {
         aomTest("21-android-sdk-version")
     }

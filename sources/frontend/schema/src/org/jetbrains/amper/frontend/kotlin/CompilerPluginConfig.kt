@@ -7,6 +7,8 @@ package org.jetbrains.amper.frontend.kotlin
 import org.jetbrains.amper.core.UsedInIdePlugin
 import org.jetbrains.amper.frontend.kotlin.CompilerPluginConfig.Option
 import org.jetbrains.amper.frontend.schema.KotlinVersion
+import java.nio.file.Path
+import kotlin.io.path.absolutePathString
 
 private const val KOTLIN_GROUP_ID = "org.jetbrains.kotlin"
 
@@ -182,7 +184,33 @@ data class LombokCompilerPluginConfig(val kotlinVersion: KotlinVersion) : Compil
     )
 }
 
-fun kotlinxRpcCompilerPlugins(
+internal fun ktorCompilerPlugin(
+    ktorVersion: String,
+    openApiCodeInference: Boolean,
+    openApiOnlyCommented: Boolean,
+    openApiDebug: Boolean,
+    openApiLogDir: Path?,
+): ThirdPartyCompilerPluginConfig = ThirdPartyCompilerPluginConfig(
+    // https://github.com/ktorio/ktor-build-plugins/blob/main/plugin/src/main/kotlin/io/ktor/plugin/features/CompilerPlugin.kt
+    id = "io.ktor.ktor-compiler-plugin",
+    options = buildList {
+        // This config is only used when OpenAPI is enabled, so we always pass true
+        add(Option(name = "openApiEnabled", value = "true"))
+        add(Option(name = "openApiCodeInference", value = openApiCodeInference.toString()))
+        add(Option(name = "openApiOnlyCommented", value = openApiOnlyCommented.toString()))
+        add(Option(name = "openApiDebug", value = openApiDebug.toString()))
+        if (openApiLogDir != null) {
+            add(Option(name = "openApiLogDir", value = openApiLogDir.absolutePathString()))
+        }
+    },
+    mavenCoordinates = CompilerPluginConfig.MavenCoordinates(
+        groupId = "io.ktor",
+        artifactId = "ktor-compiler-plugin",
+        version = ktorVersion,
+    ),
+)
+
+internal fun kotlinxRpcCompilerPlugins(
     kotlinVersion: KotlinVersion,
     kotlinxRpcVersion: String,
     annotationTypeSafetyEnabled: Boolean,

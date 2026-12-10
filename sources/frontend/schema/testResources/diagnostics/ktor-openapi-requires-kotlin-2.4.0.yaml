@@ -1,0 +1,9 @@
+product: jvm/lib
+
+settings:
+  ktor:
+    enabled: true
+    openApi:
+      enabled: <![Error] Ktor OpenAPI generation requires the Kotlin compiler version to be at least `2.4.0`, but this module uses `2.3.21`. Update `settings.kotlin.version`, or disable `settings.ktor.openapi.enabled`.!>true<!>
+  kotlin:
+    version: <![Error] Ktor OpenAPI generation requires the Kotlin compiler version to be at least `2.4.0`, but this module uses `2.3.21`. Update `settings.kotlin.version`, or disable `settings.ktor.openapi.enabled`.!>2.3.21<!>

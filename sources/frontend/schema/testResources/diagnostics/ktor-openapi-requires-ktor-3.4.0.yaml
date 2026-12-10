@@ -1,0 +1,8 @@
+product: jvm/lib
+
+settings:
+  ktor:
+    enabled: true
+    version: <![Error] Ktor OpenAPI generation requires Ktor `3.4.0` or later, but this module uses `3.3.0`. Update `settings.ktor.version`, or disable `settings.ktor.openapi.enabled`.!>3.3.0<!>
+    openApi:
+      enabled: <![Error] Ktor OpenAPI generation requires Ktor `3.4.0` or later, but this module uses `3.3.0`. Update `settings.ktor.version`, or disable `settings.ktor.openapi.enabled`.!>true<!>

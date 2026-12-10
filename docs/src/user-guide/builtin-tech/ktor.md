@@ -38,3 +38,36 @@ settings:
     enabled: true
     applyBom: false
 ```
+
+## OpenAPI specification generation
+
+Ktor provides a [compiler plugin](https://ktor.io/docs/openapi-spec-generation.html) that generates OpenAPI metadata
+from your routing code and its KDoc comments. To enable it, use the `openApi` setting:
+
+```yaml
+settings:
+  ktor:
+    enabled: true
+    openApi: enabled
+```
+
+This applies the Ktor compiler plugin and adds the `io.ktor:ktor-server-routing-openapi` runtime dependency,
+both using the Ktor version from `settings.ktor.version`.
+
+!!! note "Version requirements"
+
+    This feature requires Kotlin 2.4.0 or higher, and Ktor 3.4.0 or higher.
+
+You can further configure the plugin using the full form:
+
+```yaml
+settings:
+  ktor:
+    enabled: true
+    openApi:
+      enabled: true
+      codeInference: true # infer OpenAPI metadata from the routing code (default: true)
+      onlyCommented: false # only process routing calls that have a preceding comment (default: false)
+```
+
+See the [reference](../../reference/module.md#settingsktoropenapi) for more details about the available options.

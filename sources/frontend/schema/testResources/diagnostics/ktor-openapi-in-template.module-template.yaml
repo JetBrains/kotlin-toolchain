@@ -1,0 +1,4 @@
+settings:
+  ktor:
+    openApi:
+      enabled: true

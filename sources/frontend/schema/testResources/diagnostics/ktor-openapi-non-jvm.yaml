@@ -1,0 +1,6 @@
+product: ios/app
+
+settings:
+  ktor:
+    enabled: true
+    openApi: enabled

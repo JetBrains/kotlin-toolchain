@@ -22,6 +22,7 @@ import org.jetbrains.amper.problems.reporting.FileBuildProblemSource
 import org.jetbrains.amper.problems.reporting.Level
 import org.jetbrains.amper.problems.reporting.MultipleLocationsBuildProblemSource
 import org.jetbrains.amper.problems.reporting.ProblemReporter
+import org.jetbrains.amper.problems.reporting.singleOrMultiBuildProblemSource
 
 private val requiredChecksums = [Checksum.MD5, Checksum.SHA1]
 
@@ -134,8 +135,8 @@ class MavenCentralPublishingEnabledButPublishingDisabled(
     override val level: Level = Level.Warning
     override val type: BuildProblemType = BuildProblemType.InconsistentConfiguration
     override val source: BuildProblemSource = singleOrMultiBuildProblemSource(
-        mavenCentralEnabledTrace,
-        publishingDisabledTrace,
+        mavenCentralEnabledTrace.asBuildProblemSource(),
+        publishingDisabledTrace.asBuildProblemSource(),
         groupingMessage = SchemaBundle.message("maven.central.requires.publishing.grouping"),
     )
 }
@@ -150,8 +151,8 @@ class SigningIsRequiredForMavenCentralPublication(
     override val level: Level = Level.Error
     override val type: BuildProblemType = BuildProblemType.InconsistentConfiguration
     override val source: BuildProblemSource = singleOrMultiBuildProblemSource(
-        mavenCentralEnabledTrace,
-        signingDisabledTrace,
+        mavenCentralEnabledTrace.asBuildProblemSource(),
+        signingDisabledTrace.asBuildProblemSource(),
         groupingMessage = SchemaBundle.message("maven.central.requires.signing.grouping"),
     )
 }
@@ -166,8 +167,8 @@ class SourcesJarIsRequiredForMavenCentralPublication(
     override val level: Level = Level.Error
     override val type: BuildProblemType = BuildProblemType.InconsistentConfiguration
     override val source: BuildProblemSource = singleOrMultiBuildProblemSource(
-        mavenCentralEnabledTrace,
-        publishSourcesDisabledTrace,
+        mavenCentralEnabledTrace.asBuildProblemSource(),
+        publishSourcesDisabledTrace.asBuildProblemSource(),
         groupingMessage = SchemaBundle.message("maven.central.requires.publishSources.grouping"),
     )
 }
@@ -186,8 +187,8 @@ class RequiredCheckumsMissingForMavenCentralPublication(
     override val level: Level = Level.Error
     override val type: BuildProblemType = BuildProblemType.InconsistentConfiguration
     override val source: BuildProblemSource = singleOrMultiBuildProblemSource(
-        mavenCentralEnabledTrace,
-        actualChecksums.trace,
+        mavenCentralEnabledTrace.asBuildProblemSource(),
+        actualChecksums.trace.asBuildProblemSource(),
         groupingMessage = SchemaBundle.message("maven.central.required.checksums.missing.grouping"),
     )
 }
@@ -205,20 +206,4 @@ class RequiredPropertiesMissingForMavenCentralPublication(
     override val level: Level = Level.Error
     override val type: BuildProblemType = BuildProblemType.InconsistentConfiguration
     override val source: BuildProblemSource = mavenCentralEnabledTrace.asBuildProblemSource()
-}
-
-private fun singleOrMultiBuildProblemSource(
-    mainTrace: Trace,
-    vararg otherTraces: Trace,
-    groupingMessage: String,
-): BuildProblemSource {
-    val otherSources = otherTraces.map { it.asBuildProblemSource() }.filterIsInstance<FileBuildProblemSource>()
-    if (otherSources.isEmpty()) {
-        return mainTrace.asBuildProblemSource()
-    }
-    val allSources = listOf(mainTrace.asBuildProblemSource()) + otherSources
-    return MultipleLocationsBuildProblemSource(
-        sources = allSources.filterIsInstance<FileBuildProblemSource>(),
-        groupingMessage = groupingMessage,
-    )
 }
