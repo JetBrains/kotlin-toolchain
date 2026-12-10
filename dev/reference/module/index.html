@@ -3046,6 +3046,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="settings.ktor">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#settingsktoropenapi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        settings.ktor.openApi
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -3600,6 +3617,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="settings.ktor">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#settingsktoropenapi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        settings.ktor.openApi
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
         
@@ -5167,6 +5201,11 @@ Use <code>serialization: enabled</code> with catalog dependencies instead.</p>
 <td><code>true</code></td>
 <td>Whether to apply the Ktor <abbr title="Bill of materials">BOM</abbr></td>
 </tr>
+<tr>
+<td><code>openApi: object</code></td>
+<td></td>
+<td>Configures the generation of OpenAPI specifications. See <a href="#settingsktoropenapi"><code>settings.ktor.openApi</code></a>.</td>
+</tr>
 </tbody>
 </table>
 <p>Example:</p>
@@ -5174,6 +5213,46 @@ Use <code>serialization: enabled</code> with catalog dependencies instead.</p>
 <span class="w">  </span><span class="nt">ktor</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="w">    </span><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2.3.2</span><span class="w"> </span><span class="c1"># version customization</span>
+</code></pre></div>
+<h4 id="settingsktoropenapi"><code>settings.ktor.openApi</code><a class="headerlink" href="#settingsktoropenapi" title="Permanent link">&para;</a></h4>
+<p><code>settings.ktor.openApi</code> configures the <a href="https://ktor.io/docs/openapi-spec-generation.html">Ktor compiler plugin for OpenAPI</a>,
+which generates OpenAPI metadata based on the routing code.
+Enabling it requires Kotlin 2.4.0 or higher, and Ktor 3.4.0 or higher.
+The value can be the simple <code>enabled</code> string, or an object with the following attributes:</p>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>enabled: boolean</code></td>
+<td><code>false</code></td>
+<td>Enable the Ktor compiler plugin for OpenAPI route annotation code generation, and add the <code>io.ktor:ktor-server-routing-openapi</code> runtime dependency (using <code>settings.ktor.version</code>)</td>
+</tr>
+<tr>
+<td><code>codeInference: boolean</code></td>
+<td><code>true</code></td>
+<td>Whether the compiler should try to infer OpenAPI metadata from the routing code. Disable this if the inference produces incorrect results, or if you prefer to annotate your routes explicitly.</td>
+</tr>
+<tr>
+<td><code>onlyCommented: boolean</code></td>
+<td><code>false</code></td>
+<td>Whether only routing calls with a preceding comment (KDoc or line comment) should be processed. By default, all routing calls are processed except those explicitly marked with <code>@ignore</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">settings</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">ktor</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">openApi</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">      </span><span class="nt">codeInference</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="w">      </span><span class="nt">onlyCommented</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 </code></pre></div>
 <h3 id="settingslombok"><code>settings.lombok</code><a class="headerlink" href="#settingslombok" title="Permanent link">&para;</a></h3>
 <p><code>settings.lombok</code> configures Lombok.</p>
@@ -5437,7 +5516,7 @@ Maven Central publication, and is usually the same for the whole project, thus c
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 1, 2026 16:29:52 UTC">December 1, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 10, 2026 11:23:57 UTC">December 10, 2026</span>
   </span>
 
     
