@@ -39,6 +39,6 @@ suspend fun MavenResolver.downloadSingleArtifactJar(
     val dependencyNode = resolvedRoot.root.children.first() as MavenDependencyNode
     return dependencyNode.dependency.files()
         .filter { it.extension == "jar" }
-        .mapNotNull { it.path?.takeIf { it.exists() } }
+        .mapNotNull { it.resolvedPath?.takeIf { it.exists() } }
         .singleOrNull()
 }

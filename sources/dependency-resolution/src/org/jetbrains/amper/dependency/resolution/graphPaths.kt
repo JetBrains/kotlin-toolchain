@@ -27,7 +27,7 @@ fun DependencyNode.dependencyPaths(
             node.dependency
                 .files()
                 .filter { it.fileCondition() }
-                .mapNotNull { it.path?.takeIf { it.exists() } }
+                .mapNotNull { it.resolvedPath?.takeIf { it.exists() } }
                 .let {
                     files.addAll(it)
                 }
@@ -49,7 +49,7 @@ fun DependencyNode.kmpResourcesPaths(): List<Path> {
         if (node is MavenDependencyNode) {
             node.dependency
                 .kmpResourcesFiles
-                .mapNotNull { it.path?.takeIf { it.exists() } }
+                .mapNotNull { it.resolvedPath?.takeIf { it.exists() } }
                 .let {
                     files.addAll(it)
                 }

@@ -93,7 +93,7 @@ class KarTest : BaseDRTest() {
         val karSample = root.children.single() as MavenDependencyNode
         assertEquals(
             ["kar-sample-1.2.0-mingwX64.kotlin_resources.zip"],
-            karSample.dependency.kmpResourcesFiles.mapNotNull { it.path?.name },
+            karSample.dependency.kmpResourcesFiles.mapNotNull { it.resolvedPath?.name },
         )
     }
 
@@ -119,11 +119,11 @@ class KarTest : BaseDRTest() {
         // The files are asserted raw, not through a helper that deduplicates them.
         assertEquals(
             ["kar-sample-1.2.0-mingwX64.klib", "kar-sample-1.2.0-mingwX64-kar-sample-cinterop-answer.klib"],
-            karSample.dependency.files().mapNotNull { it.path?.name },
+            karSample.dependency.files().mapNotNull { it.resolvedPath?.name },
         )
         assertEquals(
             ["kar-sample-1.2.0-mingwX64.kotlin_resources.zip"],
-            karSample.dependency.kmpResourcesFiles.mapNotNull { it.path?.name },
+            karSample.dependency.kmpResourcesFiles.mapNotNull { it.resolvedPath?.name },
         )
     }
 
@@ -187,11 +187,11 @@ class KarTest : BaseDRTest() {
         val karSample = localRoot.children.single() as MavenDependencyNode
         val localFiles = karSample.dependency.files() + karSample.dependency.kmpResourcesFiles
         assertEquals(
-            networkFiles.mapNotNull { it.path?.name }.sorted(),
-            localFiles.mapNotNull { it.path?.name }.sorted(),
+            networkFiles.mapNotNull { it.resolvedPath?.name }.sorted(),
+            localFiles.mapNotNull { it.resolvedPath?.name }.sorted(),
             "The LOCAL resolution must pick up the files extracted by the full resolution",
         )
-        assertTrue(localFiles.all { it.path?.exists() == true },
+        assertTrue(localFiles.all { it.resolvedPath?.exists() == true },
             "Every file of the LOCAL resolution must be resolved to an existing local file")
 
         val errors = localRoot.distinctBfsSequence()
@@ -269,7 +269,7 @@ class KarTest : BaseDRTest() {
         val karSample = root.children.single() as MavenDependencyNode
         assertEquals(
             ["kar-sample-1.2.0-linuxX64.kotlin_resources.zip"],
-            karSample.dependency.kmpResourcesFiles.mapNotNull { it.path?.name },
+            karSample.dependency.kmpResourcesFiles.mapNotNull { it.resolvedPath?.name },
         )
     }
 
@@ -302,7 +302,7 @@ class KarTest : BaseDRTest() {
         val sourcesJar = karSample.dependency.files(withSources = true)
             .filterIsInstance<DependencyFileImpl>()
             .single { it.fileName == "kar-sample-1.2.0-sources.jar" }
-            .getPath()
+            .getOrResolvePath()
         assertNotNull(sourcesJar)
         val entries = sourcesJar.entryNames()
         // The sources of the resolved platform are picked up from the jar of all of them:
@@ -580,7 +580,7 @@ class KarTest : BaseDRTest() {
         assertEquals("1.3.0", library.dependency.version)
         val legacyJsModule = root.children[1] as MavenDependencyNode
         assertNull(legacyJsModule.dependency.substitutedBy)
-        assertEquals(["kar-sample-js-1.3.0.klib"], legacyJsModule.dependency.files().mapNotNull { it.path?.name })
+        assertEquals(["kar-sample-js-1.3.0.klib"], legacyJsModule.dependency.files().mapNotNull { it.resolvedPath?.name })
     }
 
     /**

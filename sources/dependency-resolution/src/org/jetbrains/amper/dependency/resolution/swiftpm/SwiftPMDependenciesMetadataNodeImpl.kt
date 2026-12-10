@@ -22,7 +22,7 @@ class SwiftPMDependenciesMetadataNodeImpl(
     templateContext: Context,
 ) : DependencyNodeWithContext, SwiftPMDependenciesMetadataNode {
     override val swiftPMMetadataPath: Path by lazy {
-        dependencyFile.path ?: error("Dependency file is missing metadata path: $dependencyFile")
+        dependencyFile.resolvedPath ?: error("Dependency file is missing metadata path: $dependencyFile")
     }
 
     override val context: Context = templateContext.copyWithNewNodeCache(setOf(parentMavenNode))

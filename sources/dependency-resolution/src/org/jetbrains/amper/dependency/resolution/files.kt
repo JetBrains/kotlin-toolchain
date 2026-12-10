@@ -11,7 +11,6 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.future.await
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
@@ -258,43 +257,16 @@ class MavenLocalRepository(val repository: Path) : LocalRepository {
 }
 
 internal fun getDependencyFile(dependency: MavenDependencyImpl, file: File, isDocumentation: Boolean = false) =
-    getDependencyFile(
-        dependency,
+    dependency.getDependencyFile(
         file.url.substringBeforeLast('.'),
         file.url.substringAfterLast('.'),
         isDocumentation = isDocumentation
     )
 
-private fun DependencyFileImpl.getHashDependencyFile(algorithm: HashAlgorithm) = getDependencyFile(
-    dependency,
+private fun DependencyFileImpl.getHashDependencyFile(algorithm: HashAlgorithm) = dependency.getDependencyFile(
     nameWithoutExtension,
     "$extension.${algorithm.name}"
 )
-
-fun getDependencyFile(
-    dependency: MavenDependencyImpl,
-    nameWithoutExtension: String = dependency.coordinates.getNameWithoutExtension(),
-    extension: String,
-    isDocumentation: Boolean = false,
-    isAutoAddedDocumentation: Boolean = false,
-    isOptional: Boolean = false,
-) =
-    // todo (AB) : What if version is not specified, but later we will find out that it ends with "-SNAPSHOT",
-    // todo (AB) : such a dependency file should be converted to SnapshotDependency
-    if (dependency.version?.endsWith("-SNAPSHOT") == true) {
-        SnapshotDependencyFileImpl(
-            dependency,
-            nameWithoutExtension,
-            extension,
-            isDocumentation = isDocumentation,
-            isAutoAddedDocumentation = isAutoAddedDocumentation,
-            isOptional = isOptional,
-        )
-    } else {
-        DependencyFileImpl(dependency, nameWithoutExtension, extension,
-            isDocumentation = isDocumentation, isAutoAddedDocumentation = isAutoAddedDocumentation,
-            isOptional = isOptional)
-    }
 
 @Serializable
 data class DependencyFilePlain private constructor(
@@ -308,23 +280,23 @@ data class DependencyFilePlain private constructor(
     constructor(dependencyFile: DependencyFile) : this(
         dependencyFile.isDocumentation,
         dependencyFile.extension,
-        dependencyFile.path?.absolutePathString(),
+        dependencyFile.resolvedPath?.absolutePathString(),
         dependencyFile.kmpSourceSet,
         dependencyFile.kmpPlatforms)
 
     @Transient
-    override val path: Path? = pathAsString?.let { Path(it) }
+    override val resolvedPath: Path? = pathAsString?.let { Path(it) }
 }
 
 sealed interface DependencyFile {
     val isDocumentation: Boolean
     val extension: String
-    val path: Path?
+    val resolvedPath: Path?
     val kmpSourceSet: String?
     val kmpPlatforms: Set<ResolutionPlatform>?
 }
 
-open class DependencyFileImpl(
+open class DependencyFileImpl internal constructor(
     val dependency: MavenDependencyImpl,
     val nameWithoutExtension: String,
     override val extension: String,
@@ -381,12 +353,13 @@ open class DependencyFileImpl(
         return readOnlyExternalCacheDirectory
     }
 
-    override val path: Path?
-        get() = getResolvedPath()
-            // runBlocking could be called for the first time only until the path is not resolved yet.
-            // Calling path should be avoided from inside the resolution process. it is here to comply with the base interface.
-            // Use suspendable getPath() instead.
-            ?: runBlocking { getPath() } // todo (AB) : replace with error?
+    override val resolvedPath: Path?
+        get() =
+            downloadedFilePath
+            // a verified location in mavenLocal was detected and set => reuse it
+                ?: mavenLocalPath
+                // a location in Amper local storage was calculated and set => reuse it (at this point artifact can't be resolved from mavenLocal)
+                ?: guessedCacheLocalPath
 
     @Volatile
     private var downloadedFilePath: Path? = null
@@ -397,10 +370,10 @@ open class DependencyFileImpl(
     @Volatile
     internal var mavenLocalPath: Path? = null
 
-    suspend fun getPath(): Path? = getResolvedPath()
+    internal suspend fun getOrResolvePath(): Path? = resolvedPath
         ?: withContext(Dispatchers.IO) { resolvePath() }
 
-    private suspend fun resolvePath(): Path? = getResolvedPath()
+    private suspend fun resolvePath(): Path? = resolvedPath
         ?: run {
             // resolve the file from mavenLocal if possible
             // (if mavenLocal is among a repository list + a file exists,
@@ -417,13 +390,7 @@ open class DependencyFileImpl(
                 cacheLocalPath?.also { this.guessedCacheLocalPath = it } }
             }
 
-    private fun getResolvedPath(): Path? = downloadedFilePath
-            // a verified location in mavenLocal was detected and set => reuse it
-            ?: mavenLocalPath
-            // a location in Amper local storage was calculated and set => reuse it (at this point artifact can't be resolved from mavenLocal)
-            ?: guessedCacheLocalPath
-
-    override fun toString(): String = getResolvedPath()?.toString() ?: "[not yet resolved path]/$fileName"
+    override fun toString(): String = resolvedPath?.toString() ?: "[not yet resolved path]/$fileName"
 
     private suspend fun hasMatchingChecksumLocally(
         diagnosticsReporter: DiagnosticReporter = this.diagnosticsReporter,
@@ -438,7 +405,7 @@ open class DependencyFileImpl(
                 // skipping verification of artifacts resolved from mavenLocal (it was verified already)
                 true
             } else {
-                getPath()?.let {
+                getOrResolvePath()?.let {
                     hasMatchingChecksumLocally(
                         diagnosticsReporter, settings, it, level
                     )
@@ -471,11 +438,11 @@ open class DependencyFileImpl(
     }
 
     private suspend fun hasMatchingChecksum(expectedHash: Hash): Boolean {
-        val path = getPath() ?: return false
+        val path = getOrResolvePath() ?: return false
         return path.hasMatchingChecksum(expectedHash)
     }
 
-    suspend fun readText(): String = getPath()?.takeIf { it.exists() }?.readTextWithRetry()
+    suspend fun readText(): String = getOrResolvePath()?.takeIf { it.exists() }?.readTextWithRetry()
         ?: throw AmperDependencyResolutionException("Path doesn't exist, download the file first")
 
     internal suspend fun download(context: Context, diagnosticsReporter: DiagnosticReporter): Boolean =
@@ -508,7 +475,7 @@ open class DependencyFileImpl(
                 fileLockSource,
                 getAlreadyProducedResult = {
                     if (verify) {
-                        getPath().takeIf {
+                        getOrResolvePath().takeIf {
                             isDownloadedWithVerification {
                                 expectedHashBeforeLocking
                                     ?: getExpectedHash(diagnosticsReporter,ResolutionLevel.NETWORK)
@@ -526,7 +493,7 @@ open class DependencyFileImpl(
                         ?: return@produceResultWithDoubleLock null
                     expectedHashResolved.also {
                         if (isDownloadedWithVerification(expectedHashResolved)) {
-                            return@produceResultWithDoubleLock getPath()
+                            return@produceResultWithDoubleLock getOrResolvePath()
                         }
                     }
                 } else null
@@ -630,7 +597,7 @@ open class DependencyFileImpl(
 
     internal fun getTempDir(): Path = getCacheDirectory().getTempDir(dependency)
 
-    protected open suspend fun isDownloaded(): Boolean = getPath()?.exists() == true
+    protected open suspend fun isDownloaded(): Boolean = getOrResolvePath()?.exists() == true
 
     /**
      * This method checks that the file is downloaded and presented in the local storage.
@@ -1062,7 +1029,7 @@ open class DependencyFileImpl(
 
         // We need to iterate repositories one by one, because some invalid repo could return some invalid response
         // that will be validated and sanitized, in this case we should try other repositories
-        val expectedHashPath = hashFile.takeIf { it.isDownloadedValidHash() }?.getPath()
+        val expectedHashPath = hashFile.takeIf { it.isDownloadedValidHash() }?.getOrResolvePath()
             ?: produceResultWithTempFile(
                 tempDir = getTempDir(),
                 targetFileName = hashFile.fileName,
@@ -1091,7 +1058,7 @@ open class DependencyFileImpl(
 
     private suspend fun getHashFromGradleCacheDirectory(algorithm: HashAlgorithm) =
         if (getCacheDirectory() is GradleLocalRepository && algorithm.name == "sha1") {
-            getPath()?.parent?.name?.fixOldGradleHash(SHA1_HASH_LENGTH)
+            getOrResolvePath()?.parent?.name?.fixOldGradleHash(SHA1_HASH_LENGTH)
         } else {
             null
         }
@@ -1440,7 +1407,7 @@ open class DependencyFileImpl(
     }
 }
 
-class SnapshotDependencyFileImpl(
+class SnapshotDependencyFileImpl internal constructor(
     dependency: MavenDependencyImpl,
     name: String,
     extension: String,
@@ -1465,13 +1432,13 @@ class SnapshotDependencyFileImpl(
         }.build())
     }
 
-    private suspend fun getVersionFilePath() = mavenMetadata.getPath()?.parent?.resolve("$extension.version")
+    private suspend fun getVersionFilePath() = mavenMetadata.getOrResolvePath()?.parent?.resolve("$extension.version")
 
     private suspend fun getChecksumFilePath(algorithm: HashAlgorithm): Path? {
         val fileName =
             if (isChecksum()) this.fileName.substringBeforeLast(".") // pom.<checksum> -> pom
             else this.fileName
-        return getPath()?.parent?.resolve("$fileName.${algorithm.name}") // pom -> pom.<algorithm>
+        return getOrResolvePath()?.parent?.resolve("$fileName.${algorithm.name}") // pom -> pom.<algorithm>
     }
 
     @Volatile
@@ -1482,7 +1449,7 @@ class SnapshotDependencyFileImpl(
         if (snapshotVersion == null) {
             mutex.withLock {
                 if (snapshotVersion == null) {
-                    val metadata = mavenMetadata.getPath()?.takeIf { it.exists() }?.readText()?.parseMetadata()
+                    val metadata = mavenMetadata.getOrResolvePath()?.takeIf { it.exists() }?.readText()?.parseMetadata()
                     snapshotVersion = metadata?.let {
                         it.versioning.snapshotVersions?.snapshotVersions?.find {
                             it.extension == extension.substringBefore('.') // pom.sha512 -> pom
@@ -1502,7 +1469,7 @@ class SnapshotDependencyFileImpl(
      * and should be refreshed.
      */
     internal suspend fun getExpirationTime(): Instant? {
-        val path = getPath()
+        val path = getOrResolvePath()
         if (path?.exists() != true) {
             return null
         }
@@ -1522,7 +1489,7 @@ class SnapshotDependencyFileImpl(
             if (mavenMetadata.isDownloaded())
                 // If maven-metadata is there, then its expiration time is the expiration time
                 // of all other downloadable resources of this library
-                mavenMetadata.getPath()?.expirationTime()
+                mavenMetadata.getOrResolvePath()?.expirationTime()
             else {
                 // maven-metadata is missing, we rely on expiration time of files
                 if (isChecksum()) {
@@ -1551,7 +1518,7 @@ class SnapshotDependencyFileImpl(
     }
 
     private suspend fun isSnapshotDownloaded(): Boolean {
-        val path = getPath()
+        val path = getOrResolvePath()
         if (path?.exists() != true) {
             return false
         }

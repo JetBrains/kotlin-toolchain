@@ -264,7 +264,7 @@ abstract class BaseDRTest {
             .flatMap {
                 it.dependency.files(withSources) + it.dependency.kmpResourcesFiles
             }
-            .mapNotNull { file -> file.path?.let { file to it } }
+            .mapNotNull { file -> file.resolvedPath?.let { file to it } }
             .sortedBy { it.second.name }
             .distinctBy { it.second }
             .toSet()

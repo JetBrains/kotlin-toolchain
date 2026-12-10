@@ -186,18 +186,18 @@ class DownloadTest: BaseDRTest() {
 
             val networkGraph = resolve("org.example:lib:1.0", repository, cacheRoot)
             val networkJar = (networkGraph.children.single() as MavenDependencyNode).dependency.files().single()
-            assertNotNull(networkJar.path)
+            assertNotNull(networkJar.resolvedPath)
             requests.set(0)
 
             val localGraph = resolve("org.example:lib:1.0", repository, cacheRoot, ResolutionLevel.LOCAL)
             assertEquals(0, requests.get(), "A LOCAL resolution must not contact the repositories")
             val localJar = (localGraph.children.single() as MavenDependencyNode).dependency.files().single()
             assertEquals(
-                networkJar.path,
-                localJar.path,
+                networkJar.resolvedPath,
+                localJar.resolvedPath,
                 "The LOCAL resolution must resolve the file to the location of the downloaded artifact",
             )
-            assertTrue(localJar.path?.exists() == true,
+            assertTrue(localJar.resolvedPath?.exists() == true,
                 "The LOCAL resolution must resolve the file to an existing local file")
         }
     }
@@ -239,7 +239,7 @@ class DownloadTest: BaseDRTest() {
 
             val networkGraph = resolve("org.example:lib:1.0", repository, cacheRoot)
             val networkJar = (networkGraph.children.single() as MavenDependencyNode).dependency.files().single()
-            val jarPath = assertNotNull(networkJar.path)
+            val jarPath = assertNotNull(networkJar.resolvedPath)
             jarPath.writeText("corrupted jar content")
             requests.set(0)
 
@@ -277,7 +277,7 @@ class DownloadTest: BaseDRTest() {
             assertEquals([], errors, "An artifact missing locally is expected in a LOCAL resolution, not an error")
 
             val pom = ((root.children.single() as MavenDependencyNode).dependency as MavenDependencyImpl).pom
-            val guessedPath = pom.path
+            val guessedPath = pom.resolvedPath
             assertNotNull(guessedPath, "The LOCAL resolution must resolve the path where the missing file would be stored")
             assertFalse(guessedPath.exists())
         }

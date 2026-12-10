@@ -208,7 +208,7 @@ class InitialMavenPhaseTask(parameters: PhaseTaskParameters) : BeforeMavenPhaseT
             .distinctBfsSequence()
             .filterIsInstance<MavenDependencyNode>()
             // Filter out all dependencies without existing files.
-            .mapNotNull { it.dependency.files().firstOrNull { it.path?.exists() == true }?.path?.to(it) }
+            .mapNotNull { it.dependency.files().firstOrNull { it.resolvedPath?.exists() == true }?.resolvedPath?.to(it) }
             .map { [path, node] ->
                 DefaultMavenArtifact(
                     groupId = node.dependency.group,

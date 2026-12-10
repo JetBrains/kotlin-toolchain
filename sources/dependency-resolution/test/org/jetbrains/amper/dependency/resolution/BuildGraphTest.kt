@@ -1413,7 +1413,7 @@ class BuildGraphTest : BaseDRTest() {
         root.distinctBfsSequence()
             .filterIsInstance<MavenDependencyNode>()
             .flatMap { it.dependency.files() }
-            .mapNotNull { it.path }
+            .mapNotNull { it.resolvedPath }
             .forEach {
                 assertEquals("jar", it.extension, "Only jar files are expected, got ${it.name}")
             }

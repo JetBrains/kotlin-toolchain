@@ -214,7 +214,7 @@ abstract class BaseModuleDrTest {
                         val mavenDependency = (it.unwrap() as MavenDependencyNode)
                         mavenDependency.dependency.files(withSources) + mavenDependency.dependency.kmpResourcesFiles
                     }
-                    .mapNotNull { it.path?.takeIf { it.exists() } }
+                    .mapNotNull { it.resolvedPath?.takeIf { it.exists() } }
                     .sortedBy { it.name }
                     .toSet()
             }.also { filesPerScope ->

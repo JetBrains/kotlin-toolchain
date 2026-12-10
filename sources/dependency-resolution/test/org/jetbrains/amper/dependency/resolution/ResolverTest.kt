@@ -252,7 +252,7 @@ class ResolverTest: BaseDRTest() {
             val sourcesFile = root.distinctBfsSequence()
                 .filterIsInstance<MavenDependencyNode>()
                 .flatMap { it.dependency.files(true) }
-                .singleOrNull { it.path?.name == "clikt-core-wasm-js-5.0.3-sources.jar" }
+                .singleOrNull { it.resolvedPath?.name == "clikt-core-wasm-js-5.0.3-sources.jar" }
 
             assertNull(sourcesFile) { "Existing sources file is found in the resolved dependencies graph" }
 
@@ -262,10 +262,10 @@ class ResolverTest: BaseDRTest() {
             val sourcesFileAfterRedownloading = root.distinctBfsSequence()
                 .filterIsInstance<MavenDependencyNode>()
                 .flatMap { it.dependency.files(true) }
-                .singleOrNull { it.path?.name == "clikt-core-wasm-js-5.0.3-sources.jar" }
+                .singleOrNull { it.resolvedPath?.name == "clikt-core-wasm-js-5.0.3-sources.jar" }
 
             assertNotNull(sourcesFileAfterRedownloading) { "Sources file is not found in the resolved dependencies graph" }
-            assertTrue(sourcesFileAfterRedownloading.path!!.exists(), "Sources file should has been downloaded")
+            assertTrue(sourcesFileAfterRedownloading.resolvedPath!!.exists(), "Sources file should has been downloaded")
         }
     }
 }
