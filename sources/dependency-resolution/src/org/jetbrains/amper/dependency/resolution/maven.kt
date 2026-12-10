@@ -312,11 +312,11 @@ class MavenDependencyNodeWithContext internal constructor(
         dependency.resolveChildren(context, level, transitive)
     }
 
-    override suspend fun downloadDependencies(downloadSources: Boolean) =
+    override suspend fun downloadDependencies(level: ResolutionLevel, downloadSources: Boolean) =
         context.debugSpanBuilder("MavenDependencyNode.downloadDependencies")
             .setAttribute("coordinates", dependency.toString())
             .use {
-                dependency.downloadDependencies(context, downloadSources)
+                dependency.downloadDependencies(context, level, downloadSources)
             }
 
     override fun toString(): String = graphEntryName
@@ -534,7 +534,7 @@ class MavenDependencyConstraintNodeWithContext internal constructor(
 
     override suspend fun resolveChildren(level: ResolutionLevel, transitive: Boolean) {}
 
-    override suspend fun downloadDependencies(downloadSources: Boolean) {}
+    override suspend fun downloadDependencies(level: ResolutionLevel, downloadSources: Boolean) {}
 
     override fun toString(): String = graphEntryName
 
@@ -2823,21 +2823,21 @@ class MavenDependencyImpl internal constructor(
     private val Collection<Variant>.documentationOnly: List<Variant>
         get() = filter { it.isDocumentation() }
 
-    suspend fun downloadDependencies(context: Context, downloadSources: Boolean = false) {
+    suspend fun downloadDependencies(context: Context, level: ResolutionLevel, downloadSources: Boolean = false) {
         if (downloadState < getTargetDownloadState(downloadSources)) {
             mutex.withLock {
                 if (downloadState < getTargetDownloadState(downloadSources)) {
                     context.debugSpanBuilder("MavenDependencyNode.downloadDependencies")
                         .setAttribute("coordinates", this.toString())
                         .use {
-                            downloadDependenciesImpl(context, downloadSources)
+                            downloadDependenciesImpl(context, level, downloadSources)
                         }
                 }
             }
         }
     }
 
-    private suspend fun downloadDependenciesImpl(context: Context, downloadSources: Boolean = false) {
+    private suspend fun downloadDependenciesImpl(context: Context, level: ResolutionLevel, downloadSources: Boolean = false) {
         val withSources = downloadSources || alwaysDownloadSources()
 
         // KMP resources are downloaded together with the main artifacts, but are not returned from [files],
@@ -2847,26 +2847,30 @@ class MavenDependencyImpl internal constructor(
             .filter {
                 (context.settings.isSinglePlatformContext() // Verification of multiplatform hash is done at the file-producing stage
                         || it.settings[KmpSourceSetName] == null) // (except for artifact with all sources that is not marked with any kmpSourceSet)
-                        && !it.isDownloadedWithVerification(settings = context.settings)
+                        && !it.isDownloadedWithVerification(level, settings = context.settings)
             }
 
-        notDownloaded.forEach {
-            it.diagnosticsReporter.reset()
-            it.download(context, it.diagnosticsReporter)
+        if (level == ResolutionLevel.NETWORK) {
+            notDownloaded.forEach {
+                it.diagnosticsReporter.reset()
+                it.download(context, it.diagnosticsReporter)
+            }
         }
 
         // The Kotlin Archive is not among the files (see [filesProvider]): it is downloaded
         // here, and the files of the platform extracted from it appear instead
         // (see [extractKotlinArchiveFiles]).
-        downloadAndExtractKotlinArchiveFiles(context)
+        downloadAndExtractKotlinArchiveFiles(level, context)
 
-        allFiles.forEach { it.postProcess(context, withSources, ResolutionLevel.NETWORK, it.diagnosticsReporter) }
+        allFiles.forEach { it.postProcess(context, withSources, level, it.diagnosticsReporter) }
 
         // todo (AB) : Do we need to repackage platform-specific sources?
         //  Before KAR, sources contained reachable sourceSets only, but with KAR, all-in-one sources contains all
         //  sourceSets. unrelated sources from different platform might be potentially mixed up.
 
-        downloadState = getTargetDownloadState(downloadSources)
+        if (level == ResolutionLevel.NETWORK) {
+            downloadState = getTargetDownloadState(downloadSources)
+        }
     }
 
     private fun alwaysDownloadSources() = isKotlinStdlib()
@@ -2956,7 +2960,7 @@ class MavenDependencyImpl internal constructor(
      * The archive is processed once: whatever the outcome, it is remembered (see [kotlinArchiveFiles]),
      * so a later download cycle (see [getTargetDownloadState]) neither downloads nor extracts it again.
      */
-    private suspend fun downloadAndExtractKotlinArchiveFiles(context: Context) {
+    private suspend fun downloadAndExtractKotlinArchiveFiles(level: ResolutionLevel, context: Context) {
         if (kotlinArchiveFiles != null) return
         val archives = variants.asSequence().plus(kmpResourcesVariants.asSequence())
             .flatMap { it.files.asSequence() }
@@ -2972,7 +2976,7 @@ class MavenDependencyImpl internal constructor(
             return
         }
         val archive = archives.singleOrNull() ?: return
-        extractKotlinArchiveFiles(getDependencyFile(this, archive), context)
+        extractKotlinArchiveFiles(getDependencyFile(this, archive), level, context)
     }
 
     /**
@@ -2996,16 +3000,18 @@ class MavenDependencyImpl internal constructor(
      * failed download are forwarded to the '.module' file's reporter,
      * since the archive is not among the files to carry them itself.
      */
-    private suspend fun extractKotlinArchiveFiles(archiveFile: DependencyFileImpl, context: Context) {
+    private suspend fun extractKotlinArchiveFiles(archiveFile: DependencyFileImpl, level: ResolutionLevel, context: Context) {
         val platform = settings.platforms.singleOrNull() ?: return
-        if (!archiveFile.isDownloadedWithVerification(settings = context.settings)) {
+        if (level == ResolutionLevel.NETWORK && !archiveFile.isDownloadedWithVerification(level, context.settings)) {
             archiveFile.diagnosticsReporter.reset()
             archiveFile.download(context, archiveFile.diagnosticsReporter)
         }
         val karXz = archiveFile.getPath()
             ?.takeIf { it.exists() }
             ?: run {
-                moduleFile.diagnosticsReporter.addMessages(archiveFile.diagnosticsReporter.getMessages())
+                if (level == ResolutionLevel.NETWORK) {
+                    moduleFile.diagnosticsReporter.addMessages(archiveFile.diagnosticsReporter.getMessages())
+                }
                 // The failed download is remembered like a broken archive, so it is not attempted again.
                 kotlinArchiveFiles = KotlinArchiveFiles(klibs = emptyList(), resources = null)
                 return

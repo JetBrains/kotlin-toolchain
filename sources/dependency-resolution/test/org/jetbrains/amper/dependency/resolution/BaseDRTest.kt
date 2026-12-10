@@ -312,7 +312,7 @@ abstract class BaseDRTest {
         verifyMessages: Boolean,
         filterMessages: List<Message>.() -> List<Message>
     ) {
-        Resolver().downloadDependencies(root, withSources)
+        Resolver().downloadDependencies(root, downloadSources = withSources)
         if (verifyMessages) {
             root.verifyMessages(filterMessages)
         }

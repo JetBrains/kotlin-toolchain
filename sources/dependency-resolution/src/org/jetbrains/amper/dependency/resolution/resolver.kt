@@ -286,7 +286,7 @@ class Resolver internal constructor(
             transitive = transitive,
             unspecifiedVersionResolver = unspecifiedVersionResolver,
         )
-        resolver.downloadDependencies(this, downloadSources)
+        resolver.downloadDependencies(this, resolutionLevel, downloadSources)
     }
 
     /**
@@ -402,7 +402,16 @@ class Resolver internal constructor(
     /**
      * Downloads dependencies of all nodes by traversing a dependency graph built by the method [buildGraph].
      */
-    suspend fun downloadDependencies(node: DependencyNodeWithContext, downloadSources: Boolean = false) {
+    suspend fun downloadDependencies(
+        node: DependencyNodeWithContext,
+        /**
+         * Download for resolution level less than [ResolutionLevel.NETWORK] iterates through [DependencyFile]s attached
+         * to nodes from the graph and resolves paths to the locally stored artifacts (if any),
+         * and ensures that all transformations are applied to the artifacts downloaded before.
+         */
+        resolutionLevel: ResolutionLevel = ResolutionLevel.NETWORK,
+        downloadSources: Boolean = false
+    ) {
         node.context.debugSpanBuilder("Resolver.downloadDependencies").use {
             coroutineScope {
                 node
@@ -411,7 +420,7 @@ class Resolver internal constructor(
                     .filterIsInstance<DependencyNodeWithContext>()
                     .forEach {
                         launch {
-                            it.downloadDependencies(downloadSources)
+                            it.downloadDependencies(resolutionLevel, downloadSources)
                         }
                     }
             }
@@ -700,7 +709,7 @@ interface DependencyNodeWithContext: DependencyNode {
     /**
      * Ensures that the dependency-relevant files are on disk, according to settings.
      */
-    suspend fun downloadDependencies(downloadSources: Boolean = false)
+    suspend fun downloadDependencies(level: ResolutionLevel = ResolutionLevel.NETWORK, downloadSources: Boolean = false)
 
     /**
      * Key that identifies this [DependencyNodeWithContext] in the cache used for Dependency Resolution.

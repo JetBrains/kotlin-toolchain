@@ -89,7 +89,7 @@ class DependencyFileTest: BaseDRTest() {
                 "com.fasterxml.jackson.module", "jackson-module-kotlin", "2.15.2"
             )
             dependency.resolveChildren(context, ResolutionLevel.NETWORK)
-            dependency.downloadDependencies(context)
+            dependency.downloadDependencies(context, ResolutionLevel.NETWORK)
 
             dependency.verifyOwnMessages()
         }
@@ -169,7 +169,7 @@ class DependencyFileTest: BaseDRTest() {
                 "org.junit.jupiter", "junit-jupiter-api", "9999"
             )
             dependency.resolveChildren(context, ResolutionLevel.NETWORK)
-            dependency.downloadDependencies(context)
+            dependency.downloadDependencies(context, ResolutionLevel.NETWORK)
             val messages = dependency.messages.defaultFilterMessages()
             assertEquals(
                 setOf("Unable to resolve dependency org.junit.jupiter:junit-jupiter-api:9999"),
@@ -205,7 +205,7 @@ class DependencyFileTest: BaseDRTest() {
                 "org.junit.jupiter", "junit-jupiter-api", "9999"
             )
             dependency.resolveChildren(context, ResolutionLevel.LOCAL)
-            dependency.downloadDependencies(context)
+            dependency.downloadDependencies(context, ResolutionLevel.LOCAL)
             val messages = dependency.messages.defaultFilterMessages().map { it.message }.toSet()
             assertEquals(
                 setOf("Unable to resolve dependency org.junit.jupiter:junit-jupiter-api:9999"),
@@ -749,7 +749,7 @@ class DependencyFileTest: BaseDRTest() {
                 "com.mohamedrejeb.calf", "calf-cupertino-icons-iosarm64", "0.13.0"
             )
             dependency.resolveChildren(context, ResolutionLevel.NETWORK)
-            dependency.downloadDependencies(context)
+            dependency.downloadDependencies(context, ResolutionLevel.NETWORK)
             dependency.verifyOwnMessages()
 
             assertEquals(
@@ -766,5 +766,48 @@ class DependencyFileTest: BaseDRTest() {
                 "KMP resources must not be returned among the files of the library"
             )
         }
+    }
+
+    /**
+     * A LOCAL resolution of a fresh dependency picks up the KMP resources archive downloaded by a previous
+     * full resolution: the archive is resolved to the existing local file.
+     */
+    @Test
+    fun `local resolution picks up kmp resources downloaded before`() = runDrTest {
+        fun freshDependency(context: Context) = MavenDependencyImpl(
+            context.settings,
+            "com.mohamedrejeb.calf", "calf-cupertino-icons-iosarm64", "0.13.0",
+        )
+
+        fun freshContext() = Context {
+            platforms = setOf(ResolutionPlatform.IOS_ARM64)
+            repositories = listOf(REDIRECTOR_MAVEN_CENTRAL)
+            cache = {
+                amperCache = amperPath
+                localRepository = mavenLocalRepository()
+                readOnlyExternalRepositories = emptyList()
+            }
+        }
+
+        val networkContext = freshContext()
+        val networkDependency = freshDependency(networkContext)
+        networkDependency.resolveChildren(networkContext, ResolutionLevel.NETWORK)
+        networkDependency.downloadDependencies(networkContext, ResolutionLevel.NETWORK)
+        val networkResources = networkDependency.kmpResourcesFiles.single().path
+        assertNotNull(networkResources, "The KMP resources must be resolved by the full resolution")
+        assertTrue(networkResources.exists(), "The KMP resources must be downloaded by the full resolution")
+
+        val localContext = freshContext()
+        val localDependency = freshDependency(localContext)
+        localDependency.resolveChildren(localContext, ResolutionLevel.LOCAL)
+        localDependency.downloadDependencies(localContext, ResolutionLevel.LOCAL)
+        val localResources = localDependency.kmpResourcesFiles.single().path
+        assertEquals(
+            networkResources,
+            localResources,
+            "The LOCAL resolution must resolve the KMP resources to the file downloaded before",
+        )
+        assertTrue(localResources?.exists() == true,
+            "The LOCAL resolution must resolve the KMP resources to an existing local file")
     }
 }

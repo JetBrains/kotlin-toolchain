@@ -24,8 +24,13 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.io.path.createDirectories
 import kotlin.io.path.div
+import kotlin.io.path.exists
+import kotlin.io.path.writeText
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 /**
  * todo (AB) : What if downloaded checksum file is corrupted?
@@ -144,6 +149,140 @@ class DownloadTest: BaseDRTest() {
         assertEquals(1, metadataRequests.get())
     }
 
+    /**
+     * A LOCAL resolution of a fresh graph picks up the artifacts of a previous full resolution from the
+     * local storage: the file paths are resolved to the downloaded artifacts, and no repository is contacted.
+     */
+    @Test
+    fun `local resolution picks up artifacts downloaded before`() = runDrTest {
+        val pom = """
+            <project>
+              <modelVersion>4.0.0</modelVersion>
+              <groupId>org.example</groupId>
+              <artifactId>lib</artifactId>
+              <version>1.0</version>
+            </project>
+        """.trimIndent().toByteArray()
+        val jar = "stub jar".toByteArray()
+        val files = mapOf(
+            "/org/example/lib/1.0/lib-1.0.pom" to pom,
+            "/org/example/lib/1.0/lib-1.0.pom.sha1" to pom.sha1().toByteArray(),
+            "/org/example/lib/1.0/lib-1.0.jar" to jar,
+            "/org/example/lib/1.0/lib-1.0.jar.sha1" to jar.sha1().toByteArray(),
+        )
+        val requests = AtomicInteger()
+        withRepository({ exchange ->
+            requests.incrementAndGet()
+            val content = files[exchange.requestURI.path]
+            when {
+                exchange.requestMethod == "HEAD" || content == null -> exchange.sendResponseHeaders(404, -1)
+                else -> {
+                    exchange.sendResponseHeaders(200, content.size.toLong())
+                    exchange.responseBody.write(content)
+                }
+            }
+        }) { repository ->
+            val cacheRoot = uniqueCacheRoot()
+
+            val networkGraph = resolve("org.example:lib:1.0", repository, cacheRoot)
+            val networkJar = (networkGraph.children.single() as MavenDependencyNode).dependency.files().single()
+            assertNotNull(networkJar.path)
+            requests.set(0)
+
+            val localGraph = resolve("org.example:lib:1.0", repository, cacheRoot, ResolutionLevel.LOCAL)
+            assertEquals(0, requests.get(), "A LOCAL resolution must not contact the repositories")
+            val localJar = (localGraph.children.single() as MavenDependencyNode).dependency.files().single()
+            assertEquals(
+                networkJar.path,
+                localJar.path,
+                "The LOCAL resolution must resolve the file to the location of the downloaded artifact",
+            )
+            assertTrue(localJar.path?.exists() == true,
+                "The LOCAL resolution must resolve the file to an existing local file")
+        }
+    }
+
+    /**
+     * A LOCAL resolution verifies the checksums of the artifacts found in the local storage:
+     * an artifact corrupted after its download is reported without contacting the repositories.
+     */
+    @Test
+    fun `local resolution reports a corrupted cached artifact`() = runDrTest {
+        val pom = """
+            <project>
+              <modelVersion>4.0.0</modelVersion>
+              <groupId>org.example</groupId>
+              <artifactId>lib</artifactId>
+              <version>1.0</version>
+            </project>
+        """.trimIndent().toByteArray()
+        val jar = "stub jar".toByteArray()
+        val files = mapOf(
+            "/org/example/lib/1.0/lib-1.0.pom" to pom,
+            "/org/example/lib/1.0/lib-1.0.pom.sha1" to pom.sha1().toByteArray(),
+            "/org/example/lib/1.0/lib-1.0.jar" to jar,
+            "/org/example/lib/1.0/lib-1.0.jar.sha1" to jar.sha1().toByteArray(),
+        )
+        val requests = AtomicInteger()
+        withRepository({ exchange ->
+            requests.incrementAndGet()
+            val content = files[exchange.requestURI.path]
+            when {
+                exchange.requestMethod == "HEAD" || content == null -> exchange.sendResponseHeaders(404, -1)
+                else -> {
+                    exchange.sendResponseHeaders(200, content.size.toLong())
+                    exchange.responseBody.write(content)
+                }
+            }
+        }) { repository ->
+            val cacheRoot = uniqueCacheRoot()
+
+            val networkGraph = resolve("org.example:lib:1.0", repository, cacheRoot)
+            val networkJar = (networkGraph.children.single() as MavenDependencyNode).dependency.files().single()
+            val jarPath = assertNotNull(networkJar.path)
+            jarPath.writeText("corrupted jar content")
+            requests.set(0)
+
+            val localGraph = resolve("org.example:lib:1.0", repository, cacheRoot, ResolutionLevel.LOCAL)
+            assertEquals(0, requests.get(), "A LOCAL resolution must not contact the repositories")
+            val hashMismatches = localGraph.distinctBfsSequence()
+                .flatMap { it.messages }
+                .filter { it.id == HashesMismatch.id }
+                .toList()
+            assertTrue(hashMismatches.isNotEmpty(),
+                "A LOCAL resolution must report the checksum mismatch of the corrupted artifact")
+        }
+    }
+
+    /**
+     * An artifact that is missing locally is expected in a LOCAL resolution: it is left unresolved with
+     * the path where it would be stored, no repository is contacted, and no error is reported.
+     */
+    @Test
+    fun `local resolution leaves a missing artifact unresolved`() = runDrTest {
+        val requests = AtomicInteger()
+        withRepository({ exchange ->
+            requests.incrementAndGet()
+            exchange.sendResponseHeaders(404, -1)
+        }) { repository ->
+            val root = resolve("org.example:absent:1.0", repository, uniqueCacheRoot(), ResolutionLevel.LOCAL)
+
+            assertEquals(0, requests.get(), "A LOCAL resolution must not contact the repositories")
+
+            val errors = root.distinctBfsSequence()
+                .flatMap { it.messages }
+                .filter { it.severity >= Severity.ERROR }
+                .map { it.message }
+                .toList()
+            assertEquals([], errors, "An artifact missing locally is expected in a LOCAL resolution, not an error")
+
+            val pom = ((root.children.single() as MavenDependencyNode).dependency as MavenDependencyImpl).pom
+            val guessedPath = pom.path
+            assertNotNull(guessedPath, "The LOCAL resolution must resolve the path where the missing file would be stored")
+            assertFalse(guessedPath.exists())
+        }
+    }
+
     private fun ByteArray.sha1(): String =
         MessageDigest.getInstance("SHA-1").digest(this).joinToString("") { "%02x".format(it) }
 
@@ -171,10 +310,15 @@ class DownloadTest: BaseDRTest() {
         }
     }
 
-    private suspend fun resolve(coordinates: String, repository: MavenRepository): DependencyNode {
+    private suspend fun resolve(
+        coordinates: String,
+        repository: MavenRepository,
+        cacheRoot: Path = uniqueCacheRoot(),
+        resolutionLevel: ResolutionLevel = ResolutionLevel.NETWORK,
+    ): DependencyNode {
         val context = Context {
             this.repositories = listOf(repository)
-            this.cache = getDefaultFileCacheBuilder(uniqueCacheRoot()).let {
+            this.cache = getDefaultFileCacheBuilder(cacheRoot).let {
                 {
                     it()
                     readOnlyExternalRepositories = emptyList()
@@ -185,7 +329,7 @@ class DownloadTest: BaseDRTest() {
             templateContext = context,
             children = listOf(context.toMavenDependencyNode(coordinates.toMavenCoordinates(), false)),
         )
-        return Resolver().resolveDependencies(root).root
+        return Resolver().resolveDependencies(root, resolutionLevel).root
     }
 
     private suspend fun resolveDependencyHashMismatchAttempts(hashMismatchResponsesCount: Int): DependencyNode {

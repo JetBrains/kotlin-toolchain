@@ -37,7 +37,7 @@ abstract class DependencyNodeHolderWithContext(
 
     override suspend fun resolveChildren(level: ResolutionLevel, transitive: Boolean) {}
 
-    override suspend fun downloadDependencies(downloadSources: Boolean) {}
+    override suspend fun downloadDependencies(level: ResolutionLevel, downloadSources: Boolean) {}
 }
 
 @Serializable

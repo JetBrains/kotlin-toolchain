@@ -33,10 +33,8 @@ class SwiftPMDependenciesMetadataNodeImpl(
     override val messages: List<Message>
         get() = emptyList()
 
-    override suspend fun downloadDependencies(downloadSources: Boolean) {
-        if (!dependencyFile.isDownloadedWithVerification(settings = context.settings)) {
-            dependencyFile.download(context = context, diagnosticsReporter = dependencyFile.diagnosticsReporter)
-        }
+    override suspend fun downloadDependencies(level: ResolutionLevel, downloadSources: Boolean) {
+        dependencyFile.isDownloadedOrDownload(level, context, dependencyFile.diagnosticsReporter)
     }
     override suspend fun resolveChildren(level: ResolutionLevel, transitive: Boolean) {}
 
