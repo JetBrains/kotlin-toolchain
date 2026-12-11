@@ -6,3 +6,6 @@ apply:
 
 dependencies:
   - $libs.org.eclipse.jgit: exported
+
+test-dependencies:
+  - $libs.slf4j.simple # for JGit logging
