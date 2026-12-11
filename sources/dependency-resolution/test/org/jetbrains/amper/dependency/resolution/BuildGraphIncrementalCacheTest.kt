@@ -332,6 +332,90 @@ class BuildGraphIncrementalCacheTest : BaseDRTest() {
         }
     }
 
+    @Test
+    fun `successful resolution is recalculated after mavenLocal directory changes`(testInfo: TestInfo) = runDrTest {
+        val coordinates = "org.example:lib:1.0".toMavenCoordinates()
+        val tmpDir = uniqueNestedTempDir()
+        val incrementalCachePath = tmpDir.resolve(".inc")
+        val localStorage = tmpDir.resolve(".amper")
+        val mavenLocalWithArtifact = tmpDir.resolve(".m2.full").also { installLib(it) }
+        val emptyMavenLocal = tmpDir.resolve(".m2.empty").createDirectories()
+
+        withRepository({ exchange -> exchange.sendResponseHeaders(404, -1) }) { emptyRepository ->
+            val resolvedGraph = resolveAndCheck(
+                coordinates, testInfo, incrementalCachePath, localStorage = localStorage,
+                mavenLocalStorage = mavenLocalWithArtifact,
+                repositories = [MAVEN_LOCAL, emptyRepository],
+                assertCorrectResolution = false,
+                expectFromCache = false,
+            )
+            assertResolvedFrom(mavenLocalWithArtifact, resolvedGraph)
+
+            // The new mavenLocal directory doesn't have the artifact, so the recalculated resolution fails.
+            val failedGraph = resolveAndCheck(
+                coordinates, testInfo, incrementalCachePath, localStorage = localStorage,
+                mavenLocalStorage = emptyMavenLocal,
+                repositories = [MAVEN_LOCAL, emptyRepository],
+                assertCorrectResolution = false,
+                expectFromCache = false,
+            )
+            assertTheOnlyNonInfoMessage<UnableToResolveDependency>(failedGraph, Severity.ERROR)
+        }
+    }
+
+    @Test
+    fun `failed resolution is recalculated after mavenLocal directory changes`(testInfo: TestInfo) = runDrTest {
+        checkFailedResolutionAfterMavenLocalDirectoryChange(testInfo, rootWithoutRepositories = false)
+    }
+
+    /**
+     * The root is a holder: the root context declares no repositories, and only the context of the dependency
+     * declares mavenLocal.
+     */
+    @Test
+    fun `failed resolution under holder root is recalculated after mavenLocal directory changes`(testInfo: TestInfo) = runDrTest {
+        checkFailedResolutionAfterMavenLocalDirectoryChange(testInfo, rootWithoutRepositories = true)
+    }
+
+    private suspend fun checkFailedResolutionAfterMavenLocalDirectoryChange(testInfo: TestInfo, rootWithoutRepositories: Boolean) {
+        val coordinates = "org.example:lib:1.0".toMavenCoordinates()
+        val tmpDir = uniqueNestedTempDir()
+        val incrementalCachePath = tmpDir.resolve(".inc")
+        val localStorage = tmpDir.resolve(".amper")
+        val emptyMavenLocal = tmpDir.resolve(".m2.empty").createDirectories()
+        val mavenLocalWithArtifact = tmpDir.resolve(".m2.full").also { installLib(it) }
+
+        withRepository({ exchange -> exchange.sendResponseHeaders(404, -1) }) { emptyRepository ->
+            val failedGraph = resolveAndCheck(
+                coordinates, testInfo, incrementalCachePath, localStorage = localStorage,
+                mavenLocalStorage = emptyMavenLocal,
+                repositories = [MAVEN_LOCAL, emptyRepository],
+                rootWithoutRepositories = rootWithoutRepositories,
+                assertCorrectResolution = false,
+                expectFromCache = false,
+            )
+            assertTheOnlyNonInfoMessage<UnableToResolveDependency>(failedGraph, Severity.ERROR)
+
+            val resolvedGraph = resolveAndCheck(
+                coordinates, testInfo, incrementalCachePath, localStorage = localStorage,
+                mavenLocalStorage = mavenLocalWithArtifact,
+                repositories = [MAVEN_LOCAL, emptyRepository],
+                rootWithoutRepositories = rootWithoutRepositories,
+                assertCorrectResolution = false,
+                expectFromCache = false,
+            )
+            assertResolvedFrom(mavenLocalWithArtifact, resolvedGraph)
+        }
+    }
+
+    private fun assertResolvedFrom(mavenLocal: Path, graph: DependencyNode) {
+        val jar = (graph.children.single() as MavenDependencyNode).dependency.files().single()
+        assertTrue(
+            jar.resolvedPath?.startsWith(mavenLocal) == true,
+            "The artifact must be resolved from $mavenLocal, but was resolved to ${jar.resolvedPath}"
+        )
+    }
+
     /**
      * Resolve a library with the given [coordinates].
      * The first run populates the incremental cache, all later runs should reuse it
@@ -348,6 +432,7 @@ class BuildGraphIncrementalCacheTest : BaseDRTest() {
         httpClient: HttpClient? = null,
         resolutionLevel: ResolutionLevel = ResolutionLevel.NETWORK,
         mavenLocalStorage: Path? = null,
+        rootWithoutRepositories: Boolean = false,
     ): DependencyNode {
         val resolver = Resolver()
 
@@ -373,7 +458,7 @@ class BuildGraphIncrementalCacheTest : BaseDRTest() {
         if (httpClient != null) context.resolutionCache[httpClientKey] = httpClient
 
         val root = RootDependencyNodeWithContext(
-            templateContext = context,
+            templateContext = if (rootWithoutRepositories) context.copyWithNewNodeCache([], repositories = []) else context,
             rootCacheEntryKey = RootCacheEntryKey.FromChildren,
             children = listOf(context.toMavenDependencyNode(coordinates,false))
         )
@@ -418,6 +503,16 @@ class BuildGraphIncrementalCacheTest : BaseDRTest() {
             "/org/example/lib/1.0/lib-1.0.jar" to jar,
             "/org/example/lib/1.0/lib-1.0.jar.sha1" to jar.sha1().toByteArray(),
         )
+    }
+
+    /**
+     * Installs the pom and the jar of [libFixture] without checksums, as Gradle `publishToMavenLocal` does.
+     */
+    private fun installLib(mavenLocal: Path) {
+        val artifactDir = mavenLocal.resolve("org/example/lib/1.0").createDirectories()
+        ["lib-1.0.pom", "lib-1.0.jar"].forEach { fileName ->
+            artifactDir.resolve(fileName).writeBytes(libFixture().getValue("/org/example/lib/1.0/$fileName"))
+        }
     }
 
     /**
