@@ -32,7 +32,6 @@ import kotlin.io.path.exists
 import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.setLastModifiedTime
 import kotlin.io.path.writeBytes
-import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -53,27 +52,29 @@ class BuildGraphIncrementalCacheTest : BaseDRTest() {
      * - restored from there.
      */
     @Test
-    @Ignore("AMPER-5470")
     fun `com_jetbrains_intellij_platform core-impl SNAPSHOT`(testInfo: TestInfo) = runSlowDrTest {
-        val coordinates = "com.jetbrains.intellij.platform:core-impl:261.22158.182-EAP-SNAPSHOT".toMavenCoordinates()
-        val repositories = listOf(REDIRECTOR_MAVEN_CENTRAL, REDIRECTOR_INTELLIJ_DEPS, REDIRECTOR_INTELLIJ_SNAPSHOTS)
+        val coordinates = "com.jetbrains.intellij.platform:core-impl:263.6259.32-EAP-SNAPSHOT".toMavenCoordinates()
 
         // Incremental cache root is calculated once and reused between all resolution runs.
         val incrementalCachePath = uniqueNestedTempDir()
 
-        // 1. The first resolution takes place and populates the cache
-        resolveAndCheck(
-            coordinates, testInfo, incrementalCachePath,
-            repositories = repositories,
-            expectFromCache = false,
-        )
+        withRepository(serveRepositoryCopy(INTELLIJ_SNAPSHOTS_LOCAL_COPY)) { intellijSnapshots ->
+            val repositories = [REDIRECTOR_MAVEN_CENTRAL, REDIRECTOR_INTELLIJ_DEPS, intellijSnapshots]
 
-        // 2. Re-resolve the graph, from the incremental cache this time
-        resolveAndCheck(
-            coordinates, testInfo, incrementalCachePath,
-            repositories = repositories,
-            expectFromCache = true,
-        )
+            // 1. The first resolution takes place and populates the cache
+            resolveAndCheck(
+                coordinates, testInfo, incrementalCachePath,
+                repositories = repositories,
+                expectFromCache = false,
+            )
+
+            // 2. Re-resolve the graph, from the incremental cache this time
+            resolveAndCheck(
+                coordinates, testInfo, incrementalCachePath,
+                repositories = repositories,
+                expectFromCache = true,
+            )
+        }
     }
 
     /**

@@ -5,7 +5,6 @@
 package org.jetbrains.amper.dependency.resolution
 
 import org.intellij.lang.annotations.Language
-import org.jetbrains.amper.dependency.resolution.MavenRepository.Companion.MavenCentral
 import org.jetbrains.amper.dependency.resolution.diagnostics.BomDeclaredAsRegularDependency
 import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutionDiagnostics
 import org.jetbrains.amper.dependency.resolution.diagnostics.PlatformsAreNotSupported
@@ -1755,15 +1754,15 @@ class BuildGraphTest : BaseDRTest() {
     /**
      * This test checks that a library published with the version '*-SNAPSHOT' but without maven-metadata.xml is
      * downloaded as a usual library (fallback to release flow).
-     *
-     * SNAPSHOT libraries are published to https://www.jetbrains.com/intellij-repository/snapshots
      */
     @Test
     fun `com_jetbrains_intellij_platform core-impl 263_6259_32-EAP-SNAPSHOT`(testInfo: TestInfo) = runDrTest {
-        doTestByFile(
-            testInfo,
-            repositories = listOf(REDIRECTOR_MAVEN_CENTRAL, REDIRECTOR_INTELLIJ_DEPS, REDIRECTOR_INTELLIJ_SNAPSHOTS)
-        )
+        withRepository(serveRepositoryCopy(INTELLIJ_SNAPSHOTS_LOCAL_COPY)) { intellijSnapshots ->
+            doTestByFile(
+                testInfo,
+                repositories = [REDIRECTOR_MAVEN_CENTRAL, REDIRECTOR_INTELLIJ_DEPS, intellijSnapshots],
+            )
+        }
     }
 
     /**
