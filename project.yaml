@@ -96,6 +96,7 @@ modules:
   - sources/libraries/telemetry
   - sources/libraries/windows-registry
   - sources/libraries/xcode-model-ext
+  - sources/libraries/youtrack-client
   - sources/test-base
   - sources/test-integration/amper-backend-test
   - sources/test-integration/amper-cli-test

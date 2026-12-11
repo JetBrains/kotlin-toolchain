@@ -1,0 +1,19 @@
+product: jvm/lib
+
+description: A minimal client for the YouTrack REST API.
+
+apply:
+  - //sources/common.module-template.yaml
+
+dependencies:
+  - $libs.ktor.client.contentNegotiation
+  - $libs.ktor.client.core: exported
+  - $libs.ktor.serialization.kotlinx.json
+  - $kotlin.serialization.json
+
+test-dependencies:
+  - $libs.ktor.client.mock
+
+settings:
+  kotlin:
+    serialization: enabled
