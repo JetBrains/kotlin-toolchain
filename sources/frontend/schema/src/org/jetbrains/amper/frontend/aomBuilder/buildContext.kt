@@ -53,7 +53,6 @@ internal fun Module.buildDefaultModule(
     source = AmperModuleFileSource(moduleFile),
     usedCatalog = catalog,
     usedTemplates = apply?.mapNotNull { readTemplateFromPath(moduleFile, it) }.orEmpty(),
-    parts = @Suppress("DEPRECATION") convertModuleParts(),
     mavenResolveRepositories = readResolveRepositories(),
     mavenPublishRepositories = readPublishRepositories(),
     commonModuleNode = this,

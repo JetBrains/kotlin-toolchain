@@ -191,8 +191,8 @@ internal class ParserKtTest : FrontendTestCaseBase(Path("testResources") / "pars
     }
 
     @Test
-    fun tasks() {
-        aomTest("tasks")
+    fun `module task dependencies are no longer supported`() {
+        aomTest("tasks", expectedError = "Unknown property `tasks`")
     }
 
     @Test

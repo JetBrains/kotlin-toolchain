@@ -33,6 +33,3 @@ Repositories for resolution:
     url: https://cache-redirector.jetbrains.com/kotlin/repo1.maven.org/maven2
   - id: mavenGoogle
     url: https://maven.google.com
-Task:
-  - name: task1
-    dependsOn: :otherModule:task2, task3

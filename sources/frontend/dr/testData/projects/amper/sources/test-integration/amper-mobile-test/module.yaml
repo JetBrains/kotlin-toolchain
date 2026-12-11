@@ -8,8 +8,3 @@ test-dependencies:
 
 apply:
   - ../../dr.amper.common.module-template.yaml
-
-tasks:
-  testJvm:
-    # To build&publish the CLI distribution and scripts required for wrapper-based tests
-    dependsOn: [ :amper-cli:uploadLocal@amper-distribution ]

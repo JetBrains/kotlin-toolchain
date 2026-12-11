@@ -5,7 +5,6 @@
 package org.jetbrains.amper.frontend.helpers
 
 import org.jetbrains.amper.frontend.AmperModule
-import org.jetbrains.amper.frontend.ModuleTasksPart
 import org.jetbrains.amper.frontend.api.DerivedValueTrace
 import org.jetbrains.amper.frontend.api.SchemaNode
 import org.jetbrains.amper.frontend.api.isDefault
@@ -94,16 +93,6 @@ internal fun AmperModule.prettyPrintForGoldFile(printDefaults: Boolean = false):
                 appendLine("      userNameKey: ${credentialsSource.usernameKey}")
                 appendLine("      passwordKey: ${credentialsSource.passwordKey}")
             }
-        }
-    }
-
-    @Suppress("DEPRECATION")
-    val taskSettingsMap = parts[ModuleTasksPart::class.java]?.settings ?: emptyMap()
-    if (taskSettingsMap.isNotEmpty()) {
-        appendLine("Task:")
-        taskSettingsMap.forEach { [taskName, settings] ->
-            appendLine("  - name: $taskName")
-            appendLine("    dependsOn: ${settings.dependsOn.joinToString(", ")}")
         }
     }
 }

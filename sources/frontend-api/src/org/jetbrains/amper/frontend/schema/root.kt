@@ -10,7 +10,6 @@ import org.jetbrains.amper.frontend.SchemaEnum
 import org.jetbrains.amper.frontend.api.CanBeReferenced
 import org.jetbrains.amper.frontend.api.DeprecatedSchema
 import org.jetbrains.amper.frontend.api.EnumValueFilter
-import org.jetbrains.amper.frontend.api.HiddenFromCompletion
 import org.jetbrains.amper.frontend.api.Misnomers
 import org.jetbrains.amper.frontend.api.ModifierAware
 import org.jetbrains.amper.frontend.api.NotBlank
@@ -55,10 +54,6 @@ abstract class Base : FragmentBase() {
     @PlatformAgnostic
     @SchemaDoc("Maven plugin mojos (from Maven plugins registered in `project.yaml`) can be enabled and configured here")
     val mavenPlugins: MavenPluginSettings by nested()
-
-    @HiddenFromCompletion
-    @SchemaDoc("Tasks settings. Experimental and will be replaced")
-    val tasks by nullableValue<Map<String, TaskSettings>>()
 
     @SchemaDoc("File layout of the module. [Read more]($userGuideUrl/advanced/maven-like-layout)")
     val layout by value(AmperLayout.DEFAULT)
@@ -127,10 +122,6 @@ class Repository : SchemaNode() {
     }
 }
 
-class TaskSettings: SchemaNode() {
-    @SchemaDoc("Adds to task dependencies")
-    val dependsOn by nullableValue<List<TraceableString>>()
-}
 
 @SchemaDoc("File layout of the module. [Read more]($userGuideUrl/advanced/maven-like-layout)")
 @EnumValueFilter("outdated", isNegated = true)

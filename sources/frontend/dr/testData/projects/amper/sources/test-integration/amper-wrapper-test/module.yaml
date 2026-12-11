@@ -11,8 +11,3 @@ test-dependencies:
   - ../../core
   - ../../libraries/system-info
   - ../../test-base
-
-tasks:
-  testJvm:
-    # fully built zip cli dist is required for wrapper tests and it's published to maven local
-    dependsOn: [ :amper-cli:uploadLocal@amper-distribution ]

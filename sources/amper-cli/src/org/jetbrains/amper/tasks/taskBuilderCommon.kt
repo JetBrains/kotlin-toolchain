@@ -6,10 +6,8 @@ package org.jetbrains.amper.tasks
 
 import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
-import org.jetbrains.amper.frontend.ModuleTasksPart
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.frontend.PublicationRepository
-import org.jetbrains.amper.frontend.TaskId
 import org.jetbrains.amper.frontend.dr.resolver.ModuleDependencies
 import org.jetbrains.amper.frontend.dr.resolver.flow.toResolutionPlatform
 import org.jetbrains.amper.frontend.isArtifactSigningEnabled
@@ -321,23 +319,3 @@ private fun ModuleSequenceCtx.tasksWithPlatformSpecificPublishablesFor(platform:
 
 internal fun publishTaskNameFor(module: AmperModule, repository: PublicationRepository): TaskName =
     ModuleTaskTypes.Publish(repository.id).getTaskName(module)
-
-@Suppress("DEPRECATION") // TODO: Still in use. Redesign/remove
-fun ProjectTasksBuilder.setupCustomTaskDependencies() {
-    allModules().withEach {
-        val tasksSettings = module.parts.filterIsInstance<ModuleTasksPart>().singleOrNull() ?: return@withEach
-        for ([taskName, taskSettings] in tasksSettings.settings) {
-            val thisModuleTaskName = TaskId.moduleTask(module, taskName)
-
-            for (dependsOnTaskName in taskSettings.dependsOn) {
-                val dependsOnTask = if (dependsOnTaskName.startsWith(":")) {
-                    TaskId(dependsOnTaskName)
-                } else {
-                    TaskId.moduleTask(module, dependsOnTaskName)
-                }
-
-                tasks.registerDependency(thisModuleTaskName, dependsOnTask)
-            }
-        }
-    }
-}

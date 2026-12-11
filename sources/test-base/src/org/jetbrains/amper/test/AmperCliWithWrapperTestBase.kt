@@ -84,7 +84,7 @@ abstract class AmperCliWithWrapperTestBase {
         @JvmStatic
         @BeforeAll
         fun checkAmperPublication() {
-            LocalAmperPublication.checkPublicationIntegrity()
+            LocalAmperPublication.ensurePublished()
         }
     }
 

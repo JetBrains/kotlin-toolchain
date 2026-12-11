@@ -13,8 +13,8 @@ import org.jetbrains.amper.frontend.plugins.TaskFromPluginDescription
 import org.jetbrains.amper.frontend.schema.InternalSettings
 import org.jetbrains.amper.frontend.schema.JdkSettings
 import org.jetbrains.amper.frontend.schema.JvmSettings
-import org.jetbrains.amper.frontend.schema.KtorSettings
 import org.jetbrains.amper.frontend.schema.KotlinVersion
+import org.jetbrains.amper.frontend.schema.KtorSettings
 import org.jetbrains.amper.frontend.schema.MavenPluginSettings
 import org.jetbrains.amper.frontend.schema.Module
 import org.jetbrains.amper.frontend.schema.ProductType
@@ -31,12 +31,6 @@ data class AmperModuleFileSource(val buildFile: Path) {
 }
 
 sealed interface ModulePart<SelfT>
-
-data class ModuleTasksPart(
-    val settings: Map<String, TaskSettings>,
-) : ModulePart<ModuleTasksPart> {
-    data class TaskSettings(val dependsOn: List<String>)
-}
 
 enum class Layout {
     /**
