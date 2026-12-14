@@ -32,12 +32,8 @@ class TaskGraphBuilder {
 
     fun registerTask(task: Task, dependsOn: TaskName) = registerTaskImpl(task = task, dependsOn = listOf(dependsOn.id))
 
-    fun registerDependency(taskName: TaskId, dependsOn: TaskId) {
+    private fun registerDependency(taskName: TaskId, dependsOn: TaskId) {
         dependencies[taskName] = dependencies.getOrDefault(taskName, emptySet()) + dependsOn
-    }
-
-    fun registerDependency(taskName: TaskName, dependsOn: TaskName) {
-        dependencies[taskName.id] = dependencies.getOrDefault(taskName.id, emptySet()) + dependsOn.id
     }
 
     /**
@@ -84,7 +80,7 @@ class TaskGraphBuilder {
                 resolvedConsumes[query] = matchedArtifacts
             }
             resolvedConsumes.forEach { [selector, resolved] ->
-                when(selector.quantifier) {
+                when (selector.quantifier) {
                     Quantifier.Single -> check(resolved.size == 1) { "Expected $selector, got ${resolved.size} artifacts" }
                     Quantifier.SingleOrNone -> check(resolved.size == 1 || resolved.isEmpty()) { "Expected $selector, got ${resolved.size} artifacts" }
                     Quantifier.AtLeastOne -> check(resolved.isNotEmpty()) { "Expected $selector, got ${resolved.size} artifacts" }
@@ -94,8 +90,8 @@ class TaskGraphBuilder {
             artifactTask.injectConsumes(resolvedConsumes)
             taskDependencies.forEach {
                 registerDependency(
-                    taskName = artifactTask.taskName,
-                    dependsOn = it.taskName,
+                    taskName = artifactTask.id,
+                    dependsOn = it.id,
                 )
             }
         }

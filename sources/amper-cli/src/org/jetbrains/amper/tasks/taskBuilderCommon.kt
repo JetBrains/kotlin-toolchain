@@ -18,6 +18,7 @@ import org.jetbrains.amper.frontend.shouldPublishSourcesJars
 import org.jetbrains.amper.maven.publish.isMultiplatformPublication
 import org.jetbrains.amper.tasks.ProjectTasksBuilder.Companion.getTaskOutputPath
 import org.jetbrains.amper.tasks.android.AndroidModuleTaskType
+import org.jetbrains.amper.tasks.compose.composeResourcesArchiveTaskName
 import org.jetbrains.amper.tasks.metadata.AssembleAllMetadataTask
 import org.jetbrains.amper.tasks.metadata.allMetadataFragments
 import org.jetbrains.amper.tasks.native.CommonizeNativeDistributionTask
@@ -199,6 +200,7 @@ fun ProjectTasksBuilder.setupCommonTasks(moduleDependenciesMap: Map<AmperModule,
                     dependsOn = buildList {
                         module.leafPlatforms.forEach { platform ->
                             addAll(tasksWithPlatformSpecificPublishablesFor(platform))
+                            module.composeResourcesArchiveTaskName(platform)?.let(::add)
                             if (module.shouldPublishSourcesJars()) {
                                 add(CommonTaskType.SourcesJar.getTaskName(module, platform))
                             }

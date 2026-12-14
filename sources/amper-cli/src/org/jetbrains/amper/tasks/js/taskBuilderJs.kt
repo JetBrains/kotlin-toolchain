@@ -12,6 +12,7 @@ import org.jetbrains.amper.tasks.CommonTaskType
 import org.jetbrains.amper.tasks.LinkTaskType
 import org.jetbrains.amper.tasks.ProjectTasksBuilder
 import org.jetbrains.amper.tasks.ProjectTasksBuilder.Companion.getTaskOutputPath
+import org.jetbrains.amper.tasks.getModuleDependencies
 import org.jetbrains.amper.tasks.getTaskName
 import org.jetbrains.amper.tasks.kotlinCompilerEmbeddableProvisionTaskName
 import org.jetbrains.amper.util.BuildType
@@ -41,6 +42,13 @@ fun ProjectTasksBuilder.setupJsTasks() {
                     add(compilerPluginsTaskName)
                     add(kotlinCompilerEmbeddableProvisionTaskName(leafFragment.settings.kotlin.version))
                     add(CommonTaskType.Dependencies.getTaskName(module, platform, isTest))
+                    moduleDependencies.getModuleDependencies(
+                        isTest = isTest,
+                        platform = platform,
+                        dependencyReason = ResolutionScope.COMPILE,
+                    ).forEach { dependsOn ->
+                        add(CommonTaskType.Compile.getTaskName(dependsOn, platform, isTest = false))
+                    }
                     if (isTest) {
                         // todo (AB) : Check if this is required for test KLib compilation
                         add(CommonTaskType.Compile.getTaskName(module, platform, isTest = false))
@@ -68,36 +76,19 @@ fun ProjectTasksBuilder.setupJsTasks() {
                         add(kotlinCompilerEmbeddableProvisionTaskName(leafFragment.settings.kotlin.version))
                         add(compileKLibTaskName)
                         add(CommonTaskType.Dependencies.getTaskName(module, platform, isTest))
+                        moduleDependencies.getModuleDependencies(
+                            isTest = isTest,
+                            platform = platform,
+                            dependencyReason = ResolutionScope.RUNTIME,
+                        ).forEach { dependsOn ->
+                            add(CommonTaskType.Compile.getTaskName(dependsOn, platform, isTest = false))
+                        }
                         if (isTest) {
                             add(CommonTaskType.Compile.getTaskName(module, platform, isTest = false))
                         }
                     }
                 )
             }
-        }
-
-    // KLIB compilation must only see the exported ('api') part of the transitive module dependencies
-    // so that non-exported types don't leak into the consumer's compilation classpath.
-    allModules()
-        .alsoPlatforms(Platform.JS)
-        .alsoTests()
-        .selectModuleDependencies(ResolutionScope.COMPILE).withEach {
-            tasks.registerDependency(
-                CommonTaskType.Compile.getTaskName(module, platform, isTest),
-                CommonTaskType.Compile.getTaskName(dependsOn, platform, false)
-            )
-        }
-
-    // Linking, on the other hand, needs the whole runtime closure of KLIBs.
-    allModules()
-        .alsoPlatforms(Platform.JS)
-        .alsoTests()
-        .filter { needsLinkedExecutable(it.module, it.isTest) }
-        .selectModuleDependencies(ResolutionScope.RUNTIME).withEach {
-            tasks.registerDependency(
-                LinkTaskType.getTaskName(module, platform, isTest),
-                CommonTaskType.Compile.getTaskName(dependsOn, platform, false)
-            )
         }
 }
 

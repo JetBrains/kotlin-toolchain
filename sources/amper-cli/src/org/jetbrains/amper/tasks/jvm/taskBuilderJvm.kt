@@ -26,9 +26,11 @@ import org.jetbrains.amper.tasks.compose.isComposeEnabledFor
 import org.jetbrains.amper.tasks.composeHotReloadMode
 import org.jetbrains.amper.tasks.getModuleDependencies
 import org.jetbrains.amper.tasks.getTaskName
+import org.jetbrains.amper.tasks.maven.KnownMavenPhase
 import org.jetbrains.amper.tasks.publishTaskNameFor
 
 fun ProjectTasksBuilder.setupJvmTasks(moduleDependenciesMap: Map<AmperModule, ModuleDependencies>) {
+    val mavenCompatibilityEnabled = includePluginTasks && context.projectContext.externalMavenPlugins.isNotEmpty()
     allModules()
         .alsoPlatforms(Platform.JVM)
         .alsoTests()
@@ -58,6 +60,15 @@ fun ProjectTasksBuilder.setupJvmTasks(moduleDependenciesMap: Map<AmperModule, Mo
                     if (isTest) {
                         // test compilation depends on main classes
                         add(CommonTaskType.Compile.getTaskName(module, platform, isTest = false))
+                    }
+                    if (mavenCompatibilityEnabled) {
+                        if (isTest) {
+                            add(KnownMavenPhase.`process-test-sources`.afterTaskName)
+                            add(KnownMavenPhase.`process-test-resources`.afterTaskName)
+                        } else {
+                            add(KnownMavenPhase.`process-sources`.afterTaskName)
+                            add(KnownMavenPhase.`process-resources`.afterTaskName)
+                        }
                     }
 
                     if (fragments.any { it.settings.java.annotationProcessing.enabled }) {
@@ -125,13 +136,19 @@ fun ProjectTasksBuilder.setupJvmTasks(moduleDependenciesMap: Map<AmperModule, Mo
                         taskOutputRoot = context.getTaskOutputPath(jarTaskName),
                         incrementalCache = context.incrementalCache,
                     ),
-                    CommonTaskType.Compile.getTaskName(module, platform, isTest = false),
+                    dependsOn = buildList {
+                        add(CommonTaskType.Compile.getTaskName(module, platform, isTest = false))
+                        if (mavenCompatibilityEnabled) add(KnownMavenPhase.compile.afterTaskName)
+                    },
                 )
 
                 val classesTaskName = CommonTaskType.Classes.getTaskName(module, platform, isTest = false)
                 tasks.registerTask(
                     task = JvmClassesTask(classesTaskName),
-                    dependsOn = CommonTaskType.Compile.getTaskName(module, platform, isTest = false),
+                    dependsOn = buildList {
+                        add(CommonTaskType.Compile.getTaskName(module, platform, isTest = false))
+                        if (mavenCompatibilityEnabled) add(KnownMavenPhase.compile.afterTaskName)
+                    },
                 )
 
                 val mergedClassesTaskName = CommonTaskType.MergedClasses.getTaskName(module, platform, isTest = false)
@@ -235,7 +252,7 @@ fun ProjectTasksBuilder.setupJvmTasks(moduleDependenciesMap: Map<AmperModule, Mo
                 tasks.registerTask(
                     ExecutableJarRunTask(
                         taskName = executableJarRunTaskName,
-                        module = module, 
+                        module = module,
                         userCacheRoot = context.userCacheRoot,
                         projectRoot = context.projectRoot,
                         tempRoot = context.projectTempRoot,
@@ -280,11 +297,12 @@ fun ProjectTasksBuilder.setupJvmTasks(moduleDependenciesMap: Map<AmperModule, Mo
                     incrementalCache = context.incrementalCache,
                     processRunner = context.processRunner,
                 ),
-                listOf(
-                    CommonTaskType.Compile.getTaskName(module, platform, true),
-                    CommonTaskType.RuntimeClasspath.getTaskName(module, platform, true),
-                    provideJdkTaskName(module.testJdkSettings),
-                )
+                buildList {
+                    add(CommonTaskType.Compile.getTaskName(module, platform, true))
+                    add(CommonTaskType.RuntimeClasspath.getTaskName(module, platform, true))
+                    add(provideJdkTaskName(module.testJdkSettings))
+                    if (mavenCompatibilityEnabled) add(KnownMavenPhase.`test-compile`.afterTaskName)
+                }
             )
         }
 }

@@ -6,7 +6,6 @@ package org.jetbrains.amper.tasks
 
 import io.opentelemetry.api.GlobalOpenTelemetry
 import org.jetbrains.amper.cli.context.ProjectCliContext
-import org.jetbrains.amper.dependency.resolution.ResolutionScope
 import org.jetbrains.amper.engine.TaskGraph
 import org.jetbrains.amper.engine.TaskGraphBuilder
 import org.jetbrains.amper.engine.TaskName
@@ -41,16 +40,6 @@ import org.jetbrains.amper.util.BuildType
 data class ModuleSequenceCtx(
     val module: AmperModule,
     val moduleDependencies: ModuleDependencies,
-    val platform: Platform = Platform.COMMON,
-    val isTest: Boolean = false,
-    val buildType: BuildType = BuildType.Debug,
-)
-
-data class ModuleDependencySequenceCtx(
-    val module: AmperModule,
-    val dependencyReason: ResolutionScope,
-    val dependsOn: AmperModule,
-    // For decomposing declarations.
     val platform: Platform = Platform.COMMON,
     val isTest: Boolean = false,
     val buildType: BuildType = BuildType.Debug,
@@ -148,25 +137,6 @@ class ProjectTasksBuilder(
         filter { type(it.module.type) }
 
     inline fun <T> Sequence<T>.withEach(block: T.() -> Unit) = forEach(block)
-
-    fun Sequence<ModuleSequenceCtx>.selectModuleDependencies(
-        dependencyReason: ResolutionScope,
-    ): Sequence<ModuleDependencySequenceCtx> = flatMap { ctx ->
-        ctx.moduleDependencies.getModuleDependencies(
-            ctx.isTest,
-            ctx.platform,
-            dependencyReason,
-        ).map {
-            ModuleDependencySequenceCtx(
-                module = ctx.module,
-                dependencyReason = dependencyReason,
-                dependsOn = it,
-                platform = ctx.platform,
-                isTest = ctx.isTest,
-                buildType = ctx.buildType,
-            )
-        }
-    }
 
     companion object {
 

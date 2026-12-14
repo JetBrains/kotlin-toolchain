@@ -37,13 +37,16 @@ fun ProjectTasksBuilder.setupMavenCompatibilityTasks() {
         // then is shared between all mojo executions, so that any changes
         // done by one of them will be visible to others.
         val sharedMavenProject = DelegatedMavenProject(MavenProject())
-        setupUmbrellaMavenTasks(sharedMavenProject)
-        setupMavenPluginTasks(sharedMavenProject)
+        val mojoTaskNamesByPhase = setupMavenPluginTasks(sharedMavenProject)
+        setupUmbrellaMavenTasks(sharedMavenProject, mojoTaskNamesByPhase)
     }
 }
 
 context(taskBuilder: ProjectTasksBuilder)
-private fun ModuleSequenceCtx.setupUmbrellaMavenTasks(sharedMavenProject: MavenProject) {
+private fun ModuleSequenceCtx.setupUmbrellaMavenTasks(
+    sharedMavenProject: MavenProject,
+    mojoTaskNamesByPhase: Map<KnownMavenPhase, List<TaskName>>,
+) {
     // Convenient helper, since we operate only for the JVM platform and specific module.
     operator fun TaskNameFactory.LeafPlatform.invoke(isTest: Boolean) = getTaskName(module, Platform.JVM, isTest)
 
@@ -52,7 +55,22 @@ private fun ModuleSequenceCtx.setupUmbrellaMavenTasks(sharedMavenProject: MavenP
         // Register before task
         taskBuilder.tasks.registerTask(
             task = phase.createBeforeTask(sharedMavenProject),
-            dependsOn = listOfNotNull(phase.dependsOn?.afterTaskName),
+            dependsOn = buildList {
+                phase.dependsOn?.afterTaskName?.let(::add)
+                when (phase) {
+                    KnownMavenPhase.`generate-sources` ->
+                        add(CommonTaskType.Dependencies.getTaskName(module, Platform.JVM, isTest = false))
+                    KnownMavenPhase.`generate-test-sources` ->
+                        add(CommonTaskType.Dependencies.getTaskName(module, Platform.JVM, isTest = true))
+                    KnownMavenPhase.compile ->
+                        add(CommonTaskType.Compile.getTaskName(module, Platform.JVM, isTest = false))
+                    KnownMavenPhase.`test-compile` ->
+                        add(CommonTaskType.Compile.getTaskName(module, Platform.JVM, isTest = true))
+                    KnownMavenPhase.`prepare-package` ->
+                        add(CommonTaskType.Test.getTaskName(module, Platform.JVM))
+                    else -> Unit
+                }
+            },
         )
 
         // Register after task (depends on before task and previous phase after task)
@@ -62,42 +80,18 @@ private fun ModuleSequenceCtx.setupUmbrellaMavenTasks(sharedMavenProject: MavenP
                 module = module,
                 isTest = phase.isTest,
             ),
-            dependsOn = listOfNotNull(phase.beforeTaskName, phase.dependsOn?.afterTaskName),
+            dependsOn = buildList {
+                add(phase.beforeTaskName)
+                phase.dependsOn?.afterTaskName?.let(::add)
+                addAll(mojoTaskNamesByPhase[phase].orEmpty())
+            },
         )
     }
-
-    // Our source generation is aware of external module dependencies, so we
-    // shall provide a corresponding task dependency for maven phases as well.
-    KnownMavenPhase.`generate-sources`.beforeTaskName dependsOn CommonTaskType.Dependencies(isTest = false)
-    KnownMavenPhase.`generate-test-sources`.beforeTaskName dependsOn CommonTaskType.Dependencies(isTest = true)
-
-    // Generated sources/resources procession.
-    CommonTaskType.Compile(isTest = false) dependsOn KnownMavenPhase.`process-sources`.afterTaskName
-    CommonTaskType.Compile(isTest = false) dependsOn KnownMavenPhase.`process-resources`.afterTaskName
-
-    // Compilation.
-    KnownMavenPhase.compile.beforeTaskName dependsOn CommonTaskType.Compile(isTest = false)
-
-    // Before we will return classes or jars, we need to run maven compile phase plugins.
-    CommonTaskType.Classes(isTest = false) dependsOn KnownMavenPhase.compile.afterTaskName
-    CommonTaskType.Jar(isTest = false) dependsOn KnownMavenPhase.compile.afterTaskName
-
-    // Generated test sources/resources procession.
-    CommonTaskType.Compile(isTest = true) dependsOn KnownMavenPhase.`process-test-sources`.afterTaskName
-    CommonTaskType.Compile(isTest = true) dependsOn KnownMavenPhase.`process-test-resources`.afterTaskName
-
-    // Test compilation.
-    KnownMavenPhase.`test-compile`.beforeTaskName dependsOn CommonTaskType.Compile(isTest = true)
-
-    // Before we will run tests, we need to run maven `test-compile` phase plugins.
-    CommonTaskType.Test(isTest = false) dependsOn KnownMavenPhase.`test-compile`.afterTaskName
-
-    // All Amper tests should be finished before maven packaging phase.
-    KnownMavenPhase.`prepare-package`.beforeTaskName dependsOn CommonTaskType.Test(isTest = false)
 }
 
 context(taskBuilder: ProjectTasksBuilder)
-private fun ModuleSequenceCtx.setupMavenPluginTasks(sharedMavenProject: MavenProject) {
+private fun ModuleSequenceCtx.setupMavenPluginTasks(sharedMavenProject: MavenProject): Map<KnownMavenPhase, List<TaskName>> {
+    val mojoTaskNamesByPhase = mutableMapOf<KnownMavenPhase, MutableList<TaskName>>()
     module.amperMavenPluginsDescriptions.forEach plugin@{ pluginDescription ->
         // TODO What actual classloader to place here? Do we even need maven mojos to be aware of
         //  amper classes? Should classes be shared between different maven mojos/plugins?
@@ -170,17 +164,11 @@ private fun ModuleSequenceCtx.setupMavenPluginTasks(sharedMavenProject: MavenPro
 
         // Register mojo execution tasks and link them to the phases.
         mojoTasks.forEach { mojoTask ->
-            taskBuilder.tasks.registerTask(mojoTask)
             // Set the verify phase as default, so it will set up basic knowledge about the project for maven.
             val phase = mojoTask.mojo.phase?.let(KnownMavenPhase::get) ?: KnownMavenPhase.verify
-
-            mojoTask.taskName dependsOn phase.beforeTaskName
-            phase.afterTaskName dependsOn mojoTask.taskName
+            taskBuilder.tasks.registerTask(mojoTask, dependsOn = phase.beforeTaskName)
+            mojoTaskNamesByPhase.getOrPut(phase) { mutableListOf() }.add(mojoTask.taskName)
         }
     }
+    return mojoTaskNamesByPhase.mapValues { entry -> entry.value.toList() }
 }
-
-// Helper functions.
-context(taskBuilder: ProjectTasksBuilder, _: ModuleSequenceCtx)
-infix fun TaskName.dependsOn(dependsOn: TaskName) =
-    taskBuilder.tasks.registerDependency(this, dependsOn)

@@ -107,6 +107,13 @@ fun ProjectTasksBuilder.setupNativeTasks(moduleDependenciesMap: Map<AmperModule,
                     add(compilerPluginsTaskName)
                     add(kotlinNativeCompilerProvisionTaskName(module.kotlinVersion))
                     add(CommonTaskType.Dependencies.getTaskName(module, platform, isTest))
+                    moduleDependenciesMap[module]!!.getModuleDependencies(
+                        isTest = isTest,
+                        platform = platform,
+                        dependencyReason = ResolutionScope.RUNTIME,
+                    ).forEach { dependsOn ->
+                        add(NativeTaskType.CompileKLib.getTaskName(dependsOn, platform, isTest = false, buildType))
+                    }
                     if (isTest) {
                         // todo (AB) : Check if this is required for test KLib compilation
                         add(NativeTaskType.CompileKLib.getTaskName(module, platform, isTest = false, buildType))
@@ -153,29 +160,18 @@ fun ProjectTasksBuilder.setupNativeTasks(moduleDependenciesMap: Map<AmperModule,
                         if (isTest) {
                             add(NativeTaskType.CompileKLib.getTaskName(module, platform, isTest = false, buildType))
                         }
+                        moduleDependenciesMap[module]!!.getModuleDependencies(
+                            isTest = isTest,
+                            platform = platform,
+                            dependencyReason = ResolutionScope.RUNTIME,
+                        ).forEach { dependsOn ->
+                            add(NativeTaskType.CompileKLib.getTaskName(dependsOn, platform, isTest = false, buildType))
+                        }
                         if (compilationType == KotlinCompilationType.IOS_FRAMEWORK) {
                             // Needed for bundleId inference
                             xcodeBuildSettingsResolution.taskDependency(module)?.let(::add)
                         }
                     }
-                )
-            }
-        }
-
-    allModules()
-        .alsoPlatforms(Platform.NATIVE)
-        .alsoTests()
-        .alsoBuildTypes()
-        .selectModuleDependencies(ResolutionScope.RUNTIME).withEach {
-            tasks.registerDependency(
-                NativeTaskType.CompileKLib.getTaskName(module, platform, isTest, buildType),
-                NativeTaskType.CompileKLib.getTaskName(dependsOn, platform, false, buildType)
-            )
-
-            if (needsLinkedExecutable(module, isTest)) {
-                tasks.registerDependency(
-                    getNativeLinkTaskName(platform, module, isTest, buildType),
-                    NativeTaskType.CompileKLib.getTaskName(dependsOn, platform, false, buildType)
                 )
             }
         }
@@ -227,9 +223,6 @@ fun ProjectTasksBuilder.setupNativeTasks(moduleDependenciesMap: Map<AmperModule,
 
 private fun needsLinkedExecutable(module: AmperModule, isTest: Boolean) =
     module.type.isApplication() || isTest
-
-private fun getNativeLinkTaskName(platform: Platform, module: AmperModule, isTest: Boolean, buildType: BuildType) =
-    getNativeLinkTaskDetails(platform, module, isTest, buildType).first
 
 internal fun AmperModule.canHaveCinterop() = fragments.any { it.cinteropPath != null }
 
