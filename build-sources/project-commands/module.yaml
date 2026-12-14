@@ -8,13 +8,19 @@ description: |
 
 apply:
   - //sources/common.module-template.yaml
+  - //sources/can-have-pre-release-flags.module-template.yaml
 
 pluginInfo:
   settingsClass: ProjectCommandsSettings
 
 dependencies:
   - //sources/libraries/async-processes
+  - //sources/libraries/jgit-extended
+  - //sources/libraries/youtrack-client
   - $libs.kotlinx.coroutines.core
+  - $libs.ktor.client.java
+  - $libs.org.eclipse.jgit
+  - $libs.slf4j.simple: runtime-only
 
 plugins:
   project-commands:

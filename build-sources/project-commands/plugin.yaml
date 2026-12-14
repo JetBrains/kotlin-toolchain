@@ -9,6 +9,11 @@ tasks:
       amperRootDir: ${project.rootDir}
       versions: ${pluginSettings.versions}
 
+  updateYouTrackForNewDevVersion:
+    action: !updateYouTrackForNewDevVersion
+      amperRootDir: ${project.rootDir}
+
 commands:
   - updateGoldFiles
   - syncVersions
+  - updateYouTrackForNewDevVersion
