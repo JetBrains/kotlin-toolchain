@@ -6,6 +6,7 @@ package org.jetbrains.amper.incrementalcache
 
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 import org.junit.jupiter.api.io.TempDir
@@ -15,6 +16,7 @@ import uk.org.webcompere.systemstubs.properties.SystemProperties
 import java.nio.file.Path
 import java.util.*
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.io.path.Path
 import kotlin.io.path.createDirectories
 import kotlin.io.path.createFile
 import kotlin.io.path.deleteExisting
@@ -22,6 +24,7 @@ import kotlin.io.path.deleteIfExists
 import kotlin.io.path.deleteRecursively
 import kotlin.io.path.div
 import kotlin.io.path.exists
+import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
 import kotlin.test.assertEquals
@@ -360,6 +363,54 @@ class IncrementalCacheTest {
         val reasonAfterForcing = call(forceRecalculation = true)
         assertIs<CacheMiss.RecalculationForced>(reasonAfterForcing)
     }
+
+    @Test
+    fun `non-absolute output path in state file fails with the corrupted path`() = runBlocking {
+        val output = tempDir.resolve("out.txt")
+        incrementalCache.execute(key = "1", inputValues = emptyMap(), inputFiles = []) {
+            output.writeText("1")
+            IncrementalCache.ExecutionResult([output])
+        }
+
+        replacePathInStateFile(originalPath = output.toString(), corruptedPath = "relative/out.txt")
+
+        val exception = assertFailsWith<CorruptedCacheNotAbsolutePathException> {
+            incrementalCache.execute(key = "1", inputValues = emptyMap(), inputFiles = []) { fail("should not reach") }
+        }
+        assertEquals([Path("relative/out.txt")], exception.paths)
+    }
+
+    @Test
+    fun `non-absolute excluded output path in state file fails with the corrupted path`() = runBlocking {
+        val outputDir = tempDir.resolve("out").createDirectories()
+        val excludedOutput = outputDir / "excluded.txt"
+        incrementalCache.execute(key = "1", inputValues = emptyMap(), inputFiles = []) {
+            excludedOutput.writeText("1")
+            IncrementalCache.ExecutionResult(
+                outputFiles = [outputDir],
+                excludedOutputFiles = setOf(excludedOutput),
+            )
+        }
+
+        replacePathInStateFile(originalPath = excludedOutput.toString(), corruptedPath = "relative/excluded.txt")
+
+        val exception = assertFailsWith<CorruptedCacheNotAbsolutePathException> {
+            incrementalCache.execute(key = "1", inputValues = emptyMap(), inputFiles = []) { fail("should not reach") }
+        }
+        assertEquals(setOf(Path("relative/excluded.txt")), exception.paths.toSet())
+    }
+
+    /**
+     * Replaces [originalPath] with [corruptedPath] in the single incremental state file.
+     *
+     * The state file is JSON, so both paths are JSON-escaped (e.g. backslashes in Windows paths) before replacing.
+     */
+    private fun replacePathInStateFile(originalPath: String, corruptedPath: String) {
+        val stateFile = (tempDir / "incremental.state").listDirectoryEntries().single()
+        stateFile.writeText(stateFile.readText().replace(originalPath.jsonEscaped(), corruptedPath.jsonEscaped()))
+    }
+
+    private fun String.jsonEscaped(): String = Json.encodeToString(this).removeSurrounding("\"")
 
     @Test
     fun `output properties`() {

@@ -17,6 +17,8 @@ import org.jetbrains.amper.cli.test.utils.withTelemetrySpans
 import org.jetbrains.amper.frontend.schema.MinVersions
 import org.jetbrains.amper.test.AmperCliResult
 import org.jetbrains.amper.test.MacOnly
+import org.jetbrains.amper.test.MacOrLinuxOnly
+import org.jetbrains.amper.test.WindowsOnly
 import org.jetbrains.amper.test.assertEqualsWithDiff
 import org.jetbrains.amper.test.spans.assertEachKotlinNativeCompilationSpan
 import org.jetbrains.amper.test.spans.assertSingleKotlinCompilation
@@ -48,6 +50,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import kotlinx.serialization.json.Json
 
 @ParameterizedTest(name = "{displayName}; jps={0}")
 @ValueSource(booleans = [true, false])
@@ -298,6 +301,59 @@ class AmperBuildTest : CliTestBase() {
         runCli(projectDir = projectDir, "build")
         assertEquals(61 /* for Java 17 */, majorClassVersion(worldClass), "Classes should be recompiled to bytecode 17 (major version 61)")
     }
+
+    // KTC-6080
+    @Test
+    @WindowsOnly
+    fun `build cache copied from macOS`() = runSlowTest {
+        assertBuildWithCorruptedCache(corruptedPath = "/Users/someone/project/build")
+    }
+
+    // KTC-6080
+    @Test
+    @MacOrLinuxOnly
+    fun `build cache copied from Windows`() = runSlowTest {
+        assertBuildWithCorruptedCache(corruptedPath = """C:\Users\someone\project\build""")
+    }
+
+    // KTC-6080
+    @Test
+    fun `build cache with relative paths`() = runSlowTest {
+        assertBuildWithCorruptedCache(corruptedPath = "./relative/build")
+    }
+
+    /**
+     * Builds the project, replaces its build directory in the incremental state files with the given [corruptedPath],
+     * and checks the next build.
+     *
+     * If the [corruptedPath] is absolute on the current OS (e.g. macOS <-> Linux), the cache is just invalidated and the
+     * build succeeds. Otherwise, the corrupted cache is reported as a user error.
+     */
+    private suspend fun assertBuildWithCorruptedCache(corruptedPath: String) {
+        val projectDir = testProject("jvm-default-compiler-settings")
+        val buildDir = runCli(projectDir = projectDir, "build").buildDir
+        replacePathInStateFiles(buildDir, originalPath = buildDir.pathString, corruptedPath = corruptedPath)
+        val result = runCli(projectDir = projectDir, "build", expectedExitCode = 1, assertEmptyStdErr = false)
+        result.assertStderrContains("The build cache seems to have been moved or copied from another OS")
+    }
+
+    /**
+     * Replaces the [originalPath] prefix of the paths recorded in the incremental state files with [corruptedPath].
+     *
+     * The state files are JSON, so both paths are JSON-escaped (e.g. backslashes in Windows paths) before replacing.
+     */
+    private fun replacePathInStateFiles(buildDir: Path, originalPath: String, corruptedPath: String) {
+        (buildDir / "incremental.state").listDirectoryEntries().forEach { stateFile ->
+            stateFile.writeText(
+                stateFile.readText().replace(
+                    originalPath.jsonEscaped(),
+                    corruptedPath.jsonEscaped(),
+                )
+            )
+        }
+    }
+
+    private fun String.jsonEscaped(): String = Json.encodeToString(this).removeSurrounding("\"")
 
     @Test
     fun `incremental jvm build restores deleted output class files`() = runSlowTest {

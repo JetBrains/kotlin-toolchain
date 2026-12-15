@@ -11,6 +11,7 @@ import org.jetbrains.amper.cli.context.GlobalCliContext
 import org.jetbrains.amper.cli.context.ProjectCliContext
 import org.jetbrains.amper.cli.options.ProjectLayoutOptions
 import org.jetbrains.amper.cli.userReadableError
+import org.jetbrains.amper.incrementalcache.CorruptedCacheNotAbsolutePathException
 import java.nio.file.Path
 
 /**
@@ -34,6 +35,7 @@ internal abstract class AmperProjectAwareCommand(name: String) : AmperSubcommand
                 } catch (e: CliktError) { // handled by Clikt in a special way, let it bubble up
                     throw e
                 } catch (e: Exception) {
+                    e.findCorruptedCacheCause()?.let { reportCorruptedCache(it, cause = e) }
                     throw LogsDirAwareInternalError(logsDir = cliContext.currentLogsRoot.path, cause = e)
                 }
             }
@@ -48,6 +50,17 @@ internal abstract class AmperProjectAwareCommand(name: String) : AmperSubcommand
 
     abstract suspend fun run(cliContext: ProjectCliContext)
 }
+
+private fun Throwable.findCorruptedCacheCause(): CorruptedCacheNotAbsolutePathException? =
+    generateSequence(this) { it.cause }.filterIsInstance<CorruptedCacheNotAbsolutePathException>().firstOrNull()
+
+private fun reportCorruptedCache(corruption: CorruptedCacheNotAbsolutePathException, cause: Throwable): Nothing =
+    userReadableError(cause = cause) {
+        append("The build cache seems to have been moved or copied from another OS. ")
+        append("This is unsupported at the moment, please make sure to only reuse the build cache from the same ")
+        append("location, file system, and operating system.\n")
+        append("Details: ${corruption.message}")
+    }
 
 /**
  * An exception that wraps any exception thrown during the execution of the command (internal error) to add information

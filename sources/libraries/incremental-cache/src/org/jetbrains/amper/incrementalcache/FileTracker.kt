@@ -16,6 +16,17 @@ internal fun readFileStates(paths: List<Path>, excludedFiles: Set<Path>, failOnM
     return FileTracker(excludedFiles, failOnMissing).readFileStates(paths)
 }
 
+/**
+ * Thrown when the incremental state contains [paths] that are not absolute on the current file system.
+ * This usually means the cache was built on a different OS or file system.
+ */
+class CorruptedCacheNotAbsolutePathException(
+    val paths: List<Path>,
+) : IllegalStateException(
+    "Incremental cache is corrupted: The incremental state contains paths that are not absolute on this file system:\n" +
+            paths.joinToString("\n") { "  - $it" }
+)
+
 private class FileTracker(
     private val excludedFiles: Set<Path>,
     private val failOnMissing: Boolean,
@@ -23,14 +34,12 @@ private class FileTracker(
     private val stateByFilePath = mutableMapOf<String, String>()
 
     init {
-        check(excludedFiles.all { it.isAbsolute }) {
-            "Excluded file paths must be absolute. Got:\n${excludedFiles.joinToString("\n")}"
-        }
+        checkAllAbsolute(excludedFiles)
     }
 
     fun readFileStates(paths: List<Path>): Map<String, String> {
+        checkAllAbsolute(paths)
         paths.forEach { path ->
-            check(path.isAbsolute) { "Path must be absolute: $path" }
             if (path in excludedFiles) {
                 return@forEach
             }
@@ -45,6 +54,13 @@ private class FileTracker(
         }
 
         return stateByFilePath
+    }
+
+    private fun checkAllAbsolute(paths: Collection<Path>) {
+        val nonAbsolutePaths = paths.filterNot { it.isAbsolute }
+        if (nonAbsolutePaths.isNotEmpty()) {
+            throw CorruptedCacheNotAbsolutePathException(nonAbsolutePaths)
+        }
     }
 
     private fun recordMissingFile(path: Path) {
