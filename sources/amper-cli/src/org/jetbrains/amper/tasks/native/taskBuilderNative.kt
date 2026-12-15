@@ -6,22 +6,18 @@ package org.jetbrains.amper.tasks.native
 
 import org.jetbrains.amper.compilation.KotlinCompilationType
 import org.jetbrains.amper.dependency.resolution.ResolutionScope
+import org.jetbrains.amper.engine.Compilation
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.frontend.dr.resolver.ModuleDependencies
 import org.jetbrains.amper.frontend.fragmentsTargeting
 import org.jetbrains.amper.frontend.isDescendantOf
 import org.jetbrains.amper.frontend.kotlinVersion
-import org.jetbrains.amper.tasks.CommonFragmentTaskType
-import org.jetbrains.amper.tasks.CommonTaskType
-import org.jetbrains.amper.tasks.LinkTaskType
-import org.jetbrains.amper.tasks.ModuleTaskTypes
+import org.jetbrains.amper.tasks.DownloadCompilerPluginsTask
 import org.jetbrains.amper.tasks.ProjectTasksBuilder
 import org.jetbrains.amper.tasks.ProjectTasksBuilder.Companion.getTaskOutputPath
-import org.jetbrains.amper.tasks.TaskNameFactory
+import org.jetbrains.amper.tasks.ResolveExternalDependenciesTask
 import org.jetbrains.amper.tasks.getModuleDependencies
-import org.jetbrains.amper.tasks.getTaskName
-import org.jetbrains.amper.tasks.ios.IosTaskType
 import org.jetbrains.amper.util.BuildType
 
 private fun isIosApp(platform: Platform, module: AmperModule) =
@@ -37,11 +33,10 @@ fun ProjectTasksBuilder.setupNativeTasks(moduleDependenciesMap: Map<AmperModule,
             processRunner = context.processRunner,
         ),
         dependsOn = model.nativePlatformSetsToCommonizeByKotlinVersion()
-            .keys.map(::kotlinNativeCompilerProvisionTaskName),
+            .keys.map { ProvideKotlinNativeCompilerTask.Name(it) },
     )
 
     allModules().alsoPlatforms(Platform.NATIVE).withEach {
-        val cinteropTaskName = NativeTaskType.Cinterop.getTaskName(module, platform)
         tasks.registerTask(
             task = NativeCInteropGenerateKlibTask(
                 module = module,
@@ -49,11 +44,10 @@ fun ProjectTasksBuilder.setupNativeTasks(moduleDependenciesMap: Map<AmperModule,
                 fragments = module.fragmentsTargeting(platform, false),
                 buildOutputRoot = context.buildOutputRoot,
                 incrementalCache = context.incrementalCache,
-                taskName = cinteropTaskName,
                 processRunner = context.processRunner,
                 ignorePlatformFailures = cinteropGenSettings.ignorePlatformFailures,
             ),
-            dependsOn = [kotlinNativeCompilerProvisionTaskName(module.kotlinVersion)],
+            dependsOn = [ProvideKotlinNativeCompilerTask.Name(module.kotlinVersion)],
         )
     }
 
@@ -62,7 +56,6 @@ fun ProjectTasksBuilder.setupNativeTasks(moduleDependenciesMap: Map<AmperModule,
             return@withEach
         }
 
-        val taskName = ModuleTaskTypes.CommonizeCinterop.getTaskName(module)
         tasks.registerTask(
             CommonizeCInteropKlibsTask(
                 buildOutputRoot = context.buildOutputRoot,
@@ -71,11 +64,10 @@ fun ProjectTasksBuilder.setupNativeTasks(moduleDependenciesMap: Map<AmperModule,
                 processRunner = context.processRunner,
                 tempRoot = context.projectTempRoot,
                 module = module,
-                taskName = taskName,
             ),
             dependsOn = [
-                CommonizeNativeDistributionTask.TASK_NAME,
-                kotlinNativeCompilerProvisionTaskName(module.kotlinVersion),
+                CommonizeNativeDistributionTask.Name,
+                ProvideKotlinNativeCompilerTask.Name(module.kotlinVersion),
             ],
         )
     }
@@ -85,8 +77,8 @@ fun ProjectTasksBuilder.setupNativeTasks(moduleDependenciesMap: Map<AmperModule,
         .alsoBuildTypes()
         .alsoTests()
         .withEach {
-            val compileKLibTaskName = NativeTaskType.CompileKLib.getTaskName(module, platform, isTest, buildType)
-            val compilerPluginsTaskName = CommonFragmentTaskType.DownloadCompilerPlugins.getTaskName(
+            val compileKLibTaskName = NativeCompileKlibTask.Name(Compilation(module, platform, isTest, buildType))
+            val compilerPluginsTaskName = DownloadCompilerPluginsTask.Name(
                 module.leafFragments.single { it.platform == platform && it.isTest == isTest }
             )
             tasks.registerTask(
@@ -105,18 +97,18 @@ fun ProjectTasksBuilder.setupNativeTasks(moduleDependenciesMap: Map<AmperModule,
                 ),
                 dependsOn = buildList {
                     add(compilerPluginsTaskName)
-                    add(kotlinNativeCompilerProvisionTaskName(module.kotlinVersion))
-                    add(CommonTaskType.Dependencies.getTaskName(module, platform, isTest))
+                    add(ProvideKotlinNativeCompilerTask.Name(module.kotlinVersion))
+                    add(ResolveExternalDependenciesTask.Name(Compilation(module, platform, isTest)))
                     moduleDependenciesMap[module]!!.getModuleDependencies(
                         isTest = isTest,
                         platform = platform,
                         dependencyReason = ResolutionScope.RUNTIME,
                     ).forEach { dependsOn ->
-                        add(NativeTaskType.CompileKLib.getTaskName(dependsOn, platform, isTest = false, buildType))
+                        add(NativeCompileKlibTask.Name(Compilation(dependsOn, platform, isTest = false, buildType)))
                     }
                     if (isTest) {
                         // todo (AB) : Check if this is required for test KLib compilation
-                        add(NativeTaskType.CompileKLib.getTaskName(module, platform, isTest = false, buildType))
+                        add(NativeCompileKlibTask.Name(Compilation(module, platform, isTest = false, buildType)))
                     }
                 },
             )
@@ -145,7 +137,7 @@ fun ProjectTasksBuilder.setupNativeTasks(moduleDependenciesMap: Map<AmperModule,
                                     platform = platform,
                                     dependencyReason = ResolutionScope.COMPILE,
                                 ).forEach { dependsOn ->
-                                    add(NativeTaskType.CompileKLib.getTaskName(dependsOn, platform, false, buildType).id)
+                                    add(NativeCompileKlibTask.Name(Compilation(dependsOn, platform, false, buildType)).id)
                                 }
                             }
                         },
@@ -154,18 +146,18 @@ fun ProjectTasksBuilder.setupNativeTasks(moduleDependenciesMap: Map<AmperModule,
                     ),
                     dependsOn = buildList {
                         add(compilerPluginsTaskName)
-                        add(kotlinNativeCompilerProvisionTaskName(module.kotlinVersion))
+                        add(ProvideKotlinNativeCompilerTask.Name(module.kotlinVersion))
                         add(compileKLibTaskName)
-                        add(CommonTaskType.Dependencies.getTaskName(module, platform, isTest))
+                        add(ResolveExternalDependenciesTask.Name(Compilation(module, platform, isTest)))
                         if (isTest) {
-                            add(NativeTaskType.CompileKLib.getTaskName(module, platform, isTest = false, buildType))
+                            add(NativeCompileKlibTask.Name(Compilation(module, platform, isTest = false, buildType)))
                         }
                         moduleDependenciesMap[module]!!.getModuleDependencies(
                             isTest = isTest,
                             platform = platform,
                             dependencyReason = ResolutionScope.RUNTIME,
                         ).forEach { dependsOn ->
-                            add(NativeTaskType.CompileKLib.getTaskName(dependsOn, platform, isTest = false, buildType))
+                            add(NativeCompileKlibTask.Name(Compilation(dependsOn, platform, isTest = false, buildType)))
                         }
                         if (compilationType == KotlinCompilationType.IOS_FRAMEWORK) {
                             // Needed for bundleId inference
@@ -184,18 +176,16 @@ fun ProjectTasksBuilder.setupNativeTasks(moduleDependenciesMap: Map<AmperModule,
         }
         .alsoBuildTypes()
         .withEach {
-            val runTaskName = CommonTaskType.Run.getTaskName(module, platform, isTest = false, buildType)
             tasks.registerTask(
                 NativeRunTask(
                     module = module,
-                    taskName = runTaskName,
                     platform = platform,
                     buildType = buildType,
                     runSettings = runSettings,
                     terminal = context.terminal,
                     processRunner = context.processRunner,
                 ),
-                LinkTaskType.getTaskName(module, platform, isTest = false, buildType)
+                NativeLinkTask.Name.Link(Compilation(module, platform, isTest = false, buildType))
             )
         }
 
@@ -210,13 +200,12 @@ fun ProjectTasksBuilder.setupNativeTasks(moduleDependenciesMap: Map<AmperModule,
             tasks.registerTask(
                 NativeTestTask(
                     module = module,
-                    taskName = CommonTaskType.Test.getTaskName(module, platform, buildType = buildType),
                     buildType = buildType,
                     platform = platform,
                     runSettings = runSettings,
                     processRunner = context.processRunner,
                 ),
-                LinkTaskType.getTaskName(module, platform, isTest = true, buildType)
+                NativeLinkTask.Name.Link(Compilation(module, platform, isTest = true, buildType))
             )
         }
 }
@@ -233,31 +222,13 @@ private fun getNativeLinkTaskDetails(
     buildType: BuildType,
 ) = when {
     isIosApp(platform, module) && !isTest ->
-        IosTaskType.Framework.getTaskName(
+        NativeLinkTask.Name.Framework(Compilation(
             module,
             platform,
             false,
             buildType,
-        ) to KotlinCompilationType.IOS_FRAMEWORK
+        )) to KotlinCompilationType.IOS_FRAMEWORK
 
     else ->
-        LinkTaskType.getTaskName(module, platform, isTest, buildType) to KotlinCompilationType.BINARY
-}
-
-enum class NativeTaskType(
-    override val internalName: String,
-    override val operationMoniker: String,
-) : TaskNameFactory.LeafPlatform {
-    CompileKLib("compile", "compiling"),
-    Cinterop("cinterop", "processing cinterop definitions"),
-}
-
-enum class XcodebuildTaskType(
-    override val internalName: String,
-    override val operationMoniker: String,
-) : TaskNameFactory.XcodebuildPlatform {
-    SwiftPMImport(
-        "swiftPMImport",
-        "Importing SwiftPM dependencies"
-    ),
+        NativeLinkTask.Name.Link(Compilation(module, platform, isTest, buildType)) to KotlinCompilationType.BINARY
 }

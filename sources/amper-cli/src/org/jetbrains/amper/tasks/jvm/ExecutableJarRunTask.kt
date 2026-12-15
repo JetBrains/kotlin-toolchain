@@ -9,11 +9,13 @@ import org.jetbrains.amper.ProcessRunner
 import org.jetbrains.amper.cli.context.AmperProjectRoot
 import org.jetbrains.amper.cli.context.AmperProjectTempRoot
 import org.jetbrains.amper.core.AmperUserCacheRoot
-import org.jetbrains.amper.engine.TaskName
+import org.jetbrains.amper.engine.Compilation
+import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.incrementalcache.IncrementalCache
 import org.jetbrains.amper.jdk.provisioning.JdkProvider
 import org.jetbrains.amper.problems.reporting.ProblemReporter
+import org.jetbrains.amper.tasks.EmptyTaskResult
 import org.jetbrains.amper.tasks.JvmMainRunSettings
 import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.util.BuildType
@@ -23,7 +25,7 @@ import java.nio.file.Path
  * Task that runs an executable JAR file created by [ExecutableJarTask]
  */
 class ExecutableJarRunTask(
-    taskName: TaskName<TaskResult>,
+    taskName: Name,
     module: AmperModule,
     userCacheRoot: AmperUserCacheRoot,
     projectRoot: AmperProjectRoot,
@@ -64,4 +66,10 @@ class ExecutableJarRunTask(
     private fun findExecutableJarPath(dependenciesResult: List<TaskResult>): Path =
         dependenciesResult.filterIsInstance<ExecutableJarTask.Result>().singleOrNull()?.jarPath
             ?: error("Could not find a suitable JAR task result in dependencies of ${taskName.id.value}")
+
+    class Name(compilation: Compilation) : CompilationTaskName<EmptyTaskResult>(
+        compilation = compilation,
+        internalName = "runExecutableJar",
+        operationMoniker = "running executable JAR",
+    )
 }

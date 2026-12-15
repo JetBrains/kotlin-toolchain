@@ -8,7 +8,8 @@ import org.jetbrains.amper.android.AndroidBuildRequest
 import org.jetbrains.amper.cli.context.AmperBuildLogsRoot
 import org.jetbrains.amper.cli.context.AmperProjectRoot
 import org.jetbrains.amper.core.AmperUserCacheRoot
-import org.jetbrains.amper.engine.TaskName
+import org.jetbrains.amper.engine.Compilation
+import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Fragment
 import org.jetbrains.amper.incrementalcache.IncrementalCache
@@ -21,7 +22,7 @@ import java.nio.file.Path
 import kotlin.io.path.extension
 
 internal class AndroidMockablePlatformJarTask(
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: Name,
     module: AmperModule,
     buildType: BuildType,
     incrementalCache: IncrementalCache,
@@ -57,4 +58,10 @@ internal class AndroidMockablePlatformJarTask(
         override val classpathElementType: ClasspathElementType
             get() = ClasspathElementType.PlatformJar
     }
+
+    class Name(compilation: Compilation) : CompilationTaskName<Result>(
+        compilation = compilation,
+        internalName = "mockablePlatformJar",
+        operationMoniker = "providing mockable platform JAR",
+    )
 }

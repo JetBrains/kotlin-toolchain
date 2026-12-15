@@ -13,8 +13,8 @@ import org.jetbrains.amper.compilation.KotlinNativeCompiler
 import org.jetbrains.amper.core.AmperUserCacheRoot
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.GenerateKlibsForIdeTask
+import org.jetbrains.amper.engine.ModuleTaskName
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.frontend.commonizedCinteropLibrariesRoot
@@ -27,6 +27,7 @@ import org.jetbrains.amper.processes.ArgsMode
 import org.jetbrains.amper.processes.LoggingProcessOutputListener
 import org.jetbrains.amper.processes.output.ProcessOutputMode
 import org.jetbrains.amper.processes.runJava
+import org.jetbrains.amper.stdlib.collections.joinToString
 import org.jetbrains.amper.stdlib.io.path.cleanDirectoryExcept
 import org.jetbrains.amper.stdlib.io.path.listDirectoryEntriesIfExistsOrEmpty
 import org.jetbrains.amper.tasks.TaskResult
@@ -69,9 +70,9 @@ class CommonizeCInteropKlibsTask(
     private val tempRoot: AmperProjectTempRoot,
     private val incrementalCache: IncrementalCache,
     private val processRunner: ProcessRunner,
-    override val taskName: TaskName<TaskResult>,
     val module: AmperModule,
-) : ArtifactTaskBase(), GenerateKlibsForIdeTask<TaskResult> {
+) : ArtifactTaskBase<CommonizeCInteropKlibsTask.Result>(), GenerateKlibsForIdeTask<CommonizeCInteropKlibsTask.Result> {
+    override val taskName: Name = Name(module)
 
     override val executionPool: ExecutionPool
         get() = ExecutionPool.CpuIntensive
@@ -103,7 +104,7 @@ class CommonizeCInteropKlibsTask(
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(
         dependenciesResult: List<TaskResult>,
-    ): TaskResult {
+    ): Result {
         // cinterop "name" -> all the corresponding klibs from all the leaf platforms.
         val allKlibsFlat = cinteropKlibs.flatMap { artifact ->
             artifact.path.listDirectoryEntriesIfExistsOrEmpty().map {
@@ -255,4 +256,10 @@ class CommonizeCInteropKlibsTask(
     }
 
     private val logger = LoggerFactory.getLogger(javaClass)
+
+    class Name(module: AmperModule) : ModuleTaskName<Result>(
+        module = module,
+        internalName = "commonizeCinterop",
+        operationMoniker = "commonizing cinterop definitions",
+    )
 }

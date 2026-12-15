@@ -5,7 +5,8 @@
 package org.jetbrains.amper.tasks.jvm
 
 import org.jetbrains.amper.engine.BuildTask
-import org.jetbrains.amper.engine.TaskName
+import org.jetbrains.amper.engine.Compilation
+import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.FileContentProvider
 import org.jetbrains.amper.frontend.Platform
@@ -28,13 +29,13 @@ import kotlin.io.path.div
  * Creates a jar file containing all the JVM classes produced by task dependencies of type [JvmCompileTask].
  */
 internal class JvmClassesJarTask(
-    override val taskName: TaskName<TaskResult>,
+    taskName: Name,
     override val module: AmperModule,
     override val buildType: BuildType? = null,
     override val platform: Platform = Platform.JVM,
     private val taskOutputRoot: TaskOutputRoot,
     incrementalCache: IncrementalCache,
-) : AbstractJarTask(taskName, incrementalCache), BuildTask<TaskResult> {
+) : AbstractJarTask<JvmClassesJarTask.Result>(taskName, incrementalCache), BuildTask<JvmClassesJarTask.Result> {
 
     override val isTest: Boolean
         get() = false
@@ -78,7 +79,7 @@ internal class JvmClassesJarTask(
         }
     }
 
-    override fun createResult(jarPath: Path): AbstractJarTask.Result = Result(jarPath, platform, module)
+    override fun createResult(jarPath: Path): Result = Result(jarPath, platform, module)
 
     class Result(
         jarPath: Path,
@@ -90,4 +91,10 @@ internal class JvmClassesJarTask(
         override val classpathElementType: ClasspathElementType
             get() = ClasspathElementType.LocallyCompiledClasses
     }
+
+    class Name(compilation: Compilation) : CompilationTaskName<Result>(
+        compilation = compilation,
+        internalName = "jar",
+        operationMoniker = "writing JAR",
+    )
 }

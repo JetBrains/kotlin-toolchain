@@ -7,10 +7,11 @@ package org.jetbrains.amper.tasks.ios
 import com.github.ajalt.mordant.terminal.Terminal
 import org.jetbrains.amper.ProcessRunner
 import org.jetbrains.amper.core.AmperUserCacheRoot
+import org.jetbrains.amper.engine.Compilation
+import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.PublishTask
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.engine.requireSingleDependency
 import org.jetbrains.amper.tasks.IosPublishSettings
 import org.jetbrains.amper.tasks.TaskOutputRoot
@@ -20,13 +21,14 @@ import kotlin.io.path.div
 import kotlin.io.path.pathString
 
 internal class IosPublishToTestflightTask(
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: Name,
     private val settings: IosPublishSettings,
     private val taskOutputPath: TaskOutputRoot,
     private val userCacheRoot: AmperUserCacheRoot,
     private val processRunner: ProcessRunner,
     private val terminal: Terminal,
-) : PublishTask<TaskResult> {
+) : PublishTask<IosPublishToTestflightTask.Result> {
+
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
@@ -34,7 +36,7 @@ internal class IosPublishToTestflightTask(
     override val targetRepositoryId get() = "testflight"
     override val publishesToLocalRepository get() = false
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult = context(
+    override suspend fun run(dependenciesResult: List<TaskResult>): Result = context(
         executionContext.eventSink,
         dependenciesResult.xcodeEnvironment(),
     ) {
@@ -68,4 +70,10 @@ internal class IosPublishToTestflightTask(
     class Result(
         val uploadId: String,
     ) : TaskResult
+
+    class Name(compilation: Compilation) : CompilationTaskName<Result>(
+        compilation = compilation,
+        internalName = "publishToTestflight",
+        operationMoniker = "uploading iOS app to TestFlight",
+    )
 }

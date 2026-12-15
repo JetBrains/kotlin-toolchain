@@ -7,9 +7,10 @@ package org.jetbrains.amper.tasks.wasm
 import io.ktor.server.application.*
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import org.jetbrains.amper.engine.Compilation
+import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.RunTask
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.engine.requireSingleDependency
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
@@ -23,16 +24,16 @@ import org.slf4j.LoggerFactory
 private const val defaultWebBrowserRunPort = 8080
 
 class BrowserRunTask(
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: Name,
     override val platform: Platform,
     override val buildType: BuildType,
     override val module: AmperModule,
     private val runSettings: WebRunSettings,
-) : RunTask<TaskResult> {
+) : RunTask<EmptyTaskResult> {
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(
         dependenciesResult: List<TaskResult>,
-    ): TaskResult {
+    ): EmptyTaskResult {
         val port = runSettings.port ?: defaultWebBrowserRunPort
         val openBrowser = runSettings.openBrowser
         val builtApp = dependenciesResult.requireSingleDependency<WasmJsBuildTaskBase.Result>().appPath
@@ -62,4 +63,10 @@ class BrowserRunTask(
     }
 
     private val logger = LoggerFactory.getLogger(javaClass)
+
+    class Name(compilation: Compilation) : CompilationTaskName<EmptyTaskResult>(
+        compilation = compilation,
+        internalName = "runWasmJsApp",
+        operationMoniker = "running Wasm JS app",
+    )
 }

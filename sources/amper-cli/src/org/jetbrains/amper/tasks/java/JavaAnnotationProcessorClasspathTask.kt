@@ -4,23 +4,26 @@
 
 package org.jetbrains.amper.tasks.java
 
+import org.jetbrains.amper.engine.Compilation
+import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.tasks.AbstractResolveJvmExternalDependenciesTask
 import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.tasks.jvm.JvmRuntimeClasspathTask
 import java.nio.file.Path
 
-class JavaAnnotationProcessorClasspathTask(override val taskName: TaskName<TaskResult>) : Task<TaskResult> {
+internal class JavaAnnotationProcessorClasspathTask(
+    override val taskName: Name,
+) : Task<JavaAnnotationProcessorClasspathTask.Result> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(
         dependenciesResult: List<TaskResult>
-    ): TaskResult = Result(
+    ): Result = Result(
         processorClasspath = buildRuntimeClasspath(dependenciesResult),
     )
 
@@ -42,4 +45,10 @@ class JavaAnnotationProcessorClasspathTask(override val taskName: TaskName<TaskR
     class Result(
         val processorClasspath: List<Path>,
     ) : TaskResult
+
+    class Name(compilation: Compilation) : CompilationTaskName<Result>(
+        compilation = compilation,
+        internalName = "javaAnnotationProcessorClasspath",
+        operationMoniker = "assembling Java annotation processors classpath",
+    )
 }

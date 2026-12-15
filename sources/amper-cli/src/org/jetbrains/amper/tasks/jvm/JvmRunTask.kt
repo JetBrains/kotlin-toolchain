@@ -9,16 +9,17 @@ import org.jetbrains.amper.ProcessRunner
 import org.jetbrains.amper.cli.context.AmperProjectRoot
 import org.jetbrains.amper.cli.context.AmperProjectTempRoot
 import org.jetbrains.amper.core.AmperUserCacheRoot
-import org.jetbrains.amper.engine.TaskName
+import org.jetbrains.amper.engine.Compilation
+import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.incrementalcache.IncrementalCache
 import org.jetbrains.amper.jdk.provisioning.JdkProvider
+import org.jetbrains.amper.tasks.EmptyTaskResult
 import org.jetbrains.amper.tasks.JvmMainRunSettings
-import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.util.BuildType
 
 class JvmRunTask(
-    taskName: TaskName<TaskResult>,
+    taskName: Name,
     module: AmperModule,
     userCacheRoot: AmperUserCacheRoot,
     projectRoot: AmperProjectRoot,
@@ -41,4 +42,10 @@ class JvmRunTask(
     processRunner = processRunner
 ) {
     override val buildType: BuildType = BuildType.Debug
+
+    class Name(compilation: Compilation) : CompilationTaskName<EmptyTaskResult>(
+        compilation = compilation,
+        internalName = "run",
+        operationMoniker = "running the app",
+    )
 }

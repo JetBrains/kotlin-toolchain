@@ -9,7 +9,6 @@ import kotlinx.coroutines.withTimeout
 import org.jetbrains.amper.cli.UserReadableError
 import org.jetbrains.amper.core.extract.DirectoryInUseException
 import org.jetbrains.amper.engine.TaskExecutor.Mode
-import org.jetbrains.amper.events.payload.TaskMonikerSpec
 import org.jetbrains.amper.events.sink.NoopEventSink
 import org.jetbrains.amper.frontend.TaskId
 import org.jetbrains.amper.problems.reporting.NoopProblemReporter
@@ -281,7 +280,9 @@ class TaskExecutorTest {
     private val runningTasksCount = AtomicInteger(0)
     private val maxParallelTasksCount = AtomicInteger(0)
 
-    private fun testTaskName(name: String) = TaskName(TaskId(name), spec = TaskMonikerSpec.ProjectScoped(name))
+    private fun testTaskName(name: String) = TestTaskName(name)
+
+    private class TestTaskName(name: String) : ProjectTaskName<TaskResult>(name, name)
 
     private inner class TestTask(
         val name: String,

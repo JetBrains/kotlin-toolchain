@@ -5,16 +5,15 @@
 package org.jetbrains.amper.tasks.js
 
 import org.jetbrains.amper.dependency.resolution.ResolutionScope
+import org.jetbrains.amper.engine.Compilation
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
-import org.jetbrains.amper.tasks.CommonFragmentTaskType
-import org.jetbrains.amper.tasks.CommonTaskType
-import org.jetbrains.amper.tasks.LinkTaskType
+import org.jetbrains.amper.tasks.DownloadCompilerPluginsTask
 import org.jetbrains.amper.tasks.ProjectTasksBuilder
 import org.jetbrains.amper.tasks.ProjectTasksBuilder.Companion.getTaskOutputPath
+import org.jetbrains.amper.tasks.ProvideEmbeddableKotlinCompilerTask
+import org.jetbrains.amper.tasks.ResolveExternalDependenciesTask
 import org.jetbrains.amper.tasks.getModuleDependencies
-import org.jetbrains.amper.tasks.getTaskName
-import org.jetbrains.amper.tasks.kotlinCompilerEmbeddableProvisionTaskName
 import org.jetbrains.amper.util.BuildType
 
 fun ProjectTasksBuilder.setupJsTasks() {
@@ -23,9 +22,9 @@ fun ProjectTasksBuilder.setupJsTasks() {
         .alsoPlatforms(Platform.JS)
         .alsoTests()
         .withEach {
-            val compileKLibTaskName = CommonTaskType.Compile.getTaskName(module, platform, isTest)
+            val compileKLibTaskName = JsCompileKlibTask.Name(Compilation(module, platform, isTest))
             val leafFragment = module.leafFragments.single { it.platform == platform && it.isTest == isTest }
-            val compilerPluginsTaskName = CommonFragmentTaskType.DownloadCompilerPlugins.getTaskName(leafFragment)
+            val compilerPluginsTaskName = DownloadCompilerPluginsTask.Name(leafFragment)
             tasks.registerTask(
                 task = JsCompileKlibTask(
                     module = module,
@@ -40,24 +39,24 @@ fun ProjectTasksBuilder.setupJsTasks() {
                 ),
                 dependsOn = buildList {
                     add(compilerPluginsTaskName)
-                    add(kotlinCompilerEmbeddableProvisionTaskName(leafFragment.settings.kotlin.version))
-                    add(CommonTaskType.Dependencies.getTaskName(module, platform, isTest))
+                    add(ProvideEmbeddableKotlinCompilerTask.Name(leafFragment.settings.kotlin.version))
+                    add(ResolveExternalDependenciesTask.Name(Compilation(module, platform, isTest)))
                     moduleDependencies.getModuleDependencies(
                         isTest = isTest,
                         platform = platform,
                         dependencyReason = ResolutionScope.COMPILE,
                     ).forEach { dependsOn ->
-                        add(CommonTaskType.Compile.getTaskName(dependsOn, platform, isTest = false))
+                        add(JsCompileKlibTask.Name(Compilation(dependsOn, platform, isTest = false)))
                     }
                     if (isTest) {
                         // todo (AB) : Check if this is required for test KLib compilation
-                        add(CommonTaskType.Compile.getTaskName(module, platform, isTest = false))
+                        add(JsCompileKlibTask.Name(Compilation(module, platform, isTest = false)))
                     }
                 },
             )
 
             if (needsLinkedExecutable(module, isTest)) {
-                val linkAppTaskName = LinkTaskType.getTaskName(module, platform, isTest)
+                val linkAppTaskName = JsLinkTask.Name(Compilation(module, platform, isTest))
                 tasks.registerTask(
                     task = JsLinkTask(
                         module = module,
@@ -73,18 +72,18 @@ fun ProjectTasksBuilder.setupJsTasks() {
                     ),
                     dependsOn = buildList {
                         add(compilerPluginsTaskName)
-                        add(kotlinCompilerEmbeddableProvisionTaskName(leafFragment.settings.kotlin.version))
+                        add(ProvideEmbeddableKotlinCompilerTask.Name(leafFragment.settings.kotlin.version))
                         add(compileKLibTaskName)
-                        add(CommonTaskType.Dependencies.getTaskName(module, platform, isTest))
+                        add(ResolveExternalDependenciesTask.Name(Compilation(module, platform, isTest)))
                         moduleDependencies.getModuleDependencies(
                             isTest = isTest,
                             platform = platform,
                             dependencyReason = ResolutionScope.RUNTIME,
                         ).forEach { dependsOn ->
-                            add(CommonTaskType.Compile.getTaskName(dependsOn, platform, isTest = false))
+                            add(JsCompileKlibTask.Name(Compilation(dependsOn, platform, isTest = false)))
                         }
                         if (isTest) {
-                            add(CommonTaskType.Compile.getTaskName(module, platform, isTest = false))
+                            add(JsCompileKlibTask.Name(Compilation(module, platform, isTest = false)))
                         }
                     }
                 )

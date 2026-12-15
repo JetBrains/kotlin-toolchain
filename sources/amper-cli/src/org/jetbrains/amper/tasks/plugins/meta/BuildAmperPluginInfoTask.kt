@@ -7,8 +7,8 @@ package org.jetbrains.amper.tasks.plugins.meta
 import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.engine.BuildTask
 import org.jetbrains.amper.engine.ExecutionPool
+import org.jetbrains.amper.engine.ModuleTaskName
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.engine.requireSingleDependency
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
@@ -31,8 +31,8 @@ class BuildAmperPluginInfoTask(
      * Indicates whether the plugin is registered in the project
      */
     private val isRegistered: Boolean,
-    override val taskName: TaskName<TaskResult>,
-) : BuildTask<TaskResult> {
+) : BuildTask<EmptyTaskResult> {
+    override val taskName = Name(module)
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
@@ -45,7 +45,7 @@ class BuildAmperPluginInfoTask(
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(
         dependenciesResult: List<TaskResult>,
-    ): TaskResult {
+    ): EmptyTaskResult {
         if (isRegistered) {
             // Do nothing for now, as we don't know the "plugin binary format" yet.
             // TODO: fetch plugin data from the model
@@ -84,4 +84,10 @@ class BuildAmperPluginInfoTask(
 
         return EmptyTaskResult
     }
+
+    class Name(module: AmperModule) : ModuleTaskName<EmptyTaskResult>(
+        module = module,
+        internalName = "buildAmperPluginInfo",
+        operationMoniker = "building plugin info",
+    )
 }

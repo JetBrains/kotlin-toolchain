@@ -16,9 +16,10 @@ import org.jetbrains.amper.compilation.serializableKotlinSettings
 import org.jetbrains.amper.compilation.singleLeafFragment
 import org.jetbrains.amper.compilation.validSourceFileExtensions
 import org.jetbrains.amper.engine.BuildTask
+import org.jetbrains.amper.engine.Compilation
+import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.engine.requireSingleDependency
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Fragment
@@ -29,6 +30,7 @@ import org.jetbrains.amper.frontend.dr.resolver.ModuleDependencies
 import org.jetbrains.amper.frontend.friends
 import org.jetbrains.amper.frontend.isDescendantOf
 import org.jetbrains.amper.incrementalcache.IncrementalCache
+import org.jetbrains.amper.stdlib.collections.joinToString
 import org.jetbrains.amper.stdlib.io.path.clean
 import org.jetbrains.amper.tasks.DownloadCompilerPluginsTask
 import org.jetbrains.amper.tasks.ResolveExternalDependenciesTask
@@ -54,13 +56,13 @@ internal class NativeCompileKlibTask(
     override val platform: Platform,
     private val taskOutputRoot: TaskOutputRoot,
     private val incrementalCache: IncrementalCache,
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: Name,
     private val tempRoot: AmperProjectTempRoot,
     override val isTest: Boolean,
     override val buildType: BuildType,
     private val processRunner: ProcessRunner,
     private val terminal: Terminal,
-): ArtifactTaskBase(), BuildTask<TaskResult> {
+): ArtifactTaskBase<NativeCompileKlibTask.Result>(), BuildTask<NativeCompileKlibTask.Result> {
     init {
         require(platform.isLeaf)
         require(platform.isDescendantOf(Platform.NATIVE))
@@ -87,7 +89,7 @@ internal class NativeCompileKlibTask(
     )
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult {
+    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
         val leafFragment = module.leafFragments.single { it.platform == platform && it.isTest == isTest }
         val fragments = module.fragments.filter {
             it.platforms.contains(platform) && it.isTest == isTest
@@ -214,4 +216,10 @@ internal class NativeCompileKlibTask(
     ) : TaskResult
 
     private val logger = LoggerFactory.getLogger(javaClass)
+
+    class Name(compilation: Compilation) : CompilationTaskName<Result>(
+        compilation = compilation,
+        internalName = "compile",
+        operationMoniker = "compiling",
+    )
 }

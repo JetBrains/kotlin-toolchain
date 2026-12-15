@@ -5,9 +5,10 @@
 package org.jetbrains.amper.tasks.ios
 
 import kotlinx.serialization.Serializable
+import org.jetbrains.amper.engine.Compilation
+import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.engine.requireSingleDependency
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.serialization.paths.SerializablePath
@@ -19,15 +20,15 @@ import org.jetbrains.amper.tasks.native.swiftpm.generatedPackage
 
 class IosPreBuildTask(
     module: AmperModule,
-    override val taskName: TaskName<TaskResult>,
-) : ArtifactTaskBase() {
+    override val taskName: Name,
+) : ArtifactTaskBase<IosPreBuildTask.Result>() {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
     private val generatedPackage by generatedPackage<XcodeWiredSwiftPMImportPackage>(module)
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult {
+    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
         val frameworkPath = checkNotNull(
             dependenciesResult.requireSingleDependency<NativeLinkTask.Result>().linkedBinary
         ) { "Framework must always be linked" }
@@ -55,4 +56,10 @@ class IosPreBuildTask(
             const val ENV_JSON_NAME = "AMPER_XCI_INFO_JSON"
         }
     }
+
+    class Name(compilation: Compilation) : CompilationTaskName<Result>(
+        compilation = compilation,
+        internalName = "preBuildIosApp",
+        operationMoniker = "preparing for xcodebuild",
+    )
 }

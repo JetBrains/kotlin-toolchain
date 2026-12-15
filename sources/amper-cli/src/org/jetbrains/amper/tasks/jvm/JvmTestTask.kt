@@ -13,8 +13,9 @@ import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.core.AmperUserCacheRoot
 import org.jetbrains.amper.core.downloader.Downloader
 import org.jetbrains.amper.dependency.resolution.MavenRepository
+import org.jetbrains.amper.engine.Compilation
+import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.engine.TestTask
 import org.jetbrains.amper.engine.requireSingleDependency
 import org.jetbrains.amper.events.sink.operationEventScope
@@ -24,6 +25,7 @@ import org.jetbrains.amper.incrementalcache.IncrementalCache
 import org.jetbrains.amper.processes.ArgsMode
 import org.jetbrains.amper.processes.output.ProcessOutputMode
 import org.jetbrains.amper.processes.runJava
+import org.jetbrains.amper.stdlib.collections.joinToString
 import org.jetbrains.amper.stdlib.io.path.clean
 import org.jetbrains.amper.tasks.EmptyTaskResult
 import org.jetbrains.amper.tasks.JvmTestRunSettings
@@ -60,11 +62,11 @@ class JvmTestTask(
     private val runSettings: JvmTestRunSettings,
     private val incrementalCache: IncrementalCache,
     override val module: AmperModule,
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: Name,
     override val platform: Platform = Platform.JVM,
     override val buildType: BuildType? = null,
     private val processRunner: ProcessRunner,
-): TestTask<TaskResult> {
+): TestTask<EmptyTaskResult> {
 
     init {
         require(platform == Platform.JVM || platform == Platform.ANDROID) {
@@ -75,7 +77,7 @@ class JvmTestTask(
     private val logger = LoggerFactory.getLogger(javaClass)
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult {
+    override suspend fun run(dependenciesResult: List<TaskResult>): EmptyTaskResult {
         val jvmTestSettings = module.leafFragments.single { it.platform == platform && it.isTest }.settings.jvm.test
         // https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/1.10.1/junit-platform-console-standalone-1.10.1.jar
         val junitConsoleUrl = Downloader.getUriForMavenArtifact(
@@ -319,4 +321,10 @@ class JvmTestTask(
     }
 
     private fun String.slashToDollar() = replace('/', '$')
+
+    class Name(compilation: Compilation) : CompilationTaskName<EmptyTaskResult>(
+        compilation = compilation,
+        internalName = "test",
+        operationMoniker = "testing",
+    )
 }

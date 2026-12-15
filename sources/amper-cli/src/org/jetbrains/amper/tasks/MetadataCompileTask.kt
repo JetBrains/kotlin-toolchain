@@ -26,8 +26,8 @@ import org.jetbrains.amper.dependency.resolution.ResolutionScope
 import org.jetbrains.amper.dependency.resolution.dependencyPaths
 import org.jetbrains.amper.engine.BuildTask
 import org.jetbrains.amper.engine.ExecutionPool
+import org.jetbrains.amper.engine.FragmentTaskName
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.engine.requireSingleDependency
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Fragment
@@ -70,7 +70,7 @@ import kotlin.io.path.walk
 import kotlin.io.path.writeText
 
 internal class MetadataCompileTask(
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: Name,
     override val module: AmperModule,
     private val moduleDependencies: ModuleDependencies,
     private val fragment: Fragment,
@@ -79,8 +79,7 @@ internal class MetadataCompileTask(
     private val taskOutputRoot: TaskOutputRoot,
     private val incrementalCache: IncrementalCache,
     private val processRunner: ProcessRunner,
-): ArtifactTaskBase(), BuildTask<TaskResult> {
-
+): ArtifactTaskBase<MetadataCompileTask.Result>(), BuildTask<MetadataCompileTask.Result> {
     override val buildType: BuildType get() = BuildType.Debug
     override val platform: Platform = Platform.COMMON
     override val isTest: Boolean = fragment.isTest
@@ -441,6 +440,12 @@ internal class MetadataCompileTask(
     ) : TaskResult
 
     private val logger = LoggerFactory.getLogger(javaClass)
+
+    class Name(fragment: Fragment) : FragmentTaskName<Result>(
+        fragment = fragment,
+        internalName = "compileMetadata",
+        operationMoniker = "compiling Kotlin metadata",
+    )
 }
 
 /**

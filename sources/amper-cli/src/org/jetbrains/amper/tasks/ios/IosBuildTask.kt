@@ -10,9 +10,10 @@ import org.jetbrains.amper.ProcessRunner
 import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.core.AmperUserCacheRoot
 import org.jetbrains.amper.engine.BuildTask
+import org.jetbrains.amper.engine.Compilation
+import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.engine.requireSingleDependency
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
@@ -32,12 +33,13 @@ class IosBuildTask(
     override val module: AmperModule,
     override val buildType: BuildType,
     private val taskOutputPath: TaskOutputRoot,
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: Name,
     private val userCacheRoot: AmperUserCacheRoot,
     private val processRunner: ProcessRunner,
     private val terminal: Terminal,
     private val buildSettingsResolution: XcodeBuildSettingsResolution,
-) : BuildTask<TaskResult> {
+) : BuildTask<IosBuildTask.Result> {
+
     init {
         require(platform.isDescendantOf(Platform.IOS)) { "Invalid iOS platform: $platform" }
     }
@@ -49,7 +51,7 @@ class IosBuildTask(
         get() = false
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult = context(
+    override suspend fun run(dependenciesResult: List<TaskResult>): Result = context(
         dependenciesResult.xcodeEnvironment(),
     ) {
         val prebuildResult = dependenciesResult.requireSingleDependency<IosPreBuildTask.Result>()
@@ -97,6 +99,12 @@ class IosBuildTask(
     class Result(
         val appPath: Path,
     ) : TaskResult
+
+    class Name(compilation: Compilation) : CompilationTaskName<Result>(
+        compilation = compilation,
+        internalName = "buildIosApp",
+        operationMoniker = "building iOS app",
+    )
 
     private val logger = LoggerFactory.getLogger(javaClass)
 }

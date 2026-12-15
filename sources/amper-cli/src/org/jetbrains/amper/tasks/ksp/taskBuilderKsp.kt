@@ -5,6 +5,7 @@
 package org.jetbrains.amper.tasks.ksp
 
 import org.jetbrains.amper.dependency.resolution.ResolutionScope
+import org.jetbrains.amper.engine.Compilation
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.frontend.dr.resolver.ModuleDependencies
@@ -12,15 +13,16 @@ import org.jetbrains.amper.frontend.isDescendantOf
 import org.jetbrains.amper.frontend.kotlinVersion
 import org.jetbrains.amper.frontend.schema.UnscopedModuleDependency
 import org.jetbrains.amper.frontend.schema.enabled
-import org.jetbrains.amper.tasks.CommonTaskType
 import org.jetbrains.amper.tasks.ProjectTasksBuilder
 import org.jetbrains.amper.tasks.ProjectTasksBuilder.Companion.getTaskOutputPath
-import org.jetbrains.amper.tasks.android.AndroidModuleTaskType
+import org.jetbrains.amper.tasks.ResolveExternalDependenciesTask
+import org.jetbrains.amper.tasks.android.GetAndroidPlatformJarTask
+import org.jetbrains.amper.tasks.android.TransformAarExternalDependenciesTask
 import org.jetbrains.amper.tasks.compilationTaskNameFor
 import org.jetbrains.amper.tasks.getModuleDependencies
-import org.jetbrains.amper.tasks.getTaskName
-import org.jetbrains.amper.tasks.jvm.provideJdkTaskName
-import org.jetbrains.amper.tasks.native.kotlinNativeCompilerProvisionTaskName
+import org.jetbrains.amper.tasks.jvm.JvmRuntimeClasspathTask
+import org.jetbrains.amper.tasks.jvm.ProvideJdkTask
+import org.jetbrains.amper.tasks.native.ProvideKotlinNativeCompilerTask
 import org.jetbrains.amper.util.BuildType
 
 fun ProjectTasksBuilder.setupKspTasks(moduleDependenciesMap: Map<AmperModule, ModuleDependencies>) {
@@ -32,7 +34,7 @@ fun ProjectTasksBuilder.setupKspTasks(moduleDependenciesMap: Map<AmperModule, Mo
             if (fragments.none { it.settings.kotlin.ksp.enabled }) {
                 return@withEach
             }
-            val processorDRTaskName = CommonTaskType.KspProcessorDependencies.getTaskName(module, platform, isTest)
+            val processorDRTaskName = ResolveKspProcessorDependenciesTask.Name(Compilation(module, platform, isTest))
             tasks.registerTask(
                 task = ResolveKspProcessorDependenciesTask(
                     taskName = processorDRTaskName,
@@ -52,7 +54,7 @@ fun ProjectTasksBuilder.setupKspTasks(moduleDependenciesMap: Map<AmperModule, Mo
                 .map { it.path }
             val processorModuleDeps = model.modules.filter { it.source.moduleDir in processorModuleDepsPaths }
 
-            val processorClasspathTaskName = CommonTaskType.KspProcessorClasspath.getTaskName(module, platform, isTest)
+            val processorClasspathTaskName = KspProcessorClasspathTask.Name(Compilation(module, platform, isTest))
             tasks.registerTask(
                 task = KspProcessorClasspathTask(
                     module = module,
@@ -62,16 +64,16 @@ fun ProjectTasksBuilder.setupKspTasks(moduleDependenciesMap: Map<AmperModule, Mo
                 dependsOn = buildList {
                     add(processorDRTaskName)
                     addAll(processorModuleDeps.map { processorModuleDep ->
-                        CommonTaskType.RuntimeClasspath.getTaskName(
+                        JvmRuntimeClasspathTask.Name(Compilation(
                             module = processorModuleDep,
                             platform = Platform.JVM,
                             isTest = false,
-                        )
+                        ))
                     })
                 }
             )
 
-            val kspTaskName = CommonTaskType.Ksp.getTaskName(module, platform, isTest)
+            val kspTaskName = KspTask.Name(Compilation(module, platform, isTest))
             tasks.registerTask(
                 task = KspTask(
                     module = module,
@@ -87,20 +89,20 @@ fun ProjectTasksBuilder.setupKspTasks(moduleDependenciesMap: Map<AmperModule, Mo
                     processRunner = context.processRunner
                 ),
                 dependsOn = buildList {
-                    add(provideJdkTaskName(fragments.first().settings.jvm.jdk))
+                    add(ProvideJdkTask.Name(fragments.first().settings.jvm.jdk))
                     if (platform.isDescendantOf(Platform.NATIVE)) {
-                        add(kotlinNativeCompilerProvisionTaskName(module.kotlinVersion))
+                        add(ProvideKotlinNativeCompilerTask.Name(module.kotlinVersion))
                     }
-                    add(CommonTaskType.KspProcessorClasspath.getTaskName(module, platform, isTest))
+                    add(processorClasspathTaskName)
 
                     // we also need all compile dependencies when passing code to KSP (for resolution)
                     // TODO create a general compileClasspath task for reuse?
-                    add(CommonTaskType.Dependencies.getTaskName(module, platform, isTest))
+                    add(ResolveExternalDependenciesTask.Name(Compilation(module, platform, isTest)))
                     if (platform.isDescendantOf(Platform.ANDROID)) {
-                        add(CommonTaskType.TransformDependencies.getTaskName(module, platform, isTest))
+                        add(TransformAarExternalDependenciesTask.Name(Compilation(module, platform, isTest)))
                         // The Android platform jar (android.jar) is part of the compilation classpath, and processors
                         // need it to resolve references to Android SDK types
-                        add(AndroidModuleTaskType.InstallPlatform.getTaskName(module, platform, isTest))
+                        add(GetAndroidPlatformJarTask.Name(Compilation(module, platform, isTest)))
                     }
                     if (isTest) {
                         // test compilation depends on main classes

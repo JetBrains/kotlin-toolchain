@@ -14,7 +14,7 @@ import org.jetbrains.amper.tasks.TaskResult
  * @see org.jetbrains.amper.tasks.artifacts.ArtifactTaskBase
  * @see org.jetbrains.amper.tasks.artifacts.PureArtifactTaskBase
  */
-interface ArtifactTask : Task<TaskResult> {
+interface ArtifactTask<out R : TaskResult> : Task<R> {
     /**
      * Declared specs for the input artifacts.
      */

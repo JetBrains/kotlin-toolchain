@@ -4,26 +4,27 @@
 
 package org.jetbrains.amper.tasks.ksp
 
+import org.jetbrains.amper.engine.Compilation
+import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.tasks.AbstractResolveJvmExternalDependenciesTask
 import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.tasks.jvm.JvmRuntimeClasspathTask
 import java.nio.file.Path
 
-class KspProcessorClasspathTask(
-    override val taskName: TaskName<TaskResult>,
+internal class KspProcessorClasspathTask(
+    override val taskName: Name,
     private val module: AmperModule,
     private val isTest: Boolean,
-) : Task<TaskResult> {
+) : Task<KspProcessorClasspathTask.Result> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult = Result(
+    override suspend fun run(dependenciesResult: List<TaskResult>): Result = Result(
         processorClasspath = buildRuntimeClasspath(dependenciesResult),
         module = module,
         isTest = isTest,
@@ -49,4 +50,10 @@ class KspProcessorClasspathTask(
         val module: AmperModule,
         val isTest: Boolean,
     ) : TaskResult
+
+    class Name(compilation: Compilation) : CompilationTaskName<Result>(
+        compilation = compilation,
+        internalName = "kspProcessorClasspath",
+        operationMoniker = "assembling ksp processors classpath",
+    )
 }

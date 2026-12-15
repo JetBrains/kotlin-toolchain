@@ -9,8 +9,9 @@ import org.jetbrains.amper.cli.telemetry.setProcessResultAttributes
 import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.concurrency.StripedMutex
 import org.jetbrains.amper.concurrency.withLock
+import org.jetbrains.amper.engine.Compilation
+import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.engine.TestTask
 import org.jetbrains.amper.engine.requireSingleDependency
 import org.jetbrains.amper.frontend.AmperModule
@@ -34,20 +35,21 @@ import org.slf4j.LoggerFactory
 import kotlin.io.path.absolutePathString
 
 class IosKotlinTestTask(
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: Name,
     override val module: AmperModule,
     private val runSettings: NativeTestRunSettings,
     override val platform: Platform,
     override val buildType: BuildType,
     private val processRunner: ProcessRunner,
-) : ArtifactTaskBase(), TestTask<TaskResult> {
+) : ArtifactTaskBase<EmptyTaskResult>(), TestTask<EmptyTaskResult> {
+
     private val swiftPMImportParsedLdCall by parsedLdCallArtifact(
         module = module,
         platform = platform,
     )
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult = context(
+    override suspend fun run(dependenciesResult: List<TaskResult>): EmptyTaskResult = context(
         dependenciesResult.xcodeEnvironment(),
     ) {
         if (!runSettings.testFilters.tagFiltersWouldMatchUntaggedTests()) {
@@ -119,4 +121,10 @@ class IosKotlinTestTask(
     }
 
     private val logger = LoggerFactory.getLogger(javaClass)
+
+    class Name(compilation: Compilation) : CompilationTaskName<EmptyTaskResult>(
+        compilation = compilation,
+        internalName = "test",
+        operationMoniker = "running unit tests",
+    )
 }

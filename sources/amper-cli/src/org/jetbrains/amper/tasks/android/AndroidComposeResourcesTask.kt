@@ -5,8 +5,9 @@
 package org.jetbrains.amper.tasks.android
 
 import org.jetbrains.amper.engine.ExecutionPool
+import org.jetbrains.amper.engine.FragmentTaskName
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
+import org.jetbrains.amper.frontend.Fragment
 import org.jetbrains.amper.frontend.LeafFragment
 import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.tasks.artifacts.ArtifactTaskBase
@@ -27,9 +28,10 @@ import kotlin.io.path.exists
  * @see AndroidAarTask
  */
 class AndroidComposeResourcesTask(
-    override val taskName: TaskName<TaskResult>,
     fragment: LeafFragment,
-) : ArtifactTaskBase() {
+) : ArtifactTaskBase<AndroidComposeResourcesTask.Result>() {
+    override val taskName: Name = Name(fragment)
+
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
@@ -50,7 +52,7 @@ class AndroidComposeResourcesTask(
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(
         dependenciesResult: List<TaskResult>,
-    ): TaskResult {
+    ): Result {
         val mergedResourcesPath = mergedResources?.path
 
         return Result(
@@ -60,7 +62,13 @@ class AndroidComposeResourcesTask(
         )
     }
 
-    private class Result(
+    class Result(
         override val assetsRoots: List<AdditionalAndroidAssetsProvider.AssetsRoot>,
     ) : TaskResult, AdditionalAndroidAssetsProvider
+
+    class Name(fragment: Fragment) : FragmentTaskName<Result>(
+        fragment = fragment,
+        internalName = "prepareComposeResourcesForAndroid",
+        operationMoniker = "aggregating Android compose resources",
+    )
 }

@@ -4,6 +4,7 @@
 
 package org.jetbrains.amper.tasks
 
+import org.jetbrains.amper.engine.Compilation
 import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Fragment
@@ -12,7 +13,11 @@ import org.jetbrains.amper.frontend.FragmentLink
 import org.jetbrains.amper.frontend.LeafFragment
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.frontend.isDescendantOf
-import org.jetbrains.amper.tasks.native.NativeTaskType
+import org.jetbrains.amper.tasks.js.JsCompileKlibTask
+import org.jetbrains.amper.tasks.jvm.JvmCompileTask
+import org.jetbrains.amper.tasks.native.NativeCompileKlibTask
+import org.jetbrains.amper.tasks.wasm.WasmJsCompileKlibTask
+import org.jetbrains.amper.tasks.wasm.WasmWasiCompileKlibTask
 import org.jetbrains.amper.util.BuildType
 
 internal fun compilationTaskNameFor(
@@ -20,26 +25,34 @@ internal fun compilationTaskNameFor(
     platform: Platform,
     isTest: Boolean,
     buildType: BuildType,
-): TaskName<TaskResult> = when {
-    platform.isDescendantOf(Platform.ANDROID) -> CommonTaskType.Compile.getTaskName(
-        module = module,
-        platform = platform,
-        isTest = isTest,
-        buildType = buildType,
+): TaskName<*> = when {
+    platform.isDescendantOf(Platform.ANDROID) -> JvmCompileTask.Name(
+        Compilation(
+            module = module,
+            platform = platform,
+            isTest = isTest,
+            buildType = buildType,
+        )
     )
 
-    platform.isDescendantOf(Platform.NATIVE) -> NativeTaskType.CompileKLib.getTaskName(
-        module = module,
-        platform = platform,
-        isTest = isTest,
-        buildType = buildType,
+    platform.isDescendantOf(Platform.NATIVE) -> NativeCompileKlibTask.Name(
+        Compilation(
+            module = module,
+            platform = platform,
+            isTest = isTest,
+            buildType = buildType,
+        )
     )
 
-    else -> CommonTaskType.Compile.getTaskName(
-        module = module,
-        platform = platform,
-        isTest = isTest,
-    )
+    platform == Platform.JVM -> JvmCompileTask.Name(Compilation(module, platform, isTest))
+
+    platform == Platform.JS -> JsCompileKlibTask.Name(Compilation(module, platform, isTest))
+
+    platform == Platform.WASM_JS -> WasmJsCompileKlibTask.Name(Compilation(module, platform, isTest))
+
+    platform == Platform.WASM_WASI -> WasmWasiCompileKlibTask.Name(Compilation(module, platform, isTest))
+
+    else -> error("Unsupported platform for compilation: $platform")
 }
 
 internal fun refinedLeafFragmentsDependingOn(fragment: Fragment): Collection<LeafFragment> {

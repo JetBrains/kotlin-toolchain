@@ -33,6 +33,7 @@ import org.jetbrains.amper.frontend.isDescendantOf
 import org.jetbrains.amper.incrementalcache.IncrementalCache
 import org.jetbrains.amper.problems.reporting.ProblemReporter
 import org.jetbrains.amper.processes.ArgsMode
+import org.jetbrains.amper.stdlib.collections.joinToString
 import org.jetbrains.amper.stdlib.io.path.clean
 import org.jetbrains.amper.tasks.DownloadCompilerPluginsTask
 import org.jetbrains.amper.tasks.ProvideEmbeddableKotlinCompilerTask
@@ -61,13 +62,13 @@ internal abstract class WebCompileKlibTask(
     override val platform: Platform,
     private val taskOutputRoot: TaskOutputRoot,
     private val incrementalCache: IncrementalCache,
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: TaskName<Result>,
     private val tempRoot: AmperProjectTempRoot,
     override val isTest: Boolean,
     override val buildType: BuildType? = null,
     private val processRunner: ProcessRunner,
     private val terminal: Terminal,
-) : ArtifactTaskBase(), BuildTask<TaskResult> {
+) : ArtifactTaskBase<WebCompileKlibTask.Result>(), BuildTask<WebCompileKlibTask.Result> {
 
     abstract val expectedPlatform: Platform
 
@@ -90,7 +91,7 @@ internal abstract class WebCompileKlibTask(
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(
         dependenciesResult: List<TaskResult>,
-    ): TaskResult {
+    ): Result {
         val fragments = module.fragments.filter {
             it.platforms.contains(platform) && it.isTest == isTest
         }

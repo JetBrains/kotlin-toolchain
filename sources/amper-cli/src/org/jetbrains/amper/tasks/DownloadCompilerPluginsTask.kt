@@ -10,19 +10,19 @@ import org.jetbrains.amper.compilation.compilerPluginConfigs
 import org.jetbrains.amper.concurrency.mapConcurrently
 import org.jetbrains.amper.core.AmperUserCacheRoot
 import org.jetbrains.amper.engine.ExecutionPool
+import org.jetbrains.amper.engine.FragmentTaskName
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.Fragment
 import org.jetbrains.amper.frontend.dr.resolver.ModuleDependencies.Companion.toRepository
 import org.jetbrains.amper.incrementalcache.IncrementalCache
 
 internal class DownloadCompilerPluginsTask(
-    override val taskName: TaskName<TaskResult>,
     private val fragment: Fragment,
     userCacheRoot: AmperUserCacheRoot,
     incrementalCache: IncrementalCache,
-) : Task<TaskResult> {
+) : Task<DownloadCompilerPluginsTask.Result> {
+    override val taskName: Name = Name(fragment)
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
@@ -41,4 +41,10 @@ internal class DownloadCompilerPluginsTask(
     )
 
     class Result(val plugins: List<ResolvedCompilerPlugin>) : TaskResult
+
+    class Name(fragment: Fragment) : FragmentTaskName<Result>(
+        fragment = fragment,
+        internalName = "downloadCompilerPlugins",
+        operationMoniker = "resolving Kotlin compiler plugins",
+    )
 }

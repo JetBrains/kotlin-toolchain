@@ -6,28 +6,26 @@ package org.jetbrains.amper.tasks.jvm
 
 import org.jetbrains.amper.compilation.singleLeafFragment
 import org.jetbrains.amper.dependency.resolution.ResolutionScope
+import org.jetbrains.amper.engine.Compilation
+import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
-import org.jetbrains.amper.frontend.doCapitalize
 import org.jetbrains.amper.frontend.dr.resolver.ModuleDependencies
-import org.jetbrains.amper.frontend.isPublishingEnabled
 import org.jetbrains.amper.frontend.jdkSettings
 import org.jetbrains.amper.frontend.schema.DependencyMode
 import org.jetbrains.amper.frontend.schema.enabled
 import org.jetbrains.amper.frontend.testJdkSettings
-import org.jetbrains.amper.tasks.CommonFragmentTaskType
-import org.jetbrains.amper.tasks.CommonTaskType
-import org.jetbrains.amper.tasks.NoopTask
+import org.jetbrains.amper.tasks.DownloadCompilerPluginsTask
 import org.jetbrains.amper.tasks.ProjectTasksBuilder
 import org.jetbrains.amper.tasks.ProjectTasksBuilder.Companion.getTaskOutputPath
-import org.jetbrains.amper.tasks.TaskNameFactory
+import org.jetbrains.amper.tasks.ResolveExternalDependenciesTask
 import org.jetbrains.amper.tasks.compose.MergePreparedComposeResourcesTask
 import org.jetbrains.amper.tasks.compose.isComposeEnabledFor
 import org.jetbrains.amper.tasks.composeHotReloadMode
 import org.jetbrains.amper.tasks.getModuleDependencies
-import org.jetbrains.amper.tasks.getTaskName
+import org.jetbrains.amper.tasks.java.JavaAnnotationProcessorClasspathTask
+import org.jetbrains.amper.tasks.maven.AfterMavenPhaseTask
 import org.jetbrains.amper.tasks.maven.KnownMavenPhase
-import org.jetbrains.amper.tasks.publishTaskNameFor
 
 fun ProjectTasksBuilder.setupJvmTasks(moduleDependenciesMap: Map<AmperModule, ModuleDependencies>) {
     val mavenCompatibilityEnabled = includePluginTasks && context.projectContext.externalMavenPlugins.isNotEmpty()
@@ -37,7 +35,7 @@ fun ProjectTasksBuilder.setupJvmTasks(moduleDependenciesMap: Map<AmperModule, Mo
         .withEach {
             val fragments = module.fragments.filter { it.isTest == isTest && it.platforms.contains(platform) }
             val leafFragment = fragments.singleLeafFragment()
-            val compileTaskName = CommonTaskType.Compile.getTaskName(module, platform, isTest)
+            val compileTaskName = JvmCompileTask.Name(Compilation(module, platform, isTest))
             tasks.registerTask(
                 JvmCompileTask(
                     module = module,
@@ -53,26 +51,26 @@ fun ProjectTasksBuilder.setupJvmTasks(moduleDependenciesMap: Map<AmperModule, Mo
                     openTelemetry = context.openTelemetry,
                 ),
                 dependsOn = buildList {
-                    add(kotlinToolchainsProvisionTaskName(leafFragment.settings.kotlin.version))
-                    add(CommonFragmentTaskType.DownloadCompilerPlugins.getTaskName(leafFragment))
-                    add(provideJdkTaskName(module.jdkSettings))
-                    add(CommonTaskType.Dependencies.getTaskName(module, platform, isTest))
+                    add(ProvideKotlinToolchainsTask.Name(leafFragment.settings.kotlin.version))
+                    add(DownloadCompilerPluginsTask.Name(leafFragment))
+                    add(ProvideJdkTask.Name(module.jdkSettings))
+                    add(ResolveExternalDependenciesTask.Name(Compilation(module, platform, isTest)))
                     if (isTest) {
                         // test compilation depends on main classes
-                        add(CommonTaskType.Compile.getTaskName(module, platform, isTest = false))
+                        add(JvmCompileTask.Name(Compilation(module, platform, isTest = false)))
                     }
                     if (mavenCompatibilityEnabled) {
                         if (isTest) {
-                            add(KnownMavenPhase.`process-test-sources`.afterTaskName)
-                            add(KnownMavenPhase.`process-test-resources`.afterTaskName)
+                            add(AfterMavenPhaseTask.Name(module, KnownMavenPhase.`process-test-sources`))
+                            add(AfterMavenPhaseTask.Name(module, KnownMavenPhase.`process-test-resources`))
                         } else {
-                            add(KnownMavenPhase.`process-sources`.afterTaskName)
-                            add(KnownMavenPhase.`process-resources`.afterTaskName)
+                            add(AfterMavenPhaseTask.Name(module, KnownMavenPhase.`process-sources`))
+                            add(AfterMavenPhaseTask.Name(module, KnownMavenPhase.`process-resources`))
                         }
                     }
 
                     if (fragments.any { it.settings.java.annotationProcessing.enabled }) {
-                        add(JvmSpecificTaskType.JavaAnnotationProcessorClasspath.getTaskName(module, platform, isTest))
+                        add(JavaAnnotationProcessorClasspathTask.Name(Compilation(module, platform, isTest)))
                     }
 
                     val moduleDependencies = moduleDependenciesMap[module]!!
@@ -81,12 +79,12 @@ fun ProjectTasksBuilder.setupJvmTasks(moduleDependenciesMap: Map<AmperModule, Mo
                         platform = platform,
                         dependencyReason = ResolutionScope.COMPILE,
                     ).forEach {
-                        add(CommonTaskType.Compile.getTaskName(it, platform, isTest = false))
+                        add(JvmCompileTask.Name(Compilation(it, platform, isTest = false)))
                     }
                 }
             )
 
-            val runtimeClasspathTaskName = CommonTaskType.RuntimeClasspath.getTaskName(module, platform, isTest)
+            val runtimeClasspathTaskName = JvmRuntimeClasspathTask.Name(Compilation(module, platform, isTest))
 
             val runtimeClasspathMode = if (runSettings.composeHotReloadMode) {
                 DependencyMode.CLASSES
@@ -105,13 +103,13 @@ fun ProjectTasksBuilder.setupJvmTasks(moduleDependenciesMap: Map<AmperModule, Mo
                 ),
                 dependsOn = buildList {
                     if (isTest) {
-                        add(CommonTaskType.Compile.getTaskName(module, platform, isTest = true))
+                        add(JvmCompileTask.Name(Compilation(module, platform, isTest = true)))
                     }
-                    val mode = when (runtimeClasspathMode) {
-                        DependencyMode.JARS -> CommonTaskType.Jar
-                        DependencyMode.CLASSES -> CommonTaskType.Classes
+                    val modeTaskName: (AmperModule) -> TaskName<*> = when (runtimeClasspathMode) {
+                        DependencyMode.JARS -> { m -> JvmClassesJarTask.Name(Compilation(m, platform, isTest = false)) }
+                        DependencyMode.CLASSES -> { m -> JvmClassesTask.Name(Compilation(m, platform, isTest = false)) }
                     }
-                    add(mode.getTaskName(module, platform, isTest = false))
+                    add(modeTaskName(module))
 
                     val moduleDependencies = moduleDependenciesMap[module]!!
                     moduleDependencies.getModuleDependencies(
@@ -119,16 +117,16 @@ fun ProjectTasksBuilder.setupJvmTasks(moduleDependenciesMap: Map<AmperModule, Mo
                         platform = platform,
                         dependencyReason = ResolutionScope.RUNTIME,
                     ).forEach {
-                        add(mode.getTaskName(it, platform, isTest = false))
+                        add(modeTaskName(it))
                     }
 
-                    add(CommonTaskType.Dependencies.getTaskName(module, platform, isTest))
+                    add(ResolveExternalDependenciesTask.Name(Compilation(module, platform, isTest)))
                 }
             )
 
             if (!isTest) {
                 // We do not pack test classes into a jar.
-                val jarTaskName = CommonTaskType.Jar.getTaskName(module, platform, isTest = false)
+                val jarTaskName = JvmClassesJarTask.Name(Compilation(module, platform, isTest = false))
                 tasks.registerTask(
                     JvmClassesJarTask(
                         taskName = jarTaskName,
@@ -137,21 +135,21 @@ fun ProjectTasksBuilder.setupJvmTasks(moduleDependenciesMap: Map<AmperModule, Mo
                         incrementalCache = context.incrementalCache,
                     ),
                     dependsOn = buildList {
-                        add(CommonTaskType.Compile.getTaskName(module, platform, isTest = false))
-                        if (mavenCompatibilityEnabled) add(KnownMavenPhase.compile.afterTaskName)
+                        add(JvmCompileTask.Name(Compilation(module, platform, isTest = false)))
+                        if (mavenCompatibilityEnabled) add(AfterMavenPhaseTask.Name(module, KnownMavenPhase.compile))
                     },
                 )
 
-                val classesTaskName = CommonTaskType.Classes.getTaskName(module, platform, isTest = false)
+                val classesTaskName = JvmClassesTask.Name(Compilation(module, platform, isTest = false))
                 tasks.registerTask(
                     task = JvmClassesTask(classesTaskName),
                     dependsOn = buildList {
-                        add(CommonTaskType.Compile.getTaskName(module, platform, isTest = false))
-                        if (mavenCompatibilityEnabled) add(KnownMavenPhase.compile.afterTaskName)
+                        add(JvmCompileTask.Name(Compilation(module, platform, isTest = false)))
+                        if (mavenCompatibilityEnabled) add(AfterMavenPhaseTask.Name(module, KnownMavenPhase.compile))
                     },
                 )
 
-                val mergedClassesTaskName = CommonTaskType.MergedClasses.getTaskName(module, platform, isTest = false)
+                val mergedClassesTaskName = JvmMergedClassesTask.Name(Compilation(module, platform, isTest = false))
                 tasks.registerTask(  // Only ever called by plugins currently.
                     task = JvmMergedClassesTask(
                         taskName = mergedClassesTaskName,
@@ -199,7 +197,7 @@ fun ProjectTasksBuilder.setupJvmTasks(moduleDependenciesMap: Map<AmperModule, Mo
                         userCacheRoot = context.userCacheRoot,
                         projectRoot = context.projectRoot,
                         buildOutputRoot = context.buildOutputRoot,
-                        taskName = HotReloadTaskType.HotRun.getTaskName(module, platform),
+                        taskName = JvmHotRunTask.Name(Compilation(module, platform)),
                         runSettings = runSettings,
                         terminal = context.terminal,
                         tempRoot = context.projectTempRoot,
@@ -208,7 +206,7 @@ fun ProjectTasksBuilder.setupJvmTasks(moduleDependenciesMap: Map<AmperModule, Mo
                         processRunner = context.processRunner,
                         hotReloadSettings = runSettings.composeHotReloadSettings,
                     ),
-                    CommonTaskType.RuntimeClasspath.getTaskName(module, platform),
+                    JvmRuntimeClasspathTask.Name(Compilation(module, platform)),
                 )
             }
 
@@ -218,7 +216,7 @@ fun ProjectTasksBuilder.setupJvmTasks(moduleDependenciesMap: Map<AmperModule, Mo
                         module = module,
                         userCacheRoot = context.userCacheRoot,
                         projectRoot = context.projectRoot,
-                        taskName = CommonTaskType.Run.getTaskName(module, platform),
+                        taskName = JvmRunTask.Name(Compilation(module, platform)),
                         runSettings = runSettings,
                         terminal = context.terminal,
                         tempRoot = context.projectTempRoot,
@@ -227,12 +225,12 @@ fun ProjectTasksBuilder.setupJvmTasks(moduleDependenciesMap: Map<AmperModule, Mo
                         processRunner = context.processRunner,
                     ),
                     dependsOn = listOf(
-                        CommonTaskType.RuntimeClasspath.getTaskName(module, platform),
-                        provideJdkTaskName(module.jdkSettings),
+                        JvmRuntimeClasspathTask.Name(Compilation(module, platform)),
+                        ProvideJdkTask.Name(module.jdkSettings),
                     ),
                 )
 
-                val executableJarTaskName = JvmSpecificTaskType.ExecutableJar.getTaskName(module, platform)
+                val executableJarTaskName = ExecutableJarTask.Name(Compilation(module, platform))
                 tasks.registerTask(
                     ExecutableJarTask(
                         taskName = executableJarTaskName,
@@ -242,13 +240,13 @@ fun ProjectTasksBuilder.setupJvmTasks(moduleDependenciesMap: Map<AmperModule, Mo
                         taskOutputRoot = context.getTaskOutputPath(executableJarTaskName),
                     ),
                     dependsOn = buildList {
-                        add(CommonTaskType.Compile.getTaskName(module, platform, isTest = false))
-                        add(CommonTaskType.RuntimeClasspath.getTaskName(module, platform, isTest = false))
+                        add(JvmCompileTask.Name(Compilation(module, platform, isTest = false)))
+                        add(JvmRuntimeClasspathTask.Name(Compilation(module, platform, isTest = false)))
                     }
                 )
 
                 // Register a task to run the executable jar
-                val executableJarRunTaskName = JvmSpecificTaskType.RunExecutableJar.getTaskName(module, platform)
+                val executableJarRunTaskName = ExecutableJarRunTask.Name(Compilation(module, platform))
                 tasks.registerTask(
                     ExecutableJarRunTask(
                         taskName = executableJarRunTaskName,
@@ -261,30 +259,15 @@ fun ProjectTasksBuilder.setupJvmTasks(moduleDependenciesMap: Map<AmperModule, Mo
                         jdkProvider = context.jdkProvider,
                         processRunner = context.processRunner,
                     ),
-                    dependsOn = listOf(executableJarTaskName, provideJdkTaskName(module.jdkSettings))
+                    dependsOn = listOf(executableJarTaskName, ProvideJdkTask.Name(module.jdkSettings))
                 )
-            }
-
-            // TODO This is only kept for a transition period while we replace 'publishJvmToX' with module-wide
-            //  'publishToX'. Remove after transitioning.
-            if (module.isPublishingEnabled()) {
-                val publishRepositories = module.mavenPublishRepositories
-                for (repository in publishRepositories) {
-                    val publishTaskSuffix = "To${repository.id.doCapitalize()}"
-                    @Suppress("DEPRECATION")
-                    val publishTaskName = CommonTaskType.Publish.getTaskName(module, platform, suffix = publishTaskSuffix)
-                    tasks.registerTask(
-                        task = NoopTask(taskName = publishTaskName),
-                        dependsOn = listOf(publishTaskNameFor(module, repository))
-                    )
-                }
             }
         }
 
     allModules()
         .alsoPlatforms(Platform.JVM)
         .withEach {
-            val testTaskName = CommonTaskType.Test.getTaskName(module, platform)
+            val testTaskName = JvmTestTask.Name(Compilation(module, platform))
             tasks.registerTask(
                 JvmTestTask(
                     module = module,
@@ -298,29 +281,11 @@ fun ProjectTasksBuilder.setupJvmTasks(moduleDependenciesMap: Map<AmperModule, Mo
                     processRunner = context.processRunner,
                 ),
                 buildList {
-                    add(CommonTaskType.Compile.getTaskName(module, platform, true))
-                    add(CommonTaskType.RuntimeClasspath.getTaskName(module, platform, true))
-                    add(provideJdkTaskName(module.testJdkSettings))
-                    if (mavenCompatibilityEnabled) add(KnownMavenPhase.`test-compile`.afterTaskName)
+                    add(JvmCompileTask.Name(Compilation(module, platform, isTest = true)))
+                    add(JvmRuntimeClasspathTask.Name(Compilation(module, platform, isTest = true)))
+                    add(ProvideJdkTask.Name(module.testJdkSettings))
+                    if (mavenCompatibilityEnabled) add(AfterMavenPhaseTask.Name(module, KnownMavenPhase.`test-compile`))
                 }
             )
         }
-}
-
-internal enum class HotReloadTaskType(
-    override val internalName: String,
-    override val operationMoniker: String,
-) : TaskNameFactory.LeafPlatform {
-    HotRun("hotRun", "running (hot)"),
-}
-
-// Adding a specific task type for JVM-specific tasks
-internal enum class JvmSpecificTaskType(
-    override val internalName: String,
-    override val operationMoniker: String,
-) : TaskNameFactory.LeafPlatform {
-    ExecutableJar("executableJar", "writing executable JAR"),
-    RunExecutableJar("runExecutableJar", "running executable JAR"),
-    JavaAnnotationProcessorDependencies("resolveJavaAnnotationProcessorDependencies", "resolving external annotation processor dependencies"),
-    JavaAnnotationProcessorClasspath("javaAnnotationProcessorClasspath", "assembling Java annotation processors classpath"),
 }

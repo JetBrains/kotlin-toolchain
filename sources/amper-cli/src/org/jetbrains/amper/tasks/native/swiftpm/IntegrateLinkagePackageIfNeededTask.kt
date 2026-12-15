@@ -6,8 +6,8 @@ package org.jetbrains.amper.tasks.native.swiftpm
 
 import com.github.ajalt.mordant.terminal.Terminal
 import org.jetbrains.amper.engine.ExecutionPool
+import org.jetbrains.amper.engine.ModuleTaskName
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.tasks.EmptyTaskResult
 import org.jetbrains.amper.tasks.TaskResult
@@ -20,9 +20,10 @@ import org.jetbrains.amper.tasks.ios.xcodeProjectPath
  */
 class IntegrateLinkagePackageIfNeededTask(
     val module: AmperModule,
-    override val taskName: TaskName<TaskResult>,
     private val terminal: Terminal,
-) : ArtifactTaskBase() {
+) : ArtifactTaskBase<EmptyTaskResult>() {
+    override val taskName: Name = Name(module)
+
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
@@ -30,7 +31,7 @@ class IntegrateLinkagePackageIfNeededTask(
     private val generatedPackage by generatedPackage<XcodeWiredSwiftPMImportPackage>(module)
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult = context(
+    override suspend fun run(dependenciesResult: List<TaskResult>): EmptyTaskResult = context(
         dependenciesResult.xcodeEnvironment(),
     ) {
         checkAndIntegrateXcodeProjectWithSwiftPMPackageIfNeeded(
@@ -40,4 +41,10 @@ class IntegrateLinkagePackageIfNeededTask(
         )
         return EmptyTaskResult
     }
+
+    class Name(module: AmperModule) : ModuleTaskName<EmptyTaskResult>(
+        module = module,
+        internalName = "integrateLinkagePackage",
+        operationMoniker = "integrating Kotlin-managed SwiftPM project with Xcode",
+    )
 }

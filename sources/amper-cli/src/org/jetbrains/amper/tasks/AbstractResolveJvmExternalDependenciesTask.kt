@@ -18,6 +18,7 @@ import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.frontend.dr.resolver.MavenCoordinatesExt
 import org.jetbrains.amper.frontend.dr.resolver.ModuleDependencies.Companion.toRepository
 import org.jetbrains.amper.frontend.dr.resolver.toDrMavenCoordinates
+import org.jetbrains.amper.frontend.dr.resolver.toIncrementalCacheResult
 import org.jetbrains.amper.frontend.jdkSettings
 import org.jetbrains.amper.frontend.schema.UnscopedBomDependency
 import org.jetbrains.amper.frontend.schema.UnscopedDependency
@@ -26,6 +27,7 @@ import org.jetbrains.amper.frontend.schema.UnscopedModuleDependency
 import org.jetbrains.amper.frontend.schema.coordinates
 import org.jetbrains.amper.frontend.schema.toMavenCoordinates
 import org.jetbrains.amper.incrementalcache.IncrementalCache
+import org.jetbrains.amper.stdlib.collections.joinToString
 import org.jetbrains.amper.telemetry.setListAttribute
 import org.jetbrains.amper.telemetry.spanBuilder
 import org.jetbrains.amper.telemetry.use
@@ -39,7 +41,7 @@ internal abstract class AbstractResolveJvmExternalDependenciesTask(
     private val userCacheRoot: AmperUserCacheRoot,
     private val incrementalCache: IncrementalCache,
     private val resolutionMonikerPrefix: String,
-): Task<TaskResult> {
+): Task<AbstractResolveJvmExternalDependenciesTask.Result> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
@@ -50,7 +52,7 @@ internal abstract class AbstractResolveJvmExternalDependenciesTask(
     protected open val incrementalCacheKey: String get() = taskName.id.value
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult {
+    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
         val repositories = module.mavenResolveRepositories.map { it.toRepository() }.distinct()
         
         val externalUnscopedDependencies = getMavenCoordinatesToResolve()

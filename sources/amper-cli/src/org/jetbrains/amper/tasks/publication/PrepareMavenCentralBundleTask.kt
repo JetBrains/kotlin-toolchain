@@ -8,9 +8,9 @@ import kotlinx.serialization.json.Json
 import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.dependency.resolution.MavenCoordinates
 import org.jetbrains.amper.engine.ExecutionPool
+import org.jetbrains.amper.engine.ModuleTaskName
 import org.jetbrains.amper.engine.PackageTask
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.incrementalcache.IncrementalCache
@@ -30,11 +30,11 @@ import kotlin.io.path.Path
 import kotlin.io.path.createParentDirectories
 
 class PrepareMavenCentralBundleTask(
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: Name,
     override val module: AmperModule,
     private val incrementalCache: IncrementalCache,
     private val taskOutputRoot: TaskOutputRoot,
-) : PackageTask<TaskResult> {
+) : PackageTask<PrepareMavenCentralBundleTask.Result> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
@@ -69,6 +69,12 @@ class PrepareMavenCentralBundleTask(
         override val packagePaths: List<Path>
             get() = listOf(mavenCentralZipBundle)
     }
+
+    class Name(module: AmperModule) : ModuleTaskName<Result>(
+        module = module,
+        internalName = "prepareMavenCentralBundle",
+        operationMoniker = "preparing the bundle for Maven Central",
+    )
 }
 
 private fun MavenPublishable.toZipInput(): ZipInput = ZipInput(

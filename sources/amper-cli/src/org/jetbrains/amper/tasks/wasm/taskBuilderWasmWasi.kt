@@ -10,6 +10,8 @@ import org.jetbrains.amper.tasks.ProjectTasksBuilder
 fun ProjectTasksBuilder.setupWasmWasiTasks() {
     setupWasmTasks(
         Platform.WASM_WASI,
+        WasmWasiCompileKlibTask::Name,
+        WasmWasiLinkTask::Name,
         ::WasmWasiCompileKlibTask,
         ::WasmWasiLinkTask,
     )

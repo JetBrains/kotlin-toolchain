@@ -12,10 +12,11 @@ import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.compilation.serializableKotlinSettings
 import org.jetbrains.amper.concurrency.mapConcurrently
 import org.jetbrains.amper.engine.BuildTask
+import org.jetbrains.amper.engine.Compilation
+import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.GenerateKlibsForIdeTask
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Fragment
 import org.jetbrains.amper.frontend.Platform
@@ -23,6 +24,7 @@ import org.jetbrains.amper.frontend.schema.KotlinVersion
 import org.jetbrains.amper.incrementalcache.IncrementalCache
 import org.jetbrains.amper.incrementalcache.executeForFiles
 import org.jetbrains.amper.stdlib.collections.distinctBy
+import org.jetbrains.amper.stdlib.collections.joinToString
 import org.jetbrains.amper.stdlib.io.path.cleanDirectoryExcept
 import org.jetbrains.amper.stdlib.io.path.createRegularFileIfNotExists
 import org.jetbrains.amper.tasks.EmptyTaskResult
@@ -51,10 +53,11 @@ internal class NativeCInteropGenerateKlibTask(
     private val fragments: List<Fragment>,
     private val buildOutputRoot: AmperBuildOutputRoot,
     private val incrementalCache: IncrementalCache,
-    override val taskName: TaskName<TaskResult>,
     private val processRunner: ProcessRunner,
     private val ignorePlatformFailures: Boolean,
-) : ArtifactTaskBase(), BuildTask<TaskResult>, GenerateKlibsForIdeTask<TaskResult> {
+) : ArtifactTaskBase<TaskResult>(), BuildTask<TaskResult>, GenerateKlibsForIdeTask<TaskResult> {
+    override val taskName: Name = Name(Compilation(module, platform))
+
     init {
         require(platform.isLeaf) { "Expected a leaf platform, got: $platform" }
     }
@@ -234,4 +237,10 @@ internal class NativeCInteropGenerateKlibTask(
     companion object {
         private val logger = LoggerFactory.getLogger(NativeCInteropGenerateKlibTask::class.java)
     }
+
+    class Name(compilation: Compilation) : CompilationTaskName<TaskResult>(
+        compilation = compilation,
+        internalName = "cinterop",
+        operationMoniker = "processing cinterop definitions",
+    )
 }

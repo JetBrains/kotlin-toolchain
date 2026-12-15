@@ -7,9 +7,10 @@ package org.jetbrains.amper.tasks.native
 import com.github.ajalt.mordant.terminal.Terminal
 import org.jetbrains.amper.ProcessRunner
 import org.jetbrains.amper.cli.userReadableError
+import org.jetbrains.amper.engine.Compilation
+import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.RunTask
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.frontend.isDescendantOf
@@ -25,21 +26,22 @@ import org.jetbrains.amper.util.BuildType
 import kotlin.io.path.pathString
 
 class NativeRunTask(
-    override val taskName: TaskName<TaskResult>,
     override val module: AmperModule,
     override val platform: Platform,
     override val buildType: BuildType,
     private val runSettings: NativeDesktopRunSettings,
     private val terminal: Terminal,
     private val processRunner: ProcessRunner,
-) : RunTask<TaskResult> {
+) : RunTask<EmptyTaskResult> {
+    override val taskName: Name = Name(Compilation(module, platform, isTest = false, buildType))
+
     init {
         require(platform.isLeaf)
         require(platform.isDescendantOf(Platform.NATIVE))
     }
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult {
+    override suspend fun run(dependenciesResult: List<TaskResult>): EmptyTaskResult {
         val compileTaskResult = dependenciesResult.filterIsInstance<NativeLinkTask.Result>().singleOrNull()
             ?: error("Could not find a single compile task in dependencies of $taskName")
 
@@ -68,4 +70,10 @@ class NativeRunTask(
                 EmptyTaskResult
             }
     }
+
+    class Name(compilation: Compilation) : CompilationTaskName<EmptyTaskResult>(
+        compilation = compilation,
+        internalName = "run",
+        operationMoniker = "running the app",
+    )
 }

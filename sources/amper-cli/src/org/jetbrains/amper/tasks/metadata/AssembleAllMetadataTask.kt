@@ -9,8 +9,8 @@ import org.jetbrains.amper.cli.logging.infoNoConsole
 import org.jetbrains.amper.core.AmperUserCacheRoot
 import org.jetbrains.amper.engine.BuildTask
 import org.jetbrains.amper.engine.ExecutionPool
+import org.jetbrains.amper.engine.ModuleTaskName
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.frontend.dr.resolver.ModuleDependencies
@@ -42,21 +42,21 @@ typealias GradleVariant = org.jetbrains.gradle.module.metadata.format.Variant
 typealias KotlinProjectStructureVariant = org.jetbrains.kotlin.metadata.format.projectStructure.Variant
 
 class AssembleAllMetadataTask (
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: Name,
     override val module: AmperModule,
     private val moduleDependencies: ModuleDependencies,
     private val userCacheRoot: AmperUserCacheRoot,
     private val tempRoot: AmperProjectTempRoot,
     private val taskOutputRoot: TaskOutputRoot,
     private val incrementalCache: IncrementalCache,
-): ArtifactTaskBase(), BuildTask<TaskResult> {
+): ArtifactTaskBase<AssembleAllMetadataTask.Result>(), BuildTask<AssembleAllMetadataTask.Result> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(
         dependenciesResult: List<TaskResult>,
-    ): TaskResult {
+    ): Result {
         check(module.isMultiplatformPublication()) {
             "Running the task ${taskName.id} for the module ${module.userReadableName} is not allowed"
         }
@@ -190,4 +190,10 @@ class AssembleAllMetadataTask (
     ) : TaskResult
 
     private val logger = LoggerFactory.getLogger(javaClass)
+
+    class Name(module: AmperModule) : ModuleTaskName<Result>(
+        module = module,
+        internalName = "assembleMetadata",
+        operationMoniker = "assembling all metadata",
+    )
 }

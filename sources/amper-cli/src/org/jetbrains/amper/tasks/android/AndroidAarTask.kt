@@ -7,9 +7,10 @@ package org.jetbrains.amper.tasks.android
 import kotlinx.serialization.json.Json
 import org.jetbrains.amper.cli.context.AmperProjectTempRoot
 import org.jetbrains.amper.engine.BuildTask
+import org.jetbrains.amper.engine.Compilation
+import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.LeafFragment
 import org.jetbrains.amper.frontend.Platform
@@ -55,13 +56,13 @@ import kotlin.math.absoluteValue
  * **Output**: [ClasspathProvider]
  */
 internal class AndroidAarTask(
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: Name,
     override val module: AmperModule,
     override val buildType: BuildType,
     private val incrementalCache: IncrementalCache,
     private val taskOutputRoot: TaskOutputRoot,
     private val tempRoot: AmperProjectTempRoot,
-) : BuildTask<TaskResult> {
+) : BuildTask<AndroidAarTask.Result> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
@@ -72,7 +73,7 @@ internal class AndroidAarTask(
         get() = Platform.ANDROID
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult {
+    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
         val jarResult = dependenciesResult.filterIsInstance<JvmClassesJarTask.Result>().singleOrNull()
             ?: error("No input classes jar")
 
@@ -197,4 +198,10 @@ internal class AndroidAarTask(
         override val classpathElementType: ClasspathElementType
             get() = ClasspathElementType.TransformedDependencies
     }
+
+    class Name(compilation: Compilation) : CompilationTaskName<Result>(
+        compilation = compilation,
+        internalName = "aar",
+        operationMoniker = "writing AAR",
+    )
 }

@@ -15,9 +15,10 @@ import org.jetbrains.amper.compilation.klibUniqueName
 import org.jetbrains.amper.compilation.serializableCompilationSettings
 import org.jetbrains.amper.compilation.singleLeafFragment
 import org.jetbrains.amper.core.AmperUserCacheRoot
+import org.jetbrains.amper.engine.Compilation
+import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.engine.requireSingleDependency
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Fragment
@@ -43,6 +44,7 @@ import org.jetbrains.amper.ksp.KspOutputPaths
 import org.jetbrains.amper.ksp.WebBackend
 import org.jetbrains.amper.ksp.downloadKspJars
 import org.jetbrains.amper.problems.reporting.ProblemReporter
+import org.jetbrains.amper.stdlib.collections.joinToString
 import org.jetbrains.amper.stdlib.io.path.clean
 import org.jetbrains.amper.tasks.ClasspathElementType
 import org.jetbrains.amper.tasks.ClasspathProvider
@@ -70,7 +72,7 @@ import kotlin.io.path.exists
 import kotlin.io.path.extension
 
 internal class KspTask(
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: Name,
     private val module: AmperModule,
     private val isTest: Boolean,
     private val fragments: List<Fragment>,
@@ -81,7 +83,7 @@ internal class KspTask(
     private val taskOutputRoot: TaskOutputRoot,
     private val incrementalCache: IncrementalCache,
     private val processRunner: ProcessRunner,
-): ArtifactTaskBase() {
+): ArtifactTaskBase<KspTask.Result>() {
 
     // Since the task runs third-party KSP processors, it's not known whether they will be CPU- or IO-intensive,
     // so we conservatively assume they're CPU-intensive.
@@ -129,7 +131,7 @@ internal class KspTask(
     )
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult {
+    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
         val jdk = dependenciesResult.requireSingleDependency<ProvideJdkTask.Result>().jdk
 
         val kspVersion = fragments.singleLeafFragment().settings.kotlin.ksp.version
@@ -319,4 +321,10 @@ internal class KspTask(
     companion object {
         private val logger: Logger = LoggerFactory.getLogger(KspTask::class.java)
     }
+
+    class Name(compilation: Compilation) : CompilationTaskName<Result>(
+        compilation = compilation,
+        internalName = "ksp",
+        operationMoniker = "processing sources with KSP",
+    )
 }

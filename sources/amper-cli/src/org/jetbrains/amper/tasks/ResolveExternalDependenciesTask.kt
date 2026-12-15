@@ -17,10 +17,11 @@ import org.jetbrains.amper.dependency.resolution.ResolutionPlatform
 import org.jetbrains.amper.dependency.resolution.ResolutionScope
 import org.jetbrains.amper.dependency.resolution.dependencyPaths
 import org.jetbrains.amper.dependency.resolution.kmpResourcesPaths
+import org.jetbrains.amper.engine.Compilation
+import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.DefaultScopedNotation
 import org.jetbrains.amper.frontend.Platform
@@ -39,6 +40,7 @@ import org.jetbrains.amper.maven.publish.PublicationCoordinatesOverride
 import org.jetbrains.amper.maven.publish.PublicationCoordinatesOverrides
 import org.jetbrains.amper.problems.reporting.ProblemReporter
 import org.jetbrains.amper.serialization.paths.SerializablePath
+import org.jetbrains.amper.stdlib.collections.joinToString
 import org.jetbrains.amper.tasks.CommonTaskUtils.userReadableList
 import org.jetbrains.amper.telemetry.setListAttribute
 import org.jetbrains.amper.telemetry.spanBuilder
@@ -97,8 +99,8 @@ class ResolveExternalDependenciesTask(
     private val platform: Platform,
     private val isTest: Boolean,
     private val moduleDependencies: ModuleDependencies,
-    override val taskName: TaskName<TaskResult>,
-) : Task<TaskResult> {
+    override val taskName: Name,
+) : Task<ResolveExternalDependenciesTask.Result> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
@@ -119,7 +121,7 @@ class ResolveExternalDependenciesTask(
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(
         dependenciesResult: List<TaskResult>,
-    ): TaskResult {
+    ): Result {
         // order in compileDependencies is important (classpath is generally (and unfortunately!) order-dependent),
         // but the current implementation requires a full review of it
 
@@ -351,4 +353,10 @@ class ResolveExternalDependenciesTask(
                 }
             }
     }
+
+    class Name(compilation: Compilation) : CompilationTaskName<Result>(
+        compilation = compilation,
+        internalName = "resolveDependencies",
+        operationMoniker = "resolving external dependencies",
+    )
 }

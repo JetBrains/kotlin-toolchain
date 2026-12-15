@@ -5,9 +5,10 @@
 package org.jetbrains.amper.tasks.ios
 
 import org.jetbrains.amper.core.AmperUserCacheRoot
+import org.jetbrains.amper.engine.Compilation
+import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.LeafFragment
 import org.jetbrains.amper.frontend.dr.resolver.ModuleDependencies
 import org.jetbrains.amper.incrementalcache.IncrementalCache
@@ -32,13 +33,14 @@ import kotlin.io.path.isDirectory
  * Assembles all the required resources to be later packaged into the iOS app.
  */
 class IosComposeResourcesTask(
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: Name,
     private val leafFragment: LeafFragment,
     private val moduleDependencies: ModuleDependencies,
     private val taskOutputRoot: TaskOutputRoot,
     private val incrementalCache: IncrementalCache,
     private val userCacheRoot: AmperUserCacheRoot,
-) : ArtifactTaskBase() {
+) : ArtifactTaskBase<TaskResult>() {
+
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
@@ -80,4 +82,10 @@ class IosComposeResourcesTask(
     class Result(
         val composeResourcesDirectory: Path,
     ) : TaskResult
+
+    class Name(compilation: Compilation) : CompilationTaskName<TaskResult>(
+        compilation = compilation,
+        internalName = "prepareComposeResourcesForIos",
+        operationMoniker = "preparing Compose resources for iOS",
+    )
 }

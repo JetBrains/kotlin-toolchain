@@ -103,10 +103,10 @@ class TaskNameTest {
     @Test
     fun namesWithTheSameIdAreEqualAcrossSubclasses() {
         val projectName = TestProjectTaskName<TestResult>("shared", "first")
-        val adHocName = TaskName("shared", "second")
+        val otherName = OtherTestProjectTaskName("shared", "second")
 
-        assertTrue(projectName == adHocName)
-        assertEquals(projectName.hashCode(), adHocName.hashCode())
+        assertTrue(projectName == otherName)
+        assertEquals(projectName.hashCode(), otherName.hashCode())
     }
 
     @Test
@@ -121,6 +121,9 @@ class TaskNameTest {
 
     private class TestProjectTaskName<R : TaskResult>(internalName: String, operationMoniker: String) :
         ProjectTaskName<R>(internalName, operationMoniker)
+
+    private class OtherTestProjectTaskName(internalName: String, operationMoniker: String) :
+        ProjectTaskName<EmptyTaskResult>(internalName, operationMoniker)
 
     private class TestModuleTaskName(module: AmperModule, internalName: String, operationMoniker: String) :
         ModuleTaskName<TestResult>(module, internalName, operationMoniker)

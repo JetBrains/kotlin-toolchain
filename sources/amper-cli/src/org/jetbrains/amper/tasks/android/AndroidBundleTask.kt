@@ -8,15 +8,15 @@ import org.jetbrains.amper.android.AndroidBuildRequest
 import org.jetbrains.amper.cli.context.AmperBuildLogsRoot
 import org.jetbrains.amper.cli.context.AmperProjectRoot
 import org.jetbrains.amper.core.AmperUserCacheRoot
+import org.jetbrains.amper.engine.Compilation
+import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.PackageTask
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Fragment
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.incrementalcache.IncrementalCache
 import org.jetbrains.amper.tasks.PackageTaskResult
 import org.jetbrains.amper.tasks.TaskOutputRoot
-import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.util.BuildType
 import java.nio.file.Path
 
@@ -30,7 +30,7 @@ class AndroidBundleTask(
     userCacheRoot: AmperUserCacheRoot,
     taskOutputPath: TaskOutputRoot,
     buildLogsRoot: AmperBuildLogsRoot,
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: Name,
 ) : AndroidDelegatedGradleTask<AndroidBundleTask.Result>(
     module,
     buildType,
@@ -42,7 +42,7 @@ class AndroidBundleTask(
     taskOutputPath,
     buildLogsRoot,
     taskName,
-), PackageTask<TaskResult> {
+), PackageTask<AndroidBundleTask.Result> {
     override val phase: AndroidBuildRequest.Phase
         get() = AndroidBuildRequest.Phase.Bundle
 
@@ -64,4 +64,10 @@ class AndroidBundleTask(
         override val packagePaths: List<Path>
             get() = artifacts
     }
+
+    class Name(compilation: Compilation) : CompilationTaskName<Result>(
+        compilation = compilation,
+        internalName = "bundle",
+        operationMoniker = "bundling Android app",
+    )
 }

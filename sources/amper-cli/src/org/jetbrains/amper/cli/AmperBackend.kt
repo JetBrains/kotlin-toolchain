@@ -14,6 +14,7 @@ import org.jetbrains.amper.cli.context.ProjectCliContext
 import org.jetbrains.amper.cli.options.UserJvmArgsOption
 import org.jetbrains.amper.dependency.resolution.ResolutionScope
 import org.jetbrains.amper.engine.BuildTask
+import org.jetbrains.amper.engine.Compilation
 import org.jetbrains.amper.engine.GenerateKlibsForIdeTask
 import org.jetbrains.amper.engine.MaybeBuildTypeAware
 import org.jetbrains.amper.engine.MaybePlatformAware
@@ -43,12 +44,11 @@ import org.jetbrains.amper.fus.schema.FusEvents
 import org.jetbrains.amper.fus.schema.FusModuleCountBucket
 import org.jetbrains.amper.incrementalcache.IncrementalCache
 import org.jetbrains.amper.stdlib.collections.filterIf
+import org.jetbrains.amper.stdlib.collections.joinToString
 import org.jetbrains.amper.stdlib.collections.mapToSet
 import org.jetbrains.amper.system.info.OsFamily
 import org.jetbrains.amper.tasks.AllRunSettings
 import org.jetbrains.amper.tasks.CinteropGenSettings
-import org.jetbrains.amper.tasks.CommonTaskType
-import org.jetbrains.amper.tasks.ModuleTaskTypes
 import org.jetbrains.amper.tasks.PackageSettings
 import org.jetbrains.amper.tasks.ProjectTasksBuilder
 import org.jetbrains.amper.tasks.PublishSettings
@@ -58,12 +58,11 @@ import org.jetbrains.amper.tasks.compose.GenerateResourceAccessorsTask
 import org.jetbrains.amper.tasks.compose.isComposeEnabledFor
 import org.jetbrains.amper.tasks.composeHotReloadMode
 import org.jetbrains.amper.tasks.getModuleDependencies
-import org.jetbrains.amper.tasks.getTaskName
 import org.jetbrains.amper.tasks.ios.IosPreBuildTask
-import org.jetbrains.amper.tasks.ios.IosTaskType
 import org.jetbrains.amper.tasks.ios.XcodeBuildSettingsResolution
 import org.jetbrains.amper.tasks.jvm.JvmCompileTask
 import org.jetbrains.amper.tasks.jvm.JvmHotRunTask
+import org.jetbrains.amper.tasks.native.swiftpm.IntegrateLinkagePackageIfNeededTask
 import org.jetbrains.amper.tasks.native.swiftpm.checkNoPublishedLocalSwiftPackages
 import org.jetbrains.amper.telemetry.spanBuilder
 import org.jetbrains.amper.telemetry.useWithoutCoroutines
@@ -535,12 +534,12 @@ class AmperBackend(
         }
 
         val taskIds = buildSet {
-            add(CommonTaskType.Compile.getTaskName(module, Platform.JVM).id)
+            add(JvmCompileTask.Name(Compilation(module, Platform.JVM)).id)
             moduleDependencies.getModuleDependencies(
                 isTest = false,
                 Platform.JVM,
                 ResolutionScope.RUNTIME,
-            ).forEach { add(CommonTaskType.Compile.getTaskName(it, Platform.JVM).id) }
+            ).forEach { add(JvmCompileTask.Name(Compilation(it, Platform.JVM)).id) }
         }
         return runTasks(taskIds).values
             .filterIsInstance<JvmCompileTask.Result>()
@@ -625,16 +624,18 @@ class AmperBackend(
         }
 
         runTask(
-            ModuleTaskTypes.IntegrateSwiftPMPackageIfNeeded.getTaskName(
+            IntegrateLinkagePackageIfNeededTask.Name(
                 module = module,
             ).id
         )
 
-        val taskId = IosTaskType.PreBuildIosApp.getTaskName(
-            module = module,
-            platform = platform,
-            isTest = false,
-            buildType = buildType,
+        val taskId = IosPreBuildTask.Name(
+            Compilation(
+                module = module,
+                platform = platform,
+                isTest = false,
+                buildType = buildType,
+            )
         ).id
         // If this cast fails, it should be an internal error anyway, no need for special handling
         return runTask(taskId) as IosPreBuildTask.Result

@@ -18,10 +18,10 @@ import java.nio.file.Path
 import kotlin.io.path.createParentDirectories
 import kotlin.io.path.pathString
 
-abstract class AbstractJarTask(
-    override val taskName: TaskName<TaskResult>,
+abstract class AbstractJarTask<R : AbstractJarTask.Result>(
+    override val taskName: TaskName<R>,
     private val incrementalCache: IncrementalCache,
-) : ArtifactTaskBase() {
+) : ArtifactTaskBase<R>() {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
@@ -30,10 +30,10 @@ abstract class AbstractJarTask(
     protected abstract fun outputJarPath(): Path
     protected abstract fun jarConfig(): JarConfig
 
-    protected abstract fun createResult(jarPath: Path): Result
+    protected abstract fun createResult(jarPath: Path): R
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult {
+    override suspend fun run(dependenciesResult: List<TaskResult>): R {
         val inputDirs = assembleInputDirs(dependenciesResult)
         val outputJarPath = outputJarPath()
 

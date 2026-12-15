@@ -12,8 +12,9 @@ import org.jetbrains.amper.cli.context.AmperProjectTempRoot
 import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.compilation.singleLeafFragment
 import org.jetbrains.amper.core.AmperUserCacheRoot
+import org.jetbrains.amper.engine.Compilation
+import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.events.sink.operationEventScope
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
@@ -26,7 +27,9 @@ import org.jetbrains.amper.jdk.provisioning.JdkProvisioningCriteria
 import org.jetbrains.amper.jdk.provisioning.orElse
 import org.jetbrains.amper.problems.reporting.ProblemReporter
 import org.jetbrains.amper.run.ToolingArtifactsDownloader
+import org.jetbrains.amper.stdlib.collections.joinToString
 import org.jetbrains.amper.tasks.ComposeHotReloadSettings
+import org.jetbrains.amper.tasks.EmptyTaskResult
 import org.jetbrains.amper.tasks.JvmMainRunSettings
 import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.util.BuildType
@@ -38,7 +41,7 @@ import kotlin.io.path.name
 import kotlin.io.path.pathString
 
 class JvmHotRunTask(
-    taskName: TaskName<TaskResult>,
+    taskName: Name,
     module: AmperModule,
     userCacheRoot: AmperUserCacheRoot,
     projectRoot: AmperProjectRoot,
@@ -153,4 +156,10 @@ class JvmHotRunTask(
             return buildOutputRoot.path / "hot-reload-app.pid"
         }
     }
+
+    class Name(compilation: Compilation) : CompilationTaskName<EmptyTaskResult>(
+        compilation = compilation,
+        internalName = "hotRun",
+        operationMoniker = "running (hot)",
+    )
 }

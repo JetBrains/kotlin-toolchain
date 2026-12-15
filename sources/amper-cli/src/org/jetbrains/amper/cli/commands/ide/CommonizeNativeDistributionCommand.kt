@@ -20,7 +20,7 @@ internal class CommonizeNativeDistributionCommand : AmperProjectAwareCommand("co
 
     override suspend fun run(cliContext: ProjectCliContext) {
         withBackend(cliContext, model = cliContext.preparePluginsAndReadModel()) { backend ->
-            val commonizeTask = CommonizeNativeDistributionTask.TASK_NAME
+            val commonizeTask = CommonizeNativeDistributionTask.Name
             backend.runTask(commonizeTask.id)
         }
     }

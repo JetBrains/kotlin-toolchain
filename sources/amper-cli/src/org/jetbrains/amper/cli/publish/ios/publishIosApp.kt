@@ -31,6 +31,7 @@ import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.cli.widgets.status.standaloneOperationProgressWidget
 import org.jetbrains.amper.cli.widgets.withStyle
 import org.jetbrains.amper.cli.withBackend
+import org.jetbrains.amper.engine.Compilation
 import org.jetbrains.amper.events.sink.OperationEventSink
 import org.jetbrains.amper.events.sink.operationEventScope
 import org.jetbrains.amper.frontend.AmperModule
@@ -40,9 +41,7 @@ import org.jetbrains.amper.tasks.IosPublishSettings
 import org.jetbrains.amper.tasks.IpaPackageSettings
 import org.jetbrains.amper.tasks.PackageSettings
 import org.jetbrains.amper.tasks.PublishSettings
-import org.jetbrains.amper.tasks.getTaskName
 import org.jetbrains.amper.tasks.ios.IosPublishToTestflightTask
-import org.jetbrains.amper.tasks.ios.IosTaskType
 import org.jetbrains.amper.tasks.ios.XcodeBuildSettingsResolution
 import org.jetbrains.amper.tasks.ios.developmentTeam
 import org.jetbrains.amper.tasks.ios.getXcodeEnvironment
@@ -69,11 +68,13 @@ internal suspend fun publishIosApp(module: AmperModule, cliContext: ProjectCliCo
             packageSettings = packageSettings,
             publishSettings = PublishSettings(ios = publication),
         ) { backend ->
-            val task = IosTaskType.PublishToTestflight.getTaskName(
-                module = module,
-                platform = Platform.IOS_ARM64,
-                isTest = false,
-                buildType = BuildType.Release,
+            val task = IosPublishToTestflightTask.Name(
+                Compilation(
+                    module = module,
+                    platform = Platform.IOS_ARM64,
+                    isTest = false,
+                    buildType = BuildType.Release,
+                )
             )
             backend.runTask(task.id)
         } as IosPublishToTestflightTask.Result

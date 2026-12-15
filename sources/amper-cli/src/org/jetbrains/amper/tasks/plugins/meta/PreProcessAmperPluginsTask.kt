@@ -7,9 +7,9 @@ package org.jetbrains.amper.tasks.plugins.meta
 import org.jetbrains.amper.ProcessRunner
 import org.jetbrains.amper.cli.context.AmperProjectRoot
 import org.jetbrains.amper.engine.ExecutionPool
+import org.jetbrains.amper.engine.ProjectTaskName
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.plugins.PluginManifest
 import org.jetbrains.amper.frontend.schema.ProductType
@@ -29,12 +29,13 @@ import org.jetbrains.amper.tasks.TaskResult
  * @see org.jetbrains.amper.plugins.preparePlugins
  */
 class PreProcessAmperPluginsTask(
-    override val taskName: TaskName<TaskResult>,
     private val projectRoot: AmperProjectRoot,
     private val incrementalCache: IncrementalCache,
     private val processRunner: ProcessRunner,
     private val unregisteredPluginModules: List<AmperModule>,
-) : Task<TaskResult> {
+) : Task<PreProcessAmperPluginsTask.Result> {
+    override val taskName = TaskName
+
     init {
         require(unregisteredPluginModules.all { it.type == ProductType.JVM_AMPER_PLUGIN })
     }
@@ -45,7 +46,7 @@ class PreProcessAmperPluginsTask(
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(
         dependenciesResult: List<TaskResult>,
-    ): TaskResult {
+    ): Result {
         val plugins = unregisteredPluginModules.associate { module ->
             val pluginInfo = checkNotNull(module.commonModuleNode.pluginInfo) {
                 "Plugin info must be present for plugin module: ${module.userReadableName}"
@@ -76,4 +77,9 @@ class PreProcessAmperPluginsTask(
     }
 
     class Result(val result: List<PluginDataWithDiagnostics>) : TaskResult
+
+    object TaskName : ProjectTaskName<Result>(
+        internalName = "preProcessUnregisteredPlugins",
+        operationMoniker = "pre-processing unregistered plugins",
+    )
 }

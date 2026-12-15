@@ -16,12 +16,13 @@ import org.jetbrains.amper.cli.terminal.printSuccessfulPublicationToRemoteMaven
 import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.dependency.resolution.MavenLocalRepository
 import org.jetbrains.amper.engine.ExecutionPool
+import org.jetbrains.amper.engine.ModuleTaskName
 import org.jetbrains.amper.engine.PublishTask
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.PublicationRepository
 import org.jetbrains.amper.frontend.aomBuilder.readCredentials
+import org.jetbrains.amper.frontend.doCapitalize
 import org.jetbrains.amper.frontend.isMavenLocal
 import org.jetbrains.amper.frontend.publishingSettings
 import org.jetbrains.amper.frontend.schema.Checksum
@@ -30,6 +31,7 @@ import org.jetbrains.amper.maven.publish.createPlexusContainer
 import org.jetbrains.amper.maven.publish.deployToRemoteRepo
 import org.jetbrains.amper.maven.publish.installToMavenLocal
 import org.jetbrains.amper.problems.reporting.ProblemReporter
+import org.jetbrains.amper.stdlib.collections.joinToString
 import org.jetbrains.amper.tasks.MavenPublishable
 import org.jetbrains.amper.tasks.MavenPublishablesResult
 import org.jetbrains.amper.tasks.TaskResult
@@ -59,12 +61,12 @@ private val artifactComparator = compareBy<Artifact>(
 )
 
 class MavenPublishTask(
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: Name,
     override val module: AmperModule,
     val targetRepository: PublicationRepository,
     private val incrementalCache: IncrementalCache,
     private val terminal: Terminal,
-) : PublishTask<TaskResult> {
+) : PublishTask<MavenPublishTask.Result> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
@@ -75,7 +77,7 @@ class MavenPublishTask(
         get() = targetRepository.isMavenLocal
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult {
+    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
         // The 'publish' command checks this upfront to fail fast, but this task can also be run directly.
         if (!publishesToLocalRepository) {
             module.checkNoPublishedLocalSwiftPackages(targetRepositoryId)
@@ -204,4 +206,10 @@ class MavenPublishTask(
     }
 
     private val logger = LoggerFactory.getLogger(javaClass)
+
+    class Name(module: AmperModule, repositoryId: String) : ModuleTaskName<Result>(
+        module = module,
+        internalName = "publishTo${repositoryId.doCapitalize()}",
+        operationMoniker = "publishing to `$repositoryId`",
+    )
 }

@@ -5,8 +5,8 @@
 package org.jetbrains.amper.tasks.maven
 
 import org.jetbrains.amper.engine.ExecutionPool
+import org.jetbrains.amper.engine.ModuleTaskName
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Fragment
 import org.jetbrains.amper.frontend.Platform
@@ -54,10 +54,10 @@ data class ModelChange(
  * so that next Amper tasks/Maven phases will have access both to cumulative [ModelChange]s and [MavenPhaseResult].
  */
 class AfterMavenPhaseTask(
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: Name,
     module: AmperModule,
     isTest: Boolean,
-) : ArtifactTaskBase() {
+) : ArtifactTaskBase<MavenPhaseResult>() {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
@@ -83,4 +83,10 @@ class AfterMavenPhaseTask(
             modelChanges = previousPhaseResult?.modelChanges.orEmpty() + mojoExecutionsModelChanges,
         )
     }
+
+    class Name(module: AmperModule, phase: KnownMavenPhase) : ModuleTaskName<MavenPhaseResult>(
+        module = module,
+        internalName = "maven:${phase.name}:after",
+        operationMoniker = "configuring Maven project after `${phase.name}` phase",
+    )
 }

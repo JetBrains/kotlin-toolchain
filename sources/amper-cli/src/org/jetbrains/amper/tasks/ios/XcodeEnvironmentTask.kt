@@ -21,9 +21,9 @@ import org.jetbrains.amper.ProcessRunner
 import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.concurrency.AsyncConcurrentMap
 import org.jetbrains.amper.engine.ExecutionPool
+import org.jetbrains.amper.engine.ProjectTaskName
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.engine.requireSingleDependency
 import org.jetbrains.amper.problems.reporting.BuildProblemImpl
 import org.jetbrains.amper.problems.reporting.BuildProblemType
@@ -42,24 +42,22 @@ import kotlin.io.path.absolutePathString
 
 internal class XcodeEnvironmentTask(
     private val processRunner: ProcessRunner,
-) : Task<TaskResult> {
+) : Task<XcodeEnvironmentTask.Result> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
-    override val taskName get() = TASK_NAME
+    override val taskName: Name = Name
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult =
+    override suspend fun run(dependenciesResult: List<TaskResult>): Result =
         Result(getXcodeEnvironment(processRunner))
 
     class Result(val environment: XcodeEnvironment) : TaskResult
 
-    companion object {
-        val TASK_NAME = TaskName(
-            internalName = "xcodeEnvironment",
-            operationMoniker = "validating Xcode environment",
-        )
-    }
+    object Name : ProjectTaskName<Result>(
+        internalName = "xcodeEnvironment",
+        operationMoniker = "validating Xcode environment",
+    )
 }
 
 private val xcodeEnvironmentCache by lazy { AsyncConcurrentMap<Unit, XcodeEnvironment>(stripeCount = 1) }

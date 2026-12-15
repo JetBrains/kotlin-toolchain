@@ -10,9 +10,9 @@ import org.jetbrains.amper.core.downloader.Downloader
 import org.jetbrains.amper.core.extract.ExtractOptions
 import org.jetbrains.amper.core.extract.extractFileToCacheLocation
 import org.jetbrains.amper.engine.ExecutionPool
+import org.jetbrains.amper.engine.ProjectTaskName
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.events.sink.operationEventScope
 import org.jetbrains.amper.tasks.TaskResult
 import java.nio.file.Path
@@ -37,14 +37,14 @@ private const val DEFAULT_GRADLE_DISTRIBUTION_URL =
  */
 internal class InstallGradleDistributionTask(
     private val userCacheRoot: AmperUserCacheRoot,
-) : Task<TaskResult> {
+) : Task<InstallGradleDistributionTask.Result> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
-    override val taskName: TaskName<TaskResult> = AndroidGlobalTaskType.InstallGradleDistribution
+    override val taskName: TaskName = TaskName
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult {
+    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
         val currentGradleVersion = GradleVersion.current().version
         val distributionUrl = (System.getenv(GRADLE_DISTRIBUTION_URL_ENV)?.takeIf { it.isNotBlank() }
             ?: DEFAULT_GRADLE_DISTRIBUTION_URL)
@@ -62,4 +62,9 @@ internal class InstallGradleDistributionTask(
     }
 
     class Result(val gradleHome: Path) : TaskResult
+
+    object TaskName : ProjectTaskName<Result>(
+        internalName = "installGradleDistribution",
+        operationMoniker = "Installing Gradle for Android",
+    )
 }

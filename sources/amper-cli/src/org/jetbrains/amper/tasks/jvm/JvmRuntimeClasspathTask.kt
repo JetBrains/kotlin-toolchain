@@ -4,10 +4,11 @@
 
 package org.jetbrains.amper.tasks.jvm
 
+import org.jetbrains.amper.engine.Compilation
+import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.tasks.ClasspathElementType
 import org.jetbrains.amper.tasks.ClasspathProvider
@@ -15,15 +16,15 @@ import org.jetbrains.amper.tasks.TaskResult
 import java.nio.file.Path
 
 class JvmRuntimeClasspathTask(
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: Name,
     private val module: AmperModule,
     private val isTest: Boolean,
-): Task<TaskResult> {
+): Task<JvmRuntimeClasspathTask.Result> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
 context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult {
+    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
         val classpathElements = dependenciesResult.filterIsInstance<ClasspathProvider>()
         check(classpathElements.isNotEmpty()) {
             "No ${ClasspathProvider::class.simpleName} results are found in task dependencies"
@@ -49,4 +50,10 @@ context(executionContext: TaskGraphExecutionContext)
         val module: AmperModule,
         val isTest: Boolean,
     ): TaskResult
+
+    class Name(compilation: Compilation) : CompilationTaskName<Result>(
+        compilation = compilation,
+        internalName = "runtimeClasspath",
+        operationMoniker = "assembling runtime classpath",
+    )
 }

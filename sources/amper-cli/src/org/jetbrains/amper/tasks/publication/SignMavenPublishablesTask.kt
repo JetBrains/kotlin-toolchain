@@ -18,12 +18,14 @@ import org.jetbrains.amper.crypto.pgp.PgpSigningKeyPassphraseException
 import org.jetbrains.amper.crypto.pgp.PgpSigningKeySelectionException
 import org.jetbrains.amper.crypto.pgp.SelectedKeyNotUsableException
 import org.jetbrains.amper.engine.ExecutionPool
+import org.jetbrains.amper.engine.ModuleTaskName
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
+import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.incrementalcache.IncrementalCache
 import org.jetbrains.amper.incrementalcache.executeForSerializable
 import org.jetbrains.amper.incrementalcache.getDynamicInputs
+import org.jetbrains.amper.stdlib.collections.joinToString
 import org.jetbrains.amper.tasks.MavenPublishable
 import org.jetbrains.amper.tasks.MavenPublishablesResult
 import org.jetbrains.amper.tasks.PrepareMavenPublishablesTask
@@ -44,10 +46,10 @@ import kotlin.io.path.name
  * require a signing key.
  */
 class SignMavenPublishablesTask(
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: Name,
     private val taskOutputRoot: TaskOutputRoot,
     private val incrementalCache: IncrementalCache,
-) : Task<TaskResult> {
+) : Task<SignMavenPublishablesTask.Result> {
     override val executionPool: ExecutionPool
         // Signing is generally CPU-intensive
         get() = ExecutionPool.CpuIntensive
@@ -55,7 +57,7 @@ class SignMavenPublishablesTask(
     private val logger: Logger = LoggerFactory.getLogger(javaClass)
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult {
+    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
         val publishables = dependenciesResult.filterIsInstance<PrepareMavenPublishablesTask.Result>()
             .singleOrNull()
             ?.publishables
@@ -146,4 +148,10 @@ class SignMavenPublishablesTask(
     }
 
     class Result(override val publishables: List<MavenPublishable>) : MavenPublishablesResult
+
+    class Name(module: AmperModule) : ModuleTaskName<Result>(
+        module = module,
+        internalName = "signMavenPublishables",
+        operationMoniker = "signing maven publishables",
+    )
 }

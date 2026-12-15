@@ -20,9 +20,10 @@ import org.jetbrains.amper.compilation.singleLeafFragment
 import org.jetbrains.amper.core.AmperUserCacheRoot
 import org.jetbrains.amper.dependency.resolution.MavenLocalRepository
 import org.jetbrains.amper.engine.BuildTask
+import org.jetbrains.amper.engine.Compilation
+import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.engine.requireSingleDependency
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
@@ -32,6 +33,7 @@ import org.jetbrains.amper.frontend.fragmentsTargeting
 import org.jetbrains.amper.frontend.isDescendantOf
 import org.jetbrains.amper.incrementalcache.IncrementalCache
 import org.jetbrains.amper.kotlin.native.KonanDistribution
+import org.jetbrains.amper.stdlib.collections.joinToString
 import org.jetbrains.amper.stdlib.io.path.clean
 import org.jetbrains.amper.stdlib.io.path.cleanDirectoryExcept
 import org.jetbrains.amper.tasks.DownloadCompilerPluginsTask
@@ -63,7 +65,7 @@ internal class NativeLinkTask(
     private val userCacheRoot: AmperUserCacheRoot,
     private val taskOutputRoot: TaskOutputRoot,
     private val incrementalCache: IncrementalCache,
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: Name,
     private val tempRoot: AmperProjectTempRoot,
     override val isTest: Boolean,
     override val buildType: BuildType,
@@ -78,7 +80,7 @@ internal class NativeLinkTask(
     val exportedKLibTaskIds: Set<TaskId>,
     private val processRunner: ProcessRunner,
     private val xcodeBuildSettingsResolution: XcodeBuildSettingsResolution,
-): ArtifactTaskBase(), BuildTask<TaskResult> {
+): ArtifactTaskBase<NativeLinkTask.Result>(), BuildTask<NativeLinkTask.Result> {
     init {
         require(platform.isLeaf)
         require(platform.isDescendantOf(Platform.NATIVE))
@@ -328,4 +330,26 @@ internal class NativeLinkTask(
     ) : TaskResult
 
     private val logger = LoggerFactory.getLogger(javaClass)
+
+    sealed class Name(
+        compilation: Compilation,
+        internalName: String,
+        operationMoniker: String,
+    ) : CompilationTaskName<Result>(
+        compilation = compilation,
+        internalName = internalName,
+        operationMoniker = operationMoniker,
+    ) {
+        class Link(compilation: Compilation) : Name(
+            compilation = compilation,
+            internalName = "link",
+            operationMoniker = "linking",
+        )
+
+        class Framework(compilation: Compilation) : Name(
+            compilation = compilation,
+            internalName = "framework",
+            operationMoniker = "linking iOS framework",
+        )
+    }
 }

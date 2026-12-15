@@ -14,7 +14,7 @@ import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.core.AmperUserCacheRoot
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
+import org.jetbrains.amper.engine.XcodebuildTaskName
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.LeafFragment
 import org.jetbrains.amper.frontend.Platform
@@ -22,6 +22,7 @@ import org.jetbrains.amper.frontend.schema.KotlinVersion
 import org.jetbrains.amper.incrementalcache.IncrementalCache
 import org.jetbrains.amper.incrementalcache.executeForFiles
 import org.jetbrains.amper.processes.runProcess
+import org.jetbrains.amper.stdlib.collections.joinToString
 import org.jetbrains.amper.swiftpm.swiftPMJson
 import org.jetbrains.amper.tasks.EmptyTaskResult
 import org.jetbrains.amper.tasks.TaskOutputRoot
@@ -81,11 +82,12 @@ internal class SwiftPMImportTask(
     val targetFragments: Set<LeafFragment>,
     private val taskOutputRoot: TaskOutputRoot,
     private val incrementalCache: IncrementalCache,
-    override val taskName: TaskName<TaskResult>,
     private val buildOutputRoot: AmperBuildOutputRoot,
     private val userCacheRoot: AmperUserCacheRoot,
     private val terminal: Terminal,
-): ArtifactTaskBase() {
+) : ArtifactTaskBase<EmptyTaskResult>() {
+    override val taskName: Name = Name(module, platform)
+
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
@@ -268,7 +270,7 @@ internal class SwiftPMImportTask(
     }
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult = context(
+    override suspend fun run(dependenciesResult: List<TaskResult>): EmptyTaskResult = context(
         dependenciesResult.xcodeEnvironment(),
     ) {
         if (!fetchedPackage.path.exists()) {
@@ -308,4 +310,11 @@ internal class SwiftPMImportTask(
     }
 
     private val logger = LoggerFactory.getLogger(javaClass)
+
+    class Name(module: AmperModule, platform: XcodebuildPlatform) : XcodebuildTaskName<EmptyTaskResult>(
+        module = module,
+        platform = platform,
+        internalName = "swiftPMImport",
+        operationMoniker = "Importing SwiftPM dependencies",
+    )
 }

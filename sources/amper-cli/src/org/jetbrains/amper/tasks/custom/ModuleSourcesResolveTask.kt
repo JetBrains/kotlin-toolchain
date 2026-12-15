@@ -5,11 +5,13 @@
 package org.jetbrains.amper.tasks.custom
 
 import org.jetbrains.amper.engine.ExecutionPool
+import org.jetbrains.amper.engine.ModuleTaskName
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
+import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Fragment
 import org.jetbrains.amper.frontend.plugins.TaskFromPluginDescription
 import org.jetbrains.amper.frontend.plugins.generated.ShadowSourcesKind
+import org.jetbrains.amper.stdlib.collections.joinToString
 import org.jetbrains.amper.tasks.EmptyTaskResult
 import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.tasks.artifacts.ArtifactTaskBase
@@ -25,10 +27,10 @@ import org.jetbrains.amper.tasks.artifacts.api.Quantifier
  * property.
  */
 internal class ModuleSourcesResolveTask(
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: Name,
     private val fragmentsForSources: List<Fragment>,
     private val request: TaskFromPluginDescription.ModuleSourcesRequest,
-) : ArtifactTaskBase() {
+) : ArtifactTaskBase<EmptyTaskResult>() {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
@@ -51,7 +53,7 @@ internal class ModuleSourcesResolveTask(
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(
         dependenciesResult: List<TaskResult>
-    ): TaskResult {
+    ): EmptyTaskResult {
         request.node.sourceDirectories = buildList {
             fragmentsForSources.forEach {
                 when(request.node.kind) {
@@ -66,4 +68,14 @@ internal class ModuleSourcesResolveTask(
 
         return EmptyTaskResult
     }
+
+    class Name(
+        module: AmperModule,
+        description: TaskFromPluginDescription,
+        request: TaskFromPluginDescription.ModuleSourcesRequest,
+    ) : ModuleTaskName<EmptyTaskResult>(
+        module = module,
+        internalName = description.backendTaskId.value + "*resolve-${request.propertyLocation}",
+        operationMoniker = "assembling module sources for `${request.propertyLocation.joinToString(".")}`",
+    )
 }

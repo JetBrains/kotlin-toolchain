@@ -38,9 +38,9 @@ import org.eclipse.aether.repository.RemoteRepository
 import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.dependency.resolution.MavenLocalRepository
 import org.jetbrains.amper.engine.ExecutionPool
+import org.jetbrains.amper.engine.ModuleTaskName
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.isMavenLocal
 import org.jetbrains.amper.frontend.plugins.AmperMavenPluginMojo
@@ -66,7 +66,7 @@ typealias MavenPlugin = Plugin
 typealias MojoDesc = AmperMavenPluginMojo
 
 class ExecuteMavenMojoTask(
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: Name,
     val module: AmperModule,
     val buildOutputRoot: TaskOutputRoot,
     val terminal: Terminal,
@@ -75,7 +75,7 @@ class ExecuteMavenMojoTask(
     val mojo: MojoDesc,
     val mavenProject: MavenProject,
     val configString: String,
-) : Task<TaskResult> {
+) : Task<ModelChange> {
     private val pluginCoordinates = "${mavenPlugin.groupId}:${mavenPlugin.artifactId}:${mavenPlugin.version}"
     private val mavenBuildDir get() = Path(mavenProject.build.directory)
 
@@ -89,7 +89,7 @@ class ExecuteMavenMojoTask(
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(
         dependenciesResult: List<TaskResult>,
-    ): TaskResult {
+    ): ModelChange {
         val localRepoPath = MavenLocalRepository.Default.repository
         val repoSession = plexus.createRepositorySession(localRepoPath)
         val request = plexus.mavenRepositorySystem.createMavenExecutionRequest(localRepoPath).apply request@{
@@ -341,6 +341,12 @@ class ExecuteMavenMojoTask(
     }
 
     private fun relativeToBase(relative: String): Path = (module.source.moduleDir / relative).absolute()
+
+    class Name(module: AmperModule, mavenCompatPluginId: String) : ModuleTaskName<ModelChange>(
+        module = module,
+        internalName = mavenCompatPluginId,
+        operationMoniker = "running maven goal `$mavenCompatPluginId`",
+    )
 }
 
 // Slightly modified copy-paste from [DefaultForkConfiguration.interpolateArgLineWithPropertyExpressions()].

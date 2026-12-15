@@ -11,8 +11,8 @@ import org.jetbrains.amper.concurrency.FileMutexGroup
 import org.jetbrains.amper.concurrency.withDoubleLock
 import org.jetbrains.amper.core.AmperUserCacheRoot
 import org.jetbrains.amper.engine.ExecutionPool
+import org.jetbrains.amper.engine.ModuleTaskName
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.incrementalcache.IncrementalCache
 import org.jetbrains.amper.incrementalcache.executeForFiles
@@ -59,8 +59,9 @@ class FetchPackageTask(
     taskOutputRoot: TaskOutputRoot,
     private val userCacheRoot: AmperUserCacheRoot,
     private val incrementalCache: IncrementalCache,
-    override val taskName: TaskName<TaskResult>,
-) : ArtifactTaskBase() {
+) : ArtifactTaskBase<EmptyTaskResult>() {
+    override val taskName: Name = Name(module)
+
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
@@ -73,7 +74,7 @@ class FetchPackageTask(
     )
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult {
+    override suspend fun run(dependenciesResult: List<TaskResult>): EmptyTaskResult {
         val syntheticImportProjectRoot = generatedPackage.path
         if (!syntheticImportProjectRoot.exists()) {
             produces.single().path.deleteRecursively()
@@ -184,6 +185,12 @@ class FetchPackageTask(
     }
 
     private val logger = LoggerFactory.getLogger(javaClass)
+
+    class Name(module: AmperModule) : ModuleTaskName<EmptyTaskResult>(
+        module = module,
+        internalName = "fetchPackage",
+        operationMoniker = "fetching SwiftPM dependencies",
+    )
 }
 
 /**

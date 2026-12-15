@@ -19,7 +19,7 @@ import kotlin.reflect.cast
  * To write a pure artifact-based task, use [PureArtifactTaskBase].
  * To write a hybrid task that still has to deal with unmanaged dependencies via [TaskResult]s subclass this class.
  */
-abstract class ArtifactTaskBase : ArtifactTask {
+abstract class ArtifactTaskBase<out R : TaskResult> : ArtifactTask<R> {
     private val _consumes = mutableListOf<ArtifactSelector<*, *>>()
     private val _produces = mutableListOf<Artifact>()
     private var configurationCompleted = false
@@ -59,7 +59,7 @@ abstract class ArtifactTaskBase : ArtifactTask {
      * Records the consumption of the artifact inside the [ArtifactTaskBase] using [ArtifactTaskBase.addConsumes]
      */
     operator fun <T : Artifact, Q : Quantifier> ArtifactSelector<T, Q>.provideDelegate(
-        thisRef: ArtifactTaskBase, @Suppress("unused") property: Any,
+        thisRef: ArtifactTaskBase<*>, @Suppress("unused") property: Any,
     ) = this.also {
         require(thisRef === this@ArtifactTaskBase)
         thisRef.addConsumes(it)
@@ -69,7 +69,7 @@ abstract class ArtifactTaskBase : ArtifactTask {
      * Gets the single resolved artifact for the selector. Use only in [ArtifactTaskBase.run].
      */
     operator fun <T : Artifact> ArtifactSelector<T, Quantifier.Single>.getValue(
-        thisRef: ArtifactTaskBase, @Suppress("unused") property: Any,
+        thisRef: ArtifactTaskBase<*>, @Suppress("unused") property: Any,
     ): T {
         require(thisRef === this@ArtifactTaskBase)
         return type.clazz.cast(thisRef.rawInputs()[this]!!.single())
@@ -80,7 +80,7 @@ abstract class ArtifactTaskBase : ArtifactTask {
      */
     @JvmName("getValueSingleOrNone")
     operator fun <T : Artifact> ArtifactSelector<T, Quantifier.SingleOrNone>.getValue(
-        thisRef: ArtifactTaskBase, @Suppress("unused") property: Any,
+        thisRef: ArtifactTaskBase<*>, @Suppress("unused") property: Any,
     ): T? {
         require(thisRef === this@ArtifactTaskBase)
         // When None, the artifacts list will be empty
@@ -94,7 +94,7 @@ abstract class ArtifactTaskBase : ArtifactTask {
      * Gets the list of resolved artifacts for the selector. Use only in [ArtifactTaskBase.run].
      */
     operator fun <T : Artifact> ArtifactSelector<T, Quantifier.Multiple>.getValue(
-        thisRef: ArtifactTaskBase, @Suppress("unused") property: Any,
+        thisRef: ArtifactTaskBase<*>, @Suppress("unused") property: Any,
     ): List<T> {
         require(thisRef === this@ArtifactTaskBase)
         return thisRef.rawInputs()[this]!!.map(type.clazz::cast)
@@ -103,12 +103,12 @@ abstract class ArtifactTaskBase : ArtifactTask {
     /**
      * Equivalent of the [ArtifactTaskBase.addProduces]
      */
-    operator fun <T : Artifact> T.provideDelegate(thisRef: ArtifactTaskBase, @Suppress("unused") property: Any) = apply {
+    operator fun <T : Artifact> T.provideDelegate(thisRef: ArtifactTaskBase<*>, @Suppress("unused") property: Any) = apply {
         require(thisRef === this@ArtifactTaskBase)
         thisRef.addProduces(this)
     }
 
-    operator fun <T : Artifact, L: Collection<T>> L.provideDelegate(thisRef: ArtifactTaskBase, @Suppress("unused") property: Any) = apply {
+    operator fun <T : Artifact, L: Collection<T>> L.provideDelegate(thisRef: ArtifactTaskBase<*>, @Suppress("unused") property: Any) = apply {
         require(thisRef === this@ArtifactTaskBase)
         forEach {
             addProduces(it)
@@ -119,14 +119,14 @@ abstract class ArtifactTaskBase : ArtifactTask {
      * Compatibility for the [Artifact] to be used with `by` delegation.
      */
     operator fun <T : Artifact> T.getValue(
-        @Suppress("unused") thisRef: ArtifactTaskBase, @Suppress("unused") property: Any
+        @Suppress("unused") thisRef: ArtifactTaskBase<*>, @Suppress("unused") property: Any
     ): T {
         require(thisRef === this@ArtifactTaskBase)
         return this
     }
 
     operator fun <T : Artifact, L: Collection<T>> L.getValue(
-        @Suppress("unused") thisRef: ArtifactTaskBase, @Suppress("unused") property: Any
+        @Suppress("unused") thisRef: ArtifactTaskBase<*>, @Suppress("unused") property: Any
     ): L {
         require(thisRef === this@ArtifactTaskBase)
         return this

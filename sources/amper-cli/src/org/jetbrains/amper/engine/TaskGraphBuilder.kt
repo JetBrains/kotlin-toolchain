@@ -50,7 +50,7 @@ class TaskGraphBuilder {
     }
 
     private fun autoWireTaskDependencies() {
-        val artifactTasks = taskRegistry.values.filterIsInstance<ArtifactTask>()
+        val artifactTasks = taskRegistry.values.filterIsInstance<ArtifactTask<*>>()
         val builtBy = artifactTasks.flatMap { artifactTask ->
             artifactTask.produces.map { it to artifactTask }
         }
@@ -65,7 +65,7 @@ class TaskGraphBuilder {
         }
 
         artifactTasks.forEach { artifactTask ->
-            val taskDependencies = mutableSetOf<ArtifactTask>()
+            val taskDependencies = mutableSetOf<ArtifactTask<*>>()
             val resolvedConsumes = mutableMapOf<ArtifactSelector<*, *>, List<Artifact>>()
 
             artifactTask.consumes.forEach { query ->

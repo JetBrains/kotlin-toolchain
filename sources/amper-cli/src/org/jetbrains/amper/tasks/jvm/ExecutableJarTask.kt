@@ -7,10 +7,11 @@ package org.jetbrains.amper.tasks.jvm
 import nl.adaptivity.xmlutil.core.impl.multiplatform.name
 import org.jetbrains.amper.core.AmperUserCacheRoot
 import org.jetbrains.amper.core.extract.extractFileToCacheLocation
+import org.jetbrains.amper.engine.Compilation
+import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.PackageTask
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.executablejar.writeExecutableJar
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.FileContentProvider
@@ -32,12 +33,12 @@ import kotlin.io.path.div
  * Task that creates an executable jar.
  */
 class ExecutableJarTask(
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: Name,
     override val module: AmperModule,
     val incrementalCache: IncrementalCache,
     val userCacheRoot: AmperUserCacheRoot,
     private val taskOutputRoot: TaskOutputRoot,
-) : PackageTask<TaskResult> {
+) : PackageTask<ExecutableJarTask.Result> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
@@ -97,4 +98,10 @@ class ExecutableJarTask(
         override val packagePaths: List<Path>
             get() = listOf(jarPath)
     }
+
+    class Name(compilation: Compilation) : CompilationTaskName<Result>(
+        compilation = compilation,
+        internalName = "executableJar",
+        operationMoniker = "writing executable JAR",
+    )
 }

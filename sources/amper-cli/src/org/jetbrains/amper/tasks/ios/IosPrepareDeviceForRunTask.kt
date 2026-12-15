@@ -8,10 +8,11 @@ import kotlinx.coroutines.delay
 import org.apache.maven.artifact.versioning.ComparableVersion
 import org.jetbrains.amper.ProcessRunner
 import org.jetbrains.amper.cli.userReadableError
+import org.jetbrains.amper.engine.Compilation
+import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.engine.requireSingleDependency
 import org.jetbrains.amper.events.sink.OperationEventSink
 import org.jetbrains.amper.events.sink.operationEventScope
@@ -27,18 +28,18 @@ import kotlin.io.path.absolutePathString
 import kotlin.time.Duration.Companion.seconds
 
 class IosPrepareDeviceForRunTask(
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: Name,
     private val platform: Platform,
     private val runSettings: MobileRunSettings,
     private val buildType: BuildType,
     private val processRunner: ProcessRunner,
     private val buildSettingsResolution: XcodeBuildSettingsResolution,
-) : Task<TaskResult> {
+) : Task<IosPrepareDeviceForRunTask.Result> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult = context(
+    override suspend fun run(dependenciesResult: List<TaskResult>): Result = context(
         executionContext.eventSink,
         dependenciesResult.xcodeEnvironment(),
     ) {
@@ -128,6 +129,12 @@ class IosPrepareDeviceForRunTask(
         val readyDeviceId: XcodeDeviceId,
         val bundleId: String,
     ) : TaskResult
+
+    class Name(compilation: Compilation) : CompilationTaskName<Result>(
+        compilation = compilation,
+        internalName = "prepareIosDevice",
+        operationMoniker = "preparing to run iOS app",
+    )
 }
 
 context(_: OperationEventSink, _: XcodeEnvironment)

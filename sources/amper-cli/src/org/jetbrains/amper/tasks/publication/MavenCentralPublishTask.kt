@@ -8,11 +8,12 @@ import org.jetbrains.amper.cli.telemetry.setAmperModule
 import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.core.downloader.amperHttpClient
 import org.jetbrains.amper.engine.ExecutionPool
+import org.jetbrains.amper.engine.ModuleTaskName
 import org.jetbrains.amper.engine.PublishTask
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.MAVEN_CENTRAL_REPOSITORY_ID
+import org.jetbrains.amper.frontend.doCapitalize
 import org.jetbrains.amper.frontend.publishingSettings
 import org.jetbrains.amper.frontend.schema.PublishingMode
 import org.jetbrains.amper.mavencentral.DeploymentState
@@ -32,9 +33,9 @@ import kotlin.time.Duration.Companion.milliseconds
 private const val MAVEN_CENTRAL_API_URL_BASE_ENV = "KOTLIN_TOOLCHAIN_MAVEN_CENTRAL_API_URL"
 
 class MavenCentralPublishTask(
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: Name,
     override val module: AmperModule,
-) : PublishTask<TaskResult> {
+) : PublishTask<EmptyTaskResult> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
@@ -47,7 +48,7 @@ class MavenCentralPublishTask(
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(
         dependenciesResult: List<TaskResult>,
-    ): TaskResult {
+    ): EmptyTaskResult {
         // The 'publish' command checks this upfront to fail fast, but this task can also be run directly.
         module.checkNoPublishedLocalSwiftPackages(targetRepositoryId)
 
@@ -145,4 +146,10 @@ class MavenCentralPublishTask(
         }
         return UserToken.from(username, password)
     }
+
+    class Name(module: AmperModule) : ModuleTaskName<EmptyTaskResult>(
+        module = module,
+        internalName = "publishTo${MAVEN_CENTRAL_REPOSITORY_ID.doCapitalize()}",
+        operationMoniker = "publishing to `$MAVEN_CENTRAL_REPOSITORY_ID`",
+    )
 }

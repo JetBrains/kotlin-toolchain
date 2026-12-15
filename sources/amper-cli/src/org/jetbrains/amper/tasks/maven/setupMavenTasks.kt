@@ -5,7 +5,7 @@
 package org.jetbrains.amper.tasks.maven
 
 import org.apache.maven.project.MavenProject
-import org.jetbrains.amper.engine.TaskName
+import org.jetbrains.amper.engine.Compilation
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.frontend.schema.MavenMojoSettings
 import org.jetbrains.amper.frontend.schema.SchemaMavenCoordinates
@@ -16,13 +16,12 @@ import org.jetbrains.amper.frontend.tree.get
 import org.jetbrains.amper.frontend.tree.instance
 import org.jetbrains.amper.frontend.types.maven.amperMavenPluginId
 import org.jetbrains.amper.maven.publish.createPlexusContainer
-import org.jetbrains.amper.tasks.CommonTaskType
 import org.jetbrains.amper.tasks.ModuleSequenceCtx
 import org.jetbrains.amper.tasks.ProjectTasksBuilder
 import org.jetbrains.amper.tasks.ProjectTasksBuilder.Companion.getTaskOutputPath
-import org.jetbrains.amper.tasks.TaskNameFactory
-import org.jetbrains.amper.tasks.TaskResult
-import org.jetbrains.amper.tasks.getTaskName
+import org.jetbrains.amper.tasks.ResolveExternalDependenciesTask
+import org.jetbrains.amper.tasks.jvm.JvmCompileTask
+import org.jetbrains.amper.tasks.jvm.JvmTestTask
 
 // Set up maven tasks only for JVM modules. 
 fun ProjectTasksBuilder.setupMavenCompatibilityTasks() {
@@ -46,10 +45,8 @@ fun ProjectTasksBuilder.setupMavenCompatibilityTasks() {
 context(taskBuilder: ProjectTasksBuilder)
 private fun ModuleSequenceCtx.setupUmbrellaMavenTasks(
     sharedMavenProject: MavenProject,
-    mojoTaskNamesByPhase: Map<KnownMavenPhase, List<TaskName<TaskResult>>>,
+    mojoTaskNamesByPhase: Map<KnownMavenPhase, List<ExecuteMavenMojoTask.Name>>,
 ) {
-    // Convenient helper, since we operate only for the JVM platform and specific module.
-    operator fun TaskNameFactory.LeafPlatform.invoke(isTest: Boolean) = getTaskName(module, Platform.JVM, isTest)
 
     // Register "before" and "after" tasks for each phase.
     KnownMavenPhase.entries.forEach { phase ->
@@ -57,18 +54,18 @@ private fun ModuleSequenceCtx.setupUmbrellaMavenTasks(
         taskBuilder.tasks.registerTask(
             task = phase.createBeforeTask(sharedMavenProject),
             dependsOn = buildList {
-                phase.dependsOn?.afterTaskName?.let(::add)
+                phase.dependsOn?.let { add(AfterMavenPhaseTask.Name(module, it)) }
                 when (phase) {
                     KnownMavenPhase.`generate-sources` ->
-                        add(CommonTaskType.Dependencies.getTaskName(module, Platform.JVM, isTest = false))
+                        add(ResolveExternalDependenciesTask.Name(Compilation(module, Platform.JVM, isTest = false)))
                     KnownMavenPhase.`generate-test-sources` ->
-                        add(CommonTaskType.Dependencies.getTaskName(module, Platform.JVM, isTest = true))
+                        add(ResolveExternalDependenciesTask.Name(Compilation(module, Platform.JVM, isTest = true)))
                     KnownMavenPhase.compile ->
-                        add(CommonTaskType.Compile.getTaskName(module, Platform.JVM, isTest = false))
+                        add(JvmCompileTask.Name(Compilation(module, Platform.JVM, isTest = false)))
                     KnownMavenPhase.`test-compile` ->
-                        add(CommonTaskType.Compile.getTaskName(module, Platform.JVM, isTest = true))
+                        add(JvmCompileTask.Name(Compilation(module, Platform.JVM, isTest = true)))
                     KnownMavenPhase.`prepare-package` ->
-                        add(CommonTaskType.Test.getTaskName(module, Platform.JVM))
+                        add(JvmTestTask.Name(Compilation(module, Platform.JVM)))
                     else -> Unit
                 }
             },
@@ -77,13 +74,13 @@ private fun ModuleSequenceCtx.setupUmbrellaMavenTasks(
         // Register after task (depends on before task and previous phase after task)
         taskBuilder.tasks.registerTask(
             task = AfterMavenPhaseTask(
-                taskName = phase.afterTaskName,
+                taskName = AfterMavenPhaseTask.Name(module, phase),
                 module = module,
                 isTest = phase.isTest,
             ),
             dependsOn = buildList {
-                add(phase.beforeTaskName)
-                phase.dependsOn?.afterTaskName?.let(::add)
+                add(BeforeMavenPhaseTask.Name(module, phase))
+                phase.dependsOn?.let { add(AfterMavenPhaseTask.Name(module, it)) }
                 addAll(mojoTaskNamesByPhase[phase].orEmpty())
             },
         )
@@ -91,8 +88,8 @@ private fun ModuleSequenceCtx.setupUmbrellaMavenTasks(
 }
 
 context(taskBuilder: ProjectTasksBuilder)
-private fun ModuleSequenceCtx.setupMavenPluginTasks(sharedMavenProject: MavenProject): Map<KnownMavenPhase, List<TaskName<TaskResult>>> {
-    val mojoTaskNamesByPhase = mutableMapOf<KnownMavenPhase, MutableList<TaskName<TaskResult>>>()
+private fun ModuleSequenceCtx.setupMavenPluginTasks(sharedMavenProject: MavenProject): Map<KnownMavenPhase, List<ExecuteMavenMojoTask.Name>> {
+    val mojoTaskNamesByPhase = mutableMapOf<KnownMavenPhase, MutableList<ExecuteMavenMojoTask.Name>>()
     module.amperMavenPluginsDescriptions.forEach plugin@{ pluginDescription ->
         // TODO What actual classloader to place here? Do we even need maven mojos to be aware of
         //  amper classes? Should classes be shared between different maven mojos/plugins?
@@ -149,7 +146,7 @@ private fun ModuleSequenceCtx.setupMavenPluginTasks(sharedMavenProject: MavenPro
                     }.orEmpty()
             }
 
-            val taskName = TaskName(module, mavenCompatPluginId, "running maven goal `$mavenCompatPluginId`")
+            val taskName = ExecuteMavenMojoTask.Name(module, mavenCompatPluginId)
             ExecuteMavenMojoTask(
                 taskName = taskName,
                 module = module,
@@ -167,7 +164,7 @@ private fun ModuleSequenceCtx.setupMavenPluginTasks(sharedMavenProject: MavenPro
         mojoTasks.forEach { mojoTask ->
             // Set the verify phase as default, so it will set up basic knowledge about the project for maven.
             val phase = mojoTask.mojo.phase?.let(KnownMavenPhase::get) ?: KnownMavenPhase.verify
-            taskBuilder.tasks.registerTask(mojoTask, dependsOn = phase.beforeTaskName)
+            taskBuilder.tasks.registerTask(mojoTask, dependsOn = BeforeMavenPhaseTask.Name(module, phase))
             mojoTaskNamesByPhase.getOrPut(phase) { mutableListOf() }.add(mojoTask.taskName)
         }
     }

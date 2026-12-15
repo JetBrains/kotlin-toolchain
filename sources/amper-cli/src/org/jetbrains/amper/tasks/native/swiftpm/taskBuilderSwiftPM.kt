@@ -7,12 +7,9 @@ package org.jetbrains.amper.tasks.native.swiftpm
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.frontend.isDescendantOf
 import org.jetbrains.amper.frontend.schema.ProductType
-import org.jetbrains.amper.tasks.ModuleTaskTypes
 import org.jetbrains.amper.tasks.ProjectTasksBuilder
 import org.jetbrains.amper.tasks.ProjectTasksBuilder.Companion.getTaskOutputPath
-import org.jetbrains.amper.tasks.getTaskName
 import org.jetbrains.amper.tasks.ios.XcodeEnvironmentTask
-import org.jetbrains.amper.tasks.native.XcodebuildTaskType
 
 fun ProjectTasksBuilder.setupSwiftPMTasks() {
     /**
@@ -22,12 +19,11 @@ fun ProjectTasksBuilder.setupSwiftPMTasks() {
     allModules()
         .filter { (module) -> module.leafPlatforms.any { it.isDescendantOf(Platform.APPLE) }  }
         .withEach {
-            val resolveTaskName = ModuleTaskTypes.ResolveTransitiveSwiftPMDependencies.getTaskName(module)
+            val resolveTaskName = ResolveTransitiveSwiftPMDependenciesTask.Name(module)
             tasks.registerTask(
                 task = ResolveTransitiveSwiftPMDependenciesTask(
                     module = module,
                     transitiveSwiftPMDependenciesResolver = transitiveSwiftPMDependenciesResolver(),
-                    taskName = resolveTaskName,
                     taskOutputRoot = context.getTaskOutputPath(resolveTaskName)
                 )
             )
@@ -35,46 +31,42 @@ fun ProjectTasksBuilder.setupSwiftPMTasks() {
             tasks.registerTask(
                 task = DumpSwiftPMDependencyResolutionTask(
                     module = module,
-                    taskName = ModuleTaskTypes.DumpSwiftPMDependencyResolution.getTaskName(module),
                 )
             )
 
-            val internalPackageGenTaskName = ModuleTaskTypes.ImportSwiftPMDependenciesPackageGen.getTaskName(module)
+            val internalPackageGenTaskName = InternalGenerateSwiftPMImportPackageTask.Name(module)
             tasks.registerTask(
                 task = InternalGenerateSwiftPMImportPackageTask(
                     module = module,
-                    taskName = internalPackageGenTaskName,
                     taskOutputRoot = context.getTaskOutputPath(internalPackageGenTaskName),
                     incrementalCache = context.incrementalCache,
                 )
             )
 
-            val computeLocalPackageDependenciesTaskName = ModuleTaskTypes.ComputeLocalPackageDependencies.getTaskName(module)
+            val computeLocalPackageDependenciesTaskName = ComputeLocalPackageInputsTask.Name(module)
             tasks.registerTask(
                 task = ComputeLocalPackageInputsTask(
                     module = module,
-                    taskName = computeLocalPackageDependenciesTaskName,
                     taskOutputRoot = context.getTaskOutputPath(computeLocalPackageDependenciesTaskName),
                     incrementalCache = context.incrementalCache,
                 )
             )
 
-            val fetchPackageTaskName = ModuleTaskTypes.FetchPackage.getTaskName(module)
+            val fetchPackageTaskName = FetchPackageTask.Name(module)
             tasks.registerTask(
                 task = FetchPackageTask(
                     module = module,
-                    taskName = fetchPackageTaskName,
                     userCacheRoot = context.userCacheRoot,
                     taskOutputRoot = context.getTaskOutputPath(fetchPackageTaskName),
                     incrementalCache = context.incrementalCache,
                 ),
-                dependsOn = XcodeEnvironmentTask.TASK_NAME,
+                dependsOn = XcodeEnvironmentTask.Name,
             )
 
             module.leafAppleFragments().groupBy {
                 it.platform.xcodebuildPlatform
             }.forEach { [platform, fragments] ->
-                val importTaskName = XcodebuildTaskType.SwiftPMImport.getTaskName(module, platform)
+                val importTaskName = SwiftPMImportTask.Name(module, platform)
                 tasks.registerTask(
                     task = SwiftPMImportTask(
                         module = module,
@@ -82,22 +74,18 @@ fun ProjectTasksBuilder.setupSwiftPMTasks() {
                         targetFragments = fragments.toSet(),
                         taskOutputRoot = context.getTaskOutputPath(importTaskName),
                         incrementalCache = context.incrementalCache,
-                        taskName = importTaskName,
                         buildOutputRoot = context.buildOutputRoot,
                         userCacheRoot = context.userCacheRoot,
                         terminal = context.terminal,
                     ),
-                    dependsOn = XcodeEnvironmentTask.TASK_NAME,
+                    dependsOn = XcodeEnvironmentTask.Name,
                 )
             }
 
             if (module.type == ProductType.IOS_APP) {
-                val xcodeIntegrationPackageGenTaskName = ModuleTaskTypes.XcodeIntegrationSwiftPMDependenciesPackageGen.getTaskName(module)
-
                 tasks.registerTask(
                     task = XcodeWiredGenerateSwiftPMImportPackageTask(
                         module = module,
-                        taskName = xcodeIntegrationPackageGenTaskName,
                         incrementalCache = context.incrementalCache,
                     )
                 )
@@ -105,10 +93,9 @@ fun ProjectTasksBuilder.setupSwiftPMTasks() {
                 tasks.registerTask(
                     task = IntegrateLinkagePackageIfNeededTask(
                         module = module,
-                        taskName = ModuleTaskTypes.IntegrateSwiftPMPackageIfNeeded.getTaskName(module),
                         terminal = context.terminal,
                     ),
-                    dependsOn = XcodeEnvironmentTask.TASK_NAME,
+                    dependsOn = XcodeEnvironmentTask.Name,
                 )
             }
         }

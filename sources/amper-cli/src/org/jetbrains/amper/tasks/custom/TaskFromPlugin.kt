@@ -12,6 +12,7 @@ import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
+import org.jetbrains.amper.events.payload.TaskMonikerSpec
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Fragment
 import org.jetbrains.amper.frontend.api.toStableJsonLikeString
@@ -41,13 +42,13 @@ import kotlin.io.path.exists
 import kotlin.reflect.jvm.kotlinFunction
 
 class TaskFromPlugin(
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: Name,
     val module: AmperModule,
     val description: TaskFromPluginDescription,
     val buildOutputRoot: AmperBuildOutputRoot,
     val incrementalCache: IncrementalCache,
     val terminal: Terminal,
-) : ArtifactTask {
+) : ArtifactTask<EmptyTaskResult> {
 
     class ExternalTaskGeneratedKotlinJavaSourcesArtifact(
         buildOutputRoot: AmperBuildOutputRoot,
@@ -104,7 +105,7 @@ class TaskFromPlugin(
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(
         dependenciesResult: List<TaskResult>,
-    ): TaskResult {
+    ): EmptyTaskResult {
         val taskCode = dependenciesResult
             .filterIsInstance<JvmRuntimeClasspathTask.Result>()
             .single()
@@ -218,6 +219,15 @@ class TaskFromPlugin(
     private fun tagForLogs(): String = "[${module.userReadableName}][${description.name}@${description.pluginId.value}]"
 
     private val logger = LoggerFactory.getLogger(javaClass)
+
+    class Name(description: TaskFromPluginDescription) : TaskName<EmptyTaskResult>(
+        id = description.backendTaskId,
+        spec = TaskMonikerSpec.FromPlugin(
+            moduleName = description.enabledIn.userReadableName,
+            pluginId = description.pluginId.value,
+            name = description.name,
+        ),
+    )
 }
 
 /**

@@ -7,9 +7,10 @@ package org.jetbrains.amper.tasks.ios
 import com.github.ajalt.mordant.terminal.Terminal
 import org.jetbrains.amper.ProcessRunner
 import org.jetbrains.amper.core.AmperUserCacheRoot
+import org.jetbrains.amper.engine.Compilation
+import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.engine.requireSingleDependency
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
@@ -28,20 +29,20 @@ internal class IosArchiveTask(
     private val module: AmperModule,
     private val platform: Platform,
     private val buildType: BuildType,
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: Name,
     private val taskOutputPath: TaskOutputRoot,
     private val userCacheRoot: AmperUserCacheRoot,
     private val processRunner: ProcessRunner,
     private val terminal: Terminal,
     private val buildSettingsResolution: XcodeBuildSettingsResolution,
     private val settings: IpaPackageSettings,
-) : ArtifactTaskBase() {
+) : ArtifactTaskBase<IosArchiveTask.Result>() {
 
     override val executionPool: ExecutionPool
         get() = ExecutionPool.CpuIntensive
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult = context(
+    override suspend fun run(dependenciesResult: List<TaskResult>): Result = context(
         executionContext.eventSink,
         dependenciesResult.xcodeEnvironment(),
     ) {
@@ -79,4 +80,10 @@ internal class IosArchiveTask(
         val archivePath: Path,
         val prebuildResult: IosPreBuildTask.Result,
     ) : TaskResult
+
+    class Name(compilation: Compilation) : CompilationTaskName<Result>(
+        compilation = compilation,
+        internalName = "archiveIosApp",
+        operationMoniker = "archiving iOS app",
+    )
 }

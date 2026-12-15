@@ -33,6 +33,7 @@ import org.jetbrains.amper.incrementalcache.TrackedElementType
 import org.jetbrains.amper.incrementalcache.executeForFiles
 import org.jetbrains.amper.problems.reporting.ProblemReporter
 import org.jetbrains.amper.processes.ArgsMode
+import org.jetbrains.amper.stdlib.collections.joinToString
 import org.jetbrains.amper.stdlib.io.path.clean
 import org.jetbrains.amper.tasks.DownloadCompilerPluginsTask
 import org.jetbrains.amper.tasks.ProvideEmbeddableKotlinCompilerTask
@@ -55,7 +56,7 @@ internal abstract class WebLinkTask(
     override val platform: Platform,
     private val buildOutputRoot: AmperBuildOutputRoot,
     private val incrementalCache: IncrementalCache,
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: TaskName<Result>,
     private val tempRoot: AmperProjectTempRoot,
     override val isTest: Boolean,
     override val buildType: BuildType,
@@ -64,7 +65,7 @@ internal abstract class WebLinkTask(
      * The name of the task that produces the klib for the sources of this module.
      */
     val compileKLibTaskId: TaskId,
-) : ArtifactTaskBase(), BuildTask<TaskResult> {
+) : ArtifactTaskBase<WebLinkTask.Result>(), BuildTask<WebLinkTask.Result> {
 
     abstract val expectedPlatform: Platform
 

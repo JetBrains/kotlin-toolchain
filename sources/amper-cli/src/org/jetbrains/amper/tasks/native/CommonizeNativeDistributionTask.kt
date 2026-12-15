@@ -14,9 +14,9 @@ import org.jetbrains.amper.compilation.KotlinArtifactsDownloader
 import org.jetbrains.amper.compilation.KotlinNativeCompiler
 import org.jetbrains.amper.core.AmperUserCacheRoot
 import org.jetbrains.amper.engine.ExecutionPool
+import org.jetbrains.amper.engine.ProjectTaskName
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.Model
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.frontend.isDescendantOf
@@ -27,6 +27,7 @@ import org.jetbrains.amper.processes.ArgsMode
 import org.jetbrains.amper.processes.LoggingProcessOutputListener
 import org.jetbrains.amper.processes.output.ProcessOutputMode
 import org.jetbrains.amper.processes.runJava
+import org.jetbrains.amper.stdlib.collections.joinToString
 import org.jetbrains.amper.tasks.EmptyTaskResult
 import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.telemetry.setListAttribute
@@ -45,12 +46,9 @@ class CommonizeNativeDistributionTask(
     private val tempRoot: AmperProjectTempRoot,
     private val incrementalCache: IncrementalCache,
     private val processRunner: ProcessRunner,
-) : Task<TaskResult> {
-    companion object {
-        val TASK_NAME = TaskName("commonizeNativeDistribution", "commonize native distribution")
-    }
+) : Task<EmptyTaskResult> {
 
-    override val taskName = TASK_NAME
+    override val taskName: Name = Name
 
     override val executionPool: ExecutionPool
         get() = ExecutionPool.CpuIntensive
@@ -58,7 +56,7 @@ class CommonizeNativeDistributionTask(
     private val kotlinDownloader = KotlinArtifactsDownloader(userCacheRoot, incrementalCache)
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult {
+    override suspend fun run(dependenciesResult: List<TaskResult>): EmptyTaskResult {
         val sharedPlatformSetsByKotlinVersion = model.nativePlatformSetsToCommonizeByKotlinVersion()
         coroutineScope {
             sharedPlatformSetsByKotlinVersion.forEach { [kotlinVersion, sharedPlatformSets] ->
@@ -121,6 +119,8 @@ class CommonizeNativeDistributionTask(
                 }
         }
     }
+
+    object Name : ProjectTaskName<EmptyTaskResult>("commonizeNativeDistribution", "commonize native distribution")
 
     private val logger = LoggerFactory.getLogger(javaClass)
 }

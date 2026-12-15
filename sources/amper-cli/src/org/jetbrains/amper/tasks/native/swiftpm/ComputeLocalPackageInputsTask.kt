@@ -11,8 +11,8 @@ import kotlinx.serialization.json.encodeToStream
 import org.jetbrains.amper.cli.telemetry.setAmperModule
 import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.engine.ExecutionPool
+import org.jetbrains.amper.engine.ModuleTaskName
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.incrementalcache.IncrementalCache
 import org.jetbrains.amper.incrementalcache.executeForFiles
@@ -72,8 +72,9 @@ class ComputeLocalPackageInputsTask(
     val module: AmperModule,
     taskOutputRoot: TaskOutputRoot,
     private val incrementalCache: IncrementalCache,
-    override val taskName: TaskName<TaskResult>,
-) : ArtifactTaskBase() {
+) : ArtifactTaskBase<EmptyTaskResult>() {
+    override val taskName: Name = Name(module)
+
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
@@ -96,7 +97,7 @@ class ComputeLocalPackageInputsTask(
     }
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult {
+    override suspend fun run(dependenciesResult: List<TaskResult>): EmptyTaskResult {
         val localPackageDependencies = swiftPMDependenciesArtifact.swiftPMDependencies.localPackageDependencies
         if (localPackageDependencies.isEmpty()) {
             localPackageInputsFile.path.deleteRecursively()
@@ -166,4 +167,10 @@ class ComputeLocalPackageInputsTask(
     }
 
     private val logger = LoggerFactory.getLogger(javaClass)
+
+    class Name(module: AmperModule) : ModuleTaskName<EmptyTaskResult>(
+        module = module,
+        internalName = "computeLocalPackageDependencies",
+        operationMoniker = "analyzing local SwiftPM dependencies",
+    )
 }

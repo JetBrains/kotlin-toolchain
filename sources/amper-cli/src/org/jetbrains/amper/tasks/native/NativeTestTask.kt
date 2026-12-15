@@ -8,8 +8,9 @@ import org.jetbrains.amper.ProcessRunner
 import org.jetbrains.amper.cli.logging.infoNoConsole
 import org.jetbrains.amper.cli.telemetry.setAmperModule
 import org.jetbrains.amper.cli.userReadableError
+import org.jetbrains.amper.engine.Compilation
+import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.engine.TestTask
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
@@ -29,13 +30,14 @@ import org.slf4j.LoggerFactory
 import kotlin.io.path.pathString
 
 class NativeTestTask(
-    override val taskName: TaskName<TaskResult>,
     override val module: AmperModule,
     private val runSettings: NativeTestRunSettings,
     override val platform: Platform,
     override val buildType: BuildType,
     private val processRunner: ProcessRunner,
-) : ArtifactTaskBase(), TestTask<TaskResult> {
+) : ArtifactTaskBase<EmptyTaskResult>(), TestTask<EmptyTaskResult> {
+    override val taskName: Name = Name(Compilation(module, platform, isTest = false, buildType))
+
 
     // For macOS
     private val swiftPMImportParsedLdCall by parsedLdCallArtifact(
@@ -46,7 +48,7 @@ class NativeTestTask(
     private val logger = LoggerFactory.getLogger(javaClass)
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult {
+    override suspend fun run(dependenciesResult: List<TaskResult>): EmptyTaskResult {
         if (!runSettings.testFilters.tagFiltersWouldMatchUntaggedTests()) {
             logger.debug("Skipping tests of module '${module.userReadableName}' for platform '${platform.pretty}' " +
                     "because Kotlin/Native tests are all untagged, and the given tag filters exclude untagged tests")
@@ -96,4 +98,10 @@ class NativeTestTask(
                 EmptyTaskResult
             }
     }
+
+    class Name(compilation: Compilation) : CompilationTaskName<EmptyTaskResult>(
+        compilation = compilation,
+        internalName = "test",
+        operationMoniker = "running unit tests",
+    )
 }

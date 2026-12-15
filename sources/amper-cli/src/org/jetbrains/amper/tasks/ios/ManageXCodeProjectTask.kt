@@ -30,11 +30,12 @@ import org.jetbrains.amper.cli.context.ProjectCliContext
 import org.jetbrains.amper.cli.telemetry.setAmperModule
 import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.engine.ExecutionPool
+import org.jetbrains.amper.engine.ModuleTaskName
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.schema.ProductType
 import org.jetbrains.amper.frontend.singleSourceRoot
+import org.jetbrains.amper.stdlib.collections.joinToString
 import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.tasks.artifacts.ArtifactTaskBase
 import org.jetbrains.amper.tasks.ios.IosConventions.SCHEME_NAME
@@ -67,10 +68,10 @@ import kotlin.io.path.writeText
  *   if not possible, errors are reported.
  */
 class ManageXCodeProjectTask(
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: Name,
     private val module: AmperModule,
     private val terminal: Terminal,
-) : ArtifactTaskBase() {
+) : ArtifactTaskBase<ManageXCodeProjectTask.Result>() {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
@@ -82,7 +83,7 @@ class ManageXCodeProjectTask(
     private val generatedPackage by generatedPackage<XcodeWiredSwiftPMImportPackage>(module)
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult {
+    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
         val projectDir = module.xcodeProjectPath
         val baseDir = projectDir.parent
         val pbxProjectFilePath = projectDir / PBXProjectFile.PROJECT_FILE
@@ -435,4 +436,10 @@ class ManageXCodeProjectTask(
                 }?.let { amperPhase -> target to amperPhase }
             }.singleOrNull()
     }
+
+    class Name(module: AmperModule) : ModuleTaskName<Result>(
+        module = module,
+        internalName = "manageXCodeProject",
+        operationMoniker = "working with the Xcode project",
+    )
 }

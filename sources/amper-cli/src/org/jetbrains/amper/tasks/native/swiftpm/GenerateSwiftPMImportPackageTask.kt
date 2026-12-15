@@ -6,14 +6,15 @@ package org.jetbrains.amper.tasks.native.swiftpm
 
 import org.jetbrains.amper.cli.telemetry.setAmperModule
 import org.jetbrains.amper.engine.ExecutionPool
+import org.jetbrains.amper.engine.ModuleTaskName
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.frontend.isDescendantOf
 import org.jetbrains.amper.incrementalcache.IncrementalCache
 import org.jetbrains.amper.incrementalcache.executeForFiles
 import org.jetbrains.amper.problems.reporting.ProblemReporter
+import org.jetbrains.amper.stdlib.collections.joinToString
 import org.jetbrains.amper.swiftpm.SwiftPMDependencies
 import org.jetbrains.amper.swiftpm.SwiftPMDependency
 import org.jetbrains.amper.swiftpm.SwiftPMDependencyIdentifier
@@ -43,6 +44,7 @@ import kotlin.io.path.name
 import kotlin.io.path.pathString
 import kotlin.io.path.relativeTo
 import kotlin.io.path.writeText
+import org.jetbrains.amper.engine.TaskName as EngineTaskName
 
 sealed interface GenerateSwiftPMImportPackageArtifact : Artifact {
     val module: AmperModule
@@ -62,11 +64,10 @@ inline fun <reified T: GenerateSwiftPMImportPackageArtifact> generatedPackage(mo
  */
 class XcodeWiredGenerateSwiftPMImportPackageTask(
     module: AmperModule,
-    taskName: TaskName<TaskResult>,
     incrementalCache: IncrementalCache,
 ) : GenerateSwiftPMImportPackageTask<XcodeWiredSwiftPMImportPackage>(
     module = module,
-    taskName = taskName,
+    taskName = Name(module),
     syntheticProductType = SyntheticProductType.INFERRED,
     incrementalCache = incrementalCache,
     incrementalCacheKey = "xcode-wired-package-generation",
@@ -74,19 +75,24 @@ class XcodeWiredGenerateSwiftPMImportPackageTask(
         path = module.xcodeProjectPath.parent.resolve(SYNTHETIC_IMPORT_TARGET_MAGIC_NAME),
         module = module
     )
-)
+) {
+    class Name(module: AmperModule) : ModuleTaskName<EmptyTaskResult>(
+        module = module,
+        internalName = "xcodeIntegrationSwiftPMImportPackageGen",
+        operationMoniker = "generating SwiftPM import package for Xcode integration",
+    )
+}
 
 /**
  * @see GenerateSwiftPMImportPackageTask
  */
 class InternalGenerateSwiftPMImportPackageTask(
     module: AmperModule,
-    taskName: TaskName<TaskResult>,
     taskOutputRoot: TaskOutputRoot,
     incrementalCache: IncrementalCache,
 ) : GenerateSwiftPMImportPackageTask<InternalSwiftPMImportPackage>(
     module = module,
-    taskName = taskName,
+    taskName = Name(module),
     syntheticProductType = SyntheticProductType.DYNAMIC,
     incrementalCache = incrementalCache,
     incrementalCacheKey = "internal-package-generation",
@@ -94,7 +100,13 @@ class InternalGenerateSwiftPMImportPackageTask(
         path = taskOutputRoot.path.resolve("swiftImport"),
         module = module,
     )
-)
+) {
+    class Name(module: AmperModule) : ModuleTaskName<EmptyTaskResult>(
+        module = module,
+        internalName = "internalSwiftPMImportPackageGen",
+        operationMoniker = "generating SwiftPM import package",
+    )
+}
 
 /**
  * We generate 2 packages in SwiftPM import:
@@ -110,12 +122,12 @@ class InternalGenerateSwiftPMImportPackageTask(
  */
 abstract class GenerateSwiftPMImportPackageTask <T: GenerateSwiftPMImportPackageArtifact> internal constructor(
     val module: AmperModule,
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: EngineTaskName<EmptyTaskResult>,
     private val syntheticProductType: SyntheticProductType,
     private val incrementalCache: IncrementalCache,
     val incrementalCacheKey: String,
     val artifact: T
-) : ArtifactTaskBase() {
+) : ArtifactTaskBase<EmptyTaskResult>() {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
@@ -138,7 +150,7 @@ abstract class GenerateSwiftPMImportPackageTask <T: GenerateSwiftPMImportPackage
     private val appleFragments = module.leafAppleFragments()
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult {
+    override suspend fun run(dependenciesResult: List<TaskResult>): EmptyTaskResult {
         val swiftPMDependencies = swiftPMDependenciesArtifact.swiftPMDependencies
         if (!swiftPMDependencies.hasDirectOrTransitiveSwiftPMDependencies) {
             produces.single().path.deleteRecursively()
@@ -182,7 +194,7 @@ abstract class GenerateSwiftPMImportPackageTask <T: GenerateSwiftPMImportPackage
     private suspend fun runPackageGeneration(
         swiftPMDependencies: SwiftPMDependencies,
         syntheticImportProjectRoot: Path,
-    ): TaskResult {
+    ): EmptyTaskResult {
         val packageRoot = syntheticImportProjectRoot.normalizedAbsoluteFile()
 
         val directSwiftPMDependencies = swiftPMDependencies.directSwiftPMDependencies

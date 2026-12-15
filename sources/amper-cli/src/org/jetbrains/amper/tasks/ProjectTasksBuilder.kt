@@ -26,7 +26,6 @@ import org.jetbrains.amper.tasks.java.setupJavaAnnotationProcessingTasks
 import org.jetbrains.amper.tasks.js.setupJsTasks
 import org.jetbrains.amper.tasks.jvm.ProvideJdkTask
 import org.jetbrains.amper.tasks.jvm.ProvideKotlinToolchainsTask
-import org.jetbrains.amper.tasks.jvm.provideJdkTaskName
 import org.jetbrains.amper.tasks.jvm.setupJvmTasks
 import org.jetbrains.amper.tasks.ksp.setupKspTasks
 import org.jetbrains.amper.tasks.maven.setupMavenCompatibilityTasks
@@ -84,7 +83,7 @@ class ProjectTasksBuilder(
     private fun setupJdkTasks() {
         allFragments()
             .map { it.settings.jvm.jdk }
-            .distinctBy { provideJdkTaskName(it).id }
+            .distinctBy { ProvideJdkTask.Name(it).id }
             .forEach { tasks.registerTask(ProvideJdkTask(jdkSettings = it, jdkProvider = context.jdkProvider)) }
     }
 
@@ -98,14 +97,14 @@ class ProjectTasksBuilder(
                 // some tasks may be unused if there is no matching fragment for this version.
                 tasks.registerTask(
                     ProvideKotlinNativeCompilerTask(kotlinVersion, context.userCacheRoot),
-                    dependsOn = ProvideKotlinCompilerRuntimeTask.TASK_NAME,
+                    dependsOn = ProvideKotlinCompilerRuntimeTask.Name,
                 )
                 tasks.registerTask(
                     ProvideKotlinToolchainsTask(kotlinVersion, context.userCacheRoot, context.incrementalCache)
                 )
                 tasks.registerTask(
                     ProvideEmbeddableKotlinCompilerTask(kotlinVersion, context.userCacheRoot, context.incrementalCache),
-                    dependsOn = ProvideKotlinCompilerRuntimeTask.TASK_NAME,
+                    dependsOn = ProvideKotlinCompilerRuntimeTask.Name,
                 )
             }
     }

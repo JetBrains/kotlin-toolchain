@@ -8,10 +8,11 @@ import kotlinx.serialization.json.Json
 import org.jetbrains.amper.ProcessRunner
 import org.jetbrains.amper.cli.logging.infoNoConsole
 import org.jetbrains.amper.cli.userReadableError
+import org.jetbrains.amper.engine.Compilation
+import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.incrementalcache.IncrementalCache
@@ -42,17 +43,17 @@ class NpmInstallTask(
     val module: AmperModule,
     val platform: Platform,
     private val taskOutputPath: TaskOutputRoot,
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: Name,
     private val processRunner: ProcessRunner,
     private val incrementalCache: IncrementalCache,
     private val nodeJsProvider: NodeJsProvider,
     private val pnpmProvider: PnpmProvider,
-) : Task<TaskResult> {
+) : Task<NpmInstallTask.Result> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult {
+    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
         val runtimeClasspath = dependenciesResult
             .filterIsInstance<ResolveExternalDependenciesTask.Result>()
             .flatMap { it.runtimeClasspath }
@@ -141,6 +142,12 @@ class NpmInstallTask(
     ) : TaskResult
 
     private val logger = LoggerFactory.getLogger(javaClass)
+
+    class Name(compilation: Compilation) : CompilationTaskName<Result>(
+        compilation = compilation,
+        internalName = "npmInstall",
+        operationMoniker = "installing npm dependencies",
+    )
 }
 
 internal fun extractAllNpmDependencies(

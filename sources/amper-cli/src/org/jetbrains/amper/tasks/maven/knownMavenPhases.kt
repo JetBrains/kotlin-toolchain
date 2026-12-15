@@ -5,8 +5,8 @@
 package org.jetbrains.amper.tasks.maven
 
 import org.apache.maven.project.MavenProject
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.EnumMap
+import org.jetbrains.amper.tasks.EmptyTaskResult
 import org.jetbrains.amper.tasks.ModuleSequenceCtx
 import org.jetbrains.amper.tasks.ProjectTasksBuilder
 import org.jetbrains.amper.tasks.artifacts.ArtifactTaskBase
@@ -18,7 +18,7 @@ import org.jetbrains.amper.tasks.artifacts.ArtifactTaskBase
  */
 @Suppress("EnumEntryName")
 enum class KnownMavenPhase(
-    val beforeTask: (PhaseTaskParameters) -> ArtifactTaskBase = ::BeforeMavenPhaseTask,
+    val beforeTask: (PhaseTaskParameters) -> ArtifactTaskBase<EmptyTaskResult> = ::BeforeMavenPhaseTask,
     val isTest: Boolean = false,
 ) {
     validate(::InitialMavenPhaseTask),
@@ -46,20 +46,13 @@ enum class KnownMavenPhase(
     deploy,
     ;
 
-    context(moduleCtx: ModuleSequenceCtx)
-    val beforeTaskName get() =
-        TaskName(moduleCtx.module, "maven:${name}:before", "configuring Maven project before `${name}` phase")
-
-    context(moduleCtx: ModuleSequenceCtx)
-    val afterTaskName get() =
-        TaskName(moduleCtx.module, "maven:${name}:after", "configuring Maven project after `${name}` phase")
 
     val dependsOn get() = entries.getOrNull(entries.indexOf(this) - 1)
 
     context(moduleCtx: ModuleSequenceCtx, taskBuilder: ProjectTasksBuilder)
     fun createBeforeTask(sharedMavenProject: MavenProject) = beforeTask(
         PhaseTaskParameters(
-            taskName = beforeTaskName,
+            taskName = BeforeMavenPhaseTask.Name(moduleCtx.module, this),
             module = moduleCtx.module,
             moduleDependencies = moduleCtx.moduleDependencies,
             isTest = isTest,

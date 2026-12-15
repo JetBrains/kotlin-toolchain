@@ -5,10 +5,11 @@
 package org.jetbrains.amper.tasks.jvm
 
 import org.jetbrains.amper.BuildPrimitives
+import org.jetbrains.amper.engine.Compilation
+import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.incrementalcache.IncrementalCache
 import org.jetbrains.amper.stdlib.io.path.clean
@@ -23,16 +24,16 @@ import kotlin.io.path.pathString
  * This is needed for Amper Plugin API which expects a single path for classes.
  */
 class JvmMergedClassesTask(
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: Name,
     val module: AmperModule,
     private val taskOutputRoot: TaskOutputRoot,
     private val incrementalCache: IncrementalCache,
-) : Task<TaskResult> {
+) : Task<JvmMergedClassesTask.Result> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult {
+    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
         val classesResults = dependenciesResult.filterIsInstance<JvmClassesTask.Result>()
         val inputDirs = classesResults.flatMap { it.runtimeClasspath }.filter { it.exists() }
         val outputDir = taskOutputRoot.path
@@ -57,4 +58,10 @@ class JvmMergedClassesTask(
         val path: Path,
         val module: AmperModule,
     ) : TaskResult
+
+    class Name(compilation: Compilation) : CompilationTaskName<Result>(
+        compilation = compilation,
+        internalName = "mergedClasses",
+        operationMoniker = "merging compiled classes",
+    )
 }

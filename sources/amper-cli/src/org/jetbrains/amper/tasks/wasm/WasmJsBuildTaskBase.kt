@@ -59,12 +59,12 @@ abstract class WasmJsBuildTaskBase(
     override val module: AmperModule,
     override val buildType: BuildType,
     protected val taskOutputPath: TaskOutputRoot,
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: TaskName<Result>,
     private val tempRoot: AmperProjectTempRoot,
     private val incrementalCache: IncrementalCache,
     private val userCacheRoot: AmperUserCacheRoot,
     private val moduleDependencies: ModuleDependencies,
-) : ArtifactTaskBase(), BuildTask<TaskResult> {
+) : ArtifactTaskBase<WasmJsBuildTaskBase.Result>(), BuildTask<WasmJsBuildTaskBase.Result> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
@@ -96,7 +96,7 @@ abstract class WasmJsBuildTaskBase(
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(
         dependenciesResult: List<TaskResult>,
-    ): TaskResult {
+    ): Result {
         val linkedDir = dependenciesResult.requireSingleDependency<WebLinkTask.Result>().linkedBinary
             ?: return Result(appPath = null)
 

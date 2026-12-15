@@ -25,9 +25,10 @@ import org.jetbrains.amper.android.tools.EmulatorBootFailureException
 import org.jetbrains.amper.android.tools.awaitBootCompleted
 import org.jetbrains.amper.android.tools.manifest.findMainLauncherActivity
 import org.jetbrains.amper.cli.userReadableError
+import org.jetbrains.amper.engine.Compilation
+import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.RunTask
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.LeafFragment
 import org.jetbrains.amper.frontend.Platform
@@ -45,13 +46,13 @@ import org.jetbrains.amper.frontend.schema.AndroidVersion as AmperAndroidVersion
 const val headlessEmulatorModePropertyName = "org.jetbrains.amper.android.emulator.headless"
 
 class AndroidRunTask(
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: Name,
     override val module: AmperModule,
     override val buildType: BuildType,
     private val runSettings: MobileRunSettings,
     private val androidSdkPath: Path,
     private val avdPath: Path,
-) : RunTask<TaskResult> {
+) : RunTask<AndroidRunTask.Result> {
     override val platform: Platform
         get() = Platform.ANDROID
 
@@ -60,7 +61,7 @@ class AndroidRunTask(
     private val logger = LoggerFactory.getLogger(javaClass)
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult {
+    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
         val androidFragment = fragments.filterIsInstance<LeafFragment>().singleOrNull()
             ?: error("Only one $platform fragment is expected")
 
@@ -204,4 +205,10 @@ class AndroidRunTask(
     }
 
     data class Result(val device: IDevice) : TaskResult
+
+    class Name(compilation: Compilation) : CompilationTaskName<Result>(
+        compilation = compilation,
+        internalName = "run",
+        operationMoniker = "running the app",
+    )
 }

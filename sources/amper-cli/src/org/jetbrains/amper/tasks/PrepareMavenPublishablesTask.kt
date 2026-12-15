@@ -12,9 +12,9 @@ import org.jetbrains.amper.concurrency.flatMapConcurrently
 import org.jetbrains.amper.concurrency.mapConcurrently
 import org.jetbrains.amper.dependency.resolution.MavenCoordinates
 import org.jetbrains.amper.engine.ExecutionPool
+import org.jetbrains.amper.engine.ModuleTaskName
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.frontend.isDescendantOf
@@ -29,6 +29,7 @@ import org.jetbrains.amper.maven.publish.merge
 import org.jetbrains.amper.maven.publish.publicationCoordinates
 import org.jetbrains.amper.maven.publish.writePomFor
 import org.jetbrains.amper.serialization.paths.SerializablePath
+import org.jetbrains.amper.stdlib.collections.joinToString
 import org.jetbrains.amper.stdlib.hashing.hash
 import org.jetbrains.amper.swiftpm.SwiftPMImportMetadata
 import org.jetbrains.amper.swiftpm.swiftPMJson
@@ -64,16 +65,16 @@ import kotlin.io.path.readBytes
 import kotlin.io.path.writeText
 
 class PrepareMavenPublishablesTask(
-    override val taskName: TaskName<TaskResult>,
+    override val taskName: Name,
     private val module: AmperModule,
     private val taskOutputRoot: TaskOutputRoot,
     private val incrementalCache: IncrementalCache,
-) : Task<TaskResult> {
+) : Task<PrepareMavenPublishablesTask.Result> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.CpuIntensive
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult {
+    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
         val depsCoordinatesOverrides = dependenciesResult
             .filterIsInstance<ResolveExternalDependenciesTask.Result>()
             .map { it.coordinateOverridesForPublishing }
@@ -340,6 +341,12 @@ class PrepareMavenPublishablesTask(
         }
 
     class Result(override val publishables: List<MavenPublishable>) : MavenPublishablesResult
+
+    class Name(module: AmperModule) : ModuleTaskName<Result>(
+        module = module,
+        internalName = "prepareMavenPublishables",
+        operationMoniker = "preparing maven publishing",
+    )
 }
 
 /**
@@ -461,7 +468,7 @@ private fun AndroidAarTask.Result.toMavenPublishables(
 
 private fun ComposeResourcesArchiveTask.Result.toMavenPublishables(
     coordsPerPlatform: Map<Platform, MavenCoordinates>
-): List<MavenPublishable> = [
+): List<MavenPublishable> = if (archivePath == null) [] else [
     archivePath.toMavenPublishable(
         coords = coordsPerPlatform.getValue(platform).copy(classifier = KMP_RESOURCES_CLASSIFIER),
         extension = KMP_RESOURCES_EXTENSION,

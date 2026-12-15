@@ -16,9 +16,7 @@ import fleet.com.intellij.openapi.util.UserDataHolderEx
 import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
-import org.jetbrains.amper.tasks.ModuleTaskTypes
 import org.jetbrains.amper.tasks.TaskResult
-import org.jetbrains.amper.tasks.getTaskName
 import org.jetbrains.amper.util.BuildType
 import kotlin.io.path.div
 import kotlin.io.path.isRegularFile
@@ -31,7 +29,7 @@ interface XcodeBuildSettingsResolution {
      * Every task that wants to call [getResolver] and query build settings needs to have this dependency added for it.
      * Returns `null` if no additional dependency is necessary.
      */
-    fun taskDependency(module: AmperModule): TaskName<TaskResult>?
+    fun taskDependency(module: AmperModule): TaskName<*>?
 
     /**
      * Returns a [Resolver] implemenation for the given [buildType]
@@ -58,7 +56,7 @@ interface XcodeBuildSettingsResolution {
      * Default implementation that relies on [ManageXCodeProjectTask] for reading the model of the project.
      */
     companion object FromModel : XcodeBuildSettingsResolution {
-        override fun taskDependency(module: AmperModule) = ModuleTaskTypes.ManageXCodeProject.getTaskName(module)
+        override fun taskDependency(module: AmperModule) = ManageXCodeProjectTask.Name(module)
 
         override fun getResolver(
             buildType: BuildType,
