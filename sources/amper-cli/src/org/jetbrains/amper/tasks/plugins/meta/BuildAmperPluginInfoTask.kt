@@ -31,8 +31,8 @@ class BuildAmperPluginInfoTask(
      * Indicates whether the plugin is registered in the project
      */
     private val isRegistered: Boolean,
-    override val taskName: TaskName,
-) : BuildTask {
+    override val taskName: TaskName<TaskResult>,
+) : BuildTask<TaskResult> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 

@@ -21,6 +21,7 @@ import org.jetbrains.amper.tasks.LinkTaskType
 import org.jetbrains.amper.tasks.ProjectTasksBuilder
 import org.jetbrains.amper.tasks.ProjectTasksBuilder.Companion.getTaskOutputPath
 import org.jetbrains.amper.tasks.TaskOutputRoot
+import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.tasks.getModuleDependencies
 import org.jetbrains.amper.tasks.getTaskName
 import org.jetbrains.amper.tasks.kotlinCompilerEmbeddableProvisionTaskName
@@ -35,7 +36,7 @@ internal fun ProjectTasksBuilder.setupWasmTasks(
         platform: Platform,
         taskOutputRoot: TaskOutputRoot,
         incrementalCache: IncrementalCache,
-        taskName: TaskName,
+        taskName: TaskName<TaskResult>,
         tempRoot: AmperProjectTempRoot,
         isTest: Boolean,
         processRunner: ProcessRunner,
@@ -46,7 +47,7 @@ internal fun ProjectTasksBuilder.setupWasmTasks(
         platform: Platform,
         buildOutputRoot: AmperBuildOutputRoot,
         incrementalCache: IncrementalCache,
-        taskName: TaskName,
+        taskName: TaskName<TaskResult>,
         tempRoot: AmperProjectTempRoot,
         isTest: Boolean,
         compileKLibTaskId: TaskId,

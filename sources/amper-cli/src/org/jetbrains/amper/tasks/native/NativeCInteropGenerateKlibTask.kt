@@ -51,10 +51,10 @@ internal class NativeCInteropGenerateKlibTask(
     private val fragments: List<Fragment>,
     private val buildOutputRoot: AmperBuildOutputRoot,
     private val incrementalCache: IncrementalCache,
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     private val processRunner: ProcessRunner,
     private val ignorePlatformFailures: Boolean,
-) : ArtifactTaskBase(), BuildTask, GenerateKlibsForIdeTask {
+) : ArtifactTaskBase(), BuildTask<TaskResult>, GenerateKlibsForIdeTask<TaskResult> {
     init {
         require(platform.isLeaf) { "Expected a leaf platform, got: $platform" }
     }

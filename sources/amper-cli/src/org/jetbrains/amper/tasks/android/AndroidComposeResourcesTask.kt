@@ -27,7 +27,7 @@ import kotlin.io.path.exists
  * @see AndroidAarTask
  */
 class AndroidComposeResourcesTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     fragment: LeafFragment,
 ) : ArtifactTaskBase() {
     override val executionPool: ExecutionPool

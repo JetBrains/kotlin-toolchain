@@ -97,8 +97,8 @@ class ResolveExternalDependenciesTask(
     private val platform: Platform,
     private val isTest: Boolean,
     private val moduleDependencies: ModuleDependencies,
-    override val taskName: TaskName,
-) : Task {
+    override val taskName: TaskName<TaskResult>,
+) : Task<TaskResult> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 

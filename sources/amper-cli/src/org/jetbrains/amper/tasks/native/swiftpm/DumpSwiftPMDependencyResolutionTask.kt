@@ -19,7 +19,7 @@ import kotlin.io.path.outputStream
 
 class DumpSwiftPMDependencyResolutionTask(
     val module: AmperModule,
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
 ) : ArtifactTaskBase() {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive

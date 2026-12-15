@@ -52,8 +52,8 @@ abstract class AndroidDelegatedGradleTask<R : TaskResult>(
     private val userCacheRoot: AmperUserCacheRoot,
     private val taskOutputPath: TaskOutputRoot,
     private val buildLogsRoot: AmperBuildLogsRoot,
-    override val taskName: TaskName,
-) : Task {
+    override val taskName: TaskName<TaskResult>,
+) : Task<TaskResult> {
 
     override val executionPool: ExecutionPool
         get() = ExecutionPool.CpuIntensive

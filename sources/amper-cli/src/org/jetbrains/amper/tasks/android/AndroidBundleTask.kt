@@ -16,6 +16,7 @@ import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.incrementalcache.IncrementalCache
 import org.jetbrains.amper.tasks.PackageTaskResult
 import org.jetbrains.amper.tasks.TaskOutputRoot
+import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.util.BuildType
 import java.nio.file.Path
 
@@ -29,7 +30,7 @@ class AndroidBundleTask(
     userCacheRoot: AmperUserCacheRoot,
     taskOutputPath: TaskOutputRoot,
     buildLogsRoot: AmperBuildLogsRoot,
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
 ) : AndroidDelegatedGradleTask<AndroidBundleTask.Result>(
     module,
     buildType,
@@ -41,7 +42,7 @@ class AndroidBundleTask(
     taskOutputPath,
     buildLogsRoot,
     taskName,
-), PackageTask {
+), PackageTask<TaskResult> {
     override val phase: AndroidBuildRequest.Phase
         get() = AndroidBuildRequest.Phase.Bundle
 

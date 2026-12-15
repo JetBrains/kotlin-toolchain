@@ -23,11 +23,11 @@ import org.jetbrains.amper.tasks.TaskResult
 internal class ProvideJdkTask(
     private val jdkSettings: JdkSettings,
     private val jdkProvider: JdkProvider,
-) : Task {
+) : Task<TaskResult> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
-    override val taskName: TaskName = provideJdkTaskName(jdkSettings)
+    override val taskName: TaskName<TaskResult> = provideJdkTaskName(jdkSettings)
 
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult = Result(
@@ -45,7 +45,7 @@ internal class ProvideJdkTask(
  * The name of the [ProvideJdkTask] for the given [jdkSettings].
  * Equivalent settings produce the same task id, so the JDK is provided once per distinct settings.
  */
-internal fun provideJdkTaskName(jdkSettings: JdkSettings): TaskName = TaskName(
+internal fun provideJdkTaskName(jdkSettings: JdkSettings): TaskName<TaskResult> = TaskName(
     internalName = jdkSettings.encodeToInternalName(),
     operationMoniker = "provisioning JDK ${jdkSettings.version}",
 )

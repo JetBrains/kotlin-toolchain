@@ -18,6 +18,7 @@ import org.jetbrains.amper.frontend.plugins.generated.ShadowSourcesKind
 import org.jetbrains.amper.stdlib.collections.joinToString
 import org.jetbrains.amper.tasks.CommonTaskType
 import org.jetbrains.amper.tasks.ProjectTasksBuilder
+import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.tasks.getModuleDependencies
 import org.jetbrains.amper.tasks.getTaskName
 
@@ -37,7 +38,7 @@ fun ProjectTasksBuilder.setupTasksFromPlugins(moduleDependenciesMap: Map<AmperMo
 
     allModules().withEach {
         module.tasksFromPlugins.forEach { taskDescription ->
-            val taskDependencies = mutableListOf<TaskName>()
+            val taskDependencies = mutableListOf<TaskName<TaskResult>>()
             for (sourcesRequest in taskDescription.requestedModuleSources) {
                 val fragments = sourcesRequest.from.fragmentsTargeting(Platform.JVM, isTest = false)
                 if (sourcesRequest.node.includeGenerated) {

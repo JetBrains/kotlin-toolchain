@@ -24,8 +24,8 @@ import java.nio.file.Path
 class GetAndroidPlatformFileFromPackageTask(
     private val packageRequest: AndroidSdkPackageRequest,
     private val androidSdkProvider: AndroidSdkProvider,
-    override val taskName: TaskName,
-) : Task {
+    override val taskName: TaskName<TaskResult>,
+) : Task<TaskResult> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 

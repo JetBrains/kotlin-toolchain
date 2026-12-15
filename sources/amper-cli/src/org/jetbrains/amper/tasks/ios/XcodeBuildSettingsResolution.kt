@@ -31,7 +31,7 @@ interface XcodeBuildSettingsResolution {
      * Every task that wants to call [getResolver] and query build settings needs to have this dependency added for it.
      * Returns `null` if no additional dependency is necessary.
      */
-    fun taskDependency(module: AmperModule): TaskName?
+    fun taskDependency(module: AmperModule): TaskName<TaskResult>?
 
     /**
      * Returns a [Resolver] implemenation for the given [buildType]

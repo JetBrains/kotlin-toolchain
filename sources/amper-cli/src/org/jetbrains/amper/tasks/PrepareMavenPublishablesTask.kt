@@ -64,11 +64,11 @@ import kotlin.io.path.readBytes
 import kotlin.io.path.writeText
 
 class PrepareMavenPublishablesTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     private val module: AmperModule,
     private val taskOutputRoot: TaskOutputRoot,
     private val incrementalCache: IncrementalCache,
-) : Task {
+) : Task<TaskResult> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.CpuIntensive
 

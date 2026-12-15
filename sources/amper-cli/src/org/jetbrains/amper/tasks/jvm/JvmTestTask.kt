@@ -60,11 +60,11 @@ class JvmTestTask(
     private val runSettings: JvmTestRunSettings,
     private val incrementalCache: IncrementalCache,
     override val module: AmperModule,
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     override val platform: Platform = Platform.JVM,
     override val buildType: BuildType? = null,
     private val processRunner: ProcessRunner,
-): TestTask {
+): TestTask<TaskResult> {
 
     init {
         require(platform == Platform.JVM || platform == Platform.ANDROID) {

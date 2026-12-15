@@ -70,7 +70,7 @@ import kotlin.io.path.walk
 import kotlin.io.path.writeText
 
 internal class MetadataCompileTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     override val module: AmperModule,
     private val moduleDependencies: ModuleDependencies,
     private val fragment: Fragment,
@@ -79,7 +79,7 @@ internal class MetadataCompileTask(
     private val taskOutputRoot: TaskOutputRoot,
     private val incrementalCache: IncrementalCache,
     private val processRunner: ProcessRunner,
-): ArtifactTaskBase(), BuildTask {
+): ArtifactTaskBase(), BuildTask<TaskResult> {
 
     override val buildType: BuildType get() = BuildType.Debug
     override val platform: Platform = Platform.COMMON

@@ -13,7 +13,7 @@ import java.nio.file.Path
 
 class GetAndroidPlatformJarTask(
     private val getAndroidPlatformFileFromPackageTask: GetAndroidPlatformFileFromPackageTask
-) : Task by getAndroidPlatformFileFromPackageTask {
+) : Task<TaskResult> by getAndroidPlatformFileFromPackageTask {
 
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult {

@@ -18,6 +18,7 @@ import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.frontend.TaskId
 import org.jetbrains.amper.incrementalcache.IncrementalCache
 import org.jetbrains.amper.tasks.SourceRoot
+import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.tasks.web.WebLinkTask
 import org.jetbrains.amper.util.BuildType
 import java.nio.file.Path
@@ -27,7 +28,7 @@ internal class WasmJsLinkTask(
     platform: Platform,
     buildOutputRoot: AmperBuildOutputRoot,
     incrementalCache: IncrementalCache,
-    taskName: TaskName,
+    taskName: TaskName<TaskResult>,
     tempRoot: AmperProjectTempRoot,
     isTest: Boolean,
     compileKLibTaskId: TaskId,

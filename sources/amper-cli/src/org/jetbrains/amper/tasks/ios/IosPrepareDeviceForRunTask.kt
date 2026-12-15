@@ -27,13 +27,13 @@ import kotlin.io.path.absolutePathString
 import kotlin.time.Duration.Companion.seconds
 
 class IosPrepareDeviceForRunTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     private val platform: Platform,
     private val runSettings: MobileRunSettings,
     private val buildType: BuildType,
     private val processRunner: ProcessRunner,
     private val buildSettingsResolution: XcodeBuildSettingsResolution,
-) : Task {
+) : Task<TaskResult> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 

@@ -72,7 +72,7 @@ class ComputeLocalPackageInputsTask(
     val module: AmperModule,
     taskOutputRoot: TaskOutputRoot,
     private val incrementalCache: IncrementalCache,
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
 ) : ArtifactTaskBase() {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive

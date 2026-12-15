@@ -18,14 +18,14 @@ import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.util.BuildType
 
 class IosRunTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     override val platform: Platform,
     override val buildType: BuildType,
     override val module: AmperModule,
     private val processRunner: ProcessRunner,
     private val terminal: Terminal,
     private val runSettings: MobileRunSettings,
-) : RunTask {
+) : RunTask<TaskResult> {
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult = context(
         dependenciesResult.xcodeEnvironment(),

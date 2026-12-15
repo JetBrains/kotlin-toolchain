@@ -49,7 +49,7 @@ fun swiftPMDependenciesArtifact(module: AmperModule) = ArtifactSelector(
 
 class ResolveTransitiveSwiftPMDependenciesTask(
     val module: AmperModule,
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     private val taskOutputRoot: TaskOutputRoot,
     private val transitiveSwiftPMDependenciesResolver: TransitiveSwiftPMDependenciesResolver,
 ) : ArtifactTaskBase() {

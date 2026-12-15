@@ -45,7 +45,7 @@ class CommonizeNativeDistributionTask(
     private val tempRoot: AmperProjectTempRoot,
     private val incrementalCache: IncrementalCache,
     private val processRunner: ProcessRunner,
-) : Task {
+) : Task<TaskResult> {
     companion object {
         val TASK_NAME = TaskName("commonizeNativeDistribution", "commonize native distribution")
     }

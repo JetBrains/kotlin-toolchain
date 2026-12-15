@@ -63,7 +63,7 @@ internal class NativeLinkTask(
     private val userCacheRoot: AmperUserCacheRoot,
     private val taskOutputRoot: TaskOutputRoot,
     private val incrementalCache: IncrementalCache,
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     private val tempRoot: AmperProjectTempRoot,
     override val isTest: Boolean,
     override val buildType: BuildType,
@@ -78,7 +78,7 @@ internal class NativeLinkTask(
     val exportedKLibTaskIds: Set<TaskId>,
     private val processRunner: ProcessRunner,
     private val xcodeBuildSettingsResolution: XcodeBuildSettingsResolution,
-): ArtifactTaskBase(), BuildTask {
+): ArtifactTaskBase(), BuildTask<TaskResult> {
     init {
         require(platform.isLeaf)
         require(platform.isDescendantOf(Platform.NATIVE))

@@ -30,11 +30,11 @@ import kotlin.io.path.Path
 import kotlin.io.path.createParentDirectories
 
 class PrepareMavenCentralBundleTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     override val module: AmperModule,
     private val incrementalCache: IncrementalCache,
     private val taskOutputRoot: TaskOutputRoot,
-) : PackageTask {
+) : PackageTask<TaskResult> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 

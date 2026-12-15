@@ -81,7 +81,7 @@ internal class SwiftPMImportTask(
     val targetFragments: Set<LeafFragment>,
     private val taskOutputRoot: TaskOutputRoot,
     private val incrementalCache: IncrementalCache,
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     private val buildOutputRoot: AmperBuildOutputRoot,
     private val userCacheRoot: AmperUserCacheRoot,
     private val terminal: Terminal,

@@ -67,7 +67,7 @@ import kotlin.io.path.writeText
  *   if not possible, errors are reported.
  */
 class ManageXCodeProjectTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     private val module: AmperModule,
     private val terminal: Terminal,
 ) : ArtifactTaskBase() {

@@ -28,7 +28,7 @@ internal class IosArchiveTask(
     private val module: AmperModule,
     private val platform: Platform,
     private val buildType: BuildType,
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     private val taskOutputPath: TaskOutputRoot,
     private val userCacheRoot: AmperUserCacheRoot,
     private val processRunner: ProcessRunner,

@@ -32,7 +32,7 @@ import kotlin.io.path.isDirectory
  * Assembles all the required resources to be later packaged into the iOS app.
  */
 class IosComposeResourcesTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     private val leafFragment: LeafFragment,
     private val moduleDependencies: ModuleDependencies,
     private val taskOutputRoot: TaskOutputRoot,

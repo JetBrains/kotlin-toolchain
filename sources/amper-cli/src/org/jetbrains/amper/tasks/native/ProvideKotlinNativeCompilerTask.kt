@@ -20,11 +20,11 @@ import org.jetbrains.amper.tasks.TaskResult
 internal class ProvideKotlinNativeCompilerTask(
     private val kotlinVersion: KotlinVersion,
     private val userCacheRoot: AmperUserCacheRoot,
-) : Task {
+) : Task<TaskResult> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
-    override val taskName: TaskName = kotlinNativeCompilerProvisionTaskName(kotlinVersion)
+    override val taskName: TaskName<TaskResult> = kotlinNativeCompilerProvisionTaskName(kotlinVersion)
 
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult {
@@ -52,7 +52,7 @@ internal fun List<TaskResult>.requireKotlinNativeCompiler(kotlinVersion: KotlinV
         ?.compiler
         ?: error("Kotlin/Native compiler task result for version ${kotlinVersion.notation} is missing")
 
-internal fun kotlinNativeCompilerProvisionTaskName(kotlinVersion: KotlinVersion): TaskName = TaskName(
+internal fun kotlinNativeCompilerProvisionTaskName(kotlinVersion: KotlinVersion): TaskName<TaskResult> = TaskName(
     internalName = "provideKotlinNativeCompiler${kotlinVersion.notation}",
     operationMoniker = "provisioning Kotlin/Native compiler ${kotlinVersion.notation}",
 )

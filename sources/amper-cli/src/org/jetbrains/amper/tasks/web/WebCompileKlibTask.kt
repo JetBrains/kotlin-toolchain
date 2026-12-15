@@ -61,13 +61,13 @@ internal abstract class WebCompileKlibTask(
     override val platform: Platform,
     private val taskOutputRoot: TaskOutputRoot,
     private val incrementalCache: IncrementalCache,
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     private val tempRoot: AmperProjectTempRoot,
     override val isTest: Boolean,
     override val buildType: BuildType? = null,
     private val processRunner: ProcessRunner,
     private val terminal: Terminal,
-) : ArtifactTaskBase(), BuildTask {
+) : ArtifactTaskBase(), BuildTask<TaskResult> {
 
     abstract val expectedPlatform: Platform
 

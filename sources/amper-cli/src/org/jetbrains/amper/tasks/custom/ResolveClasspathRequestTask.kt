@@ -17,9 +17,9 @@ import org.jetbrains.amper.tasks.jvm.JvmClassesJarTask
  * Resolves [TaskFromPluginDescription.ClasspathRequest].
  */
 internal class ResolveClasspathRequestTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     private val classpathRequest: TaskFromPluginDescription.ClasspathRequest,
-) : Task {
+) : Task<TaskResult> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 

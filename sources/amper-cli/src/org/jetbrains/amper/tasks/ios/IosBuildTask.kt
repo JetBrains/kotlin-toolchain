@@ -32,12 +32,12 @@ class IosBuildTask(
     override val module: AmperModule,
     override val buildType: BuildType,
     private val taskOutputPath: TaskOutputRoot,
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     private val userCacheRoot: AmperUserCacheRoot,
     private val processRunner: ProcessRunner,
     private val terminal: Terminal,
     private val buildSettingsResolution: XcodeBuildSettingsResolution,
-) : BuildTask {
+) : BuildTask<TaskResult> {
     init {
         require(platform.isDescendantOf(Platform.IOS)) { "Invalid iOS platform: $platform" }
     }

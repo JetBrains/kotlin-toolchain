@@ -13,6 +13,7 @@ import org.jetbrains.amper.frontend.isPublishingEnabled
 import org.jetbrains.amper.tasks.ProjectTasksBuilder
 import org.jetbrains.amper.tasks.ProjectTasksBuilder.Companion.getTaskOutputPath
 import org.jetbrains.amper.tasks.TaskNameFactory
+import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.tasks.getTaskName
 import org.jetbrains.amper.tasks.refinedLeafFragmentsDependingOn
 import org.jetbrains.amper.tasks.rootFragment
@@ -151,7 +152,7 @@ private fun ProjectTasksBuilder.configureComposeResourcesGeneration() {
     }
 }
 
-internal fun AmperModule.composeResourcesArchiveTaskName(platform: Platform): TaskName? {
+internal fun AmperModule.composeResourcesArchiveTaskName(platform: Platform): TaskName<TaskResult>? {
     if (!isComposeEnabledFor(this) || !isPublishingEnabled()) return null
 
     val fragment = refinedLeafFragmentsDependingOn(rootFragment).firstOrNull {

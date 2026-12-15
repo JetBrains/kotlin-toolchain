@@ -20,13 +20,13 @@ import kotlin.io.path.div
 import kotlin.io.path.pathString
 
 internal class IosPublishToTestflightTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     private val settings: IosPublishSettings,
     private val taskOutputPath: TaskOutputRoot,
     private val userCacheRoot: AmperUserCacheRoot,
     private val processRunner: ProcessRunner,
     private val terminal: Terminal,
-) : PublishTask {
+) : PublishTask<TaskResult> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 

@@ -42,7 +42,7 @@ internal class IosPackageIpaTask(
     override val module: AmperModule,
     override val platform: Platform,
     override val buildType: BuildType,
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     private val taskOutputPath: TaskOutputRoot,
     private val buildOutputRoot: AmperBuildOutputRoot,
     private val userCacheRoot: AmperUserCacheRoot,
@@ -50,7 +50,7 @@ internal class IosPackageIpaTask(
     private val terminal: Terminal,
     private val buildSettingsResolution: XcodeBuildSettingsResolution,
     private val settings: IpaPackageSettings,
-) : PackageTask {
+) : PackageTask<TaskResult> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 

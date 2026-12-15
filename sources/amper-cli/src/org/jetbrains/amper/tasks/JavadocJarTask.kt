@@ -23,7 +23,7 @@ import kotlin.io.path.writeText
  * Creates a jar file containing all the main sources of the given [module] that are relevant to the given [platform].
  */
 class JavadocJarTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     private val module: AmperModule,
     private val platform: Platform,
     private val taskOutputRoot: TaskOutputRoot,

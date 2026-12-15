@@ -59,12 +59,12 @@ abstract class WasmJsBuildTaskBase(
     override val module: AmperModule,
     override val buildType: BuildType,
     protected val taskOutputPath: TaskOutputRoot,
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     private val tempRoot: AmperProjectTempRoot,
     private val incrementalCache: IncrementalCache,
     private val userCacheRoot: AmperUserCacheRoot,
     private val moduleDependencies: ModuleDependencies,
-) : ArtifactTaskBase(), BuildTask {
+) : ArtifactTaskBase(), BuildTask<TaskResult> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 

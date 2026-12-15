@@ -23,12 +23,12 @@ import org.slf4j.LoggerFactory
 private const val defaultWebBrowserRunPort = 8080
 
 class BrowserRunTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     override val platform: Platform,
     override val buildType: BuildType,
     override val module: AmperModule,
     private val runSettings: WebRunSettings,
-) : RunTask {
+) : RunTask<TaskResult> {
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(
         dependenciesResult: List<TaskResult>,

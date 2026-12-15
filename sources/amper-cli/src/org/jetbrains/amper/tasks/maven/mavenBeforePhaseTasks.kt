@@ -45,7 +45,7 @@ import kotlin.io.path.isDirectory
  * so they can be created in a bunch.
  */
 class PhaseTaskParameters(
-    val taskName: TaskName,
+    val taskName: TaskName<TaskResult>,
     val module: AmperModule,
     val moduleDependencies: ModuleDependencies,
     val isTest: Boolean,

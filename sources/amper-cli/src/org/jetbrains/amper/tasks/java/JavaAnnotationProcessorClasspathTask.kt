@@ -13,7 +13,7 @@ import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.tasks.jvm.JvmRuntimeClasspathTask
 import java.nio.file.Path
 
-class JavaAnnotationProcessorClasspathTask(override val taskName: TaskName) : Task {
+class JavaAnnotationProcessorClasspathTask(override val taskName: TaskName<TaskResult>) : Task<TaskResult> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 

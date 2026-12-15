@@ -7,8 +7,8 @@ package org.jetbrains.amper.tasks.jvm
 import org.jetbrains.amper.engine.BuildTask
 import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
-import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.frontend.FileContentProvider
+import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.frontend.findEffectiveJvmMainClass
 import org.jetbrains.amper.incrementalcache.IncrementalCache
 import org.jetbrains.amper.jar.JarConfig
@@ -28,13 +28,13 @@ import kotlin.io.path.div
  * Creates a jar file containing all the JVM classes produced by task dependencies of type [JvmCompileTask].
  */
 internal class JvmClassesJarTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     override val module: AmperModule,
     override val buildType: BuildType? = null,
     override val platform: Platform = Platform.JVM,
     private val taskOutputRoot: TaskOutputRoot,
     incrementalCache: IncrementalCache,
-) : AbstractJarTask(taskName, incrementalCache), BuildTask {
+) : AbstractJarTask(taskName, incrementalCache), BuildTask<TaskResult> {
 
     override val isTest: Boolean
         get() = false

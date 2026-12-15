@@ -15,10 +15,10 @@ import org.jetbrains.amper.tasks.TaskResult
 import java.nio.file.Path
 
 class JvmRuntimeClasspathTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     private val module: AmperModule,
     private val isTest: Boolean,
-): Task {
+): Task<TaskResult> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 

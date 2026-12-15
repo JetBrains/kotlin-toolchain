@@ -13,6 +13,7 @@ import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.frontend.dr.resolver.ModuleDependencies
 import org.jetbrains.amper.incrementalcache.IncrementalCache
 import org.jetbrains.amper.tasks.TaskOutputRoot
+import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.tasks.web.VENDORS
 import org.jetbrains.amper.util.BuildType
 import java.nio.file.Path
@@ -27,7 +28,7 @@ class WasmJsBuildTask(
     module: AmperModule,
     buildType: BuildType,
     taskOutputPath: TaskOutputRoot,
-    taskName: TaskName,
+    taskName: TaskName<TaskResult>,
     tempRoot: AmperProjectTempRoot,
     incrementalCache: IncrementalCache,
     userCacheRoot: AmperUserCacheRoot,

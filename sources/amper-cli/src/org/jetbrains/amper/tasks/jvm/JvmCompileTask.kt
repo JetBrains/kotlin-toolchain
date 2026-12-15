@@ -122,7 +122,7 @@ internal class JvmCompileTask(
     private val fragments: List<Fragment>,
     private val projectRoot: AmperProjectRoot,
     private val tempRoot: AmperProjectTempRoot,
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     private val incrementalCache: IncrementalCache,
     private val buildOutputRoot: AmperBuildOutputRoot,
     override val buildType: BuildType? = null,
@@ -130,7 +130,7 @@ internal class JvmCompileTask(
     private val processRunner: ProcessRunner,
     private val terminal: Terminal,
     private val openTelemetry: OpenTelemetry,
-) : ArtifactTaskBase(), BuildTask {
+) : ArtifactTaskBase(), BuildTask<TaskResult> {
 
     init {
         require(platform == Platform.JVM || platform == Platform.ANDROID) {

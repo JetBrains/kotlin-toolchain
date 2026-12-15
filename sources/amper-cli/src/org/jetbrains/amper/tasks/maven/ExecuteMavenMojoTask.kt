@@ -66,7 +66,7 @@ typealias MavenPlugin = Plugin
 typealias MojoDesc = AmperMavenPluginMojo
 
 class ExecuteMavenMojoTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     val module: AmperModule,
     val buildOutputRoot: TaskOutputRoot,
     val terminal: Terminal,
@@ -75,7 +75,7 @@ class ExecuteMavenMojoTask(
     val mojo: MojoDesc,
     val mavenProject: MavenProject,
     val configString: String,
-) : Task {
+) : Task<TaskResult> {
     private val pluginCoordinates = "${mavenPlugin.groupId}:${mavenPlugin.artifactId}:${mavenPlugin.version}"
     private val mavenBuildDir get() = Path(mavenProject.build.directory)
 

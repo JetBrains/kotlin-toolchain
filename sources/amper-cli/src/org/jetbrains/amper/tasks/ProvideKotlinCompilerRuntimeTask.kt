@@ -13,7 +13,7 @@ import org.jetbrains.amper.jdk.provisioning.JdkProvider
 import org.jetbrains.amper.jvm.FreestandingJdkProvisioning
 import org.jetbrains.amper.jvm.getDefaultJdk
 
-internal class ProvideKotlinCompilerRuntimeTask(private val jdkProvider: JdkProvider) : Task {
+internal class ProvideKotlinCompilerRuntimeTask(private val jdkProvider: JdkProvider) : Task<TaskResult> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 

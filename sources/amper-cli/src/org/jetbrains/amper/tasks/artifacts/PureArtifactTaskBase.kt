@@ -40,7 +40,7 @@ abstract class PureArtifactTaskBase(
     private val extraInputs = mutableMapOf<String, String>()
     private lateinit var inputPaths: List<Path>
 
-    override val taskName: TaskName by lazy {
+    override val taskName: TaskName<TaskResult> by lazy {
         val output = produces.singleOrNull()
             ?: error("Only a single output is possible for the automatic `taskName` deduction. " +
                     "Please override the `taskName` property manually if you have more than one output artifact.")

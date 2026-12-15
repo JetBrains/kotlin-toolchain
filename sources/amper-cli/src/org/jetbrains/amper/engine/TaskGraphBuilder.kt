@@ -12,14 +12,14 @@ import org.jetbrains.amper.tasks.artifacts.api.Quantifier
 
 class TaskGraphBuilder {
     // do not give access to the graph while it's being built
-    private val taskRegistry = mutableMapOf<TaskId, Task>()
+    private val taskRegistry = mutableMapOf<TaskId, Task<*>>()
     private val dependencies = mutableMapOf<TaskId, Set<TaskId>>()
     private val builtinArtifacts = mutableListOf<Artifact>()
 
-    fun registerTask(task: Task, dependsOn: List<TaskName> = emptyList()) =
-        registerTaskImpl(task, dependsOn.map(TaskName::id))
+    fun registerTask(task: Task<*>, dependsOn: List<TaskName<*>> = emptyList()) =
+        registerTaskImpl(task, dependsOn.map { it.id })
 
-    private fun registerTaskImpl(task: Task, dependsOn: List<TaskId> = emptyList()) {
+    private fun registerTaskImpl(task: Task<*>, dependsOn: List<TaskId> = emptyList()) {
         if (taskRegistry.contains(task.id)) {
             error("Task '${task.id}' already exists")
         }
@@ -30,7 +30,7 @@ class TaskGraphBuilder {
         }
     }
 
-    fun registerTask(task: Task, dependsOn: TaskName) = registerTaskImpl(task = task, dependsOn = listOf(dependsOn.id))
+    fun registerTask(task: Task<*>, dependsOn: TaskName<*>) = registerTaskImpl(task = task, dependsOn = listOf(dependsOn.id))
 
     private fun registerDependency(taskName: TaskId, dependsOn: TaskId) {
         dependencies[taskName] = dependencies.getOrDefault(taskName, emptySet()) + dependsOn

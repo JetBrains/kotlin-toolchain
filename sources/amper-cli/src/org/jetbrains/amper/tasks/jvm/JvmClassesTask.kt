@@ -18,7 +18,7 @@ import java.nio.file.Path
  */
 // FIXME this task seems redundant. Anything that can be done using this task could be done using the JvmCompileTask
 //   directly. No need for an extra task.
-internal class JvmClassesTask(override val taskName: TaskName): Task {
+internal class JvmClassesTask(override val taskName: TaskName<TaskResult>): Task<TaskResult> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 

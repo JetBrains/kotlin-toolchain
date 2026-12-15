@@ -19,7 +19,7 @@ import kotlin.io.path.createParentDirectories
 import kotlin.io.path.pathString
 
 abstract class AbstractJarTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     private val incrementalCache: IncrementalCache,
 ) : ArtifactTaskBase() {
     override val executionPool: ExecutionPool

@@ -55,14 +55,14 @@ import kotlin.io.path.Path
 import kotlin.io.path.pathString
 
 internal class ResolveCustomExternalDependenciesTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     private val userCacheRoot: AmperUserCacheRoot,
     private val module: AmperModule,
     private val incrementalCache: IncrementalCache,
     private val resolutionScope: ResolutionScope,
     private val externalDependencies: List<MavenCoordinates>,
     private val localDependencies: List<AmperModule>,
-) : Task {
+) : Task<TaskResult> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 

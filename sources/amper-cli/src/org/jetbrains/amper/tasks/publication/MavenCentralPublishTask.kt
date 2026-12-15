@@ -32,9 +32,9 @@ import kotlin.time.Duration.Companion.milliseconds
 private const val MAVEN_CENTRAL_API_URL_BASE_ENV = "KOTLIN_TOOLCHAIN_MAVEN_CENTRAL_API_URL"
 
 class MavenCentralPublishTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     override val module: AmperModule,
-) : PublishTask {
+) : PublishTask<TaskResult> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 

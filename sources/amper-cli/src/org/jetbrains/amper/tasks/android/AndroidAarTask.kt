@@ -55,13 +55,13 @@ import kotlin.math.absoluteValue
  * **Output**: [ClasspathProvider]
  */
 internal class AndroidAarTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     override val module: AmperModule,
     override val buildType: BuildType,
     private val incrementalCache: IncrementalCache,
     private val taskOutputRoot: TaskOutputRoot,
     private val tempRoot: AmperProjectTempRoot,
-) : BuildTask {
+) : BuildTask<TaskResult> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 

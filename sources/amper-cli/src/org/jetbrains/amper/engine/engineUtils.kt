@@ -59,5 +59,5 @@ private fun Map<TaskId, ExecutionResult>.resultsOrThrowCombinedError(): Map<Task
 /**
  * Utility property to get [TaskName.id] from a [Task] object.
  */
-val Task.id
+val Task<*>.id
     get() = taskName.id

@@ -41,7 +41,7 @@ import kotlin.io.path.exists
 import kotlin.reflect.jvm.kotlinFunction
 
 class TaskFromPlugin(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     val module: AmperModule,
     val description: TaskFromPluginDescription,
     val buildOutputRoot: AmperBuildOutputRoot,

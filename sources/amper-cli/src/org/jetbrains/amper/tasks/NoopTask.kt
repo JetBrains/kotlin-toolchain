@@ -12,7 +12,7 @@ import org.jetbrains.amper.engine.TaskName
 /**
  * A task that does nothing, which can be used as a lifecycle task (just for its dependencies).
  */
-internal class NoopTask(override val taskName: TaskName) : Task {
+internal class NoopTask(override val taskName: TaskName<TaskResult>) : Task<TaskResult> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 

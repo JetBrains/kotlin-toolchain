@@ -20,7 +20,7 @@ internal fun compilationTaskNameFor(
     platform: Platform,
     isTest: Boolean,
     buildType: BuildType,
-): TaskName = when {
+): TaskName<TaskResult> = when {
     platform.isDescendantOf(Platform.ANDROID) -> CommonTaskType.Compile.getTaskName(
         module = module,
         platform = platform,

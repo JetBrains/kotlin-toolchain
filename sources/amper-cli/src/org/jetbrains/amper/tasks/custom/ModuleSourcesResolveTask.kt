@@ -25,7 +25,7 @@ import org.jetbrains.amper.tasks.artifacts.api.Quantifier
  * property.
  */
 internal class ModuleSourcesResolveTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     private val fragmentsForSources: List<Fragment>,
     private val request: TaskFromPluginDescription.ModuleSourcesRequest,
 ) : ArtifactTaskBase() {

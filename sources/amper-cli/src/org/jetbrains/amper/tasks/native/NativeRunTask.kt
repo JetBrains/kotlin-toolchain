@@ -25,14 +25,14 @@ import org.jetbrains.amper.util.BuildType
 import kotlin.io.path.pathString
 
 class NativeRunTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     override val module: AmperModule,
     override val platform: Platform,
     override val buildType: BuildType,
     private val runSettings: NativeDesktopRunSettings,
     private val terminal: Terminal,
     private val processRunner: ProcessRunner,
-) : RunTask {
+) : RunTask<TaskResult> {
     init {
         require(platform.isLeaf)
         require(platform.isDescendantOf(Platform.NATIVE))

@@ -39,7 +39,7 @@ internal abstract class AbstractResolveJvmExternalDependenciesTask(
     private val userCacheRoot: AmperUserCacheRoot,
     private val incrementalCache: IncrementalCache,
     private val resolutionMonikerPrefix: String,
-): Task {
+): Task<TaskResult> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 

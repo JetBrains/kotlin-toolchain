@@ -37,11 +37,11 @@ private const val DEFAULT_GRADLE_DISTRIBUTION_URL =
  */
 internal class InstallGradleDistributionTask(
     private val userCacheRoot: AmperUserCacheRoot,
-) : Task {
+) : Task<TaskResult> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
-    override val taskName: TaskName = AndroidGlobalTaskType.InstallGradleDistribution
+    override val taskName: TaskName<TaskResult> = AndroidGlobalTaskType.InstallGradleDistribution
 
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult {

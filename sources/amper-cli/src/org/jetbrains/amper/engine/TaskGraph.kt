@@ -9,10 +9,10 @@ import org.jetbrains.amper.frontend.TaskId
 import org.jetbrains.amper.stdlib.graphs.depthFirstDetectLoops
 
 class TaskGraph(
-    val nameToTask: Map<TaskId, Task>,
+    val nameToTask: Map<TaskId, Task<*>>,
     val dependencies: Map<TaskId, Set<TaskId>>,
 ) {
-    val tasks = nameToTask.values
+    val tasks: Collection<Task<*>> = nameToTask.values
 
     init {
         // verify all dependencies are resolved

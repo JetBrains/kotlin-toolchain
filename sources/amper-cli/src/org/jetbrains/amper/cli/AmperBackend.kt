@@ -165,7 +165,7 @@ class AmperBackend(
 
         val tasksOfModules = taskGraph
             .tasks
-            .filterIsInstance<BuildTask>()
+            .filterIsInstance<BuildTask<*>>()
             .filter { it.module in modulesToCompile }
 
         val tasksOfModulesAndPlatforms = tasksOfModules.filter { it.platform in platformsToCompile }
@@ -238,7 +238,7 @@ class AmperBackend(
 
         val selectedPackageTasks = taskGraph
             .tasks
-            .filterIsInstance<PackageTask>()
+            .filterIsInstance<PackageTask<*>>()
             .filter {
                 it.module in modulesToPackage &&
                 (it.platform == null || it.platform in platformsToPackage) &&
@@ -349,7 +349,7 @@ class AmperBackend(
 
         val moduleNames = modules.mapTo(mutableSetOf()) { it.userReadableName }
         val publishTasks = taskGraph.tasks
-            .filterIsInstance<PublishTask>()
+            .filterIsInstance<PublishTask<*>>()
             .filter { it.targetRepositoryId == repositoryId && it.module.userReadableName in moduleNames }
 
         if (publishTasks.isEmpty()) {
@@ -391,7 +391,7 @@ class AmperBackend(
                 userReadableError(message)
             }
 
-        val allTestTasks = taskGraph.tasks.filterIsInstance<TestTask>()
+        val allTestTasks = taskGraph.tasks.filterIsInstance<TestTask<*>>()
         if (allTestTasks.isEmpty()) {
             userReadableError("No test tasks were found in the entire project")
         }
@@ -479,7 +479,7 @@ class AmperBackend(
             when (check) {
                 is CheckEntry.Custom -> listOf(check.custom.performedBy)
                 CheckEntry.Tests ->
-                    taskGraph.tasks.filterIsInstance<TestTask>().filter {
+                    taskGraph.tasks.filterIsInstance<TestTask<*>>().filter {
                         it.module in selectedModules && it.platform in currentHostRunnablePlatforms
                     }.filterByBuildTypeAndReport(
                         explicit = null,
@@ -560,7 +560,7 @@ class AmperBackend(
         }
 
         val moduleRunTasks = taskGraph.tasks
-            .filterIsInstance<RunTask>()
+            .filterIsInstance<RunTask<*>>()
             .filterIf(runSettings.composeHotReloadMode) { it is JvmHotRunTask }
             .filter { it.module == moduleToRun && it.platform == platform }
             .filterByBuildTypeAndReport(
@@ -645,8 +645,8 @@ class AmperBackend(
      */
     suspend fun generateKlibsForIde() {
         val taskIds = taskGraph.tasks
-            .filterIsInstance<GenerateKlibsForIdeTask>()
-            .mapTo(mutableSetOf(), Task::id)
+            .filterIsInstance<GenerateKlibsForIdeTask<*>>()
+            .mapTo(mutableSetOf()) { it.id }
         if (taskIds.isEmpty()) return // silently
         runTasks(taskIds)
     }
@@ -661,7 +661,7 @@ class AmperBackend(
                 // directory is a dependency of GenerateResourceAccessorsTask.
                 it is GenerateResourceAccessorsTask || it is GenerateResClassTask
             }
-            .mapTo(mutableSetOf(), Task::id)
+            .mapTo(mutableSetOf(), Task<*>::id)
         if (taskIds.isEmpty()) return
         runTasks(taskIds)
     }

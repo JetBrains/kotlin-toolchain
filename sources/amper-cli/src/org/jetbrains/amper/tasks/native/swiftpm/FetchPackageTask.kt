@@ -59,7 +59,7 @@ class FetchPackageTask(
     taskOutputRoot: TaskOutputRoot,
     private val userCacheRoot: AmperUserCacheRoot,
     private val incrementalCache: IncrementalCache,
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
 ) : ArtifactTaskBase() {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive

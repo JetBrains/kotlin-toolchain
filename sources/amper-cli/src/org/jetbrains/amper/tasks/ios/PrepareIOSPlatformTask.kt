@@ -29,10 +29,10 @@ import kotlin.io.path.Path
 import kotlin.time.Duration.Companion.seconds
 
 class PrepareIOSPlatformTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     private val module: AmperModule,
     private val terminal: Terminal,
-) : Task {
+) : Task<TaskResult> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 

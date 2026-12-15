@@ -21,6 +21,7 @@ import org.jetbrains.amper.tasks.ModuleSequenceCtx
 import org.jetbrains.amper.tasks.ProjectTasksBuilder
 import org.jetbrains.amper.tasks.ProjectTasksBuilder.Companion.getTaskOutputPath
 import org.jetbrains.amper.tasks.TaskNameFactory
+import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.tasks.getTaskName
 
 // Set up maven tasks only for JVM modules. 
@@ -45,7 +46,7 @@ fun ProjectTasksBuilder.setupMavenCompatibilityTasks() {
 context(taskBuilder: ProjectTasksBuilder)
 private fun ModuleSequenceCtx.setupUmbrellaMavenTasks(
     sharedMavenProject: MavenProject,
-    mojoTaskNamesByPhase: Map<KnownMavenPhase, List<TaskName>>,
+    mojoTaskNamesByPhase: Map<KnownMavenPhase, List<TaskName<TaskResult>>>,
 ) {
     // Convenient helper, since we operate only for the JVM platform and specific module.
     operator fun TaskNameFactory.LeafPlatform.invoke(isTest: Boolean) = getTaskName(module, Platform.JVM, isTest)
@@ -90,8 +91,8 @@ private fun ModuleSequenceCtx.setupUmbrellaMavenTasks(
 }
 
 context(taskBuilder: ProjectTasksBuilder)
-private fun ModuleSequenceCtx.setupMavenPluginTasks(sharedMavenProject: MavenProject): Map<KnownMavenPhase, List<TaskName>> {
-    val mojoTaskNamesByPhase = mutableMapOf<KnownMavenPhase, MutableList<TaskName>>()
+private fun ModuleSequenceCtx.setupMavenPluginTasks(sharedMavenProject: MavenProject): Map<KnownMavenPhase, List<TaskName<TaskResult>>> {
+    val mojoTaskNamesByPhase = mutableMapOf<KnownMavenPhase, MutableList<TaskName<TaskResult>>>()
     module.amperMavenPluginsDescriptions.forEach plugin@{ pluginDescription ->
         // TODO What actual classloader to place here? Do we even need maven mojos to be aware of
         //  amper classes? Should classes be shared between different maven mojos/plugins?

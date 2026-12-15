@@ -21,7 +21,7 @@ import java.nio.file.Path
 import kotlin.io.path.extension
 
 internal class AndroidMockablePlatformJarTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     module: AmperModule,
     buildType: BuildType,
     incrementalCache: IncrementalCache,

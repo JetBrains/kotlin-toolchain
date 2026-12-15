@@ -18,11 +18,11 @@ import org.jetbrains.amper.frontend.dr.resolver.ModuleDependencies.Companion.toR
 import org.jetbrains.amper.incrementalcache.IncrementalCache
 
 internal class DownloadCompilerPluginsTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     private val fragment: Fragment,
     userCacheRoot: AmperUserCacheRoot,
     incrementalCache: IncrementalCache,
-) : Task {
+) : Task<TaskResult> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 

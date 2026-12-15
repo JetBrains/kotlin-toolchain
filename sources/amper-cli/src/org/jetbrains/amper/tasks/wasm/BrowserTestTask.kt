@@ -55,7 +55,7 @@ import kotlin.time.Duration.Companion.seconds
 private val TEST_RUN_TIMEOUT: Duration = 30.seconds
 
 class BrowserTestTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     override val platform: Platform,
     override val buildType: BuildType,
     override val module: AmperModule,
@@ -64,7 +64,7 @@ class BrowserTestTask(
     private val nodeJsProvider: NodeJsProvider,
     private val pnpmProvider: PnpmProvider,
     private val taskOutputPath: TaskOutputRoot,
-) : TestTask {
+) : TestTask<TaskResult> {
 
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(

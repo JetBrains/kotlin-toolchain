@@ -14,10 +14,11 @@ import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.incrementalcache.IncrementalCache
 import org.jetbrains.amper.jdk.provisioning.JdkProvider
 import org.jetbrains.amper.tasks.JvmMainRunSettings
+import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.util.BuildType
 
 class JvmRunTask(
-    taskName: TaskName,
+    taskName: TaskName<TaskResult>,
     module: AmperModule,
     userCacheRoot: AmperUserCacheRoot,
     projectRoot: AmperProjectRoot,

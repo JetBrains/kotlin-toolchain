@@ -286,11 +286,11 @@ class TaskExecutorTest {
     private inner class TestTask(
         val name: String,
         val body: suspend () -> Unit = {},
-    ): Task {
+    ): Task<TaskResult> {
         override val executionPool: ExecutionPool
             get() = ExecutionPool.IoIntensive
 
-        override val taskName: TaskName
+        override val taskName: TaskName<TaskResult>
             get() = testTaskName(name)
 
         context(executionContext: TaskGraphExecutionContext)
@@ -311,7 +311,7 @@ class TaskExecutorTest {
         }
     }
 
-    private class TestTaskResult(val taskName: TaskName) : TaskResult
+    private class TestTaskResult(val taskName: TaskName<TaskResult>) : TaskResult
 
     private fun TaskExecutor(
         graph: TaskGraph,

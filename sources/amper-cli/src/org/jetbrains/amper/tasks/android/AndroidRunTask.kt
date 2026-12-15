@@ -45,13 +45,13 @@ import org.jetbrains.amper.frontend.schema.AndroidVersion as AmperAndroidVersion
 const val headlessEmulatorModePropertyName = "org.jetbrains.amper.android.emulator.headless"
 
 class AndroidRunTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     override val module: AmperModule,
     override val buildType: BuildType,
     private val runSettings: MobileRunSettings,
     private val androidSdkPath: Path,
     private val avdPath: Path,
-) : RunTask {
+) : RunTask<TaskResult> {
     override val platform: Platform
         get() = Platform.ANDROID
 

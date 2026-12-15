@@ -23,7 +23,7 @@ import java.nio.file.Path
  * Task that runs an executable JAR file created by [ExecutableJarTask]
  */
 class ExecutableJarRunTask(
-    taskName: TaskName,
+    taskName: TaskName<TaskResult>,
     module: AmperModule,
     userCacheRoot: AmperUserCacheRoot,
     projectRoot: AmperProjectRoot,

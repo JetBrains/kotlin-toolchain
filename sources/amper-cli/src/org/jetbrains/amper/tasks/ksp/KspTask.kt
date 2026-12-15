@@ -70,7 +70,7 @@ import kotlin.io.path.exists
 import kotlin.io.path.extension
 
 internal class KspTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     private val module: AmperModule,
     private val isTest: Boolean,
     private val fragments: List<Fragment>,

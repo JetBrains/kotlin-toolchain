@@ -31,7 +31,7 @@ import org.jetbrains.amper.tasks.TaskResult
 import java.nio.file.Path
 
 abstract class AbstractJvmRunTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     override val module: AmperModule,
     protected val userCacheRoot: AmperUserCacheRoot,
     protected val projectRoot: AmperProjectRoot,
@@ -41,7 +41,7 @@ abstract class AbstractJvmRunTask(
     protected val incrementalCache: IncrementalCache?,
     protected val jdkProvider: JdkProvider,
     private val processRunner: ProcessRunner,
-) : RunTask {
+) : RunTask<TaskResult> {
     override val platform = Platform.JVM
     protected val fragments = module.fragments.filter { !it.isTest && it.platforms.contains(Platform.JVM) }
 

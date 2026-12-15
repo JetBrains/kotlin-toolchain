@@ -296,7 +296,7 @@ private fun Platform.supportsKlibCompilationFrom(system: SystemInfo): Boolean =
 internal fun KotlinUserSettings.optimizationEnabled(buildType: BuildType): Boolean =
     optimization ?: (buildType == BuildType.Release)
 
-context(task: BuildTask)
+context(task: BuildTask<*>)
 internal fun kotlinNativeCompilerArgs(
     buildType: BuildType,
     kotlinUserSettings: KotlinUserSettings,

@@ -20,7 +20,7 @@ import org.jetbrains.amper.tasks.ios.xcodeProjectPath
  */
 class IntegrateLinkagePackageIfNeededTask(
     val module: AmperModule,
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     private val terminal: Terminal,
 ) : ArtifactTaskBase() {
     override val executionPool: ExecutionPool

@@ -28,9 +28,9 @@ import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.nameWithoutExtension
 
 internal class TransformAarExternalDependenciesTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     private val incrementalCache: IncrementalCache,
-) : Task {
+) : Task<TaskResult> {
 
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive

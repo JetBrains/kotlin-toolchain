@@ -8,7 +8,6 @@ import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Fragment
 import org.jetbrains.amper.frontend.Platform
-import org.jetbrains.amper.frontend.doCapitalize
 import org.jetbrains.amper.tasks.native.swiftpm.XcodebuildPlatform
 import org.jetbrains.amper.util.BuildType
 
@@ -61,7 +60,7 @@ sealed interface TaskNameFactory {
  */
 fun TaskNameFactory.Module.getTaskName(
     module: AmperModule,
-) = TaskName(module, internalName, operationMoniker)
+): TaskName<TaskResult> = TaskName(module, internalName, operationMoniker)
 
 /**
  * Constructs a compilation-scoped task name. Given parameters describe a compilation.
@@ -72,7 +71,7 @@ fun TaskNameFactory.LeafPlatform.getTaskName(
     isTest: Boolean = false,
     buildType: BuildType? = null,
     suffix: String = "",
-) = TaskName(module, platform, isTest, buildType, suffix, internalName, operationMoniker)
+): TaskName<TaskResult> = TaskName(module, platform, isTest, buildType, suffix, internalName, operationMoniker)
 
 /**
  * Constructs an xcodebuild platform-scoped task name
@@ -80,11 +79,11 @@ fun TaskNameFactory.LeafPlatform.getTaskName(
 fun TaskNameFactory.XcodebuildPlatform.getTaskName(
     module: AmperModule,
     platform: XcodebuildPlatform,
-) = TaskName(module, platform, internalName, operationMoniker)
+): TaskName<TaskResult> = TaskName(module, platform, internalName, operationMoniker)
 
 /**
  * Constructs a fragment-scoped task name.
  */
 fun TaskNameFactory.Fragment.getTaskName(
     fragment: Fragment,
-) = TaskName(fragment, internalName, operationMoniker)
+): TaskName<TaskResult> = TaskName(fragment, internalName, operationMoniker)

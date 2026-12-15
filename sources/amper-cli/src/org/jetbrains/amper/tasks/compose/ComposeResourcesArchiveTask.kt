@@ -43,7 +43,7 @@ import kotlin.io.path.walk
  * Note: only the resources of this very module are archived, as each library publishes its own resources.
  */
 class ComposeResourcesArchiveTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     private val module: AmperModule,
     fragment: LeafFragment,
     private val taskOutputRoot: TaskOutputRoot,

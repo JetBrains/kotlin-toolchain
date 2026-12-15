@@ -34,13 +34,13 @@ import org.slf4j.LoggerFactory
 import kotlin.io.path.absolutePathString
 
 class IosKotlinTestTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     override val module: AmperModule,
     private val runSettings: NativeTestRunSettings,
     override val platform: Platform,
     override val buildType: BuildType,
     private val processRunner: ProcessRunner,
-) : ArtifactTaskBase(), TestTask {
+) : ArtifactTaskBase(), TestTask<TaskResult> {
     private val swiftPMImportParsedLdCall by parsedLdCallArtifact(
         module = module,
         platform = platform,

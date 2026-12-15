@@ -274,7 +274,7 @@ fun ProjectTasksBuilder.setupCommonTasks(moduleDependenciesMap: Map<AmperModule,
 }
 
 // TODO We should probably use some task artifact type to represent publishables and avoid having to list them here
-private fun ModuleSequenceCtx.tasksWithPlatformSpecificPublishablesFor(platform: Platform): List<TaskName> = buildList {
+private fun ModuleSequenceCtx.tasksWithPlatformSpecificPublishablesFor(platform: Platform): List<TaskName<TaskResult>> = buildList {
     when (platform) {
         Platform.JVM -> add(CommonTaskType.Jar.getTaskName(module, platform, isTest = false))
         Platform.ANDROID -> add(AndroidModuleTaskType.Aar.getTaskName(module, platform, isTest = false, BuildType.Release))
@@ -319,5 +319,5 @@ private fun ModuleSequenceCtx.tasksWithPlatformSpecificPublishablesFor(platform:
     }
 }
 
-internal fun publishTaskNameFor(module: AmperModule, repository: PublicationRepository): TaskName =
+internal fun publishTaskNameFor(module: AmperModule, repository: PublicationRepository): TaskName<TaskResult> =
     ModuleTaskTypes.Publish(repository.id).getTaskName(module)

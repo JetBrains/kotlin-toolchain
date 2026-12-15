@@ -148,7 +148,7 @@ class ProjectTasksBuilder(
          * All interaction between tasks should be around passing typed value in TaskResult inheritor,
          * task properties, or module properties
          */
-        fun ProjectCliContext.getTaskOutputPath(taskName: TaskName): TaskOutputRoot =
+        fun ProjectCliContext.getTaskOutputPath(taskName: TaskName<TaskResult>): TaskOutputRoot =
             TaskOutputRoot(path = projectContext.getTaskOutputRoot(taskName.id))
     }
 }

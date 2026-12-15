@@ -22,11 +22,11 @@ internal class ProvideKotlinToolchainsTask(
     private val kotlinVersion: KotlinVersion,
     userCacheRoot: AmperUserCacheRoot,
     incrementalCache: IncrementalCache,
-) : Task {
+) : Task<TaskResult> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
-    override val taskName: TaskName = kotlinToolchainsProvisionTaskName(kotlinVersion)
+    override val taskName: TaskName<TaskResult> = kotlinToolchainsProvisionTaskName(kotlinVersion)
     private val downloader = KotlinArtifactsDownloader(userCacheRoot, incrementalCache)
 
     context(executionContext: TaskGraphExecutionContext)
@@ -46,7 +46,7 @@ internal class ProvideKotlinToolchainsTask(
     ) : TaskResult
 }
 
-internal fun kotlinToolchainsProvisionTaskName(kotlinVersion: KotlinVersion): TaskName = TaskName(
+internal fun kotlinToolchainsProvisionTaskName(kotlinVersion: KotlinVersion): TaskName<TaskResult> = TaskName(
     internalName = "provideKotlinToolchains${kotlinVersion.notation}",
     operationMoniker = "provisioning Kotlin JVM compiler ${kotlinVersion.notation}",
 )

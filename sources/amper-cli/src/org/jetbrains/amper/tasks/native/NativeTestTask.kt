@@ -29,13 +29,13 @@ import org.slf4j.LoggerFactory
 import kotlin.io.path.pathString
 
 class NativeTestTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     override val module: AmperModule,
     private val runSettings: NativeTestRunSettings,
     override val platform: Platform,
     override val buildType: BuildType,
     private val processRunner: ProcessRunner,
-) : ArtifactTaskBase(), TestTask {
+) : ArtifactTaskBase(), TestTask<TaskResult> {
 
     // For macOS
     private val swiftPMImportParsedLdCall by parsedLdCallArtifact(

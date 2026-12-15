@@ -55,7 +55,7 @@ internal abstract class WebLinkTask(
     override val platform: Platform,
     private val buildOutputRoot: AmperBuildOutputRoot,
     private val incrementalCache: IncrementalCache,
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     private val tempRoot: AmperProjectTempRoot,
     override val isTest: Boolean,
     override val buildType: BuildType,
@@ -64,7 +64,7 @@ internal abstract class WebLinkTask(
      * The name of the task that produces the klib for the sources of this module.
      */
     val compileKLibTaskId: TaskId,
-) : ArtifactTaskBase(), BuildTask {
+) : ArtifactTaskBase(), BuildTask<TaskResult> {
 
     abstract val expectedPlatform: Platform
 

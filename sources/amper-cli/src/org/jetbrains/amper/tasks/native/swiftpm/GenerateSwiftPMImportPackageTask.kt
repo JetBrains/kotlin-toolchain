@@ -62,7 +62,7 @@ inline fun <reified T: GenerateSwiftPMImportPackageArtifact> generatedPackage(mo
  */
 class XcodeWiredGenerateSwiftPMImportPackageTask(
     module: AmperModule,
-    taskName: TaskName,
+    taskName: TaskName<TaskResult>,
     incrementalCache: IncrementalCache,
 ) : GenerateSwiftPMImportPackageTask<XcodeWiredSwiftPMImportPackage>(
     module = module,
@@ -81,7 +81,7 @@ class XcodeWiredGenerateSwiftPMImportPackageTask(
  */
 class InternalGenerateSwiftPMImportPackageTask(
     module: AmperModule,
-    taskName: TaskName,
+    taskName: TaskName<TaskResult>,
     taskOutputRoot: TaskOutputRoot,
     incrementalCache: IncrementalCache,
 ) : GenerateSwiftPMImportPackageTask<InternalSwiftPMImportPackage>(
@@ -110,7 +110,7 @@ class InternalGenerateSwiftPMImportPackageTask(
  */
 abstract class GenerateSwiftPMImportPackageTask <T: GenerateSwiftPMImportPackageArtifact> internal constructor(
     val module: AmperModule,
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     private val syntheticProductType: SyntheticProductType,
     private val incrementalCache: IncrementalCache,
     val incrementalCacheKey: String,

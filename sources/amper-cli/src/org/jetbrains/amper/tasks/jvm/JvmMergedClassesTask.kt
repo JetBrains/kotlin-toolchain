@@ -23,11 +23,11 @@ import kotlin.io.path.pathString
  * This is needed for Amper Plugin API which expects a single path for classes.
  */
 class JvmMergedClassesTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     val module: AmperModule,
     private val taskOutputRoot: TaskOutputRoot,
     private val incrementalCache: IncrementalCache,
-) : Task {
+) : Task<TaskResult> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 

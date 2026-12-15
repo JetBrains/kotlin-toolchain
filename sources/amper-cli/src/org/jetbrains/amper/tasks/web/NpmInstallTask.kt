@@ -29,7 +29,6 @@ import org.jetbrains.amper.telemetry.spanBuilder
 import org.jetbrains.amper.telemetry.use
 import org.slf4j.LoggerFactory
 import java.nio.file.Path
-import java.util.zip.ZipFile
 import kotlin.io.path.createDirectories
 import kotlin.io.path.pathString
 import kotlin.io.path.writeText
@@ -43,12 +42,12 @@ class NpmInstallTask(
     val module: AmperModule,
     val platform: Platform,
     private val taskOutputPath: TaskOutputRoot,
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     private val processRunner: ProcessRunner,
     private val incrementalCache: IncrementalCache,
     private val nodeJsProvider: NodeJsProvider,
     private val pnpmProvider: PnpmProvider,
-) : Task {
+) : Task<TaskResult> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 

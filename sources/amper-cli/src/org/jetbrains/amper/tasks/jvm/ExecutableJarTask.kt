@@ -13,8 +13,8 @@ import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.executablejar.writeExecutableJar
 import org.jetbrains.amper.frontend.AmperModule
-import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.frontend.FileContentProvider
+import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.frontend.findEffectiveJvmMainClass
 import org.jetbrains.amper.frontend.jvmSettings
 import org.jetbrains.amper.incrementalcache.IncrementalCache
@@ -32,12 +32,12 @@ import kotlin.io.path.div
  * Task that creates an executable jar.
  */
 class ExecutableJarTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     override val module: AmperModule,
     val incrementalCache: IncrementalCache,
     val userCacheRoot: AmperUserCacheRoot,
     private val taskOutputRoot: TaskOutputRoot,
-) : PackageTask {
+) : PackageTask<TaskResult> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 

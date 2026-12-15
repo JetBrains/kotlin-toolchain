@@ -69,9 +69,9 @@ class CommonizeCInteropKlibsTask(
     private val tempRoot: AmperProjectTempRoot,
     private val incrementalCache: IncrementalCache,
     private val processRunner: ProcessRunner,
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     val module: AmperModule,
-) : ArtifactTaskBase(), GenerateKlibsForIdeTask {
+) : ArtifactTaskBase(), GenerateKlibsForIdeTask<TaskResult> {
 
     override val executionPool: ExecutionPool
         get() = ExecutionPool.CpuIntensive

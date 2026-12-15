@@ -5,6 +5,7 @@
 package org.jetbrains.amper.tasks.artifacts.api
 
 import org.jetbrains.amper.engine.Task
+import org.jetbrains.amper.tasks.TaskResult
 
 /**
  * A task that supports auto-wiring its dependencies via the artifacts API.
@@ -13,7 +14,7 @@ import org.jetbrains.amper.engine.Task
  * @see org.jetbrains.amper.tasks.artifacts.ArtifactTaskBase
  * @see org.jetbrains.amper.tasks.artifacts.PureArtifactTaskBase
  */
-interface ArtifactTask : Task {
+interface ArtifactTask : Task<TaskResult> {
     /**
      * Declared specs for the input artifacts.
      */

@@ -54,7 +54,7 @@ data class ModelChange(
  * so that next Amper tasks/Maven phases will have access both to cumulative [ModelChange]s and [MavenPhaseResult].
  */
 class AfterMavenPhaseTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     module: AmperModule,
     isTest: Boolean,
 ) : ArtifactTaskBase() {

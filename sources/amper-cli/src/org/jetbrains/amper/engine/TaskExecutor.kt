@@ -84,7 +84,7 @@ class TaskExecutor(
      * fails with a [UserReadableError] in [FAIL_FAST][Mode.FAIL_FAST] mode.
      */
     // Dispatch on default dispatcher, execute on tasks dispatcher
-    suspend fun run(tasksToRun: Set<TaskId>): Map<TaskId, ExecutionResult> = withContext(Dispatchers.Default) {
+    suspend fun run(tasksToRun: Set<TaskId>): ExecutionResults = withContext(Dispatchers.Default) {
         require(tasksToRun.isNotEmpty()) { "tasksToRun cannot be empty" }
         spanBuilder("Run tasks")
             .setAttribute("root-tasks", tasksToRun.joinToString { it.value })
@@ -102,7 +102,7 @@ class TaskExecutor(
                         }
 
                         // this is just to unpack results (by that point, all tasks must have finished executing already)
-                        results.mapValues { it.value.await() }
+                        ExecutionResults(results.mapValues { it.value.await() })
                     } finally {
                         spanBuilder("Post graph execution hooks").use {
                             hookManager.runPostGraphExecutionHooks()
@@ -217,7 +217,7 @@ class TaskExecutor(
             spanBuilder("task ${taskId.value}").use {
                 taskEventScope(
                     moniker = task.taskName.spec,
-                    isInteractive = task is RunTask,
+                    isInteractive = task is RunTask<*>,
                 ) {
                     val mdcWithTaskName = MDCContext(MDC.getCopyOfContextMap() + ("amper-task-name" to taskId.value))
                     withContext(tasksDispatcher + mdcWithTaskName + CoroutineName("task:${taskId.value}")) {
@@ -246,7 +246,7 @@ class TaskExecutor(
     )
 
     private suspend inline fun <R> withTaskSemaphore(
-        task: Task,
+        task: Task<*>,
         action: () -> R,
     ): R = when (task.executionPool) {
         ExecutionPool.CpuIntensive -> cpuTaskSemaphore.withPermit(action)

@@ -11,9 +11,10 @@ import org.jetbrains.amper.frontend.Fragment
 import org.jetbrains.amper.frontend.schema.UnscopedDependency
 import org.jetbrains.amper.incrementalcache.IncrementalCache
 import org.jetbrains.amper.tasks.AbstractResolveJvmExternalDependenciesTask
+import org.jetbrains.amper.tasks.TaskResult
 
 internal class ResolveKspProcessorDependenciesTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     module: AmperModule,
     private val fragments: List<Fragment>,
     userCacheRoot: AmperUserCacheRoot,

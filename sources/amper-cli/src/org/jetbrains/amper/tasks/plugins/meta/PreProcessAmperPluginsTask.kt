@@ -29,12 +29,12 @@ import org.jetbrains.amper.tasks.TaskResult
  * @see org.jetbrains.amper.plugins.preparePlugins
  */
 class PreProcessAmperPluginsTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     private val projectRoot: AmperProjectRoot,
     private val incrementalCache: IncrementalCache,
     private val processRunner: ProcessRunner,
     private val unregisteredPluginModules: List<AmperModule>,
-) : Task {
+) : Task<TaskResult> {
     init {
         require(unregisteredPluginModules.all { it.type == ProductType.JVM_AMPER_PLUGIN })
     }

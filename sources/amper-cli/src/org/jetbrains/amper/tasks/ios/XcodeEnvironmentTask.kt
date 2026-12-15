@@ -42,7 +42,7 @@ import kotlin.io.path.absolutePathString
 
 internal class XcodeEnvironmentTask(
     private val processRunner: ProcessRunner,
-) : Task {
+) : Task<TaskResult> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 

@@ -48,3 +48,16 @@ sealed interface ExecutionResult {
         }
     }
 }
+
+class ExecutionResults internal constructor(
+    private val byTaskId: Map<TaskId, ExecutionResult>,
+) : Map<TaskId, ExecutionResult> by byTaskId {
+    operator fun <R : TaskResult> get(name: TaskName<R>): R = when (val result = byTaskId[name.id]) {
+        is ExecutionResult.Success -> {
+            @Suppress("UNCHECKED_CAST")
+            result.result as R
+        }
+        is ExecutionResult.Unsuccessful -> error("Task '${name.id}' did not complete successfully")
+        null -> error("No execution result found for task '${name.id}'")
+    }
+}

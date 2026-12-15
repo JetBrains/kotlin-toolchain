@@ -19,7 +19,7 @@ internal class ProvideEmbeddableKotlinCompilerTask(
     private val version: KotlinVersion,
     userCacheRoot: AmperUserCacheRoot,
     incrementalCache: IncrementalCache,
-) : Task {
+) : Task<TaskResult> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
@@ -36,7 +36,7 @@ internal class ProvideEmbeddableKotlinCompilerTask(
     class Result(val compiler: KotlinCompiler) : TaskResult
 }
 
-internal fun kotlinCompilerEmbeddableProvisionTaskName(version: KotlinVersion): TaskName = TaskName(
+internal fun kotlinCompilerEmbeddableProvisionTaskName(version: KotlinVersion): TaskName<TaskResult> = TaskName(
     internalName = "provideKotlinCompilerEmbeddable${version.notation}",
     operationMoniker = "provisioning Kotlin compiler ${version.notation}",
 )

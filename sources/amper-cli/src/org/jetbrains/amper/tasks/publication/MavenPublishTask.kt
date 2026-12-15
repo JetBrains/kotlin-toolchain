@@ -59,12 +59,12 @@ private val artifactComparator = compareBy<Artifact>(
 )
 
 class MavenPublishTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     override val module: AmperModule,
     val targetRepository: PublicationRepository,
     private val incrementalCache: IncrementalCache,
     private val terminal: Terminal,
-) : PublishTask {
+) : PublishTask<TaskResult> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 

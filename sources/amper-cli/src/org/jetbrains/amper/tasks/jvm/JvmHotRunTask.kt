@@ -38,7 +38,7 @@ import kotlin.io.path.name
 import kotlin.io.path.pathString
 
 class JvmHotRunTask(
-    taskName: TaskName,
+    taskName: TaskName<TaskResult>,
     module: AmperModule,
     userCacheRoot: AmperUserCacheRoot,
     projectRoot: AmperProjectRoot,

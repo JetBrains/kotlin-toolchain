@@ -44,10 +44,10 @@ import kotlin.io.path.name
  * require a signing key.
  */
 class SignMavenPublishablesTask(
-    override val taskName: TaskName,
+    override val taskName: TaskName<TaskResult>,
     private val taskOutputRoot: TaskOutputRoot,
     private val incrementalCache: IncrementalCache,
-) : Task {
+) : Task<TaskResult> {
     override val executionPool: ExecutionPool
         // Signing is generally CPU-intensive
         get() = ExecutionPool.CpuIntensive
