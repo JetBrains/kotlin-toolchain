@@ -106,7 +106,7 @@ class ModuleDependenciesGraphTest : BaseModuleDrTest() {
      * `m<i>` depends on `l<i>` and `r<i>`, and both depend on `m<i+1>`.
      */
     private fun writeModuleDiamondChain(projectRoot: Path, diamonds: Int) {
-        (projectRoot / "project.yaml").writeText("modules: [ * ]\n")
+        (projectRoot / "project.yaml").writeText("modules: [ \"*\" ]\n")
         for (i in 0..<diamonds) {
             projectRoot.writeModule("m$i", dependencies = ["l$i", "r$i"])
             projectRoot.writeModule("l$i", dependencies = ["m${i + 1}"])

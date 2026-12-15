@@ -21,6 +21,7 @@ enum class TreeDiagnosticId : DiagnosticId {
     InvalidPath,
     InvalidPathBackslash,
     InvalidProjectRootRelativePath,
+    MalformedYaml,
     MappingKeyIsMissing,
     MappingShouldHaveSingleKeyValue,
     MissingValue,

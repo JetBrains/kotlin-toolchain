@@ -2,4 +2,4 @@ product: jvm/app
 
 tasks:
   task1:
-    dependsOn: [:otherModule:task2, task3]
+    dependsOn: [":otherModule:task2", task3]

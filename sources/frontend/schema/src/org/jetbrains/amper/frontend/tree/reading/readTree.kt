@@ -4,19 +4,13 @@
 
 package org.jetbrains.amper.frontend.tree.reading
 
-import com.intellij.openapi.application.ApplicationManager
-import com.intellij.openapi.util.Computable
-import com.intellij.psi.util.childrenOfType
 import org.jetbrains.amper.core.UsedInIdePlugin
 import org.jetbrains.amper.frontend.FileContentProvider
-import org.jetbrains.amper.frontend.api.asTrace
-import org.jetbrains.amper.frontend.api.getOriginalFilePath
-import org.jetbrains.amper.frontend.asBuildProblemSource
+import org.jetbrains.amper.frontend.api.FileTraceImpl
+import org.jetbrains.amper.frontend.api.FileWithRangeTraceImpl
 import org.jetbrains.amper.frontend.contexts.Context
 import org.jetbrains.amper.frontend.contexts.Contexts
-import org.jetbrains.amper.frontend.createYamlFile
 import org.jetbrains.amper.frontend.project.AmperFrontendProjectRoot
-import org.jetbrains.amper.frontend.reportBundleError
 import org.jetbrains.amper.frontend.tree.MappingNode
 import org.jetbrains.amper.frontend.tree.TreeDiagnosticId
 import org.jetbrains.amper.frontend.tree.diagnoseDeprecatedDeclarations
@@ -25,50 +19,32 @@ import org.jetbrains.amper.frontend.tree.swiftpm.diagnoseTestOnlySwiftPMDependen
 import org.jetbrains.amper.frontend.types.SchemaObjectDeclaration
 import org.jetbrains.amper.frontend.types.SchemaType
 import org.jetbrains.amper.problems.reporting.ProblemReporter
-import org.jetbrains.yaml.psi.YAMLDocument
-import org.jetbrains.yaml.psi.YAMLFile
 import java.nio.file.Path
 import kotlin.io.path.absolute
 
 /**
- * Read a tree from the given [file], using the [type] as the schema.
+ * Read a tree from the given [file], using the [declaration] as the schema.
+ *
+ * The file is read via the [contentProvider] and parsed only once per [yamlCache].
+ * The tree is then built on top of the cached document to avoid reparsing in case when different trees
+ * should be built from a single document.
+ * For example, a module file is read both for the minimal module and for the full module tree,
+ * so the callers that read the same files several times share one cache instance.
  *
  * @param unknownPropertiesMode whether to report unknown properties inside object mappings.
  * @param referenceParsingMode how to treat Amper references (`${...}`) syntax in the file. See [ReferencesParsingMode].
  * @param parseContexts whether to treat `@<id>` at the end of the object keys as contexts.
  * @param contexts the contexts of the whole file, e.g., a template context.
+ * @param yamlCache the cache of the parsed YAML documents, shared by all the files that are read with it.
  */
 @UsedInIdePlugin
-@Deprecated("Use readTree with the Path API")
-context(_: ProblemReporter, projectRoot: AmperFrontendProjectRoot)
+context(
+    _: ProblemReporter,
+    contentProvider: FileContentProvider,
+    projectRoot: AmperFrontendProjectRoot,
+    yamlCache: YamlDocumentsCache,
+)
 fun readTree(
-    file: YAMLFile,
-    type: SchemaType.ObjectType,
-    vararg contexts: Context,
-    unknownPropertiesMode: UnknownPropertiesParsingMode = UnknownPropertiesParsingMode.BestEffortAndReport,
-    referenceParsingMode: ReferencesParsingMode = ReferencesParsingMode.IgnoreButWarn,
-    parseContexts: Boolean = true,
-): MappingNode {
-    val rootContexts = contexts.toSet()
-    return file.childrenOfType<YAMLDocument>().firstOrNull()?.topLevelValue?.let {
-        val config = ParsingConfig(
-            rootPath = projectRoot.path,
-            basePath = file.getOriginalFilePath().parent.absolute(),
-            unknownPropertiesMode = unknownPropertiesMode,
-            supportContexts = parseContexts,
-            referenceParsingMode = referenceParsingMode,
-        )
-        context(config, rootContexts) {
-            parseFile(
-                file = file,
-                type = type,
-            )
-        }
-    } ?: MappingNode(emptyList(), type.declaration, file.asTrace(), rootContexts)
-}
-
-context(_: ProblemReporter, contentProvider: FileContentProvider, _: AmperFrontendProjectRoot)
-internal fun readTree(
     file: Path,
     declaration: SchemaObjectDeclaration,
     vararg contexts: Context,
@@ -76,22 +52,74 @@ internal fun readTree(
     referenceParsingMode: ReferencesParsingMode = ReferencesParsingMode.IgnoreButWarn,
     parseContexts: Boolean = true,
 ): MappingNode {
-    val content = contentProvider.getContent(file)
-        // Unreadable files fall back to empty content as reading the project model must not throw
-        ?: ""
-    @Suppress("DEPRECATION")
-    val psiFile = createYamlFile(file, content, contentProvider.parsingProject)
-    return ApplicationManager.getApplication().runReadAction(Computable {
-        @Suppress("DEPRECATION")
-        readTree(
-            file = psiFile,
-            type = declaration.toType(),
-            contexts = contexts,
-            unknownPropertiesMode = unknownPropertiesMode,
-            referenceParsingMode = referenceParsingMode,
-            parseContexts = parseContexts,
+    val type = declaration.toType()
+    val rootContexts = contexts.toSet()
+    val config = parsingConfig(file, unknownPropertiesMode, referenceParsingMode, parseContexts)
+    // The content is only read on a cache miss, so a cached file is not read again. Malformed files
+    // are not cached, so every read of such a file reads and parses it anew and reports the problem.
+    val yamlDocuments = yamlCache.getOrLoad(file) {
+        val content = contentProvider.getContent(file)
+            // Unreadable files fall back to empty content as reading the project model must not throw
+            ?: ""
+        parseYamlOrReport(content, file)
+    } ?: return emptyTree(file, type, rootContexts)
+    reportUnsupportedSubsequentDocuments(yamlDocuments, file)
+    return context(config, rootContexts) {
+        yamlDocuments.root?.let { parseFileRoot(root = it, type = type) }
+    } ?: emptyTree(file, type, rootContexts)
+}
+
+/**
+ * The empty tree that is read when the file content cannot be read as a tree at all:
+ * no properties, the trace pointing to the file itself.
+ */
+private fun emptyTree(file: Path, type: SchemaType.ObjectType, rootContexts: Set<Context>) =
+    MappingNode([], type.declaration, FileTraceImpl(file), rootContexts)
+
+context(projectRoot: AmperFrontendProjectRoot)
+private fun parsingConfig(
+    file: Path,
+    unknownPropertiesMode: UnknownPropertiesParsingMode,
+    referenceParsingMode: ReferencesParsingMode,
+    parseContexts: Boolean,
+): ParsingConfig = ParsingConfig(
+    rootPath = projectRoot.path,
+    basePath = file.absolute().parent,
+    unknownPropertiesMode = unknownPropertiesMode,
+    supportContexts = parseContexts,
+    referenceParsingMode = referenceParsingMode,
+)
+
+/**
+ * Parses the [text] as YAML documents, or reports the [TreeDiagnosticId.MalformedYaml] problem
+ * and returns null if the text can't be parsed at all.
+ */
+context(_: ProblemReporter)
+private fun parseYamlOrReport(text: String, file: Path): SnakeYamlDocuments? =
+    try {
+        parseSnakeYamlDocuments(text, file)
+    } catch (e: SnakeYamlParseException) {
+        reportParsing(
+            FileWithRangeTraceImpl(file, e.range),
+            TreeDiagnosticId.MalformedYaml,
+            "validation.structure.malformed",
+            e.message,
         )
-    })
+        null
+    }
+
+/**
+ * Reports the documents that follow the first one, as they are not supported.
+ */
+context(_: ProblemReporter)
+private fun reportUnsupportedSubsequentDocuments(documents: SnakeYamlDocuments, file: Path) {
+    documents.subsequentDocumentRanges.firstOrNull()?.let { range ->
+        reportParsing(
+            FileWithRangeTraceImpl(file, range),
+            TreeDiagnosticId.MultipleYAMLDocumentsAreNotSupported,
+            "validation.structure.unsupported.multiple.documents",
+        )
+    }
 }
 
 internal class ParsingConfig(
@@ -102,22 +130,16 @@ internal class ParsingConfig(
     val supportContexts: Boolean,
 )
 
-context(_: Contexts, config: ParsingConfig, reporter: ProblemReporter)
-private fun parseFile(
-    file: YAMLFile,
+/**
+ * The backend-agnostic part of reading a file: parses the given root [value] into a tree
+ * and runs the tree-level reading diagnostics on it.
+ */
+context(_: Contexts, config: ParsingConfig, _: ProblemReporter)
+private fun parseFileRoot(
+    root: YamlValue,
     type: SchemaType.ObjectType,
 ): MappingNode? {
-    val documents = file.childrenOfType<YAMLDocument>()
-    if (documents.size > 1) {
-        reporter.reportBundleError(
-            source = documents[1].asBuildProblemSource(),
-            diagnosticId = TreeDiagnosticId.MultipleYAMLDocumentsAreNotSupported,
-            messageKey = "validation.structure.unsupported.multiple.documents"
-        )
-    }
-    val value = documents.first() // Safe - at least one document is always present
-        .topLevelValue ?: return null
-    val parsedNode = parseNode(YamlValue(value, tag = null), type)
+    val parsedNode = parseNode(root, type)
     diagnoseTestOnlySwiftPMDependencies(parsedNode)
     if (config.reportUnknownProperties) {
         diagnoseUnknownProperties(parsedNode)

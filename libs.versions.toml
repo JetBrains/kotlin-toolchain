@@ -41,9 +41,11 @@ mordant = "3.1.1"
 opentelemetry = "1.66.0"
 playwright = "1.61.0"
 slf4j = "2.0.20"
+snakeyaml = "2.7"
 systemstubs = "2.1.8"
 teamcity-servicemessages = "2026.3"
 tinylog = "2.8.0"
+tomlj = "2.2.0"
 xmlutil-serialization = "0.86.2"
 xz = "1.12"
 
@@ -142,9 +144,11 @@ opentelemetry-sdkTrace = { module = "io.opentelemetry:opentelemetry-sdk-trace", 
 org-eclipse-jgit = { module = "org.eclipse.jgit:org.eclipse.jgit", version.ref = "eclipse-jgit" }
 slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
 slf4j-simple = { module = "org.slf4j:slf4j-simple", version.ref = "slf4j" }
+snakeyaml = { module = "org.yaml:snakeyaml", version.ref = "snakeyaml" }
 system-stubs-jupiter = { module = "uk.org.webcompere:system-stubs-jupiter", version.ref = "systemstubs" }
 teamcity-serviceMessages = { module = "org.jetbrains.teamcity:serviceMessages", version.ref = "teamcity-servicemessages" }
 tinylog-impl = { module = "org.tinylog:tinylog-impl", version.ref = "tinylog" }
 tinylog-slf4j = { module = "org.tinylog:slf4j-tinylog", version.ref = "tinylog" }
+tomlj = { module = "org.tomlj:tomlj", version.ref = "tomlj" }
 xmlutil-serialization = { module = "io.github.pdvrieze.xmlutil:serialization", version.ref = "xmlutil-serialization" }
 xz = { module = "org.tukaani:xz", version.ref = "xz" }

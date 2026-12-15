@@ -90,6 +90,16 @@ class ParsingErrorsTest : FrontendTestCaseBase(Path("testResources") / "parsing-
     }
 
     @Test
+    fun `malformed yaml`() {
+        diagnosticsTest("malformed-yaml/module")
+    }
+
+    @Test
+    fun `empty document marker reads as an empty module`() {
+        diagnosticsTest("empty-document/module")
+    }
+
+    @Test
     fun `unsupported references`() {
         diagnosticsTest("unsupported-references/module")
     }

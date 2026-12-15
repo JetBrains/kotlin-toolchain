@@ -7,7 +7,6 @@ package org.jetbrains.amper.frontend.tree
 import org.jetbrains.amper.frontend.asBuildProblemSource
 import org.jetbrains.amper.frontend.reportBundleError
 import org.jetbrains.amper.frontend.tree.reading.YamlValue
-import org.jetbrains.amper.frontend.tree.reading.asPreciseTrace
 import org.jetbrains.amper.problems.reporting.ProblemReporter
 import java.nio.file.Path
 import kotlin.io.path.pathString

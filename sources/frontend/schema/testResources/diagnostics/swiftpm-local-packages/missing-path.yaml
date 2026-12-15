@@ -3,5 +3,5 @@ product:
 
 dependencies:
   - localSwiftPackage:
-      <![Error] Expected a value: `path`!>path:<!>
+      path:<![Error] Expected a value: `path`!><!>
       products: [ "MyProduct" ]

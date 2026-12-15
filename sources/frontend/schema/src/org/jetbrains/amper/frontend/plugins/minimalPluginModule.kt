@@ -12,6 +12,7 @@ import org.jetbrains.amper.frontend.tree.TreeRefiner
 import org.jetbrains.amper.frontend.tree.completeTree
 import org.jetbrains.amper.frontend.tree.instance
 import org.jetbrains.amper.frontend.tree.reading.UnknownPropertiesParsingMode
+import org.jetbrains.amper.frontend.tree.reading.YamlDocumentsCache
 import org.jetbrains.amper.frontend.tree.reading.readTree
 import org.jetbrains.amper.frontend.types.SchemaTypingContext
 import org.jetbrains.amper.frontend.types.generated.*
@@ -42,6 +43,7 @@ fun parsePluginManifestFromModuleFile(
             declaration = DeclarationOfMinimalPluginModule,
             unknownPropertiesMode = UnknownPropertiesParsingMode.SkipSilently,
             parseContexts = false,
+            yamlCache = YamlDocumentsCache(),
         )
         val moduleHeader = TreeRefiner().refineTree(pluginModuleTree, EmptyContexts)
             .completeTree()?.instance<MinimalPluginModule>()

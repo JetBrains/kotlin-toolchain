@@ -18,6 +18,7 @@ import org.jetbrains.amper.frontend.tree.TreeNode
 import org.jetbrains.amper.frontend.tree.TreeRefiner
 import org.jetbrains.amper.frontend.tree.jsonDump
 import org.jetbrains.amper.frontend.tree.mergeTrees
+import org.jetbrains.amper.frontend.tree.reading.YamlDocumentsCache
 import org.jetbrains.amper.frontend.tree.reading.readTree
 import org.jetbrains.amper.frontend.types.SchemaTypingContext
 import org.jetbrains.amper.problems.reporting.BuildProblem
@@ -175,34 +176,38 @@ context(types: SchemaTypingContext)
 private val ModuleDeclaration get() = types.moduleDeclaration
 
 // Helper function to just read the module.
-internal val readModule: TreeBuilderFunction = { readTree(it, ModuleDeclaration) }
+internal val readModule: TreeBuilderFunction = { readTree(it, ModuleDeclaration, yamlCache = YamlDocumentsCache()) }
 
 // Helper function read the module and refine it with selected contexts.
 internal fun readAndRefineModule(
     contexts: Contexts,
     withDefaults: Boolean = false,
 ): TreeBuilderFunction = {
-    val minimalModule = checkNotNull(tryReadMinimalModule(it)) { "Failed to read minimal module for $it" }
-    val tree = readTree(it, ModuleDeclaration)
-    val refiner = TreeRefiner(
-        contextComparator = minimalModule.platformsInheritance + MainTestInheritance + DefaultInheritance,
-    )
-    refiner.refineTree(tree, contexts, withDefaults = withDefaults)
+    context(YamlDocumentsCache()) {
+        val minimalModule = checkNotNull(tryReadMinimalModule(it)) { "Failed to read minimal module for $it" }
+        val tree = readTree(it, ModuleDeclaration)
+        val refiner = TreeRefiner(
+            contextComparator = minimalModule.platformsInheritance + MainTestInheritance + DefaultInheritance,
+        )
+        refiner.refineTree(tree, contexts, withDefaults = withDefaults)
+    }
 }
 
 // Helper function read the module with templates and refine it with selected contexts.
 internal fun readAndRefineModuleWithTemplates(contexts: (Path) -> Contexts): TreeBuilderFunction = { file ->
-    val minimalModule = checkNotNull(tryReadMinimalModule(file)) { "Failed to read minimal module for $file" }
-    val templateResult = readWithTemplates(
-        file = file,
-        fileDeclaration = contextOf<SchemaTypingContext>().moduleDeclaration,
-    )
-    val resultTree = mergeTrees(templateResult.trees)
-    val pathInheritance = PathInheritance(
-        templateGraph = templateResult.templateGraph,
-        rootPath = file,
-    )
-    val combinedInheritance =
-        minimalModule.platformsInheritance + pathInheritance + MainTestInheritance + DefaultInheritance
-    TreeRefiner(combinedInheritance).refineTree(resultTree, contexts(file), withDefaults = false)
+    context(YamlDocumentsCache()) {
+        val minimalModule = checkNotNull(tryReadMinimalModule(file)) { "Failed to read minimal module for $file" }
+        val templateResult = readWithTemplates(
+            file = file,
+            fileDeclaration = contextOf<SchemaTypingContext>().moduleDeclaration,
+        )
+        val resultTree = mergeTrees(templateResult.trees)
+        val pathInheritance = PathInheritance(
+            templateGraph = templateResult.templateGraph,
+            rootPath = file,
+        )
+        val combinedInheritance =
+            minimalModule.platformsInheritance + pathInheritance + MainTestInheritance + DefaultInheritance
+        TreeRefiner(combinedInheritance).refineTree(resultTree, contexts(file), withDefaults = false)
+    }
 }

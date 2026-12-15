@@ -34,7 +34,7 @@ internal fun parseUndefinedBestEffort(value: YamlValue): TreeNode {
         // Sequence means the list automatically
         is YamlValue.Sequence -> parseList(value, SchemaType.ListType(SchemaType.UndefinedType))
         // The rest is invalid even for UndefinedType, report it as usual
-        is YamlValue.UnknownCompound, is YamlValue.Alias, is YamlValue.Missing -> {
+        is YamlValue.Alias, is YamlValue.Missing -> {
             reportUnexpectedValue(value, SchemaType.UndefinedType)
             errorNode(value, SchemaType.UndefinedType)
         }

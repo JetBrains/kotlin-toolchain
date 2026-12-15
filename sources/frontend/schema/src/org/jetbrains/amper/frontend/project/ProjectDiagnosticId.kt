@@ -13,6 +13,7 @@ enum class ProjectDiagnosticId : DiagnosticId {
     DoubleStarNotSupportedInGlobs,
     GlobMatchesNothing,
     InvalidGlobPattern,
+    MalformedProjectLibraryCatalog,
     ProjectHasNoModules,
     ModuleDirectoryIsNotUnderRoot,
     ModuleDirectoryHasNoModuleFile,

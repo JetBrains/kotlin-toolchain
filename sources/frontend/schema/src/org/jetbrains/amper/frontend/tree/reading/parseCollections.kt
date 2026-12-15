@@ -22,7 +22,7 @@ internal fun parseList(value: YamlValue.Sequence, type: SchemaType.ListType): Li
         children = value.items.map { value ->
             parseNode(value, type.elementType)
         },
-        trace = value.asTrace(),
+        trace = value.trace,
         contexts = contexts,
     )
 }
@@ -80,8 +80,8 @@ private fun parseKeyValueForMap(
         ?: return null
     return KeyValue(
         key = keyScalar.value,
-        keyTrace = keyValue.key.asTrace(),
-        trace = keyValue.asTrace(),
+        keyTrace = keyValue.key.trace,
+        trace = keyValue.trace,
         value = parseNodeFromKeyValue(keyValue, mapType.valueType, explicitContexts = EmptyContexts),
     )
 }
@@ -93,9 +93,9 @@ internal fun parseScalarKey(
 ): TreeNode {
     key.tag?.let { tag ->
         if (tag.text.startsWith("!!")) {
-            reportParsing(tag, TreeDiagnosticId.TagsAreNotSupported, "validation.structure.unsupported.standard.tag", tag.text)
+            reportParsing(tag.trace, TreeDiagnosticId.TagsAreNotSupported, "validation.structure.unsupported.standard.tag", tag.text)
         } else {
-            reportParsing(tag, TreeDiagnosticId.TagsAreNotSupported, "validation.structure.unsupported.tag")
+            reportParsing(tag.trace, TreeDiagnosticId.TagsAreNotSupported, "validation.structure.unsupported.tag")
         }
     }
     when (key) {

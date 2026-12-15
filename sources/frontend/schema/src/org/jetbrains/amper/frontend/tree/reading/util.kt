@@ -4,10 +4,9 @@
 
 package org.jetbrains.amper.frontend.tree.reading
 
-import com.intellij.psi.PsiElement
 import org.jetbrains.amper.frontend.api.Trace
-import org.jetbrains.amper.frontend.api.asTrace
 import org.jetbrains.amper.frontend.asBuildProblemSource
+import org.jetbrains.amper.frontend.asFileBuildProblemSource
 import org.jetbrains.amper.frontend.contexts.Contexts
 import org.jetbrains.amper.frontend.reportBundleError
 import org.jetbrains.amper.frontend.tree.BooleanNode
@@ -31,26 +30,23 @@ import java.nio.file.Path
 
 context(contexts: Contexts)
 internal fun booleanNode(origin: YamlValue.Scalar, value: Boolean) =
-    BooleanNode(value, origin.asTrace(), contexts)
+    BooleanNode(value, origin.trace, contexts)
 
 context(contexts: Contexts)
 internal fun stringNode(origin: YamlValue.Scalar, semantics: SchemaType.StringType.Semantics?, value: String) =
-    StringNode(value, semantics, origin.asTrace(), contexts)
+    StringNode(value, semantics, origin.trace, contexts)
 
 context(contexts: Contexts)
 internal fun intNode(origin: YamlValue.Scalar, value: Int) =
-    IntNode(value, origin.asTrace(), contexts)
+    IntNode(value, origin.trace, contexts)
 
 context(contexts: Contexts)
 internal fun enumNode(origin: YamlValue.Scalar, declaration: SchemaEnumDeclaration, value: String) =
-    EnumNode(value, declaration, origin.asTrace(), contexts)
+    EnumNode(value, declaration, origin.trace, contexts)
 
 context(contexts: Contexts)
 internal fun pathNode(origin: YamlValue.Scalar, value: Path) =
-    PathNode(value, origin.asTrace(), contexts)
-
-internal fun YamlValue.Scalar.asPreciseTrace(rangeInTextValue: IntRange): Trace =
-    psi.asTrace(mapToHostElementRange(rangeInTextValue))
+    PathNode(value, origin.trace, contexts)
 
 context(contexts: Contexts)
 internal fun mapNode(
@@ -59,7 +55,7 @@ internal fun mapNode(
 ) = MappingNode(
     children = children,
     declaration = null,
-    trace = origin.asTrace(),
+    trace = origin.trace,
     contexts = contexts,
 )
 
@@ -71,7 +67,7 @@ internal fun objectNode(
 ) = MappingNode(
     children = children,
     declaration = declaration,
-    trace = origin.asTrace(),
+    trace = origin.trace,
     contexts = contexts,
 )
 
@@ -90,11 +86,10 @@ internal fun reportUnexpectedValue(
         is YamlValue.Mapping -> "mapping {}"
         is YamlValue.Scalar -> "scalar"
         is YamlValue.Sequence -> "sequence []"
-        is YamlValue.UnknownCompound -> "compound value {}"
         is YamlValue.Missing -> {
             reporter.reportMessage(
                 MissingValue(
-                    source = unexpected.psi.asBuildProblemSource(),
+                    source = unexpected.trace.asFileBuildProblemSource(),
                     expectedType = expectedType,
                     typeString = typeString,
                 )
@@ -115,7 +110,7 @@ internal fun reportUnexpectedValue(
 
 context(_: ProblemReporter)
 internal fun reportParsing(
-    psi: PsiElement,
+    source: Trace,
     diagnosticId: DiagnosticId,
     messageKey: String,
     vararg args: Any?,
@@ -123,7 +118,7 @@ internal fun reportParsing(
     type: BuildProblemType = BuildProblemType.Generic,
 ) {
     reportBundleError(
-        source = psi.asBuildProblemSource(),
+        source = source.asBuildProblemSource(),
         diagnosticId = diagnosticId,
         messageKey = messageKey,
         arguments = args,
@@ -141,31 +136,18 @@ internal fun reportParsing(
     level: Level = Level.Error,
     type: BuildProblemType = BuildProblemType.Generic,
 ) {
-    reportBundleError(
-        source = value.psi.asBuildProblemSource(),
+    reportParsing(
+        source = value.trace,
         diagnosticId = diagnosticId,
         messageKey = messageKey,
-        arguments = args,
+        args = args,
         level = level,
-        problemType = type
+        type = type,
     )
 }
 
 context(contexts: Contexts)
-fun errorNode(origin: YamlValue, expectedType: SchemaType) = ErrorNode(expectedType, origin.asTrace(), contexts)
-
-// guarantees to include non-compound child elements
-internal fun PsiElement.allChildren(): Sequence<PsiElement> = sequence {
-    var current: PsiElement? = firstChild
-    while (current != null) {
-        yield(current)
-        current = current.nextSibling
-    }
-}
-
-internal fun YamlValue.asTrace() = psi.asTrace()
-
-internal fun YamlKeyValue.asTrace() = psi.asTrace()
+fun errorNode(origin: YamlValue, expectedType: SchemaType) = ErrorNode(expectedType, origin.trace, contexts)
 
 internal val ParsingConfig.parseReferences: Boolean get() = when (referenceParsingMode) {
     ReferencesParsingMode.Parse -> true

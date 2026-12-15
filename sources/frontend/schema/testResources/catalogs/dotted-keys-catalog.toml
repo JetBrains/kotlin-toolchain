@@ -1,0 +1,13 @@
+[versions]
+shared = "2.0"
+
+[libraries]
+dotted.module = "org.example:dotted-lib"
+dotted.version = "1.2.3"
+no-version.module = "org.example:no-version"
+ref-style.module = "org.example:ref-style"
+ref-style.version.ref = "shared"
+kotlin.coroutines = "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2"
+
+[libraries.header-style]
+module = "org.example:header-style"

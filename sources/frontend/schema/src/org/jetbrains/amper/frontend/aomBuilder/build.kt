@@ -54,6 +54,7 @@ import org.jetbrains.amper.frontend.tree.completeTree
 import org.jetbrains.amper.frontend.tree.get
 import org.jetbrains.amper.frontend.tree.instance
 import org.jetbrains.amper.frontend.tree.mergeTrees
+import org.jetbrains.amper.frontend.tree.reading.YamlDocumentsCache
 import org.jetbrains.amper.frontend.types.SchemaTypingContext
 import org.jetbrains.amper.frontend.types.maven.MavenPluginDescriptionAdapter
 import org.jetbrains.amper.maven.MavenPluginXml
@@ -100,9 +101,10 @@ internal suspend fun AmperProjectContext.doReadProjectModel(
     systemInfo,
 ) {
     val templateCache = hashMapOf<Path, MappingNode>()
+    val yamlCache = YamlDocumentsCache()
     val rawModulesByFile = amperModuleFiles
         .mapConcurrentlyPreservingProblemOrder { moduleFile, moduleReporter ->
-            moduleFile to context(moduleReporter) {
+            moduleFile to context(moduleReporter, yamlCache) {
                 readModuleMergedTree(moduleFile, projectVersionsCatalog, templateCache)
             }
         }
@@ -142,6 +144,7 @@ context(
     contentProvider: FileContentProvider,
     _: AmperFrontendProjectRoot,
     _: SystemInfo,
+    _: YamlDocumentsCache,
 )
 internal fun readModuleMergedTree(
     moduleFile: Path,

@@ -4,8 +4,6 @@
 
 package org.jetbrains.amper.frontend.project
 
-import com.intellij.openapi.vfs.VirtualFile
-import org.jetbrains.amper.core.UsedInIdePlugin
 import org.jetbrains.amper.frontend.FileContentProvider
 import org.jetbrains.amper.frontend.VersionCatalog
 import org.jetbrains.amper.frontend.schema.MavenPlugin
@@ -59,13 +57,13 @@ interface AmperProjectContext {
 
     companion object {
         /**
-         * Finds an Amper project, starting at the given [start] directory or file, or returns null if no Amper project
-         * is found.
+         * Finds an Amper project, starting at the given [start] directory or file, or returns null if no Amper
+         * project is found.
          *
          * Conceptually, we first find the closest ancestor directory of [start] that contains a project file or a
          * module file. Then:
          * * If a project file is found, that's our root.
-         * * If a module file is found, that's part of our project. In that case we check if a project file higher up
+         * * If a module file is found, that's part of our project. In this case we check if a project file higher up
          * contains this module. If that's the case, then the project file defines the root. If not, then our module
          * file defines the root.
          * * If neither a project nor a module file are found, we don't have an Amper project and null is returned. The
@@ -83,33 +81,6 @@ interface AmperProjectContext {
             buildDir: Path?,
             contentProvider: FileContentProvider = FileContentProvider.FromDisk,
         ): AmperProjectContext? = StandaloneAmperProjectContext.find(start, buildDir, contentProvider)
-
-        /**
-         * Finds an Amper project, starting at the given [start] directory or file, or returns null if no Amper project
-         * is found.
-         *
-         * Conceptually, we first find the closest ancestor directory of [start] that contains a project file or a
-         * module file. Then:
-         * * If a project file is found, that's our root.
-         * * If a module file is found, that's part of our project. In that case we check if a project file higher up
-         * contains this module. If that's the case, then the project file defines the root. If not, then our module
-         * file defines the root.
-         * * If neither a project nor a module file are found, we don't have an Amper project and null is returned. The
-         * caller is responsible for handling this situation as desired.
-         *
-         * The given [buildDir] will be used as a root directory for all build outputs of this project.
-         * If null, the build directory defaults to `<projectRoot>/build`.
-         *
-         * The given [contentProvider] provides the content of the project files. If null, the content is read
-         * from disk.
-         */
-        @UsedInIdePlugin
-        context(_: ProblemReporter)
-        fun find(
-            start: VirtualFile,
-            buildDir: Path?,
-            contentProvider: FileContentProvider = FileContentProvider.FromDisk,
-        ): AmperProjectContext? = find(start.toNioPath(), buildDir, contentProvider)
 
         /**
          * Creates an [AmperProjectContext] for the specified [rootDir] based on the contained project or module file.

@@ -1,0 +1,6 @@
+product: jvm/lib
+
+settings:
+  kotlin:
+    version: [1, 2
+<![Error] Malformed YAML document: expected ',' or ']', but got <stream end>!><!>

@@ -5,6 +5,7 @@
 package org.jetbrains.amper.frontend.project
 
 import org.jetbrains.amper.frontend.diagnostics.FrontendDiagnosticId
+import org.jetbrains.amper.frontend.tree.TreeDiagnosticId
 import org.jetbrains.amper.problems.reporting.CollectingProblemReporter
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
@@ -202,6 +203,84 @@ internal class StandaloneAmperProjectContextTest {
 
         assertEquals([(moduleDir / "module.yaml").toRealPath()], context.amperModuleFiles)
         assertEquals(moduleDir.toRealPath(), context.projectRoot.path)
+    }
+
+    @Test
+    fun `catalog problems from a rejected candidate project are not reported`() {
+        val root = newProjectRoot()
+        root.createProjectFile("modules: [\"other\"]")
+        root.createModuleDir("other")
+        val moduleDir = root.createModuleDir("nested")
+        // The rejected candidate context must not leak its catalog diagnostics into the single-module context
+        root.resolve("libs.versions.toml").writeText("[libraries\n")
+
+        val context = assertNotNull(findProjectContext(moduleDir))
+
+        assertEquals([(moduleDir / "module.yaml").toRealPath()], context.amperModuleFiles)
+        assertTrue(
+            problemReporter.problems.none { it.diagnosticId == ProjectDiagnosticId.MalformedProjectLibraryCatalog },
+            "The malformed catalog of the rejected candidate project was reported: ${problemReporter.problems}",
+        )
+    }
+
+    @Test
+    fun `malformed version catalog is reported at project context creation`() {
+        val root = newProjectRoot()
+        root.resolve("module.yaml").writeText("product: jvm/app\n")
+        root.resolve("libs.versions.toml").writeText("[libraries\n")
+
+        val context = assertNotNull(findProjectContext(root))
+
+        assertEquals([(root / "module.yaml").toRealPath()], context.amperModuleFiles)
+        assertTrue(
+            problemReporter.problems.any { it.diagnosticId == ProjectDiagnosticId.MalformedProjectLibraryCatalog },
+            "Expected the malformed-catalog problem to be reported at the project context creation, " +
+                    "but got: ${problemReporter.problems}",
+        )
+    }
+
+    @Test
+    fun `malformed project file is reported and the root module file is still read`() {
+        val root = newProjectRoot()
+        root.resolve("module.yaml").writeText("product: jvm/app\n")
+        // Unclosed flow sequence: the file can't be parsed as YAML
+        root.createProjectFile("modules: [\"m1\"")
+
+        val context = assertNotNull(findProjectContext(root))
+
+        // The module list is lost with the unreadable project file, but the root module file is still read
+        assertEquals([(root / "module.yaml").toRealPath()], context.amperModuleFiles)
+        assertTrue(
+            problemReporter.problems.any { it.diagnosticId == TreeDiagnosticId.MalformedYaml },
+            "Expected the malformed-YAML problem to be reported, but got: ${problemReporter.problems}",
+        )
+        assertTrue(
+            problemReporter.problems.none { it.diagnosticId == ProjectDiagnosticId.ProjectHasNoModules },
+            "The missing-module problem is misleading for a malformed project file, " +
+                    "but got: ${problemReporter.problems}",
+        )
+    }
+
+    @Test
+    fun `malformed project file without a root module file yields an empty project`() {
+        val root = newProjectRoot()
+        root.createProjectFile("modules: [\"m1\"")
+
+        val context = assertNotNull(findProjectContext(root))
+
+        assertTrue(
+            context.amperModuleFiles.isEmpty(),
+            "Expected no module files, but got: ${context.amperModuleFiles}",
+        )
+        assertTrue(
+            problemReporter.problems.any { it.diagnosticId == TreeDiagnosticId.MalformedYaml },
+            "Expected the malformed-YAML problem to be reported, but got: ${problemReporter.problems}",
+        )
+        assertTrue(
+            problemReporter.problems.none { it.diagnosticId == ProjectDiagnosticId.ProjectHasNoModules },
+            "The missing-module problem is misleading for a malformed project file, " +
+                    "but got: ${problemReporter.problems}",
+        )
     }
 
     @Test

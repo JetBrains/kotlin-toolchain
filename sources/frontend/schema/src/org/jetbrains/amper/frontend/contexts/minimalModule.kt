@@ -16,10 +16,12 @@ import org.jetbrains.amper.frontend.project.AmperFrontendProjectRoot
 import org.jetbrains.amper.frontend.reportBundleError
 import org.jetbrains.amper.frontend.schema.ModuleProduct
 import org.jetbrains.amper.frontend.schema.ProductType
+import org.jetbrains.amper.frontend.tree.TreeDiagnosticId
 import org.jetbrains.amper.frontend.tree.TreeRefiner
 import org.jetbrains.amper.frontend.tree.completeTree
 import org.jetbrains.amper.frontend.tree.instance
 import org.jetbrains.amper.frontend.tree.reading.UnknownPropertiesParsingMode
+import org.jetbrains.amper.frontend.tree.reading.YamlDocumentsCache
 import org.jetbrains.amper.frontend.tree.reading.readTree
 import org.jetbrains.amper.frontend.types.generated.*
 import org.jetbrains.amper.problems.reporting.BuildProblemType
@@ -34,8 +36,10 @@ val defaultContextsInheritance by lazy {
     PlatformsInheritance() + MainTestInheritance + DefaultInheritance
 }
 
-context(problemReporter: ProblemReporter, _: FileContentProvider, _: AmperFrontendProjectRoot)
-internal fun tryReadMinimalModule(moduleFilePath: Path): MinimalModuleHolder? {
+context(problemReporter: ProblemReporter, _: FileContentProvider, _: AmperFrontendProjectRoot, _: YamlDocumentsCache)
+internal fun tryReadMinimalModule(
+    moduleFilePath: Path,
+): MinimalModuleHolder? {
     val collectingReporter = CollectingProblemReporter()
     val minimalModule = context(collectingReporter) {
         val moduleTree = readTree(
@@ -44,7 +48,14 @@ internal fun tryReadMinimalModule(moduleFilePath: Path): MinimalModuleHolder? {
             unknownPropertiesMode = UnknownPropertiesParsingMode.SkipSilently,
         )
 
-        TreeRefiner().refineTree(moduleTree, EmptyContexts).completeTree()?.instance<MinimalModule>()
+        // When the file can't be parsed as YAML at all, the tree is empty, and the diagnostics derived
+        // from it (like a missing `product:`) would only mislead: the real problem is already reported
+        // by the tree reading above, so the module is treated as unreadable without any more diagnostics.
+        if (collectingReporter.problems.none { it.diagnosticId == TreeDiagnosticId.MalformedYaml }) {
+            TreeRefiner().refineTree(moduleTree, EmptyContexts).completeTree()?.instance<MinimalModule>()
+        } else {
+            null
+        }
     }
     if (minimalModule == null) {
         // Replay errors to the original reporter if we couldn't even create the minimal module.

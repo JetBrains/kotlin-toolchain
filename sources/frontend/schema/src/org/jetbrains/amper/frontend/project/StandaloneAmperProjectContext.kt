@@ -15,12 +15,14 @@ import org.jetbrains.amper.frontend.diagnostics.UnresolvedModuleDeclaration
 import org.jetbrains.amper.frontend.reportBundleError
 import org.jetbrains.amper.frontend.schema.MavenPlugin
 import org.jetbrains.amper.frontend.schema.Project
+import org.jetbrains.amper.frontend.tree.TreeDiagnosticId
 import org.jetbrains.amper.frontend.types.generated.*
 import org.jetbrains.amper.problems.reporting.BuildProblemType
-import org.jetbrains.amper.problems.reporting.GlobalBuildProblemSource
+import org.jetbrains.amper.problems.reporting.CollectingProblemReporter
 import org.jetbrains.amper.problems.reporting.Level
 import org.jetbrains.amper.problems.reporting.NonIdealDiagnostic
 import org.jetbrains.amper.problems.reporting.ProblemReporter
+import org.jetbrains.amper.problems.reporting.replayProblemsTo
 import org.jetbrains.amper.telemetry.spanBuilder
 import org.jetbrains.amper.telemetry.useWithoutCoroutines
 import java.nio.file.InvalidPathException
@@ -44,6 +46,10 @@ class StandaloneAmperProjectContext(
     override val enabledLocalAmperPluginModuleFiles: List<Path>,
     override val externalMavenPlugins: List<MavenPlugin>,
     override val contentProvider: FileContentProvider = FileContentProvider.FromDisk,
+    /**
+     * The reporter for the problems found when the [projectVersionsCatalog] is read.
+     */
+    private val problemReporter: ProblemReporter? = null,
 ) : AmperProjectContext {
 
     override val projectRoot by lazy {
@@ -54,16 +60,20 @@ class StandaloneAmperProjectContext(
         (projectBuildDir ?: (projectRootDir / "build")).createDirectories()
     }
 
-    override val projectVersionsCatalog: VersionCatalog? by lazy {
-        val catalogFile = (projectRootDir / "libs.versions.toml").takeIf { it.isRegularFile() }
-            ?: (projectRootDir / "gradle" / "libs.versions.toml").takeIf { it.isRegularFile() }
-        catalogFile?.let { catalogFile ->
-            parseGradleVersionCatalog(catalogFile, contentProvider)
-        }
-    }
+    /**
+     * The catalog is read eagerly, at the context creation, so that its problems are reported to the
+     * reporter of the context creation session, which the callers check for errors right after they
+     * create the context. A lazy read would report them to whatever reporter is active when the
+     * catalog is first accessed, which is too late: for example, the CLI checks the project file
+     * errors immediately after finding the project context.
+     */
+    override val projectVersionsCatalog: VersionCatalog? =
+        ((projectRootDir / "libs.versions.toml").takeIf { it.isRegularFile() }
+            ?: (projectRootDir / "gradle" / "libs.versions.toml").takeIf { it.isRegularFile() })
+            ?.let { parseGradleVersionCatalog(it, contentProvider, problemReporter) }
 
     companion object {
-        context(_: ProblemReporter)
+        context(problemReporter: ProblemReporter)
         internal fun find(
             start: Path,
             buildDir: Path?,
@@ -72,11 +82,13 @@ class StandaloneAmperProjectContext(
             val result = preSearchProjectRoot(start = start.canonicalPathOrNull() ?: start.absolute().normalize())
                 ?: return null
 
+            val potentialProjectProblemReporter = CollectingProblemReporter()
             val potentialContext = spanBuilder("Create candidate project context")
                 .setAttribute("potential-root", result.potentialRoot.absolutePathString())
                 .useWithoutCoroutines {
-                    create(result.potentialRoot, buildDir, contentProvider)
-                        ?: error("potentialRoot should point to a valid project root")
+                    context(potentialProjectProblemReporter) {
+                        create(result.potentialRoot, buildDir, contentProvider)
+                    } ?: error("potentialRoot should point to a valid project root")
                 }
 
             val startModuleFile = result.startModuleFile?.canonicalModuleFile()
@@ -91,8 +103,10 @@ class StandaloneAmperProjectContext(
                     enabledLocalAmperPluginModuleFiles = emptyList(), // no plugins for the single-module project.
                     externalMavenPlugins = emptyList(), // no maven plugins for the single-module project.
                     contentProvider = contentProvider,
+                    problemReporter = problemReporter,
                 )
             }
+            potentialProjectProblemReporter.replayProblemsTo(problemReporter)
             return potentialContext
         }
 
@@ -100,6 +114,9 @@ class StandaloneAmperProjectContext(
          * Creates an [AmperProjectContext] for the specified [rootDir] based on the contained project or module file.
          * If there is no project file nor module file in the given directory, null is returned and the caller is
          * responsible for handling the situation (only the caller knows whether this is a valid situation).
+         *
+         * A malformed project file doesn't prevent the creation: it is reported to the
+         * [ProblemReporter] of this call, and the project is then read from the module files alone.
          */
         @OptIn(NonIdealDiagnostic::class)
         context(problemReporter: ProblemReporter)
@@ -110,19 +127,23 @@ class StandaloneAmperProjectContext(
         ): AmperProjectContext? {
             val canonicalRootDir = rootDir.canonicalPathOrNull() ?: rootDir.absolute().normalize()
             val rootModuleFile = canonicalRootDir.findChildFile(kotlinModuleFileName)
-            val amperProject = context(contentProvider) {
+            val projectFileParsing = context(contentProvider) {
                 parseAmperProject(canonicalRootDir)
             }
+            val amperProject = (projectFileParsing as? ProjectFileParsing.Parsed)?.project
 
-            if (rootModuleFile == null && amperProject == null) {
+            if (rootModuleFile == null && projectFileParsing is ProjectFileParsing.NoProjectFile) {
                 return null
             }
 
             val explicitProjectModuleFiles = amperProject?.modulePaths(canonicalRootDir) ?: emptyList()
             val amperModuleFiles = listOfNotNull(rootModuleFile) + explicitProjectModuleFiles
-            if (amperModuleFiles.isEmpty()) {
+            // For a malformed project file (already reported as such by [parseAmperProject]) the
+            // missing-module problem would only mislead, so it is only reported when the project file
+            // was actually read.
+            if (amperModuleFiles.isEmpty() && amperProject != null) {
                 problemReporter.reportBundleError(
-                    source = amperProject?.asBuildProblemSource() ?: GlobalBuildProblemSource,
+                    source = amperProject.asBuildProblemSource(),
                     diagnosticId = ProjectDiagnosticId.ProjectHasNoModules,
                     messageKey = "project.has.no.modules",
                     level = Level.Warning,
@@ -177,6 +198,7 @@ class StandaloneAmperProjectContext(
                 enabledLocalAmperPluginModuleFiles = localPluginDependencies,
                 externalMavenPlugins = amperProject?.mavenPlugins.orEmpty(),
                 contentProvider = contentProvider,
+                problemReporter = problemReporter,
             )
         }
     }
@@ -231,16 +253,45 @@ private fun preSearchProjectRoot(start: Path): RootSearchResult? = spanBuilder("
         null // neither project nor module file found
     }
 
-context(_: ProblemReporter, contentProvider: FileContentProvider)
-private fun parseAmperProject(projectRootDir: Path): Project? {
-    val projectFile = projectRootDir.findChildFile(kotlinProjectFileName) ?: return null
-    return spanBuilder("Parse Kotlin project file")
+/**
+ * The result of parsing the project file of a candidate project root.
+ */
+private sealed interface ProjectFileParsing {
+    /**
+     * There is no project file in the directory.
+     */
+    data object NoProjectFile : ProjectFileParsing
+
+    /**
+     * The project file exists, but can't be parsed as YAML at all. The problem is already reported
+     * to the [ProblemReporter] of the parsing call, and the project is then read from the module
+     * files alone: the diagnostics derived from the empty project tree would only mislead.
+     */
+    data object MalformedProjectFile : ProjectFileParsing
+
+    /**
+     * The project file was read successfully.
+     */
+    data class Parsed(val project: Project) : ProjectFileParsing
+}
+
+context(problemReporter: ProblemReporter, contentProvider: FileContentProvider)
+private fun parseAmperProject(projectRootDir: Path): ProjectFileParsing {
+    val projectFile = projectRootDir.findChildFile(kotlinProjectFileName) ?: return ProjectFileParsing.NoProjectFile
+    val collectingReporter = CollectingProblemReporter()
+    val project = spanBuilder("Parse Kotlin project file")
         .setAttribute("project-file", projectFile.absolutePathString())
         .useWithoutCoroutines {
-            context(AmperFrontendProjectRoot(projectRootDir)) {
+            context(collectingReporter, AmperFrontendProjectRoot(projectRootDir)) {
                 readProject(projectFile)
             }
         }
+    collectingReporter.replayProblemsTo(problemReporter)
+    return if (collectingReporter.problems.any { it.diagnosticId == TreeDiagnosticId.MalformedYaml }) {
+        ProjectFileParsing.MalformedProjectFile
+    } else {
+        ProjectFileParsing.Parsed(project)
+    }
 }
 
 context(_: ProblemReporter)

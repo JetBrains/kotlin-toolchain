@@ -31,18 +31,14 @@ dependencies:
   - //sources/frontend-api: exported
   - //sources/extensibility/amper-extensibility-schema-model: exported
   - //sources/core
-  - //sources/frontend/plain/toml-psi
-  - //sources/frontend/plain/yaml-psi
   - //sources/libraries/maven-central-configuration
   - //sources/libraries/maven-plugin-xml-parser: exported
   - //sources/libraries/stdlib-extended
   - //sources/libraries/system-info
   - //sources/libraries/telemetry
-  - //sources/core-intellij
   - $libs.maven.artifact
-  - $libs.intellij.platform.core: exported # because we expose Project in public API
-  - $libs.intellij.platform.coreImpl
-  - $libs.intellij.platform.util
+  - $libs.snakeyaml
+  - $libs.tomlj
 
 test-dependencies:
   - //sources/test-base

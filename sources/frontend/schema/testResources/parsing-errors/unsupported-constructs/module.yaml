@@ -7,11 +7,9 @@ settings:
       processorOptions:
         <![Error] Secondary (`!!`) YAML type tags are not supported in Kotlin project files!>!!int<!> foo: bar
         <![Error] Unexpected custom YAML type tag!>!unknown<!> baz: quu
-        ? <![Error] Secondary (`!!`) YAML type tags are not supported in Kotlin project files!>!!str<!>
-          <![Error] Unexpected compound key. Only string keys are supported!>[1, 2, 3]<!>
-          : value
-        <![Error] Expected a mapping key!>?
-        : missing-key<!>
+        ?<![Error] Expected a mapping key!><!>
+        : missing-key
+        ? <![Error] Unexpected compound key. Only string keys are supported!>[1, 2, 3] : value<!>
 
 dependencies: <![Error] YAML anchors/aliases are not supported in Kotlin project files!>&anchor<!>
   - foo:bar:1

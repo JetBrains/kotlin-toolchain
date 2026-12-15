@@ -4,7 +4,6 @@
 
 package org.jetbrains.amper.frontend.tree.reading
 
-import com.intellij.psi.util.childrenOfType
 import org.jetbrains.amper.frontend.contexts.Contexts
 import org.jetbrains.amper.frontend.contexts.EmptyContexts
 import org.jetbrains.amper.frontend.tree.ErrorNode
@@ -15,13 +14,12 @@ import org.jetbrains.amper.frontend.types.SchemaType
 import org.jetbrains.amper.problems.reporting.BuildProblemType
 import org.jetbrains.amper.problems.reporting.Level
 import org.jetbrains.amper.problems.reporting.ProblemReporter
-import org.jetbrains.yaml.psi.YAMLAnchor
 
 /**
  * Parses the given [value] value into a [TreeNode] according to the expected [type].
  *
- * If the value in the PSI cannot be parsed into a valid [TreeNode] for the expected [type], an error is reported via
- * the given [ProblemReporter] and null is returned.
+ * If the value in the source cannot be parsed into a valid [TreeNode] for the expected [type], an error is reported
+ * via the given [ProblemReporter] and null is returned.
  *
  * When there's a new physical value to be parsed, this function should be called, instead of more narrow functions
  * like [parseScalar], because they do not handle the whole context (aliases, type tags, nullability, etc.).
@@ -34,15 +32,15 @@ internal fun parseNode(
 ): TreeNode {
     value.tag?.let { tag ->
         if (tag.text.startsWith("!!")) {
-            reportParsing(tag, TreeDiagnosticId.TagsAreNotSupported, "validation.structure.unsupported.standard.tag", tag.text)
+            reportParsing(tag.trace, TreeDiagnosticId.TagsAreNotSupported, "validation.structure.unsupported.standard.tag", tag.text)
         } else if (type !is SchemaType.VariantType && type !is SchemaType.ObjectType) {
-            reportParsing(tag, TreeDiagnosticId.TagsAreNotSupported, "validation.structure.unsupported.tag")
+            reportParsing(tag.trace, TreeDiagnosticId.TagsAreNotSupported, "validation.structure.unsupported.tag")
         }
         // tags are allowed for variants sometimes.
     }
 
-    value.psi.childrenOfType<YAMLAnchor>().forEach { anchor ->
-        reportParsing(anchor, TreeDiagnosticId.AliasesAreNotSupported, "validation.structure.unsupported.alias")
+    value.anchor?.let { anchor ->
+        reportParsing(anchor.trace, TreeDiagnosticId.AliasesAreNotSupported, "validation.structure.unsupported.alias")
     }
 
     // Unquoted `null` string is treated as the `null` keyword, not a string
@@ -61,9 +59,9 @@ internal fun parseNode(
                     type = BuildProblemType.TypeMismatch,
                 )
             }
-            return ErrorNode(type, value.asTrace(), explicitContexts)
+            return ErrorNode(type, value.trace, explicitContexts)
         }
-        return NullLiteralNode(value.asTrace(), explicitContexts)
+        return NullLiteralNode(value.trace, explicitContexts)
     }
 
     // This is required because all "inherited" contexts, that are not explicitly mentioned must not have any traces.
@@ -77,7 +75,7 @@ internal fun parseNode(
             if (containsReferenceSyntax(value)) {
                 if (config.parseReferences) {
                     return parseReferenceOrInterpolation(value, type)
-                        ?: ErrorNode(type, value.asTrace(), explicitContexts)
+                        ?: ErrorNode(type, value.trace, explicitContexts)
                 } else {
                     reportParsing(value, TreeDiagnosticId.ReferencesAreNotSupported, "validation.types.unsupported.reference", level = Level.Warning)
                 }
@@ -94,7 +92,7 @@ internal fun parseNode(
             SchemaType.UndefinedType -> parseUndefinedBestEffort(value)
             else -> {
                 reportUnexpectedValue(value, type)
-                ErrorNode(type, value.asTrace(), explicitContexts)
+                ErrorNode(type, value.trace, explicitContexts)
             }
         }
     }

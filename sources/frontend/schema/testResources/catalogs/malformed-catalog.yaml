@@ -1,0 +1,4 @@
+product: jvm/lib
+
+dependencies:
+  - $libs.good.lib

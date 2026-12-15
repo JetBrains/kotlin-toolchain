@@ -94,7 +94,7 @@ internal fun parseReferenceOrInterpolation(
         }
         StringInterpolationNode(
             parts = parts,
-            trace = scalar.asTrace(),
+            trace = scalar.trace,
             contexts = contexts,
             expectedType = type,
         )
@@ -104,7 +104,7 @@ internal fun parseReferenceOrInterpolation(
         }
         ReferenceNode(
             referencedPath = reference.referencePath,
-            trace = scalar.asTrace(),
+            trace = scalar.trace,
             contexts = contexts,
             expectedType = type,
         )

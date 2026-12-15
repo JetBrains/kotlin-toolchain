@@ -110,7 +110,7 @@ class ProjectFileTest : CliTestBase() {
             | 12 │   - forbidden/**/recursive
             | 13 │   - ../jvm-default-compiler-settings # out of root
             | 14 │   - ./ # redundant root module
-            |    │ ⌃⌃⌃⌃⌃⌃⌃⌃⌃⌃⌃⌃⌃⌃⌃⌃⌃⌃⌃⌃⌃⌃⌃⌃⌃⌃⌃⌃⌃⌃
+            |    │ ⌃⌃⌃⌃⌃⌃
             |    ╰─""".trimMargin())
         assertContains(r.stdout, """
             |    ╭─ WEAK WARNING: Glob pattern `glob-with-no-matches-at-all/*` doesn't match any Kotlin module directory under the project root

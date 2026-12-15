@@ -4,7 +4,6 @@
 
 package org.jetbrains.amper.frontend.aomBuilder
 
-import com.intellij.openapi.util.NlsSafe
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.AmperModuleFileSource
 import org.jetbrains.amper.frontend.AmperPlugin
@@ -48,9 +47,9 @@ data class DefaultModel(
 }
 
 internal open class DefaultModule(
-    override val userReadableName: @NlsSafe String,
+    override val userReadableName: String,
     override val source: AmperModuleFileSource,
-    override val aliases: Map<@NlsSafe String, Set<Platform>>,
+    override val aliases: Map<String, Set<Platform>>,
     override val usedCatalog: VersionCatalog,
     override val usedTemplates: List<Path>,
     override var mavenResolveRepositories: List<ResolutionRepository>,
@@ -81,7 +80,7 @@ internal open class DefaultModule(
             AmperLayout.MAVEN_LIKE -> Layout.MAVEN_LIKE
         }
 
-    override val description: @NlsSafe String?
+    override val description: String?
         get() = commonModuleNode.description
 }
 

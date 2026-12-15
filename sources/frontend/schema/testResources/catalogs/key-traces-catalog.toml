@@ -1,0 +1,3 @@
+[libraries]
+bare-lib = "org.example:bare:1.0"
+"quoted lib" = "org.example:quoted:2.0"

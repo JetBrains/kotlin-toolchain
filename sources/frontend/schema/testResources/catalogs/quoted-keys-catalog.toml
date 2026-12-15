@@ -1,0 +1,6 @@
+[versions]
+"my version" = "1.0"
+
+[libraries]
+"my lib" = "org.my-company:my-lib:1.4"
+"my.lib" = { module = "org.my-company:my-lib-2", version.ref = "my version" }

@@ -38,6 +38,7 @@ import org.jetbrains.amper.frontend.tree.mergeTrees
 import org.jetbrains.amper.frontend.tree.put
 import org.jetbrains.amper.frontend.tree.reading.ReferencesParsingMode
 import org.jetbrains.amper.frontend.tree.reading.UnknownPropertiesParsingMode
+import org.jetbrains.amper.frontend.tree.reading.YamlDocumentsCache
 import org.jetbrains.amper.frontend.tree.reading.readTree
 import org.jetbrains.amper.frontend.types.SchemaObjectDeclaration
 import org.jetbrains.amper.frontend.types.SchemaTypingContext
@@ -191,7 +192,12 @@ private fun parseAndDiagnosePluginTree(
     }
 
     val collecting = CollectingProblemReporter()
-    context(collecting + problemReporter, projectContext.contentProvider, projectContext.projectRoot) {
+    context(
+        collecting + problemReporter,
+        projectContext.contentProvider,
+        projectContext.projectRoot,
+        YamlDocumentsCache()
+    ) {
         val tree = readTree(
             file = pluginFile,
             declaration = pluginYamlDeclaration,

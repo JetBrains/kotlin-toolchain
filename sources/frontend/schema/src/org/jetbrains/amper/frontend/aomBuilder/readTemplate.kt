@@ -26,6 +26,7 @@ import org.jetbrains.amper.frontend.tree.TreeRefiner
 import org.jetbrains.amper.frontend.tree.completeTree
 import org.jetbrains.amper.frontend.tree.instance
 import org.jetbrains.amper.frontend.tree.mergeTrees
+import org.jetbrains.amper.frontend.tree.reading.YamlDocumentsCache
 import org.jetbrains.amper.frontend.tree.reading.readTree
 import org.jetbrains.amper.frontend.tree.traceableValue
 import org.jetbrains.amper.frontend.types.SchemaObjectDeclaration
@@ -51,10 +52,13 @@ fun AmperProjectContext.readEffectiveCatalogForTemplate(templateFile: Path): Ver
         // plugin-aware context here.
         SchemaTypingContext(),
     ) {
-        val (trees, templateGraph) = readWithTemplates(
-            templateFile,
-            contextOf<SchemaTypingContext>().templateDeclaration
-        )
+        // The documents are parsed once per shared cache, so a fresh cache makes this an independent read.
+        val (trees, templateGraph) = context(YamlDocumentsCache()) {
+            readWithTemplates(
+                templateFile,
+                contextOf<SchemaTypingContext>().templateDeclaration
+            )
+        }
         val mergedTrees = mergeTrees(trees)
         val refiner = TreeRefiner(
             PathInheritance(templateGraph = templateGraph, rootPath = templateFile) +
@@ -89,7 +93,13 @@ internal data class ModuleTreesReadResult(
  * @return [ModuleTreesReadResult] containing all the trees and the graph of template applications
  * @see ModuleTreesReadResult
  */
-context(_: ProblemReporter, types: SchemaTypingContext, contentProvider: FileContentProvider, _: AmperFrontendProjectRoot)
+context(
+    _: ProblemReporter,
+    types: SchemaTypingContext,
+    contentProvider: FileContentProvider,
+    _: AmperFrontendProjectRoot,
+    _: YamlDocumentsCache,
+)
 internal fun readWithTemplates(
     file: Path,
     fileDeclaration: SchemaObjectDeclaration,

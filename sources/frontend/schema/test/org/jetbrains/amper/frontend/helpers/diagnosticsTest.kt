@@ -15,13 +15,15 @@ import kotlin.test.fail
 fun FrontendTestCaseBase.diagnosticsTest(
     caseName: String,
     additionalFiles: List<String> = emptyList(),
+    adjustCtx: TestProjectContext.() -> Unit = {},
     additionalProblemChecks: (List<BuildProblem>) -> Unit = {},
-) = DiagnosticsTestRun(caseName, this, additionalFiles, additionalProblemChecks).doTest()
+) = DiagnosticsTestRun(caseName, this, additionalFiles, adjustCtx, additionalProblemChecks).doTest()
 
 private class DiagnosticsTestRun(
     caseName: String,
     private val testCase: FrontendTestCaseBase,
     private val additionalPaths: List<String>,
+    private val adjustCtx: TestProjectContext.() -> Unit,
     private val additionalProblemChecks: (List<BuildProblem>) -> Unit,
 ) : FrontendTest(caseName, testCase) {
 
@@ -41,6 +43,7 @@ private class DiagnosticsTestRun(
             val moduleFiles = listOf(inputPath).plus(additionalModules).sorted()
             runBlocking {
                 projectContext.copy(amperModuleFiles = moduleFiles)
+                    .apply(adjustCtx)
                     .readProjectModel(pluginData = emptyList(), mavenPluginXmls = emptyList())
             }
         }

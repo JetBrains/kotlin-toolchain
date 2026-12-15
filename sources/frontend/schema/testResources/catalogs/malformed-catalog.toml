@@ -1,0 +1,3 @@
+[libraries]
+good-lib = "org.my-company:good-lib:1.4"
+bad-lib = "unterminated

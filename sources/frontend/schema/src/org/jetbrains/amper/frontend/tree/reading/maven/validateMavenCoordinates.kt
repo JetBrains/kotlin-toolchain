@@ -4,8 +4,6 @@
 
 package org.jetbrains.amper.frontend.tree.reading.maven
 
-import com.intellij.psi.PsiElement
-import org.jetbrains.amper.frontend.asBuildProblemSource
 import org.jetbrains.amper.problems.reporting.BuildProblem
 import org.jetbrains.amper.problems.reporting.BuildProblemType
 import org.jetbrains.amper.problems.reporting.FileBuildProblemSource
@@ -18,21 +16,21 @@ import kotlin.text.split
 
 context(reporter: ProblemReporter)
 internal fun validateAndReportMavenCoordinates(
-    origin: PsiElement,
+    origin: FileBuildProblemSource,
     coordinates: String,
 ): Boolean {
     if (' ' in coordinates) {
-        reporter.reportMessage(MavenCoordinatesHaveSpace(origin.asBuildProblemSource(), coordinates))
+        reporter.reportMessage(MavenCoordinatesHaveSpace(origin, coordinates))
         return false
     }
 
     if ('\n' in coordinates || '\r' in coordinates) {
-        reporter.reportMessage(MavenCoordinatesHaveLineBreak(origin.asBuildProblemSource(), coordinates))
+        reporter.reportMessage(MavenCoordinatesHaveLineBreak(origin, coordinates))
         return false
     }
 
     if ('/' in coordinates || '\\' in coordinates) {
-        reporter.reportMessage(MavenCoordinatesHaveSlash(origin.asBuildProblemSource(), coordinates))
+        reporter.reportMessage(MavenCoordinatesHaveSlash(origin, coordinates))
         return false
     }
 
@@ -41,13 +39,13 @@ internal fun validateAndReportMavenCoordinates(
     val packagingType = coordsAndPackaging.getOrNull(1)
 
     if (parts.size < 2) {
-        reporter.reportMessage(MavenCoordinatesHaveTooFewParts(origin.asBuildProblemSource(), coordinates, parts.size))
+        reporter.reportMessage(MavenCoordinatesHaveTooFewParts(origin, coordinates, parts.size))
         reportIfCoordinatesAreGradleLike(origin, coordinates)
         return false
     }
 
     if (parts.size > 4) {
-        reporter.reportMessage(MavenCoordinatesHaveTooManyParts(origin.asBuildProblemSource(), coordinates, parts.size))
+        reporter.reportMessage(MavenCoordinatesHaveTooManyParts(origin, coordinates, parts.size))
         return false
     }
 
@@ -58,14 +56,14 @@ internal fun validateAndReportMavenCoordinates(
             Path(part)
         } catch (e: InvalidPathException) {
             reporter.reportMessage(
-                MavenCoordinatesShouldBuildValidPath(origin.asBuildProblemSource(), coordinates, part, e.toString())
+                MavenCoordinatesShouldBuildValidPath(origin, coordinates, part, e.toString())
             )
             reportIfCoordinatesAreGradleLike(origin, coordinates)
             return false
         }
 
         if (part.endsWith(".")) {
-            reporter.reportMessage(MavenCoordinatesHavePartEndingWithDot(origin.asBuildProblemSource(), coordinates))
+            reporter.reportMessage(MavenCoordinatesHavePartEndingWithDot(origin, coordinates))
             return false
         }
     }
@@ -75,7 +73,7 @@ internal fun validateAndReportMavenCoordinates(
 
 context(reporter: ProblemReporter)
 private fun reportIfCoordinatesAreGradleLike(
-    origin: PsiElement,
+    origin: FileBuildProblemSource,
     coordinates: String,
 ) {
     val probableGradleScope = GradleScope.parseGradleScope(coordinates)
@@ -83,7 +81,7 @@ private fun reportIfCoordinatesAreGradleLike(
         val [gradleScope, trimmedCoordinates] = probableGradleScope
         reporter.reportMessage(
             DependencyCoordinatesInGradleFormat(
-                source = origin.asBuildProblemSource(),
+                source = origin,
                 coordinates = coordinates,
                 gradleScope = gradleScope,
                 trimmedCoordinates = trimmedCoordinates
