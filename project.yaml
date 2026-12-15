@@ -45,7 +45,6 @@ modules:
   - sources/android-integration/amper-android-runner
   - sources/android-integration/amper-android-sdk-provisioning
   - sources/core
-  - sources/core-intellij
   - sources/dependency-resolution
   - sources/extensibility/amper-extensibility-api
   - sources/extensibility/amper-extensibility-schema-model
@@ -69,6 +68,7 @@ modules:
   - sources/libraries/async-processes
   - sources/libraries/binary-compatibility-validation
   - sources/libraries/ci-detection
+  - sources/libraries/command-line-quoting
   - sources/libraries/compose-resources
   - sources/libraries/compress
   - sources/libraries/concurrency

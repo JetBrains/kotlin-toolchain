@@ -1,0 +1,17 @@
+product: jvm/lib
+
+description: |
+  Command-line arguments quoting for launching external processes, and Java command-line argument files.
+  The algorithms are ported from the IntelliJ platform (com.intellij.execution.CommandLineUtil,
+  com.intellij.execution.CommandLineWrapperUtil, Apache 2.0), because the JDK ProcessBuilder
+  doesn't escape its arguments on Windows correctly (see JDK-8131908).
+
+apply:
+  - //sources/common.module-template.yaml
+  - //sources/used-in-gradle.module-template.yaml
+  - //sources/used-in-idea.module-template.yaml
+
+settings:
+  jvm:
+    # Used in IDEA (max 21), Android Gradle builds (max 17), so we pick 17
+    release: 17

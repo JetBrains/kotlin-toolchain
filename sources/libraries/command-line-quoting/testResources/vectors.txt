@@ -1,0 +1,431 @@
+WINDOWSprog.exefooprog.exefoo
+WINDOWSprog.exefoo barprog.exe"foo bar"
+WINDOWSprog.exeprog.exe""
+WINDOWSprog.exefoo"barprog.exe"foo\"bar"
+WINDOWSprog.exe"quoted"prog.exe"\"quoted\""
+WINDOWSprog.exeC:\Program Files\prog.exe"C:\Program Files\\"
+WINDOWSprog.exeC:\Program Files\prog.exe"C:\Program Files\\"
+WINDOWSprog.exea\bprog.exea\b
+WINDOWSprog.exea\\prog.exe"a\\\\"
+WINDOWSprog.exea\\\prog.exe"a\\\\\\"
+WINDOWSprog.exe^prog.exe^
+WINDOWSprog.exe&prog.exe&
+WINDOWSprog.exe<prog.exe<
+WINDOWSprog.exe>prog.exe>
+WINDOWSprog.exe(prog.exe"("
+WINDOWSprog.exe)prog.exe")"
+WINDOWSprog.exe@prog.exe@
+WINDOWSprog.exe|prog.exe|
+WINDOWSprog.exe!prog.exe!
+WINDOWSprog.exe%prog.exe%
+WINDOWSprog.exea^bprog.exea^b
+WINDOWSprog.exea&bprog.exea&b
+WINDOWSprog.exe*glob?prog.exe"*glob?"
+WINDOWSprog.exe[glob]prog.exe"[glob]"
+WINDOWSprog.exe{glob}prog.exe"{glob}"
+WINDOWSprog.exe~prog.exe"~"
+WINDOWSprog.exe'prog.exe"'"
+WINDOWSprog.exe  spaces  prog.exe"  spaces  "
+WINDOWSprog.exe	prog.exe"	"
+WINDOWSprog.exea	bprog.exe"a	b"
+WINDOWSprog.exeechoprog.exeecho
+WINDOWSprog.execallprog.execall
+WINDOWSprog.exe/dprog.exe/d
+WINDOWSprog.exeECHO helloprog.exe"ECHO hello"
+WINDOWSprog.exe@ echoprog.exe"@ echo"
+WINDOWSprog.execmdprog.execmd
+WINDOWSprog.exex'yprog.exe"x'y"
+WINDOWSprog.exez"w"qprog.exe"z\"w\"q"
+WINDOWSprog.exeback\\slash"quoteprog.exe"back\\slash\"quote"
+WINDOWSprog.exeab cd"eprog.exea"b c""d\"e"
+WINDOWSprog.execmd/d/ccallprog.exe^&xy zprog.execmd/d/ccallprog.exe^&x"y z"
+WINDOWSprog.exe/xechoa&bc^dprog.exe/xechoa&bc^d
+WINDOWSprog.exea b cd"e"fg\hprog.exe"a b c""d\"e\"f""g\\"h
+UNIXprog.exefooprog.exefoo
+UNIXprog.exefoo barprog.exefoo bar
+UNIXprog.exeprog.exe
+UNIXprog.exefoo"barprog.exefoo"bar
+UNIXprog.exe"quoted"prog.exe"quoted"
+UNIXprog.exeC:\Program Files\prog.exeC:\Program Files\
+UNIXprog.exeC:\Program Files\prog.exeC:\Program Files\
+UNIXprog.exea\bprog.exea\b
+UNIXprog.exea\\prog.exea\\
+UNIXprog.exea\\\prog.exea\\\
+UNIXprog.exe^prog.exe^
+UNIXprog.exe&prog.exe&
+UNIXprog.exe<prog.exe<
+UNIXprog.exe>prog.exe>
+UNIXprog.exe(prog.exe(
+UNIXprog.exe)prog.exe)
+UNIXprog.exe@prog.exe@
+UNIXprog.exe|prog.exe|
+UNIXprog.exe!prog.exe!
+UNIXprog.exe%prog.exe%
+UNIXprog.exea^bprog.exea^b
+UNIXprog.exea&bprog.exea&b
+UNIXprog.exe*glob?prog.exe*glob?
+UNIXprog.exe[glob]prog.exe[glob]
+UNIXprog.exe{glob}prog.exe{glob}
+UNIXprog.exe~prog.exe~
+UNIXprog.exe'prog.exe'
+UNIXprog.exe  spaces  prog.exe  spaces  
+UNIXprog.exe	prog.exe	
+UNIXprog.exea	bprog.exea	b
+UNIXprog.exeechoprog.exeecho
+UNIXprog.execallprog.execall
+UNIXprog.exe/dprog.exe/d
+UNIXprog.exeECHO helloprog.exeECHO hello
+UNIXprog.exe@ echoprog.exe@ echo
+UNIXprog.execmdprog.execmd
+UNIXprog.exex'yprog.exex'y
+UNIXprog.exez"w"qprog.exez"w"q
+UNIXprog.exeback\\slash"quoteprog.exeback\\slash"quote
+UNIXprog.exeab cd"eprog.exeab cd"e
+UNIXprog.execmd/d/ccallprog.exe^&xy zprog.execmd/d/ccallprog.exe^&xy z
+UNIXprog.exe/xechoa&bc^dprog.exe/xechoa&bc^d
+UNIXprog.exea b cd"e"fg\hprog.exea b cd"e"fg\h
+WINDOWScmdfoocmdfoo
+WINDOWScmdfoo barcmd"foo bar"
+WINDOWScmdcmd""
+WINDOWScmdfoo"barcmd"foo\"bar"
+WINDOWScmd"quoted"cmd"\"quoted\""
+WINDOWScmdC:\Program Files\cmd"C:\Program Files\\"
+WINDOWScmdC:\Program Files\cmd"C:\Program Files\\"
+WINDOWScmda\bcmda\b
+WINDOWScmda\\cmd"a\\\\"
+WINDOWScmda\\\cmd"a\\\\\\"
+WINDOWScmd^cmd^^
+WINDOWScmd&cmd"&"
+WINDOWScmd<cmd"<"
+WINDOWScmd>cmd">"
+WINDOWScmd(cmd"("
+WINDOWScmd)cmd")"
+WINDOWScmd@cmd@
+WINDOWScmd|cmd"|"
+WINDOWScmd!cmd"!"
+WINDOWScmd%cmd"%"
+WINDOWScmda^bcmda^^b
+WINDOWScmda&bcmda"&b"
+WINDOWScmd*glob?cmd"*glob?"
+WINDOWScmd[glob]cmd"[glob]"
+WINDOWScmd{glob}cmd"{glob}"
+WINDOWScmd~cmd"~"
+WINDOWScmd'cmd"'"
+WINDOWScmd  spaces  cmd"  spaces  "
+WINDOWScmd	cmd"	"
+WINDOWScmda	bcmd"a	b"
+WINDOWScmdechocmd"echo"
+WINDOWScmdcallcmdcall
+WINDOWScmd/dcmd/d
+WINDOWScmdECHO hellocmd"ECHO hello"
+WINDOWScmd@ echocmd"^@ echo"
+WINDOWScmdcmdcmdcmd
+WINDOWScmdx'ycmd"x'y"
+WINDOWScmdz"w"qcmd"z\"w\"q"
+WINDOWScmdback\\slash"quotecmd"back\\slash\"quote"
+WINDOWScmdab cd"ecmda"b c""d\"e"
+WINDOWScmdcmd/d/ccallprog.exe^&xy zcmdcmd/d/ccallprog.exe^^^^"&x""y z"
+WINDOWScmd/xechoa&bc^dcmd/x"echo a^&b c^^d"
+WINDOWScmda b cd"e"fg\hcmd"a b c""d\"e\"f""g\\"h
+UNIXcmdfoocmdfoo
+UNIXcmdfoo barcmdfoo bar
+UNIXcmdcmd
+UNIXcmdfoo"barcmdfoo"bar
+UNIXcmd"quoted"cmd"quoted"
+UNIXcmdC:\Program Files\cmdC:\Program Files\
+UNIXcmdC:\Program Files\cmdC:\Program Files\
+UNIXcmda\bcmda\b
+UNIXcmda\\cmda\\
+UNIXcmda\\\cmda\\\
+UNIXcmd^cmd^
+UNIXcmd&cmd&
+UNIXcmd<cmd<
+UNIXcmd>cmd>
+UNIXcmd(cmd(
+UNIXcmd)cmd)
+UNIXcmd@cmd@
+UNIXcmd|cmd|
+UNIXcmd!cmd!
+UNIXcmd%cmd%
+UNIXcmda^bcmda^b
+UNIXcmda&bcmda&b
+UNIXcmd*glob?cmd*glob?
+UNIXcmd[glob]cmd[glob]
+UNIXcmd{glob}cmd{glob}
+UNIXcmd~cmd~
+UNIXcmd'cmd'
+UNIXcmd  spaces  cmd  spaces  
+UNIXcmd	cmd	
+UNIXcmda	bcmda	b
+UNIXcmdechocmdecho
+UNIXcmdcallcmdcall
+UNIXcmd/dcmd/d
+UNIXcmdECHO hellocmdECHO hello
+UNIXcmd@ echocmd@ echo
+UNIXcmdcmdcmdcmd
+UNIXcmdx'ycmdx'y
+UNIXcmdz"w"qcmdz"w"q
+UNIXcmdback\\slash"quotecmdback\\slash"quote
+UNIXcmdab cd"ecmdab cd"e
+UNIXcmdcmd/d/ccallprog.exe^&xy zcmdcmd/d/ccallprog.exe^&xy z
+UNIXcmd/xechoa&bc^dcmd/xechoa&bc^d
+UNIXcmda b cd"e"fg\hcmda b cd"e"fg\h
+WINDOWScmd.exefoocmd.exefoo
+WINDOWScmd.exefoo barcmd.exe"foo bar"
+WINDOWScmd.execmd.exe""
+WINDOWScmd.exefoo"barcmd.exe"foo\"bar"
+WINDOWScmd.exe"quoted"cmd.exe"\"quoted\""
+WINDOWScmd.exeC:\Program Files\cmd.exe"C:\Program Files\\"
+WINDOWScmd.exeC:\Program Files\cmd.exe"C:\Program Files\\"
+WINDOWScmd.exea\bcmd.exea\b
+WINDOWScmd.exea\\cmd.exe"a\\\\"
+WINDOWScmd.exea\\\cmd.exe"a\\\\\\"
+WINDOWScmd.exe^cmd.exe^^
+WINDOWScmd.exe&cmd.exe"&"
+WINDOWScmd.exe<cmd.exe"<"
+WINDOWScmd.exe>cmd.exe">"
+WINDOWScmd.exe(cmd.exe"("
+WINDOWScmd.exe)cmd.exe")"
+WINDOWScmd.exe@cmd.exe@
+WINDOWScmd.exe|cmd.exe"|"
+WINDOWScmd.exe!cmd.exe"!"
+WINDOWScmd.exe%cmd.exe"%"
+WINDOWScmd.exea^bcmd.exea^^b
+WINDOWScmd.exea&bcmd.exea"&b"
+WINDOWScmd.exe*glob?cmd.exe"*glob?"
+WINDOWScmd.exe[glob]cmd.exe"[glob]"
+WINDOWScmd.exe{glob}cmd.exe"{glob}"
+WINDOWScmd.exe~cmd.exe"~"
+WINDOWScmd.exe'cmd.exe"'"
+WINDOWScmd.exe  spaces  cmd.exe"  spaces  "
+WINDOWScmd.exe	cmd.exe"	"
+WINDOWScmd.exea	bcmd.exe"a	b"
+WINDOWScmd.exeechocmd.exe"echo"
+WINDOWScmd.execallcmd.execall
+WINDOWScmd.exe/dcmd.exe/d
+WINDOWScmd.exeECHO hellocmd.exe"ECHO hello"
+WINDOWScmd.exe@ echocmd.exe"^@ echo"
+WINDOWScmd.execmdcmd.execmd
+WINDOWScmd.exex'ycmd.exe"x'y"
+WINDOWScmd.exez"w"qcmd.exe"z\"w\"q"
+WINDOWScmd.exeback\\slash"quotecmd.exe"back\\slash\"quote"
+WINDOWScmd.exeab cd"ecmd.exea"b c""d\"e"
+WINDOWScmd.execmd/d/ccallprog.exe^&xy zcmd.execmd/d/ccallprog.exe^^^^"&x""y z"
+WINDOWScmd.exe/xechoa&bc^dcmd.exe/x"echo a^&b c^^d"
+WINDOWScmd.exea b cd"e"fg\hcmd.exe"a b c""d\"e\"f""g\\"h
+UNIXcmd.exefoocmd.exefoo
+UNIXcmd.exefoo barcmd.exefoo bar
+UNIXcmd.execmd.exe
+UNIXcmd.exefoo"barcmd.exefoo"bar
+UNIXcmd.exe"quoted"cmd.exe"quoted"
+UNIXcmd.exeC:\Program Files\cmd.exeC:\Program Files\
+UNIXcmd.exeC:\Program Files\cmd.exeC:\Program Files\
+UNIXcmd.exea\bcmd.exea\b
+UNIXcmd.exea\\cmd.exea\\
+UNIXcmd.exea\\\cmd.exea\\\
+UNIXcmd.exe^cmd.exe^
+UNIXcmd.exe&cmd.exe&
+UNIXcmd.exe<cmd.exe<
+UNIXcmd.exe>cmd.exe>
+UNIXcmd.exe(cmd.exe(
+UNIXcmd.exe)cmd.exe)
+UNIXcmd.exe@cmd.exe@
+UNIXcmd.exe|cmd.exe|
+UNIXcmd.exe!cmd.exe!
+UNIXcmd.exe%cmd.exe%
+UNIXcmd.exea^bcmd.exea^b
+UNIXcmd.exea&bcmd.exea&b
+UNIXcmd.exe*glob?cmd.exe*glob?
+UNIXcmd.exe[glob]cmd.exe[glob]
+UNIXcmd.exe{glob}cmd.exe{glob}
+UNIXcmd.exe~cmd.exe~
+UNIXcmd.exe'cmd.exe'
+UNIXcmd.exe  spaces  cmd.exe  spaces  
+UNIXcmd.exe	cmd.exe	
+UNIXcmd.exea	bcmd.exea	b
+UNIXcmd.exeechocmd.exeecho
+UNIXcmd.execallcmd.execall
+UNIXcmd.exe/dcmd.exe/d
+UNIXcmd.exeECHO hellocmd.exeECHO hello
+UNIXcmd.exe@ echocmd.exe@ echo
+UNIXcmd.execmdcmd.execmd
+UNIXcmd.exex'ycmd.exex'y
+UNIXcmd.exez"w"qcmd.exez"w"q
+UNIXcmd.exeback\\slash"quotecmd.exeback\\slash"quote
+UNIXcmd.exeab cd"ecmd.exeab cd"e
+UNIXcmd.execmd/d/ccallprog.exe^&xy zcmd.execmd/d/ccallprog.exe^&xy z
+UNIXcmd.exe/xechoa&bc^dcmd.exe/xechoa&bc^d
+UNIXcmd.exea b cd"e"fg\hcmd.exea b cd"e"fg\h
+WINDOWSrun.batfoorun.batfoo
+WINDOWSrun.batfoo barrun.bat"foo bar"
+WINDOWSrun.batrun.bat""
+WINDOWSrun.batfoo"barrun.bat"foo\"bar"
+WINDOWSrun.bat"quoted"run.bat"\"quoted\""
+WINDOWSrun.batC:\Program Files\run.bat"C:\Program Files\\"
+WINDOWSrun.batC:\Program Files\run.bat"C:\Program Files\\"
+WINDOWSrun.bata\brun.bata\b
+WINDOWSrun.bata\\run.bat"a\\\\"
+WINDOWSrun.bata\\\run.bat"a\\\\\\"
+WINDOWSrun.bat^run.bat^^^^
+WINDOWSrun.bat&run.bat"&"
+WINDOWSrun.bat<run.bat"<"
+WINDOWSrun.bat>run.bat">"
+WINDOWSrun.bat(run.bat"("
+WINDOWSrun.bat)run.bat")"
+WINDOWSrun.bat@run.bat"@"
+WINDOWSrun.bat|run.bat"|"
+WINDOWSrun.bat!run.bat"!"
+WINDOWSrun.bat%run.bat"%"
+WINDOWSrun.bata^brun.bata^^^^b
+WINDOWSrun.bata&brun.bata"&b"
+WINDOWSrun.bat*glob?run.bat"*glob?"
+WINDOWSrun.bat[glob]run.bat"[glob]"
+WINDOWSrun.bat{glob}run.bat"{glob}"
+WINDOWSrun.bat~run.bat"~"
+WINDOWSrun.bat'run.bat"'"
+WINDOWSrun.bat  spaces  run.bat"  spaces  "
+WINDOWSrun.bat	run.bat"	"
+WINDOWSrun.bata	brun.bat"a	b"
+WINDOWSrun.batechorun.batecho
+WINDOWSrun.batcallrun.batcall
+WINDOWSrun.bat/drun.bat/d
+WINDOWSrun.batECHO hellorun.bat"ECHO hello"
+WINDOWSrun.bat@ echorun.bat"@ echo"
+WINDOWSrun.batcmdrun.batcmd
+WINDOWSrun.batx'yrun.bat"x'y"
+WINDOWSrun.batz"w"qrun.bat"z\"w\"q"
+WINDOWSrun.batback\\slash"quoterun.bat"back\\slash\"quote"
+WINDOWSrun.batab cd"erun.bata"b c""d\"e"
+WINDOWSrun.batcmd/d/ccallprog.exe^&xy zrun.batcmd/d/ccallprog.exe^^^^"&x""y z"
+WINDOWSrun.bat/xechoa&bc^drun.bat/xechoa"&b"c^^^^d
+WINDOWSrun.bata b cd"e"fg\hrun.bat"a b c""d\"e\"f""g\\"h
+UNIXrun.batfoorun.batfoo
+UNIXrun.batfoo barrun.batfoo bar
+UNIXrun.batrun.bat
+UNIXrun.batfoo"barrun.batfoo"bar
+UNIXrun.bat"quoted"run.bat"quoted"
+UNIXrun.batC:\Program Files\run.batC:\Program Files\
+UNIXrun.batC:\Program Files\run.batC:\Program Files\
+UNIXrun.bata\brun.bata\b
+UNIXrun.bata\\run.bata\\
+UNIXrun.bata\\\run.bata\\\
+UNIXrun.bat^run.bat^
+UNIXrun.bat&run.bat&
+UNIXrun.bat<run.bat<
+UNIXrun.bat>run.bat>
+UNIXrun.bat(run.bat(
+UNIXrun.bat)run.bat)
+UNIXrun.bat@run.bat@
+UNIXrun.bat|run.bat|
+UNIXrun.bat!run.bat!
+UNIXrun.bat%run.bat%
+UNIXrun.bata^brun.bata^b
+UNIXrun.bata&brun.bata&b
+UNIXrun.bat*glob?run.bat*glob?
+UNIXrun.bat[glob]run.bat[glob]
+UNIXrun.bat{glob}run.bat{glob}
+UNIXrun.bat~run.bat~
+UNIXrun.bat'run.bat'
+UNIXrun.bat  spaces  run.bat  spaces  
+UNIXrun.bat	run.bat	
+UNIXrun.bata	brun.bata	b
+UNIXrun.batechorun.batecho
+UNIXrun.batcallrun.batcall
+UNIXrun.bat/drun.bat/d
+UNIXrun.batECHO hellorun.batECHO hello
+UNIXrun.bat@ echorun.bat@ echo
+UNIXrun.batcmdrun.batcmd
+UNIXrun.batx'yrun.batx'y
+UNIXrun.batz"w"qrun.batz"w"q
+UNIXrun.batback\\slash"quoterun.batback\\slash"quote
+UNIXrun.batab cd"erun.batab cd"e
+UNIXrun.batcmd/d/ccallprog.exe^&xy zrun.batcmd/d/ccallprog.exe^&xy z
+UNIXrun.bat/xechoa&bc^drun.bat/xechoa&bc^d
+UNIXrun.bata b cd"e"fg\hrun.bata b cd"e"fg\h
+WINDOWSC:\x\y\z.batfooC:\x\y\z.batfoo
+WINDOWSC:\x\y\z.batfoo barC:\x\y\z.bat"foo bar"
+WINDOWSC:\x\y\z.batC:\x\y\z.bat""
+WINDOWSC:\x\y\z.batfoo"barC:\x\y\z.bat"foo\"bar"
+WINDOWSC:\x\y\z.bat"quoted"C:\x\y\z.bat"\"quoted\""
+WINDOWSC:\x\y\z.batC:\Program Files\C:\x\y\z.bat"C:\Program Files\\"
+WINDOWSC:\x\y\z.batC:\Program Files\C:\x\y\z.bat"C:\Program Files\\"
+WINDOWSC:\x\y\z.bata\bC:\x\y\z.bata\b
+WINDOWSC:\x\y\z.bata\\C:\x\y\z.bat"a\\\\"
+WINDOWSC:\x\y\z.bata\\\C:\x\y\z.bat"a\\\\\\"
+WINDOWSC:\x\y\z.bat^C:\x\y\z.bat^^^^
+WINDOWSC:\x\y\z.bat&C:\x\y\z.bat"&"
+WINDOWSC:\x\y\z.bat<C:\x\y\z.bat"<"
+WINDOWSC:\x\y\z.bat>C:\x\y\z.bat">"
+WINDOWSC:\x\y\z.bat(C:\x\y\z.bat"("
+WINDOWSC:\x\y\z.bat)C:\x\y\z.bat")"
+WINDOWSC:\x\y\z.bat@C:\x\y\z.bat"@"
+WINDOWSC:\x\y\z.bat|C:\x\y\z.bat"|"
+WINDOWSC:\x\y\z.bat!C:\x\y\z.bat"!"
+WINDOWSC:\x\y\z.bat%C:\x\y\z.bat"%"
+WINDOWSC:\x\y\z.bata^bC:\x\y\z.bata^^^^b
+WINDOWSC:\x\y\z.bata&bC:\x\y\z.bata"&b"
+WINDOWSC:\x\y\z.bat*glob?C:\x\y\z.bat"*glob?"
+WINDOWSC:\x\y\z.bat[glob]C:\x\y\z.bat"[glob]"
+WINDOWSC:\x\y\z.bat{glob}C:\x\y\z.bat"{glob}"
+WINDOWSC:\x\y\z.bat~C:\x\y\z.bat"~"
+WINDOWSC:\x\y\z.bat'C:\x\y\z.bat"'"
+WINDOWSC:\x\y\z.bat  spaces  C:\x\y\z.bat"  spaces  "
+WINDOWSC:\x\y\z.bat	C:\x\y\z.bat"	"
+WINDOWSC:\x\y\z.bata	bC:\x\y\z.bat"a	b"
+WINDOWSC:\x\y\z.batechoC:\x\y\z.batecho
+WINDOWSC:\x\y\z.batcallC:\x\y\z.batcall
+WINDOWSC:\x\y\z.bat/dC:\x\y\z.bat/d
+WINDOWSC:\x\y\z.batECHO helloC:\x\y\z.bat"ECHO hello"
+WINDOWSC:\x\y\z.bat@ echoC:\x\y\z.bat"@ echo"
+WINDOWSC:\x\y\z.batcmdC:\x\y\z.batcmd
+WINDOWSC:\x\y\z.batx'yC:\x\y\z.bat"x'y"
+WINDOWSC:\x\y\z.batz"w"qC:\x\y\z.bat"z\"w\"q"
+WINDOWSC:\x\y\z.batback\\slash"quoteC:\x\y\z.bat"back\\slash\"quote"
+WINDOWSC:\x\y\z.batab cd"eC:\x\y\z.bata"b c""d\"e"
+WINDOWSC:\x\y\z.batcmd/d/ccallprog.exe^&xy zC:\x\y\z.batcmd/d/ccallprog.exe^^^^"&x""y z"
+WINDOWSC:\x\y\z.bat/xechoa&bc^dC:\x\y\z.bat/xechoa"&b"c^^^^d
+WINDOWSC:\x\y\z.bata b cd"e"fg\hC:\x\y\z.bat"a b c""d\"e\"f""g\\"h
+UNIXC:\x\y\z.batfooC:/x/y/z.batfoo
+UNIXC:\x\y\z.batfoo barC:/x/y/z.batfoo bar
+UNIXC:\x\y\z.batC:/x/y/z.bat
+UNIXC:\x\y\z.batfoo"barC:/x/y/z.batfoo"bar
+UNIXC:\x\y\z.bat"quoted"C:/x/y/z.bat"quoted"
+UNIXC:\x\y\z.batC:\Program Files\C:/x/y/z.batC:\Program Files\
+UNIXC:\x\y\z.batC:\Program Files\C:/x/y/z.batC:\Program Files\
+UNIXC:\x\y\z.bata\bC:/x/y/z.bata\b
+UNIXC:\x\y\z.bata\\C:/x/y/z.bata\\
+UNIXC:\x\y\z.bata\\\C:/x/y/z.bata\\\
+UNIXC:\x\y\z.bat^C:/x/y/z.bat^
+UNIXC:\x\y\z.bat&C:/x/y/z.bat&
+UNIXC:\x\y\z.bat<C:/x/y/z.bat<
+UNIXC:\x\y\z.bat>C:/x/y/z.bat>
+UNIXC:\x\y\z.bat(C:/x/y/z.bat(
+UNIXC:\x\y\z.bat)C:/x/y/z.bat)
+UNIXC:\x\y\z.bat@C:/x/y/z.bat@
+UNIXC:\x\y\z.bat|C:/x/y/z.bat|
+UNIXC:\x\y\z.bat!C:/x/y/z.bat!
+UNIXC:\x\y\z.bat%C:/x/y/z.bat%
+UNIXC:\x\y\z.bata^bC:/x/y/z.bata^b
+UNIXC:\x\y\z.bata&bC:/x/y/z.bata&b
+UNIXC:\x\y\z.bat*glob?C:/x/y/z.bat*glob?
+UNIXC:\x\y\z.bat[glob]C:/x/y/z.bat[glob]
+UNIXC:\x\y\z.bat{glob}C:/x/y/z.bat{glob}
+UNIXC:\x\y\z.bat~C:/x/y/z.bat~
+UNIXC:\x\y\z.bat'C:/x/y/z.bat'
+UNIXC:\x\y\z.bat  spaces  C:/x/y/z.bat  spaces  
+UNIXC:\x\y\z.bat	C:/x/y/z.bat	
+UNIXC:\x\y\z.bata	bC:/x/y/z.bata	b
+UNIXC:\x\y\z.batechoC:/x/y/z.batecho
+UNIXC:\x\y\z.batcallC:/x/y/z.batcall
+UNIXC:\x\y\z.bat/dC:/x/y/z.bat/d
+UNIXC:\x\y\z.batECHO helloC:/x/y/z.batECHO hello
+UNIXC:\x\y\z.bat@ echoC:/x/y/z.bat@ echo
+UNIXC:\x\y\z.batcmdC:/x/y/z.batcmd
+UNIXC:\x\y\z.batx'yC:/x/y/z.batx'y
+UNIXC:\x\y\z.batz"w"qC:/x/y/z.batz"w"q
+UNIXC:\x\y\z.batback\\slash"quoteC:/x/y/z.batback\\slash"quote
+UNIXC:\x\y\z.batab cd"eC:/x/y/z.batab cd"e
+UNIXC:\x\y\z.batcmd/d/ccallprog.exe^&xy zC:/x/y/z.batcmd/d/ccallprog.exe^&xy z
+UNIXC:\x\y\z.bat/xechoa&bc^dC:/x/y/z.bat/xechoa&bc^d
+UNIXC:\x\y\z.bata b cd"e"fg\hC:/x/y/z.bata b cd"e"fg\h
+WINDOWScmd@cmd@

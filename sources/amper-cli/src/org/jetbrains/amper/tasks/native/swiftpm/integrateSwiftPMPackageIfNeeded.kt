@@ -4,7 +4,7 @@
 
 package org.jetbrains.amper.tasks.native.swiftpm
 
-import com.intellij.openapi.util.text.StringUtil
+import org.jetbrains.amper.cli.quoting.unquoteString
 import com.jetbrains.cidr.xcode.model.PBXFrameworksBuildPhase
 import com.jetbrains.cidr.xcode.model.PBXNativeTarget
 import com.jetbrains.cidr.xcode.model.PBXObject
@@ -23,12 +23,12 @@ fun PBXShellScriptBuildPhase.shellScript(): String {
     var shellScript: String? = null
     if (script == null) return ""
     if (script is String) {
-        shellScript = StringUtil.unquoteString(script.trim { it <= ' ' })
+        shellScript = script.trim { it <= ' ' }.unquoteString()
     } else if (script is MutableList<*>) {
         for (each in script) {
             checked(each, String::class.java)
         }
-        shellScript = StringUtil.unquoteString(StringUtil.join(script, "\n"))
+        shellScript = script.joinToString("\n").unquoteString()
     }
     return shellScript ?: ""
 }

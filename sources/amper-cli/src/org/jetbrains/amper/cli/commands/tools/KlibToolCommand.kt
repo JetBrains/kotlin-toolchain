@@ -18,7 +18,7 @@ import org.jetbrains.amper.core.downloader.Downloader
 import org.jetbrains.amper.frontend.kotlinVersion
 import org.jetbrains.amper.frontend.schema.DefaultVersions
 import org.jetbrains.amper.frontend.schema.DiscouragedDirectDefaultVersionAccess
-import org.jetbrains.amper.intellij.CommandLineUtils
+import org.jetbrains.amper.cli.quoting.quoteForCurrentPlatform
 import org.jetbrains.amper.jvm.getDefaultJdkInCommand
 import org.jetbrains.amper.kotlin.native.downloadAndExtractKotlinNative
 import org.jetbrains.amper.processes.ProcessInput
@@ -75,7 +75,7 @@ internal class KlibToolCommand : AmperSubcommand(name = "klib") {
 
         val cmd = listOf(klibExecutable.pathString) + klibArguments
         val result = runProcess(
-            command = CommandLineUtils.quoteCommandLineForCurrentPlatform(cmd),
+            command = quoteForCurrentPlatform(cmd),
             configureEnvironment = {
                 // The klib tool is a script that needs a JVM to run. We don't want to rely on the ambient JAVA_HOME
                 // (which may be unset or point to an unsuitable JDK), so we use the JDK provisioned by the toolchain.

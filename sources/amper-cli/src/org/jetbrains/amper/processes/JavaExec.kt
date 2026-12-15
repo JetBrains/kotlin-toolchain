@@ -4,7 +4,7 @@
 
 package org.jetbrains.amper.processes
 
-import com.intellij.execution.CommandLineWrapperUtil
+import org.jetbrains.amper.cli.quoting.JavaArgumentFiles
 import org.jetbrains.amper.ProcessRunner
 import org.jetbrains.amper.cli.context.AmperProjectTempRoot
 import org.jetbrains.amper.jdk.provisioning.Jdk
@@ -109,7 +109,7 @@ inline fun <R> withJavaArgFile(tempRoot: AmperProjectTempRoot, args: List<String
     tempRoot.path.createDirectories()
     val argFile = createTempFile(tempRoot.path, "java-args-", ".txt")
     return try {
-        CommandLineWrapperUtil.writeArgumentsFile(argFile.toFile(), args, Charsets.UTF_8)
+        JavaArgumentFiles.writeArgumentsFile(argFile, args)
         block(argFile)
     } finally {
         argFile.deleteExisting()

@@ -32,7 +32,7 @@ import org.jetbrains.amper.cli.widgets.status.standaloneOperationProgressWidget
 import org.jetbrains.amper.core.downloader.Downloader
 import org.jetbrains.amper.core.extract.ExtractOptions
 import org.jetbrains.amper.core.extract.extractFileToCacheLocation
-import org.jetbrains.amper.intellij.CommandLineUtils
+import org.jetbrains.amper.cli.quoting.quoteForCurrentPlatform
 import org.jetbrains.amper.processes.output.ProcessOutputMode
 import org.jetbrains.amper.processes.runProcess
 import org.jetbrains.amper.stdlib.url.CustomizableUrl
@@ -117,7 +117,7 @@ internal class JaegerToolCommand : AmperSubcommand(name = "jaeger") {
 
 
                 val result = runProcess(
-                    command = CommandLineUtils.quoteCommandLineForCurrentPlatform(cmd),
+                    command = quoteForCurrentPlatform(cmd),
                     outputMode = ProcessOutputMode.Inherit,
                 )
                 if (result.exitCode.value != 0) {

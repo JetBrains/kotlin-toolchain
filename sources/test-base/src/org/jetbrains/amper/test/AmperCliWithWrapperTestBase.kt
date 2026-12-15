@@ -4,8 +4,8 @@
 
 package org.jetbrains.amper.test
 
-import com.intellij.execution.CommandLineUtil
-import com.intellij.execution.Platform
+import org.jetbrains.amper.cli.quoting.CommandLineQuoting
+import org.jetbrains.amper.cli.quoting.Platform
 import io.opentelemetry.sdk.trace.data.SpanData
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -149,12 +149,15 @@ abstract class AmperCliWithWrapperTestBase {
             }
             addAll(amperJvmArgs)
         }
-        val currentPlatformForIJ = if (isWindows) Platform.WINDOWS else Platform.UNIX
         val result = amperProcessSemaphore.withPermit {
             runProcess(
                 workingDir = workingDir,
                 // proper quotes/escaping, workaround for the time-old bug https://bugs.openjdk.org/browse/JDK-8131908
-                command = CommandLineUtil.toCommandLine(wrapper.absolutePathString(), args, currentPlatformForIJ),
+                command = CommandLineQuoting.toCommandLine(
+                    wrapper.absolutePathString(),
+                    args,
+                    if (isWindows) Platform.WINDOWS else Platform.UNIX,
+                ),
                 configureEnvironment = {
                     putAll(baseEnvironmentForWrapper())
 

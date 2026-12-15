@@ -15,7 +15,6 @@ dependencies:
   - //sources/amper-project-templates: exported
   - //sources/amper-telemetry: exported
   - //sources/amper-wrapper: exported
-  - //sources/core-intellij: exported
   - //sources/core: exported
   - //sources/dependency-resolution: exported
   - //sources/extensibility/amper-schema-processing: exported

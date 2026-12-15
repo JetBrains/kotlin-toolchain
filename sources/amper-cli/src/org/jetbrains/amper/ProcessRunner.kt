@@ -8,7 +8,7 @@ import io.opentelemetry.api.trace.Span
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.amper.cli.telemetry.setProcessResultAttributes
-import org.jetbrains.amper.intellij.CommandLineUtils
+import org.jetbrains.amper.cli.quoting.quoteForCurrentPlatform
 import org.jetbrains.amper.processes.ProcessInput
 import org.jetbrains.amper.processes.ProcessResult
 import org.jetbrains.amper.processes.output.ProcessOutputMode
@@ -65,12 +65,12 @@ class ProcessRunner(
         val result = withContext(Dispatchers.IO) {
             org.jetbrains.amper.processes.runProcess(
                 workingDir = workingDir,
-                // Why quoteCommandLineForCurrentPlatform:
+                // Why quoting is needed:
                 // ProcessBuilder does not correctly escape its arguments on Windows
                 // generally, JDK developers do not think that executed command should receive the same arguments as passed to ProcessBuilder
                 // see, e.g., https://bugs.openjdk.org/browse/JDK-8131908
                 // this code is mostly tested by AmperBackendTest.simple multiplatform cli on jvm
-                command = CommandLineUtils.quoteCommandLineForCurrentPlatform(command),
+                command = quoteForCurrentPlatform(command),
                 configureEnvironment = {
                     put(OTEL_PARENT_CONTEXT_ENV_VAR, ChildProcessTelemetry.createSerializedParentContextData())
                     put(OTEL_FOLDER_ENV_VAR, telemetryDir.pathString)
