@@ -32,6 +32,10 @@ data class TaskGraphExecutionContext(
     val problemReporter: ProblemReporter,
     val eventSink: OperationEventSink,
     val executionUtils: TaskGraphExecutionUtils,
+    /**
+     * Provides the results of the typed dependencies of the running task, read through [TaskDependency.result].
+     */
+    val dependencyResultProvider: DependencyResultProvider = MapDependencyResultProvider(emptyMap()),
 ) : ProblemReporter by problemReporter /* TODO: Refactor this delegation away */
 
 internal class DefaultTaskGraphExecutionUtils : TaskGraphExecutionUtils {

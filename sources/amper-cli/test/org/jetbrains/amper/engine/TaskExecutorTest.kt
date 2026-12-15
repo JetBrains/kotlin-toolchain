@@ -269,6 +269,155 @@ class TaskExecutorTest {
         assertTrue("in use" in inUseError.message, inUseError.message)
     }
 
+    @Test
+    fun typedDependencyResultIsAvailableInRun() = runTestWithMdc {
+        val builder = TaskGraphBuilder()
+        builder.registerTask(ConstantTask(ConstantTaskName("P"), value = 42))
+        val sum = builder.registerTask {
+            SumTask(SumTaskName("C"), operands = listOf(dependOn(ConstantTaskName("P"))))
+        }
+        val graph = builder.build()
+
+        val results = TaskExecutor(graph, Mode.FAIL_FAST).run(setOf(sum.id))
+
+        assertEquals(42, results[sum].value)
+        assertEquals(listOf("P", "C"), executed)
+    }
+
+    @Test
+    fun typedDependencyResultsAreDeliveredOnEveryRun() = runTestWithMdc {
+        val builder = TaskGraphBuilder()
+        builder.registerTask(ConstantTask(ConstantTaskName("P"), value = 1))
+        val sum = builder.registerTask {
+            SumTask(SumTaskName("C"), operands = listOf(dependOn(ConstantTaskName("P"))))
+        }
+        val executor = TaskExecutor(builder.build(), Mode.FAIL_FAST)
+
+        assertEquals(1, executor.run(setOf(sum.id))[sum].value)
+        assertEquals(1, executor.run(setOf(sum.id))[sum].value)
+    }
+
+    @Test
+    fun typedAndLegacyTasksCanDependOnEachOther() = runTestWithMdc {
+        val builder = TaskGraphBuilder()
+        builder.registerTask(ConstantTask(ConstantTaskName("P"), value = 7))
+        val sum = builder.registerTask {
+            SumTask(SumTaskName("C"), operands = listOf(dependOn(ConstantTaskName("P"))))
+        }
+        builder.registerTask(TestTask("L"), dependsOn = sum)
+        val graph = builder.build()
+
+        val results = TaskExecutor(graph, Mode.FAIL_FAST).run(setOf(testTaskName("L").id))
+
+        assertEquals(7, results[sum].value)
+        assertEquals(listOf("P", "C", "L"), executed)
+    }
+
+    @Test
+    fun typedDiamondRunsEachTaskOnce() = runTestWithMdc {
+        val builder = TaskGraphBuilder()
+        val d = ConstantTaskName("D")
+        builder.registerTask(ConstantTask(d, value = 1))
+        val b = builder.registerTask { SumTask(SumTaskName("B"), listOf(dependOn(d))) }
+        val c = builder.registerTask { SumTask(SumTaskName("C"), listOf(dependOn(d))) }
+        val a = builder.registerTask {
+            SumTask(SumTaskName("A"), listOf(dependOn(b), dependOn(c)))
+        }
+        val graph = builder.build()
+
+        val results = TaskExecutor(graph, Mode.FAIL_FAST).run(setOf(a.id))
+
+        assertEquals(2, results[a].value)
+        assertEquals(listOf("A", "B", "C", "D"), executed.sorted())
+    }
+
+    @Test
+    fun registeringDuplicateTypedNameThrowsAfterCreatingTheTask() {
+        val builder = TaskGraphBuilder()
+        builder.registerTask(ConstantTask(ConstantTaskName("P"), value = 1))
+        var created = false
+        val error = assertFailsWith<IllegalStateException> {
+            builder.registerTask {
+                created = true
+                ConstantTask(ConstantTaskName("P"), value = 2)
+            }
+        }
+        assertEquals("Task 'P' already exists", error.message)
+        assertTrue(created)
+    }
+
+    @Test
+    fun registeringTaskReturnsCreatedTaskName() {
+        val builder = TaskGraphBuilder()
+        val taskName = builder.registerTask {
+            ConstantTask(ConstantTaskName("Q"), value = 1)
+        }
+        assertEquals("Q", taskName.id.value)
+    }
+
+    @Test
+    fun readingDependencyResultInAnotherExecutionContextThrows() = runTestWithMdc {
+        val builder = TaskGraphBuilder()
+        builder.registerTask(ConstantTask(ConstantTaskName("P"), value = 1))
+        lateinit var dependency: TaskDependency<NumberResult>
+        val sum = builder.registerTask {
+            dependency = dependOn(ConstantTaskName("P"))
+            SumTask(SumTaskName("C"), listOf(dependency))
+        }
+        val executor = TaskExecutor(builder.build(), Mode.FAIL_FAST)
+        executor.run(setOf(sum.id))
+
+        val foreignContext = TaskGraphExecutionContext(NoopProblemReporter, NoopEventSink, DefaultTaskGraphExecutionUtils())
+        val error = assertFailsWith<IllegalStateException> {
+            context(foreignContext) { dependency.result }
+        }
+        assertEquals("Unknown dependency ${ConstantTaskName("P")}", error.message)
+    }
+
+    @Test
+    fun readingDependencyLeakedToAnotherTaskThrows() = runTestWithMdc {
+        val builder = TaskGraphBuilder()
+        builder.registerTask(ConstantTask(ConstantTaskName("P"), value = 1))
+        lateinit var dependency: TaskDependency<NumberResult>
+        builder.registerTask {
+            dependency = dependOn(ConstantTaskName("P"))
+            SumTask(SumTaskName("C"), listOf(dependency))
+        }
+        val leaking = builder.registerTask {
+            SumTask(SumTaskName("D"), listOf(dependOn(SumTaskName("C")), dependency))
+        }
+        val executor = TaskExecutor(builder.build(), Mode.FAIL_FAST)
+
+        val error = assertFailsWith<TaskExecutor.TaskExecutionFailed> { executor.run(setOf(leaking.id)) }
+        val cause = assertIs<IllegalStateException>(error.exception)
+        assertEquals("Unknown dependency ${ConstantTaskName("P")}", cause.message)
+    }
+
+    @Test
+    fun creatingDependencyAfterRegistrationThrows() {
+        val builder = TaskGraphBuilder()
+        builder.registerTask(ConstantTask(ConstantTaskName("P"), value = 1))
+        lateinit var leakedBuilder: TaskDependencyBuilder
+        builder.registerTask {
+            leakedBuilder = contextOf<TaskDependencyBuilder>()
+            SumTask(SumTaskName("C"), emptyList())
+        }
+        val error = assertFailsWith<IllegalStateException> {
+            leakedBuilder.dependOn(ConstantTaskName("P"))
+        }
+        assertEquals("Dependencies can only be created while a task is being registered", error.message)
+    }
+
+    @Test
+    fun typedDependencyOnUnregisteredTaskFailsOnBuild() {
+        val builder = TaskGraphBuilder()
+        builder.registerTask {
+            SumTask(SumTaskName("C"), listOf(dependOn(ConstantTaskName("P"))))
+        }
+        val error = assertFailsWith<UserReadableError> { builder.build() }
+        assertEquals("Task 'TaskId(C)' depends on task 'TaskId(P)' which does not exist", error.message)
+    }
+
     private fun directoryInUseException(): DirectoryInUseException =
         DirectoryInUseException(
             directory = Path("extracted-lib"),
@@ -313,6 +462,41 @@ class TaskExecutorTest {
     }
 
     private class TestTaskResult(val taskName: TaskName<TaskResult>) : TaskResult
+
+    private class NumberResult(val value: Int) : TaskResult
+
+    private class ConstantTaskName(name: String) : ProjectTaskName<NumberResult>(name, name)
+
+    private class SumTaskName(name: String) : ProjectTaskName<NumberResult>(name, name)
+
+    private inner class ConstantTask(
+        override val taskName: ConstantTaskName,
+        private val value: Int,
+    ) : Task<NumberResult> {
+        override val executionPool: ExecutionPool
+            get() = ExecutionPool.IoIntensive
+
+        context(executionContext: TaskGraphExecutionContext)
+        override suspend fun run(dependenciesResult: List<TaskResult>): NumberResult {
+            synchronized(executed) { executed.add(taskName.id.value) }
+            return NumberResult(value)
+        }
+    }
+
+    private inner class SumTask(
+        override val taskName: SumTaskName,
+        private val operands: List<TaskDependency<NumberResult>>,
+    ) : Task<NumberResult> {
+
+        override val executionPool: ExecutionPool
+            get() = ExecutionPool.IoIntensive
+
+        context(executionContext: TaskGraphExecutionContext)
+        override suspend fun run(dependenciesResult: List<TaskResult>): NumberResult {
+            synchronized(executed) { executed.add(taskName.id.value) }
+            return NumberResult(operands.sumOf { it.result.value })
+        }
+    }
 
     private fun TaskExecutor(
         graph: TaskGraph,
