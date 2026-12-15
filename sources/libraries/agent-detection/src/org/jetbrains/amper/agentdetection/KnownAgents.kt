@@ -67,6 +67,7 @@ internal fun agentByDeclaredName(aiAgentEnvValue: String): Agent {
  * Keep in sync with [agents.json](https://github.com/vercel/detect-agent/blob/main/agents.json).
  */
 internal fun AgentDetectionEnvironment.detectAgentByMarkers(): Agent? = when {
+    isAnySet("CODEX_SANDBOX", "CODEX_CI", "CODEX_THREAD_ID", "CODEX_SANDBOX_NETWORK_DISABLED") -> Agent.Codex
     // Claude Code (and Claude Cowork, which also sets these markers)
     isAnySet("CLAUDECODE", "CLAUDE_CODE", "CLAUDE_CODE_CHILD_SESSION") -> Agent.ClaudeCode
     isAnySet("CURSOR_TRACE_ID") -> Agent.Cursor
@@ -76,7 +77,6 @@ internal fun AgentDetectionEnvironment.detectAgentByMarkers(): Agent? = when {
     isAnySet("GROK_PLUGIN_ROOT", "GROK_PLUGIN_DATA") -> Agent.Grok
     isAnySet("GEMINI_CLI") -> Agent.GeminiCli
     isAnySet("CLINE_ACTIVE") -> Agent.Cline
-    isAnySet("CODEX_SANDBOX", "CODEX_CI", "CODEX_THREAD_ID", "CODEX_SANDBOX_NETWORK_DISABLED") -> Agent.Codex
     isAnySet("ANTIGRAVITY_AGENT", "ANTIGRAVITY_CLI_ALIAS") -> Agent.Antigravity
     isAnySet("AUGMENT_AGENT") -> Agent.AugmentCli
     isAnySet("OPENCODE_CLIENT", "OPENCODE") -> Agent.OpenCode
