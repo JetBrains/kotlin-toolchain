@@ -4,7 +4,6 @@
 
 package org.jetbrains.amper.frontend
 
-import com.intellij.openapi.util.NlsSafe
 import org.jetbrains.amper.core.UsedInIdePlugin
 import org.jetbrains.amper.frontend.plugins.AmperMavenPluginDescription
 import org.jetbrains.amper.frontend.plugins.CheckFromPlugin
@@ -80,7 +79,7 @@ interface AmperModule {
     /**
      * To reference module somehow in output.
      */
-    val userReadableName: @NlsSafe String
+    val userReadableName: String
 
     /**
      * An optional description for this module.
@@ -92,7 +91,7 @@ interface AmperModule {
      * This description is used by the CLI and by IDEs to show information about the module.
      * For libraries, it is also used as a description in published metadata by default.
      */
-    val description: @NlsSafe String?
+    val description: String?
 
     val type: ProductType
 
@@ -101,7 +100,7 @@ interface AmperModule {
     /**
      * The platform aliases defined in this module.
      */
-    val aliases: Map<@NlsSafe String, Set<Platform>>
+    val aliases: Map<String, Set<Platform>>
 
     /**
      * List of all the fragments in the module. Can be empty if no platforms were specified.

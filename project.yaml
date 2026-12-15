@@ -53,9 +53,6 @@ modules:
   - sources/extensibility/amper-schema-processor
   - sources/frontend-api
   - sources/frontend/dr
-  - sources/frontend/plain/parserutil-stub
-  - sources/frontend/plain/toml-psi
-  - sources/frontend/plain/yaml-psi
   - sources/frontend/schema
   - sources/java-incremental-compilation/amper-jic-api
   - sources/java-incremental-compilation/amper-jic-runner

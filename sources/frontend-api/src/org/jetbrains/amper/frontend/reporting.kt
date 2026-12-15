@@ -4,7 +4,6 @@
 
 package org.jetbrains.amper.frontend
 
-import com.intellij.psi.PsiElement
 import org.jetbrains.amper.frontend.api.BuiltinCatalogTrace
 import org.jetbrains.amper.frontend.api.DefaultTrace
 import org.jetbrains.amper.frontend.api.DerivedValueTrace
@@ -13,7 +12,6 @@ import org.jetbrains.amper.frontend.api.FileWithRangeTrace
 import org.jetbrains.amper.frontend.api.SchemaValueDelegate
 import org.jetbrains.amper.frontend.api.Trace
 import org.jetbrains.amper.frontend.api.Traceable
-import org.jetbrains.amper.frontend.api.asTrace
 import org.jetbrains.amper.problems.reporting.BuildProblemImpl
 import org.jetbrains.amper.problems.reporting.BuildProblemSource
 import org.jetbrains.amper.problems.reporting.BuildProblemType
@@ -93,14 +91,3 @@ fun Trace.asFileBuildProblemSourceOrNull(): FileBuildProblemSource? = when (this
     is DerivedValueTrace -> definitionTrace.asFileBuildProblemSourceOrNull() ?: sourceValue.trace.asFileBuildProblemSourceOrNull()
 }
 
-/**
- * Transforms the [PsiElement] into a [FileBuildProblemSource]:
- * - file system-like elements produce a file-only source,
- * - other elements produce a source with the [SourceRange] of the location inside the file.
- *
- * @param rangeInElement an offset range inside the element that pinpoints the location more precisely
- *   than the whole element, or `null` to use the range of the whole element.
- *   Its [IntRange.first] is inclusive, its [IntRange.last] is the exclusive end offset.
- */
-fun PsiElement.asBuildProblemSource(rangeInElement: IntRange? = null): FileBuildProblemSource =
-    asTrace(rangeInElement).asFileBuildProblemSource()

@@ -25,7 +25,6 @@ dependencies:
   - //sources/libraries/incremental-cache
   - $kotlin.serialization.json
   - $libs.slf4j.api
-  - $libs.intellij.platform.util
 
 settings:
   kotlin:

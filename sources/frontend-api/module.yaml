@@ -14,8 +14,6 @@ dependencies:
   - //sources/extensibility/amper-extensibility-schema-model: exported
   - //sources/libraries/stdlib-extended: compile-only
   - //sources/amper-swift-pm-resolution-model
-  - $libs.intellij.platform.core
-  - $libs.intellij.platform.util
   - $libs.maven.artifact
 
 test-dependencies:
