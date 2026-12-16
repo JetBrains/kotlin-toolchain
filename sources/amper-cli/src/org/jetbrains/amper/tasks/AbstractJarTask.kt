@@ -12,7 +12,6 @@ import org.jetbrains.amper.incrementalcache.IncrementalCache
 import org.jetbrains.amper.jar.JarConfig
 import org.jetbrains.amper.jar.ZipInput
 import org.jetbrains.amper.jar.writeJar
-import org.jetbrains.amper.problems.reporting.ProblemReporter
 import org.jetbrains.amper.tasks.artifacts.ArtifactTaskBase
 import java.nio.file.Path
 import kotlin.io.path.createParentDirectories
@@ -25,7 +24,7 @@ abstract class AbstractJarTask<R : AbstractJarTask.Result>(
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
-    context(_: ProblemReporter)
+    context(_: TaskGraphExecutionContext)
     protected abstract suspend fun assembleInputDirs(dependenciesResult: List<TaskResult>): List<ZipInput>
     protected abstract fun outputJarPath(): Path
     protected abstract fun jarConfig(): JarConfig

@@ -126,39 +126,41 @@ fun ProjectTasksBuilder.setupJvmTasks(moduleDependenciesMap: Map<AmperModule, Mo
 
             if (!isTest) {
                 // We do not pack test classes into a jar.
+                val compileTaskName = JvmCompileTask.Name(Compilation(module, platform, isTest = false))
+                val afterMavenCompilePhaseName = AfterMavenPhaseTask.Name(module, KnownMavenPhase.compile)
+                    .takeIf { mavenCompatibilityEnabled }
+
                 val jarTaskName = JvmClassesJarTask.Name(Compilation(module, platform, isTest = false))
-                tasks.registerTask(
+                tasks.registerTask {
+                    val _ = afterMavenCompilePhaseName?.let { dependOn(it) }
                     JvmClassesJarTask(
                         taskName = jarTaskName,
                         module = module,
                         taskOutputRoot = context.getTaskOutputPath(jarTaskName),
                         incrementalCache = context.incrementalCache,
-                    ),
-                    dependsOn = buildList {
-                        add(JvmCompileTask.Name(Compilation(module, platform, isTest = false)))
-                        if (mavenCompatibilityEnabled) add(AfterMavenPhaseTask.Name(module, KnownMavenPhase.compile))
-                    },
-                )
+                        compile = dependOn(compileTaskName),
+                    )
+                }
 
                 val classesTaskName = JvmClassesTask.Name(Compilation(module, platform, isTest = false))
-                tasks.registerTask(
-                    task = JvmClassesTask(classesTaskName),
-                    dependsOn = buildList {
-                        add(JvmCompileTask.Name(Compilation(module, platform, isTest = false)))
-                        if (mavenCompatibilityEnabled) add(AfterMavenPhaseTask.Name(module, KnownMavenPhase.compile))
-                    },
-                )
+                tasks.registerTask {
+                    val _ = afterMavenCompilePhaseName?.let { dependOn(it) }
+                    JvmClassesTask(
+                        taskName = classesTaskName,
+                        compile = dependOn(compileTaskName),
+                    )
+                }
 
                 val mergedClassesTaskName = JvmMergedClassesTask.Name(Compilation(module, platform, isTest = false))
-                tasks.registerTask(  // Only ever called by plugins currently.
-                    task = JvmMergedClassesTask(
+                tasks.registerTask {  // Only ever called by plugins currently.
+                    JvmMergedClassesTask(
                         taskName = mergedClassesTaskName,
                         module = module,
                         taskOutputRoot = context.getTaskOutputPath(mergedClassesTaskName),
                         incrementalCache = context.incrementalCache,
-                    ),
-                    dependsOn = classesTaskName,
-                )
+                        classes = dependOn(classesTaskName),
+                    )
+                }
             }
         }
 

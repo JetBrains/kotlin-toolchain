@@ -95,17 +95,24 @@ class ProjectTasksBuilder(
             .forEach { kotlinVersion ->
                 // We don't bother looking at platforms;
                 // some tasks may be unused if there is no matching fragment for this version.
-                tasks.registerTask(
-                    ProvideKotlinNativeCompilerTask(kotlinVersion, context.userCacheRoot),
-                    dependsOn = ProvideKotlinCompilerRuntimeTask.Name,
-                )
+                tasks.registerTask {
+                    ProvideKotlinNativeCompilerTask(
+                        kotlinVersion = kotlinVersion,
+                        userCacheRoot = context.userCacheRoot,
+                        compilerRuntime = dependOn(ProvideKotlinCompilerRuntimeTask.Name),
+                    )
+                }
                 tasks.registerTask(
                     ProvideKotlinToolchainsTask(kotlinVersion, context.userCacheRoot, context.incrementalCache)
                 )
-                tasks.registerTask(
-                    ProvideEmbeddableKotlinCompilerTask(kotlinVersion, context.userCacheRoot, context.incrementalCache),
-                    dependsOn = ProvideKotlinCompilerRuntimeTask.Name,
-                )
+                tasks.registerTask {
+                    ProvideEmbeddableKotlinCompilerTask(
+                        version = kotlinVersion,
+                        userCacheRoot = context.userCacheRoot,
+                        incrementalCache = context.incrementalCache,
+                        compilerRuntime = dependOn(ProvideKotlinCompilerRuntimeTask.Name),
+                    )
+                }
             }
     }
 

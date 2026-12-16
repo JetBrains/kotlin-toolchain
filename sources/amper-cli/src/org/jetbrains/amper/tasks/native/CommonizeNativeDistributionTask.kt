@@ -16,7 +16,9 @@ import org.jetbrains.amper.core.AmperUserCacheRoot
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.ProjectTaskName
 import org.jetbrains.amper.engine.Task
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.frontend.Model
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.frontend.isDescendantOf
@@ -40,12 +42,13 @@ import kotlin.io.path.absolutePathString
 /**
  * Commonizer task that is used solely for IDE import.
  */
-class CommonizeNativeDistributionTask(
+internal class CommonizeNativeDistributionTask(
     private val model: Model,
     private val userCacheRoot: AmperUserCacheRoot,
     private val tempRoot: AmperProjectTempRoot,
     private val incrementalCache: IncrementalCache,
     private val processRunner: ProcessRunner,
+    private val nativeCompilers: Map<KotlinVersion, TaskDependency<ProvideKotlinNativeCompilerTask.Result>>,
 ) : Task<EmptyTaskResult> {
 
     override val taskName: Name = Name
@@ -60,7 +63,7 @@ class CommonizeNativeDistributionTask(
         val sharedPlatformSetsByKotlinVersion = model.nativePlatformSetsToCommonizeByKotlinVersion()
         coroutineScope {
             sharedPlatformSetsByKotlinVersion.forEach { [kotlinVersion, sharedPlatformSets] ->
-                val compiler = dependenciesResult.requireKotlinNativeCompiler(kotlinVersion)
+                val compiler = nativeCompilers.getValue(kotlinVersion).result.compiler
                 launch {
                     commonize(kotlinVersion, sharedPlatformSets, compiler)
                 }

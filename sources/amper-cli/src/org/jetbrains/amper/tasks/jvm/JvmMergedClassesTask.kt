@@ -9,7 +9,9 @@ import org.jetbrains.amper.engine.Compilation
 import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.Task
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.incrementalcache.IncrementalCache
 import org.jetbrains.amper.stdlib.io.path.clean
@@ -20,22 +22,22 @@ import kotlin.io.path.exists
 import kotlin.io.path.pathString
 
 /**
- * Merges multiple output directories from [JvmClassesTask] into a single directory.
+ * Merges the output directories of the [classes] task into a single directory.
  * This is needed for Amper Plugin API which expects a single path for classes.
  */
-class JvmMergedClassesTask(
+internal class JvmMergedClassesTask(
     override val taskName: Name,
     val module: AmperModule,
     private val taskOutputRoot: TaskOutputRoot,
     private val incrementalCache: IncrementalCache,
+    private val classes: TaskDependency<JvmClassesTask.Result>,
 ) : Task<JvmMergedClassesTask.Result> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(dependenciesResult: List<TaskResult>): Result {
-        val classesResults = dependenciesResult.filterIsInstance<JvmClassesTask.Result>()
-        val inputDirs = classesResults.flatMap { it.runtimeClasspath }.filter { it.exists() }
+        val inputDirs = classes.result.runtimeClasspath.filter { it.exists() }
         val outputDir = taskOutputRoot.path
 
         incrementalCache.execute(

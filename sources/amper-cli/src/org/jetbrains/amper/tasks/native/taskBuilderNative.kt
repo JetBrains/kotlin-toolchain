@@ -24,17 +24,18 @@ private fun isIosApp(platform: Platform, module: AmperModule) =
     platform.isDescendantOf(Platform.IOS) && module.type.isApplication()
 
 fun ProjectTasksBuilder.setupNativeTasks(moduleDependenciesMap: Map<AmperModule, ModuleDependencies>) {
-    tasks.registerTask(
-        task = CommonizeNativeDistributionTask(
+    tasks.registerTask {
+        CommonizeNativeDistributionTask(
             model = model,
             userCacheRoot = context.userCacheRoot,
             incrementalCache = context.incrementalCache,
             tempRoot = context.projectTempRoot,
             processRunner = context.processRunner,
-        ),
-        dependsOn = model.nativePlatformSetsToCommonizeByKotlinVersion()
-            .keys.map { ProvideKotlinNativeCompilerTask.Name(it) },
-    )
+            nativeCompilers = model.nativePlatformSetsToCommonizeByKotlinVersion().keys.associateWith {
+                dependOn(ProvideKotlinNativeCompilerTask.Name(it))
+            },
+        )
+    }
 
     allModules().alsoPlatforms(Platform.NATIVE).withEach {
         tasks.registerTask(

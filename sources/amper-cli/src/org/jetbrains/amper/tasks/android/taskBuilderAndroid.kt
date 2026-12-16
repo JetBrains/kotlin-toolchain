@@ -243,17 +243,17 @@ fun ProjectTasksBuilder.setupAndroidTasks(moduleDependenciesMap: Map<AmperModule
             if (!isTest) {
                 // Production always deals with JAR -> AAR, even for `ProductType.ANDROID_APP`
                 val jarTaskName = JvmClassesJarTask.Name(Compilation(module, platform, isTest = false, buildType))
-                tasks.registerTask(
-                    task = JvmClassesJarTask(
+                tasks.registerTask {
+                    JvmClassesJarTask(
                         taskName = jarTaskName,
                         module = module,
                         buildType = buildType,
                         taskOutputRoot = context.getTaskOutputPath(jarTaskName),
                         incrementalCache = context.incrementalCache,
                         platform = Platform.ANDROID,
-                    ),
-                    dependsOn = compileTaskName,
-                )
+                        compile = dependOn(compileTaskName),
+                    )
+                }
 
                 val aarTaskName = AndroidAarTask.Name(Compilation(module, platform, isTest = false, buildType))
                 tasks.registerTask(
