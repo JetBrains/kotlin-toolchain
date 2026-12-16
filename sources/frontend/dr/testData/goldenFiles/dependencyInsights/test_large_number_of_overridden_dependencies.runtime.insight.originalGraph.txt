@@ -772,6 +772,7 @@ Module ios-app
 │    │    │    ╰─── org.jetbrains.kotlinx:kotlinx-datetime:0.7.1 (*)
 │    │    ├─── fyp:iosArm64:org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0
 │    │    │    ╰─── org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0 (*)
+│    │    ├─── Module ui (*)
 │    │    ├─── fyp:iosArm64:org.jetbrains.kotlin:kotlin-stdlib:#kotlinVersion, implicit
 │    │    │    ╰─── org.jetbrains.kotlin:kotlin-stdlib:#kotlinVersion (*)
 │    │    ├─── fyp:iosArm64:org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0, implicit (because Kotlinx Serialization is enabled)
@@ -923,6 +924,7 @@ Module ios-app
 │    │    │    ╰─── org.jetbrains.kotlinx:kotlinx-datetime:0.7.1 (*)
 │    │    ├─── list:iosArm64:org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0
 │    │    │    ╰─── org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0 (*)
+│    │    ├─── Module ui (*)
 │    │    ├─── Module model
 │    │    │    ├─── model:iosArm64:io.insert-koin:koin-core:unspecified
 │    │    │    │    ╰─── io.insert-koin:koin-core:unspecified -> 4.2.0-alpha2 (*)

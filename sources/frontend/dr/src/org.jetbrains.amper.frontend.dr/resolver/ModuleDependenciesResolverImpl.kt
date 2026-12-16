@@ -101,7 +101,10 @@ class DirectMavenDependencyUnspecifiedVersionResolver: MavenDependencyUnspecifie
         val boms = if (directDependencyParents.isNotEmpty()) {
             // Using BOM from the same module for resolving direct module dependencies
             directDependencyParents
-                .mapNotNull { it.parents.singleOrNull() as? ModuleDependencyNode }
+                // A direct dependency has one parent for each node of its module. These nodes have the same key
+                // and the same children. If the parents aren't the nodes of one module, the graph has an error,
+                // and the dependency gives no BOMs.
+                .mapNotNull { holder -> holder.parents.distinctBy { it.key }.singleOrNull() as? ModuleDependencyNode }
                 .map { parent ->
                     parent.children
                         .filterIsInstance<DirectFragmentDependencyNode>()

@@ -111,6 +111,7 @@ Module ios-app
 │    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
 │    │    ├─── fyp:native:org.jetbrains.compose.material3:material3:#composeDefaultVersion
 │    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
+│    │    ├─── Module ui (*)
 │    │    ├─── fyp:iosArm64:org.jetbrains.compose.runtime:runtime:#composeDefaultVersion, implicit (because Compose is enabled)
 │    │    │    ╰─── org.jetbrains.compose.runtime:runtime:#composeDefaultVersion
 │    │    ├─── fyp:iosArm64:org.jetbrains.compose.components:components-resources:#composeDefaultVersion, implicit (because Compose is enabled)
@@ -152,6 +153,7 @@ Module ios-app
 │    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)
 │    │    ├─── list:native:org.jetbrains.compose.material3:material3:#composeDefaultVersion
 │    │    │    ╰─── org.jetbrains.compose.material3:material3:#composeDefaultVersion (*)
+│    │    ├─── Module ui (*)
 │    │    ├─── Module model
 │    │    │    ├─── model:iosArm64:org.jetbrains.compose.foundation:foundation:#composeDefaultVersion
 │    │    │    │    ╰─── org.jetbrains.compose.foundation:foundation:#composeDefaultVersion (*)

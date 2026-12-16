@@ -50,6 +50,17 @@ class ShowDependenciesCommandTest : CliTestBase() {
         r.checkGold("jvm-exported-dependencies_root_default")
     }
 
+    // KTC-6215
+    @Test
+    fun `show dependencies for jvm - direct module dependency repeated transitively`() = runSlowTest {
+        val r = runCli(
+            projectDir = testProject("jvm-module-dependency-diamond"),
+            "show", "dependencies", "--module", "app",
+        )
+
+        r.checkGold("jvm-module-dependency-diamond_app")
+    }
+
     @Test
     fun `show dependencies for jvm - multiple modules default platforms`() = runSlowTest {
         val r = runCli(

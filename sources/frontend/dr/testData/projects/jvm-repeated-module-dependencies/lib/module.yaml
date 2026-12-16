@@ -1,0 +1,8 @@
+product: jvm/lib
+
+# 'c' is a direct dependency of this module and a transitive dependency through 'b'.
+# 'b' is declared first, but the exported dependency on 'c' comes first in the graph.
+# Both dependencies on 'c' must show the dependency of 'c' on 'd'.
+dependencies:
+  - //b
+  - //c: exported

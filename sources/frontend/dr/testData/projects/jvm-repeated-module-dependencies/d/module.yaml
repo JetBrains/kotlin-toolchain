@@ -1,0 +1,5 @@
+product: jvm/lib
+
+# 'testutils' depends on this module. This isn't a loop, because a module can't depend on test fragments.
+test-dependencies:
+  - //testutils

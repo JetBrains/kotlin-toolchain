@@ -119,6 +119,22 @@ class BomTest: BaseModuleDrTest() {
     }
 
     /**
+     * When several modules depend on a module, the versions of the dependencies of this module still come from its BOM.
+     */
+    @Test
+    @Tag("gold-file")
+    fun `repeated module dependency resolves versions from its BOM`(testInfo: TestInfo) = runModuleDependenciesTest {
+        val aom = getTestProjectModel("jvm-bom-support-repeated-module", testDataRoot)
+
+        doTestByFile(
+            testInfo,
+            aom,
+            module = "app",
+            filter = ModuleResolutionFilter(scope = ResolutionScope.COMPILE),
+        )
+    }
+
+    /**
      * Version of a transitive dependency is resolved from BOM if it was left unspecified.
      *
      * Module 'app' of the project 'jvm-bom-support-transitive' declares a direct dependency on 'io.github.dokar3:sonner:0.3.8'

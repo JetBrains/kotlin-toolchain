@@ -142,12 +142,13 @@ fun ResolvedGraph.toIncrementalCacheResult() =
     IncrementalCache.ExecutionResult(outputFiles = root.dependencyPaths(), expirationTime = expirationTime)
 
 fun DependencyNode.getExternalDependencies(directOnly: Boolean = false): List<MavenCoordinates> {
-    val uniqueDependencies = buildSet { fillExternalDependencies(this, directOnly) }
+    val uniqueDependencies = buildSet { fillExternalDependencies(this, visitedNodes = mutableSetOf(), directOnly) }
     return uniqueDependencies.sortedBy { it.toString() }
 }
 
 private fun DependencyNode.fillExternalDependencies(
     dependencies: MutableSet<MavenCoordinates>,
+    visitedNodes: MutableSet<DependencyNode>,
     directOnly: Boolean = false,
 ) {
     children.forEach {
@@ -155,8 +156,9 @@ private fun DependencyNode.fillExternalDependencies(
         // We only want to add external maven dependencies here anyway, or recurse, so let's not enumerate.
         if (it is MavenDependencyNode) {
             dependencies.add(it.mavenCoordinates())
-        } else if (!directOnly) {
-            it.fillExternalDependencies(dependencies, directOnly = false)
+        } else if (!directOnly && visitedNodes.add(it)) {
+            // All nodes of one module have the same children, so this function can reach a node more than one time
+            it.fillExternalDependencies(dependencies, visitedNodes, directOnly = false)
         }
     }
 }

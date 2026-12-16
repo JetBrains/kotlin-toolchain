@@ -1,0 +1,6 @@
+product: jvm/lib
+
+# 'a' and 'b' depend on each other. The frontend reports this loop as an error, but the resolver must still build
+# the dependency graph.
+dependencies:
+  - //b

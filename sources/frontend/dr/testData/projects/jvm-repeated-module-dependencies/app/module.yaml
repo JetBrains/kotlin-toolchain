@@ -1,0 +1,8 @@
+product: jvm/app
+
+# 'c' is both a direct dependency of this module and a transitive dependency via 'b'.
+# The dependency graph and `kotlin show dependencies` output must keep the direct
+# dependency edge and print 'Module c (*)' for its repeated occurrence.
+dependencies:
+  - //b
+  - //c

@@ -1,0 +1,33 @@
+Dependencies of module app:
+
+Module app
+│ - main
+│ - scope = COMPILE
+│ - platforms = [jvm]
+├─── Module b
+│    ╰─── Module c
+│         ╰─── c:main:org.slf4j:slf4j-api:2.0.13
+│              ╰─── org.slf4j:slf4j-api:2.0.13
+├─── Module c (*)
+╰─── app:main:org.jetbrains.kotlin:kotlin-stdlib:2.5.0, implicit
+     ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.5.0
+          ╰─── org.jetbrains:annotations:13.0
+
+Module app
+│ - main
+│ - scope = RUNTIME
+│ - platforms = [jvm]
+├─── Module b
+│    ├─── Module c
+│    │    ├─── c:main:org.slf4j:slf4j-api:2.0.13
+│    │    │    ╰─── org.slf4j:slf4j-api:2.0.13
+│    │    ╰─── c:main:org.jetbrains.kotlin:kotlin-stdlib:2.5.0, implicit
+│    │         ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.5.0
+│    │              ╰─── org.jetbrains:annotations:13.0
+│    ├─── b:common:org.jetbrains.kotlin:kotlin-stdlib:2.5.0, implicit
+│    │    ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.5.0 (*)
+│    ╰─── b:jvm:org.jetbrains.kotlin:kotlin-stdlib:2.5.0, implicit
+│         ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.5.0 (*)
+├─── Module c (*)
+╰─── app:main:org.jetbrains.kotlin:kotlin-stdlib:2.5.0, implicit
+     ╰─── org.jetbrains.kotlin:kotlin-stdlib:2.5.0 (*)

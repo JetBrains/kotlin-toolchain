@@ -1,0 +1,8 @@
+product: jvm/app
+
+# 'c' is both a direct dependency of this module and a transitive dependency via 'b'.
+# `kotlin show dependencies` must show the direct dependency as a top-level entry
+# marked with "(*)" (KTC-6215).
+dependencies:
+  - //b
+  - //c

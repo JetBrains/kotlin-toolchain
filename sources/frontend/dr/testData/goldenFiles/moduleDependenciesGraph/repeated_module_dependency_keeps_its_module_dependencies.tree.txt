@@ -1,0 +1,34 @@
+Module lib
+│ - main
+│ - scope = COMPILE
+│ - platforms = [jvm]
+├─── Module c
+│    ├─── Module d
+│    ╰─── c:main:org.slf4j:slf4j-api:2.0.13
+│         ╰─── org.slf4j:slf4j-api:2.0.13
+├─── Module b
+│    ╰─── Module c (*)
+╰─── lib:main:org.jetbrains.kotlin:kotlin-stdlib:#kotlinVersion, implicit
+     ╰─── org.jetbrains.kotlin:kotlin-stdlib:#kotlinVersion
+          ╰─── org.jetbrains:annotations:13.0
+Module lib
+│ - main
+│ - scope = RUNTIME
+│ - platforms = [jvm]
+├─── Module c
+│    ├─── Module d
+│    │    ╰─── d:main:org.jetbrains.kotlin:kotlin-stdlib:#kotlinVersion, implicit
+│    │         ╰─── org.jetbrains.kotlin:kotlin-stdlib:#kotlinVersion
+│    │              ╰─── org.jetbrains:annotations:13.0
+│    ├─── c:main:org.slf4j:slf4j-api:2.0.13
+│    │    ╰─── org.slf4j:slf4j-api:2.0.13
+│    ╰─── c:main:org.jetbrains.kotlin:kotlin-stdlib:#kotlinVersion, implicit
+│         ╰─── org.jetbrains.kotlin:kotlin-stdlib:#kotlinVersion (*)
+├─── Module b
+│    ├─── Module c (*)
+│    ├─── b:common:org.jetbrains.kotlin:kotlin-stdlib:#kotlinVersion, implicit
+│    │    ╰─── org.jetbrains.kotlin:kotlin-stdlib:#kotlinVersion (*)
+│    ╰─── b:jvm:org.jetbrains.kotlin:kotlin-stdlib:#kotlinVersion, implicit
+│         ╰─── org.jetbrains.kotlin:kotlin-stdlib:#kotlinVersion (*)
+╰─── lib:main:org.jetbrains.kotlin:kotlin-stdlib:#kotlinVersion, implicit
+     ╰─── org.jetbrains.kotlin:kotlin-stdlib:#kotlinVersion (*)

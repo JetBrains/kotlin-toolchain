@@ -1,0 +1,6 @@
+product:
+  type: kmp/lib
+  platforms: [ jvm ]
+
+dependencies:
+  - //c: exported

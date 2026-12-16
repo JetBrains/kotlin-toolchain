@@ -1,0 +1,7 @@
+product: jvm/app
+
+# 'c' is a direct dependency of this module and a transitive dependency through 'b'.
+# The version of the dependency of 'c' on 'jackson-annotations' comes from the BOM of 'c'.
+dependencies:
+  - //b
+  - //c

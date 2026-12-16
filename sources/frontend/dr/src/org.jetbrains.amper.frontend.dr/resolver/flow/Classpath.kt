@@ -6,6 +6,7 @@ package org.jetbrains.amper.frontend.dr.resolver.flow
 
 import org.jetbrains.amper.dependency.resolution.Cache
 import org.jetbrains.amper.dependency.resolution.Context
+import org.jetbrains.amper.dependency.resolution.DependencyNodeWithContext
 import org.jetbrains.amper.dependency.resolution.ResolutionPlatform
 import org.jetbrains.amper.dependency.resolution.ResolutionScope
 import org.jetbrains.amper.frontend.AmperModule
@@ -82,18 +83,53 @@ internal class Classpath(
         return module.fragmentsModuleDependencies(resolutionSettings = resolutionSettings, sharedResolutionCache = sharedResolutionCache)
     }
 
+    /**
+     * Builds a node with dependencies of this module for the classpath resolution.
+     *
+     * Each dependency on a module gets its own node, because each dependency has its own [notation].
+     * All nodes of one module share one list of children.
+     *
+     * @param visitedModules gets each module when the build of its children starts.
+     * @param moduleChildren gets the shared children of each module when their build is complete.
+     */
     private fun AmperModule.fragmentsModuleDependencies(
         directDependencies: Boolean = true,
         notation: LocalModuleDependency? = null,
         visitedModules: MutableSet<AmperModule> = mutableSetOf(),
+        moduleChildren: MutableMap<AmperModule, List<DependencyNodeWithContext>> = mutableMapOf(),
         initialFragment: Fragment? = null,
         resolutionSettings: AmperResolutionSettings,
         sharedResolutionCache: Cache,
     ): ModuleDependencyNodeWithModuleAndContext {
-
-        visitedModules.add(this)
-
         val moduleContext = resolveModuleContext(flowType.platforms, flowType.scope, flowType.isTest, resolutionSettings, sharedResolutionCache)
+
+        val children = moduleChildren.getOrPut(this) {
+            buildChildren(
+                directDependencies, initialFragment, moduleContext, visitedModules, moduleChildren,
+                resolutionSettings, sharedResolutionCache,
+            )
+        }
+
+        return ModuleDependencyNodeWithModuleAndContext(
+            module = this,
+            isForTests = flowType.isTest,
+            children = children,
+            templateContext = moduleContext,
+            notation = notation,
+            topLevel = directDependencies,
+        )
+    }
+
+    private fun AmperModule.buildChildren(
+        directDependencies: Boolean,
+        initialFragment: Fragment?,
+        moduleContext: Context,
+        visitedModules: MutableSet<AmperModule>,
+        moduleChildren: MutableMap<AmperModule, List<DependencyNodeWithContext>>,
+        resolutionSettings: AmperResolutionSettings,
+        sharedResolutionCache: Cache,
+    ): List<DependencyNodeWithContext> {
+        visitedModules.add(this)
 
         val resolutionPlatforms = moduleContext.settings.platforms
 
@@ -118,9 +154,15 @@ internal class Classpath(
             ?.toList()
             ?: allMatchingFragments
 
+        val referencedModules = mutableSetOf<AmperModule>()
         val dependencies = fragments
             .sortedForClasspath(platforms)
-            .flatMap { it.toDependencyNode(resolutionPlatforms, directDependencies, moduleContext, visitedModules, resolutionSettings, sharedResolutionCache) }
+            .flatMap {
+                it.toDependencyNode(
+                    resolutionPlatforms, directDependencies, moduleContext, referencedModules, visitedModules,
+                    moduleChildren, resolutionSettings, sharedResolutionCache,
+                )
+            }
             .sortedByDescending { (it.notation as? DefaultScopedNotation)?.exported == true }
 
         val firstAppleFragment = this.fragments.filterIsInstance<LeafFragment>().sortedBy { it.name }.firstOrNull {
@@ -143,23 +185,16 @@ internal class Classpath(
             }
         } else emptyList()
 
-        val node = ModuleDependencyNodeWithModuleAndContext(
-            module = this,
-            isForTests = flowType.isTest,
-            children = dependencies + swiftPMDependencies,
-            templateContext = moduleContext,
-            notation = notation,
-            topLevel = directDependencies,
-        )
-
-        return node
+        return dependencies + swiftPMDependencies
     }
 
     private fun Fragment.toDependencyNode(
         platforms: Set<ResolutionPlatform>,
         directDependencies: Boolean,
         moduleContext: Context,
+        referencedModules: MutableSet<AmperModule>,
         visitedModules: MutableSet<AmperModule>,
+        moduleChildren: MutableMap<AmperModule, List<DependencyNodeWithContext>>,
         resolutionSettings: AmperResolutionSettings,
         sharedResolutionCache: Cache,
     ): List<DependencyNodeHolderWithNotationAndContext> {
@@ -175,16 +210,16 @@ internal class Classpath(
                     }
 
                     is LocalModuleDependency -> {
-                        val resolvedDependencyModule = dependency.module
-                        if (!visitedModules.contains(resolvedDependencyModule)) {
-                            val includeDependency = dependency.belongsToClasspath(platforms, directDependencies)
-                            if (includeDependency) {
-                                resolvedDependencyModule.fragmentsModuleDependencies(
-                                    directDependencies = false, notation = dependency, visitedModules = visitedModules,
-                                    resolutionSettings = resolutionSettings,
-                                    sharedResolutionCache = sharedResolutionCache
-                                )
-                            } else null
+                        val includeDependency = dependency.belongsToClasspath(platforms, directDependencies)
+                        // A fragment also lists the dependencies that it inherits (for example, `jvm` lists the
+                        // dependencies of `common`). So several fragments of this module can list a dependency on the
+                        // same module. Only the first entry on this classpath gets a node under this module.
+                        // Don't create a node only to remove it later. A new node registers itself as a parent of the
+                        // shared children.
+                        if (includeDependency && referencedModules.add(dependency.module)) {
+                            dependency.toModuleDependencyNode(
+                                visitedModules, moduleChildren, resolutionSettings, sharedResolutionCache,
+                            )
                         } else null
                     }
                     /**
@@ -201,6 +236,30 @@ internal class Classpath(
             }
 
         return fragmentDependencies
+    }
+
+    /**
+     * Returns the node of this dependency, or `null` if the build of the children of the module is in progress.
+     * This happens when this dependency makes a loop, or when it is a dependency on the tested module in a test flow.
+     * A test fragment also lists the dependencies of the main fragments. So in the second case, the top-level node
+     * already has the dependencies of the tested module.
+     */
+    private fun LocalModuleDependency.toModuleDependencyNode(
+        visitedModules: MutableSet<AmperModule>,
+        moduleChildren: MutableMap<AmperModule, List<DependencyNodeWithContext>>,
+        resolutionSettings: AmperResolutionSettings,
+        sharedResolutionCache: Cache,
+    ): ModuleDependencyNodeWithModuleAndContext? {
+        if (module in visitedModules && module !in moduleChildren) return null
+
+        return module.fragmentsModuleDependencies(
+            directDependencies = false,
+            notation = this,
+            visitedModules = visitedModules,
+            moduleChildren = moduleChildren,
+            resolutionSettings = resolutionSettings,
+            sharedResolutionCache = sharedResolutionCache,
+        )
     }
 
     fun Notation.belongsToClasspath(
