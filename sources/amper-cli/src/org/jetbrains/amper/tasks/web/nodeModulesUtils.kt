@@ -35,7 +35,8 @@ private fun collectModuleNames(nodeModulesDir: Path): List<String> {
     return nodeModulesDir.listDirectoryEntries()
         .filter { it.isDirectory() }
         .flatMap { entry ->
-            if (entry.name == ".pnpm") return@flatMap emptyList()
+            // npm and pnpm keep bookkeeping in dot-directories (.bin, .pnpm, .cache), never packages
+            if (entry.name.startsWith(".")) return@flatMap emptyList()
 
             if (entry.name.startsWith("@")) {
                 if (entry.name.startsWith("@types")) return@flatMap emptyList()
