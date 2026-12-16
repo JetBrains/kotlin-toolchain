@@ -64,16 +64,21 @@ internal open class NestedTestStatesTrackerSink(
                     renderedMoniker = delegate.terminal.theme.success(event.descriptor.displayName),
                 )
             }
-            is TestSuiteFinished, is TestSuiteAborted, is TestSuiteFailed -> {
-                // We don't control test events, so we don't assert their consistency here
-                testsMap.remove(event.testId)
-            }
-            is TestFinished -> {
-                // We don't control test events, so we don't assert their consistency here
-                testsMap.remove(event.testId)
+            is TestSuiteFinished, is TestSuiteAborted, is TestSuiteFailed, is TestFinished -> {
+                removeTestOrForward(event.testId, event)
+                return
             }
             is TestSkipped, is TestSuiteSkipped, is TestReportEvent -> return  // don't affect the status
         }
         delegate.onStateUpdated()
+    }
+
+    private fun removeTestOrForward(testId: TestId, event: TestEvent) {
+        // We don't control test events, so we don't assert their consistency here
+        if (testsMap.remove(testId) != null) {
+            delegate.onStateUpdated()
+        } else {
+            testsMap.values.forEach { it.emit(event) }
+        }
     }
 }
