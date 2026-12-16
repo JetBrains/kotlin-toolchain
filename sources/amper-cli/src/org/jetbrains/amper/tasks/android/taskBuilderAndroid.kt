@@ -49,28 +49,30 @@ fun ProjectTasksBuilder.setupAndroidTasks(moduleDependenciesMap: Map<AmperModule
 
     val needDefaultSystemImage = runSettings.deviceId == null
 
-    tasks.registerTask(InstallGradleDistributionTask(context.userCacheRoot))
-    tasks.registerTask(
+    tasks.registerTask {
+        InstallGradleDistributionTask(context.userCacheRoot)
+    }
+    tasks.registerTask {
         GetAndroidPlatformFileFromPackageTask(
             AndroidSdkPackageRequest.CommandLineTools("latest"),
             androidSdkProvider = context.androidSdkProvider,
             taskName = GetAndroidPlatformFileFromPackageTask.InstallCmdlineToolsTaskName,
         )
-    )
-    tasks.registerTask(
-        task = GetAndroidPlatformFileFromPackageTask(
+    }
+    tasks.registerTask {
+        GetAndroidPlatformFileFromPackageTask(
             packageRequest = AndroidSdkPackageRequest.Emulator,
             androidSdkProvider = context.androidSdkProvider,
             taskName = GetAndroidPlatformFileFromPackageTask.InstallEmulatorTaskName,
-        ),
-    )
-    tasks.registerTask(
+        )
+    }
+    tasks.registerTask {
         GetAndroidPlatformFileFromPackageTask(
             packageRequest = AndroidSdkPackageRequest.PlatformTools,
             androidSdkProvider = context.androidSdkProvider,
             taskName = GetAndroidPlatformFileFromPackageTask.InstallPlatformToolsTaskName,
-        ),
-    )
+        )
+    }
 
     allModules().alsoPlatforms(Platform.ANDROID)
         .alsoTests()

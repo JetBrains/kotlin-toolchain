@@ -51,39 +51,36 @@ private fun ModuleSequenceCtx.setupUmbrellaMavenTasks(
     // Register "before" and "after" tasks for each phase.
     KnownMavenPhase.entries.forEach { phase ->
         // Register before task
-        taskBuilder.tasks.registerTask(
-            task = phase.createBeforeTask(sharedMavenProject),
-            dependsOn = buildList {
-                phase.dependsOn?.let { add(AfterMavenPhaseTask.Name(module, it)) }
-                when (phase) {
-                    KnownMavenPhase.`generate-sources` ->
-                        add(ResolveExternalDependenciesTask.Name(Compilation(module, Platform.JVM, isTest = false)))
-                    KnownMavenPhase.`generate-test-sources` ->
-                        add(ResolveExternalDependenciesTask.Name(Compilation(module, Platform.JVM, isTest = true)))
-                    KnownMavenPhase.compile ->
-                        add(JvmCompileTask.Name(Compilation(module, Platform.JVM, isTest = false)))
-                    KnownMavenPhase.`test-compile` ->
-                        add(JvmCompileTask.Name(Compilation(module, Platform.JVM, isTest = true)))
-                    KnownMavenPhase.`prepare-package` ->
-                        add(JvmTestTask.Name(Compilation(module, Platform.JVM)))
-                    else -> Unit
-                }
-            },
-        )
+        val beforeTaskName = BeforeMavenPhaseTask.Name(module, phase)
+        taskBuilder.tasks.registerTask {
+            phase.dependsOn?.let { val _ = dependOn(AfterMavenPhaseTask.Name(module, it)) }
+            val _ = when (phase) {
+                KnownMavenPhase.`generate-sources` ->
+                    dependOn(ResolveExternalDependenciesTask.Name(Compilation(module, Platform.JVM, isTest = false)))
+                KnownMavenPhase.`generate-test-sources` ->
+                    dependOn(ResolveExternalDependenciesTask.Name(Compilation(module, Platform.JVM, isTest = true)))
+                KnownMavenPhase.compile ->
+                    dependOn(JvmCompileTask.Name(Compilation(module, Platform.JVM, isTest = false)))
+                KnownMavenPhase.`test-compile` ->
+                    dependOn(JvmCompileTask.Name(Compilation(module, Platform.JVM, isTest = true)))
+                KnownMavenPhase.`prepare-package` ->
+                    dependOn(JvmTestTask.Name(Compilation(module, Platform.JVM)))
+                else -> Unit
+            }
+            phase.createBeforeTask(sharedMavenProject)
+        }
 
         // Register after task (depends on before task and previous phase after task)
-        taskBuilder.tasks.registerTask(
-            task = AfterMavenPhaseTask(
+        taskBuilder.tasks.registerTask {
+            val _ = dependOn(beforeTaskName)
+            AfterMavenPhaseTask(
                 taskName = AfterMavenPhaseTask.Name(module, phase),
                 module = module,
                 isTest = phase.isTest,
-            ),
-            dependsOn = buildList {
-                add(BeforeMavenPhaseTask.Name(module, phase))
-                phase.dependsOn?.let { add(AfterMavenPhaseTask.Name(module, it)) }
-                addAll(mojoTaskNamesByPhase[phase].orEmpty())
-            },
-        )
+                previousPhaseDependency = phase.dependsOn?.let { dependOn(AfterMavenPhaseTask.Name(module, it)) },
+                modelChanges = mojoTaskNamesByPhase[phase].orEmpty().map { dependOn(it) },
+            )
+        }
     }
 }
 
@@ -164,7 +161,10 @@ private fun ModuleSequenceCtx.setupMavenPluginTasks(sharedMavenProject: MavenPro
         mojoTasks.forEach { mojoTask ->
             // Set the verify phase as default, so it will set up basic knowledge about the project for maven.
             val phase = mojoTask.mojo.phase?.let(KnownMavenPhase::get) ?: KnownMavenPhase.verify
-            taskBuilder.tasks.registerTask(mojoTask, dependsOn = BeforeMavenPhaseTask.Name(module, phase))
+            taskBuilder.tasks.registerTask {
+                val _ = dependOn(BeforeMavenPhaseTask.Name(module, phase))
+                mojoTask
+            }
             mojoTaskNamesByPhase.getOrPut(phase) { mutableListOf() }.add(mojoTask.taskName)
         }
     }

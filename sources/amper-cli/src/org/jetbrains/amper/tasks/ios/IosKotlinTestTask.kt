@@ -11,9 +11,10 @@ import org.jetbrains.amper.concurrency.StripedMutex
 import org.jetbrains.amper.concurrency.withLock
 import org.jetbrains.amper.engine.Compilation
 import org.jetbrains.amper.engine.CompilationTaskName
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TestTask
-import org.jetbrains.amper.engine.requireSingleDependency
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.processes.output.ProcessOutputMode
@@ -34,13 +35,15 @@ import org.jetbrains.amper.util.BuildType
 import org.slf4j.LoggerFactory
 import kotlin.io.path.absolutePathString
 
-class IosKotlinTestTask(
+internal class IosKotlinTestTask(
     override val taskName: Name,
     override val module: AmperModule,
     private val runSettings: NativeTestRunSettings,
     override val platform: Platform,
     override val buildType: BuildType,
     private val processRunner: ProcessRunner,
+    private val linkedTestBinaryDependency: TaskDependency<NativeLinkTask.Result>,
+    private val xcodeEnvironmentDependency: TaskDependency<XcodeEnvironmentTask.Result>,
 ) : ArtifactTaskBase<EmptyTaskResult>(), TestTask<EmptyTaskResult> {
 
     private val swiftPMImportParsedLdCall by parsedLdCallArtifact(
@@ -50,7 +53,7 @@ class IosKotlinTestTask(
 
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(dependenciesResult: List<TaskResult>): EmptyTaskResult = context(
-        dependenciesResult.xcodeEnvironment(),
+        xcodeEnvironmentDependency.result.environment,
     ) {
         if (!runSettings.testFilters.tagFiltersWouldMatchUntaggedTests()) {
             logger.debug("Skipping tests of module '${module.userReadableName}' for platform '${platform.pretty}' " +
@@ -58,7 +61,7 @@ class IosKotlinTestTask(
             return EmptyTaskResult
         }
 
-        val compileTaskResult = dependenciesResult.requireSingleDependency<NativeLinkTask.Result>()
+        val compileTaskResult = linkedTestBinaryDependency.result
         val workingDir = module.source.moduleDir
         val executable = compileTaskResult.linkedBinary
         if (executable == null) {

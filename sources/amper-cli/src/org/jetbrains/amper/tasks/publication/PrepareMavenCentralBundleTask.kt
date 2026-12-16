@@ -10,7 +10,9 @@ import org.jetbrains.amper.dependency.resolution.MavenCoordinates
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.ModuleTaskName
 import org.jetbrains.amper.engine.PackageTask
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.incrementalcache.IncrementalCache
@@ -34,6 +36,7 @@ class PrepareMavenCentralBundleTask(
     override val module: AmperModule,
     private val incrementalCache: IncrementalCache,
     private val taskOutputRoot: TaskOutputRoot,
+    private val publishablesDependency: TaskDependency<MavenPublishablesResult>,
 ) : PackageTask<PrepareMavenCentralBundleTask.Result> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
@@ -46,10 +49,7 @@ class PrepareMavenCentralBundleTask(
     override suspend fun run(
         dependenciesResult: List<TaskResult>,
     ): Result {
-        val allPublishables = dependenciesResult.filterIsInstance<MavenPublishablesResult>()
-            .singleOrNull()
-            ?.publishables
-            ?: error("Expected single MavenPublishablesResult from task dependencies")
+        val allPublishables = publishablesDependency.result.publishables
 
         val zip = incrementalCache.executeForFiles(
             key = "${taskName.id.value}-zip-bundle",

@@ -32,7 +32,7 @@ class JavadocJarTask(
 ) : AbstractJarTask<JavadocJarTask.Result>(taskName, incrementalCache) {
 
     context(_: TaskGraphExecutionContext)
-    override suspend fun assembleInputDirs(dependenciesResult: List<TaskResult>): List<ZipInput> {
+    override suspend fun assembleInputDirs(): List<ZipInput> {
         // TODO give the option to provide real Javadocs by calling Dokka
         val contentsDir = taskOutputRoot.path / "contents"
         incrementalCache.executeForFiles(

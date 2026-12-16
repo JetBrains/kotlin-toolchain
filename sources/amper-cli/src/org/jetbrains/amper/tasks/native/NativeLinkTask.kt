@@ -46,6 +46,7 @@ import org.jetbrains.amper.tasks.artifacts.Selectors
 import org.jetbrains.amper.tasks.artifacts.api.ArtifactSelector
 import org.jetbrains.amper.tasks.artifacts.api.Quantifier
 import org.jetbrains.amper.tasks.identificationPhrase
+import org.jetbrains.amper.tasks.ios.ManageXCodeProjectTask
 import org.jetbrains.amper.tasks.ios.XcodeBuildSettingsResolution
 import org.jetbrains.amper.tasks.ios.productBundleIdentifier
 import org.jetbrains.amper.tasks.native.swiftpm.SwiftPMImportParsedLdCallArtifact
@@ -77,7 +78,7 @@ internal class NativeLinkTask(
     private val processRunner: ProcessRunner,
     private val compilerPluginsDependency: TaskDependency<DownloadCompilerPluginsTask.Result>,
     private val nativeCompilerDependency: TaskDependency<ProvideKotlinNativeCompilerTask.Result>,
-    private val xcodeBuildSettingsDependency: TaskDependency<TaskResult>?,
+    private val xcodeBuildSettingsDependency: TaskDependency<ManageXCodeProjectTask.Result>?,
     private val xcodeBuildSettingsResolution: XcodeBuildSettingsResolution,
 ): ArtifactTaskBase<NativeLinkTask.Result>(), BuildTask<NativeLinkTask.Result> {
     init {
@@ -165,7 +166,7 @@ internal class NativeLinkTask(
 
         val binaryOptions = if (compilationType == KotlinCompilationType.IOS_FRAMEWORK) {
             val appBundleId = xcodeBuildSettingsResolution
-                .getResolver(buildType, listOfNotNull(xcodeBuildSettingsDependency?.result)).productBundleIdentifier
+                .getResolver(buildType, xcodeBuildSettingsDependency).productBundleIdentifier
             // Format framework's bundleId based on app's bundleId
             val frameworkBundleId = "$appBundleId.kotlin.framework"
             logger.debug("Using framework bundleId: `$frameworkBundleId`")

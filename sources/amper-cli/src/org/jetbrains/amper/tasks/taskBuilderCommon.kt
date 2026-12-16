@@ -40,19 +40,20 @@ import org.jetbrains.amper.util.BuildType
 
 fun ProjectTasksBuilder.setupCommonTasks(moduleDependenciesMap: Map<AmperModule, ModuleDependencies>) {
     allFragments().forEach { fragment ->
-        tasks.registerTask(
+        tasks.registerTask {
             DownloadCompilerPluginsTask(
                 fragment = fragment,
                 userCacheRoot = context.userCacheRoot,
                 incrementalCache = context.incrementalCache,
             )
-        )
+        }
     }
     allModules()
         .alsoPlatforms()
         .alsoTests()
         .withEach {
-            tasks.registerTask(
+            val taskName = ResolveExternalDependenciesTask.Name(Compilation(module, platform, isTest))
+            tasks.registerTask {
                 ResolveExternalDependenciesTask(
                     module = module,
                     userCacheRoot = context.userCacheRoot,
@@ -60,9 +61,9 @@ fun ProjectTasksBuilder.setupCommonTasks(moduleDependenciesMap: Map<AmperModule,
                     platform = platform,
                     isTest = isTest,
                     moduleDependencies = moduleDependenciesMap[module]!!,
-                    taskName = ResolveExternalDependenciesTask.Name(Compilation(module, platform, isTest)),
+                    taskName = taskName,
                 )
-            )
+            }
         }
 
     allFragments()
@@ -71,7 +72,14 @@ fun ProjectTasksBuilder.setupCommonTasks(moduleDependenciesMap: Map<AmperModule,
         .allMetadataFragments()
         .forEach {
             val taskName = MetadataCompileTask.Name(it)
-            tasks.registerTask(
+            tasks.registerTask {
+                val _ = dependOn(CommonizeNativeDistributionTask.Name)
+                val allFragmentDependencies = with(ModuleDependencies) {
+                    // todo (AB) : [AMPER-721] Check that native-only and mixed metadata-compilation
+                    //  works with this compile dependencies classpath. Perhaps, all true native compile dependencies
+                    //  should be used instead (including all transitive dependencies).
+                    it.getSymbolsVisibilityFragmentsDependencies(moduleDependenciesMap[it.module]!!)
+                }
                 MetadataCompileTask(
                     taskName = taskName,
                     module = it.module,
@@ -82,30 +90,23 @@ fun ProjectTasksBuilder.setupCommonTasks(moduleDependenciesMap: Map<AmperModule,
                     incrementalCache = context.incrementalCache,
                     tempRoot = context.projectTempRoot,
                     processRunner = context.processRunner,
-                ),
-                dependsOn = buildList {
-                    add(DownloadCompilerPluginsTask.Name(it))
-                    add(ProvideKotlinNativeCompilerTask.Name(it.settings.kotlin.version))
-                    val platforms = it.platforms.mapNotNull { platform -> platform.toResolutionPlatform() }
-                    if (platforms.any { platform -> platform.nativeTarget == null }) {
-                        add(ProvideEmbeddableKotlinCompilerTask.Name(it.settings.kotlin.version))
-                    }
-                    val allFragmentDependencies = with(ModuleDependencies) {
-                        // todo (AB) : [AMPER-721] Check that native-only and mixed metadata-compilation
-                        //  works with this compile dependencies classpath. Perhaps, all true native compile dependencies
-                        //  should be used instead (including all transitive dependencies).
-                        it.getSymbolsVisibilityFragmentsDependencies(moduleDependenciesMap[it.module]!!)
-                    }
-                    addAll(allFragmentDependencies.map { MetadataCompileTask.Name(it) })
-                    ([it] + allFragmentDependencies)
-                        .map { it.module }.distinct().forEach {
-                            if (it.canHaveCinterop()) {
-                                add(CommonizeCInteropKlibsTask.Name(it))
-                            }
-                        }
-                    add(CommonizeNativeDistributionTask.Name)
-                }
-            )
+                    compilerPluginsDependency = dependOn(DownloadCompilerPluginsTask.Name(it)),
+                    nativeCompilerDependency = dependOn(ProvideKotlinNativeCompilerTask.Name(it.settings.kotlin.version)),
+                    embeddableCompilerDependency = if (it.platforms.mapNotNull { platform -> platform.toResolutionPlatform() }
+                            .any { platform -> platform.nativeTarget == null }
+                    ) {
+                        dependOn(ProvideEmbeddableKotlinCompilerTask.Name(it.settings.kotlin.version))
+                    } else null,
+                    metadataDependencies = allFragmentDependencies.map { dependency ->
+                        dependOn(MetadataCompileTask.Name(dependency))
+                    }.toList(),
+                    cinteropDependencies = ([it] + allFragmentDependencies)
+                        .map { fragment -> fragment.module }
+                        .distinct()
+                        .filter { module -> module.canHaveCinterop() }
+                        .map { module -> dependOn(CommonizeCInteropKlibsTask.Name(module)) },
+                )
+            }
         }
 
     allModules()
@@ -113,7 +114,7 @@ fun ProjectTasksBuilder.setupCommonTasks(moduleDependenciesMap: Map<AmperModule,
         .filter { !it.isTest && it.module.isMultiplatformPublication() }
         .withEach {
             val taskName = AssembleAllMetadataTask.Name(module)
-            tasks.registerTask(
+            tasks.registerTask {
                 AssembleAllMetadataTask(
                     taskName = taskName,
                     module = module,
@@ -122,26 +123,23 @@ fun ProjectTasksBuilder.setupCommonTasks(moduleDependenciesMap: Map<AmperModule,
                     tempRoot = context.projectTempRoot,
                     taskOutputRoot = context.getTaskOutputPath(taskName),
                     incrementalCache = context.incrementalCache,
-                ),
-                dependsOn = buildList {
-                    addAll(
-                        module.fragments
-                            .asSequence()
-                            .allMetadataFragments()
-                            .map { MetadataCompileTask.Name(it) }
-                    )
-                    if (module.canHaveCinterop()) {
-                        add(CommonizeCInteropKlibsTask.Name(module))
-                    }
-                }
-            )
+                    metadataDependencies = module.fragments
+                        .asSequence()
+                        .allMetadataFragments()
+                        .map { dependOn(MetadataCompileTask.Name(it)) }
+                        .toList(),
+                    commonizedCinteropDependency = if (module.canHaveCinterop()) {
+                        dependOn(CommonizeCInteropKlibsTask.Name(module))
+                    } else null,
+                )
+            }
         }
 
     allModules()
         .alsoPlatforms()
         .withEach {
             val sourcesJarTaskName = SourcesJarTask.Name(Compilation(module, platform))
-            tasks.registerTask(
+            tasks.registerTask {
                 SourcesJarTask(
                     taskName = sourcesJarTaskName,
                     module = module,
@@ -149,9 +147,9 @@ fun ProjectTasksBuilder.setupCommonTasks(moduleDependenciesMap: Map<AmperModule,
                     taskOutputRoot = context.getTaskOutputPath(sourcesJarTaskName),
                     incrementalCache = context.incrementalCache,
                 )
-            )
+            }
             val javadocJarTaskName = JavadocJarTask.Name(Compilation(module, platform))
-            tasks.registerTask(
+            tasks.registerTask {
                 JavadocJarTask(
                     taskName = javadocJarTaskName,
                     module = module,
@@ -159,7 +157,7 @@ fun ProjectTasksBuilder.setupCommonTasks(moduleDependenciesMap: Map<AmperModule,
                     taskOutputRoot = context.getTaskOutputPath(javadocJarTaskName),
                     incrementalCache = context.incrementalCache,
                 )
-            )
+            }
         }
 
     allModules()
@@ -201,58 +199,57 @@ fun ProjectTasksBuilder.setupCommonTasks(moduleDependenciesMap: Map<AmperModule,
                 val signingEnabled = module.isArtifactSigningEnabled()
                 val signMavenPublishablesTaskName = SignMavenPublishablesTask.Name(module)
                 if (signingEnabled) {
-                    tasks.registerTask(
-                        task = SignMavenPublishablesTask(
+                    tasks.registerTask {
+                        SignMavenPublishablesTask(
                             taskName = signMavenPublishablesTaskName,
                             taskOutputRoot = context.getTaskOutputPath(signMavenPublishablesTaskName),
                             incrementalCache = context.incrementalCache,
-                        ),
-                        dependsOn = listOf(prepareMavenPublishablesTaskName),
-                    )
+                            publishablesDependency = dependOn(prepareMavenPublishablesTaskName),
+                        )
+                    }
                 }
 
                 if (module.publishingSettings.mavenCentral.enabled) {
                     val packageTaskName = PrepareMavenCentralBundleTask.Name(module)
-                    tasks.registerTask(
-                        task = PrepareMavenCentralBundleTask(
+                    tasks.registerTask {
+                        PrepareMavenCentralBundleTask(
                             taskName = packageTaskName,
                             module = module,
                             incrementalCache = context.incrementalCache,
                             taskOutputRoot = context.getTaskOutputPath(packageTaskName),
-                        ),
-                        dependsOn = listOf(
-                            if (signingEnabled) signMavenPublishablesTaskName else prepareMavenPublishablesTaskName
-                        ),
-                    )
-                    tasks.registerTask(
-                        task = MavenCentralPublishTask(
+                            publishablesDependency = dependOn(
+                                if (signingEnabled) signMavenPublishablesTaskName else prepareMavenPublishablesTaskName
+                            ),
+                        )
+                    }
+                    tasks.registerTask {
+                        MavenCentralPublishTask(
                             taskName = MavenCentralPublishTask.Name(module),
                             module = module,
-                        ),
-                        dependsOn = listOf(packageTaskName),
-                    )
+                            bundleDependency = dependOn(packageTaskName),
+                        )
+                    }
                 }
 
                 val publishRepositories = module.mavenPublishRepositories
                 for (repository in publishRepositories) {
-                    val publishTaskName = MavenPublishTask.Name(module, repository.id)
-                    tasks.registerTask(
-                        task = MavenPublishTask(
-                            taskName = publishTaskName,
+                    tasks.registerTask {
+                        MavenPublishTask(
+                            taskName = MavenPublishTask.Name(module, repository.id),
                             module = module,
                             targetRepository = repository,
                             incrementalCache = context.incrementalCache,
                             terminal = context.terminal,
-                        ),
-                        // Signatures are not needed in maven local, and requiring a signing key there is inconvenient
-                        dependsOn = listOf(
-                            if (signingEnabled && !repository.isMavenLocal) {
-                                signMavenPublishablesTaskName
-                            } else {
-                                prepareMavenPublishablesTaskName
-                            }
-                        ),
-                    )
+                            // Signatures are not needed in maven local, and requiring a signing key there is inconvenient
+                            publishablesDependency = dependOn(
+                                if (signingEnabled && !repository.isMavenLocal) {
+                                    signMavenPublishablesTaskName
+                                } else {
+                                    prepareMavenPublishablesTaskName
+                                }
+                            ),
+                        )
+                    }
                 }
             }
         }

@@ -13,8 +13,9 @@ import org.jetbrains.amper.engine.BuildTask
 import org.jetbrains.amper.engine.Compilation
 import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.ExecutionPool
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.requireSingleDependency
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.frontend.isDescendantOf
@@ -28,7 +29,7 @@ import java.nio.file.Path
 import kotlin.io.path.createDirectories
 import kotlin.io.path.div
 
-class IosBuildTask(
+class IosBuildTask internal constructor(
     override val platform: Platform,
     override val module: AmperModule,
     override val buildType: BuildType,
@@ -38,6 +39,9 @@ class IosBuildTask(
     private val processRunner: ProcessRunner,
     private val terminal: Terminal,
     private val buildSettingsResolution: XcodeBuildSettingsResolution,
+    private val preBuildDependency: TaskDependency<IosPreBuildTask.Result>,
+    private val xcodeEnvironmentDependency: TaskDependency<XcodeEnvironmentTask.Result>,
+    private val buildSettingsDependency: TaskDependency<ManageXCodeProjectTask.Result>?,
 ) : BuildTask<IosBuildTask.Result> {
 
     init {
@@ -52,10 +56,10 @@ class IosBuildTask(
 
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(dependenciesResult: List<TaskResult>): Result = context(
-        dependenciesResult.xcodeEnvironment(),
+        xcodeEnvironmentDependency.result.environment,
     ) {
-        val prebuildResult = dependenciesResult.requireSingleDependency<IosPreBuildTask.Result>()
-        val settings = buildSettingsResolution.getResolver(buildType, dependenciesResult)
+        val prebuildResult = preBuildDependency.result
+        val settings = buildSettingsResolution.getResolver(buildType, buildSettingsDependency)
 
         val workingDir = taskOutputPath.path.createDirectories()
         val dirs = XcodebuildDirs(workingDir)

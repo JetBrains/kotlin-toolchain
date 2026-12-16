@@ -24,7 +24,6 @@ import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.ProjectTaskName
 import org.jetbrains.amper.engine.Task
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.requireSingleDependency
 import org.jetbrains.amper.problems.reporting.BuildProblemImpl
 import org.jetbrains.amper.problems.reporting.BuildProblemType
 import org.jetbrains.amper.problems.reporting.DiagnosticId
@@ -103,9 +102,6 @@ data class XcodeEnvironment(
         environment["DEVELOPER_DIR"] = developerDirectory.absolutePathString()
     }
 }
-
-internal fun List<TaskResult>.xcodeEnvironment(): XcodeEnvironment =
-    requireSingleDependency<XcodeEnvironmentTask.Result>().environment
 
 context(problemReporter: ProblemReporter, processRunner: ProcessRunner)
 private suspend fun selectedDeveloperDirectory(): Path {

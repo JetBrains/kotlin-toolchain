@@ -32,13 +32,13 @@ fun ProjectTasksBuilder.setupTasksFromPlugins(moduleDependenciesMap: Map<AmperMo
                 val fragments = sourcesRequest.from.fragmentsTargeting(Platform.JVM, isTest = false)
                 if (sourcesRequest.node.includeGenerated) {
                     val taskName = ModuleSourcesResolveTask.Name(module, taskDescription, sourcesRequest)
-                    tasks.registerTask(
+                    tasks.registerTask {
                         ModuleSourcesResolveTask(
                             taskName = taskName,
                             fragmentsForSources = fragments,
                             request = sourcesRequest,
                         )
-                    )
+                    }
                     taskDependencies.add(taskName)
                 } else {
                     sourcesRequest.node.sourceDirectories =
@@ -58,15 +58,17 @@ fun ProjectTasksBuilder.setupTasksFromPlugins(moduleDependenciesMap: Map<AmperMo
                 val taskName = ResolveClasspathRequestTask.Name(module, taskDescription, classpathRequest)
                 val resolveExternalTaskName =
                     ResolveCustomExternalDependenciesTask.Name(module, taskName, classpathRequest)
-                tasks.registerTask(ResolveCustomExternalDependenciesTask(
-                    taskName = resolveExternalTaskName,
-                    module = module,
-                    incrementalCache = context.incrementalCache,
-                    userCacheRoot = context.userCacheRoot,
-                    resolutionScope = resolutionScope,
-                    localDependencies = classpathRequest.localDependencies,
-                    externalDependencies = classpathRequest.externalDependencies,
-                ))
+                tasks.registerTask {
+                    ResolveCustomExternalDependenciesTask(
+                        taskName = resolveExternalTaskName,
+                        module = module,
+                        incrementalCache = context.incrementalCache,
+                        userCacheRoot = context.userCacheRoot,
+                        resolutionScope = resolutionScope,
+                        localDependencies = classpathRequest.localDependencies,
+                        externalDependencies = classpathRequest.externalDependencies,
+                    )
+                }
                 tasks.registerTask {
                     ResolveClasspathRequestTask(
                         taskName = taskName,

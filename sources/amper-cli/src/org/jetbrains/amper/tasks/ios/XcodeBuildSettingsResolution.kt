@@ -14,9 +14,11 @@ import com.jetbrains.cidr.xcode.model.saveProperly
 import com.jetbrains.cidr.xcode.util.XcodeUserDataHolder
 import fleet.com.intellij.openapi.util.UserDataHolderEx
 import org.jetbrains.amper.cli.userReadableError
+import org.jetbrains.amper.engine.TaskDependency
+import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.frontend.AmperModule
-import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.util.BuildType
 import kotlin.io.path.div
 import kotlin.io.path.isRegularFile
@@ -29,13 +31,17 @@ interface XcodeBuildSettingsResolution {
      * Every task that wants to call [getResolver] and query build settings needs to have this dependency added for it.
      * Returns `null` if no additional dependency is necessary.
      */
-    fun taskDependency(module: AmperModule): TaskName<*>?
+    fun taskDependency(module: AmperModule): TaskName<ManageXCodeProjectTask.Result>?
 
     /**
-     * Returns a [Resolver] implemenation for the given [buildType]
-     * using [dependencyResult] to extract the necessary info if needed.
+     * Returns a [Resolver] implementation for the given [buildType]
+     * using [dependency] to extract the necessary info if needed.
      */
-    fun getResolver(buildType: BuildType, dependencyResult: List<TaskResult>): Resolver
+    context(_: TaskGraphExecutionContext)
+    fun getResolver(
+        buildType: BuildType,
+        dependency: TaskDependency<ManageXCodeProjectTask.Result>?,
+    ): Resolver
 
     /**
      * Returns Xcode build settings
@@ -56,14 +62,14 @@ interface XcodeBuildSettingsResolution {
      * Default implementation that relies on [ManageXCodeProjectTask] for reading the model of the project.
      */
     companion object FromModel : XcodeBuildSettingsResolution {
-        override fun taskDependency(module: AmperModule) = ManageXCodeProjectTask.Name(module)
+        override fun taskDependency(module: AmperModule): TaskName<ManageXCodeProjectTask.Result> = ManageXCodeProjectTask.Name(module)
 
+        context(_: TaskGraphExecutionContext)
         override fun getResolver(
             buildType: BuildType,
-            dependencyResult: List<TaskResult>,
+            dependency: TaskDependency<ManageXCodeProjectTask.Result>?,
         ): XcodeBuildSettingsResolution.Resolver {
-            val result = dependencyResult.filterIsInstance<ManageXCodeProjectTask.Result>()
-                .singleOrNull() ?: error("the task doesn't depend on the `ManageXCodeProjectTask`. " +
+            val result = dependency?.result ?: error("the task doesn't depend on the `ManageXCodeProjectTask`. " +
                     "Use XcodeBuildSettingsResolution.taskDependency() to setup proper task dependency")
             return when (buildType) {
                 BuildType.Debug -> result.debugSettingsResolver

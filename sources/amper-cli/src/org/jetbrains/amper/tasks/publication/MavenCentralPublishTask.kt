@@ -10,7 +10,9 @@ import org.jetbrains.amper.core.downloader.amperHttpClient
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.ModuleTaskName
 import org.jetbrains.amper.engine.PublishTask
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.MAVEN_CENTRAL_REPOSITORY_ID
 import org.jetbrains.amper.frontend.doCapitalize
@@ -35,6 +37,7 @@ private const val MAVEN_CENTRAL_API_URL_BASE_ENV = "KOTLIN_TOOLCHAIN_MAVEN_CENTR
 class MavenCentralPublishTask(
     override val taskName: Name,
     override val module: AmperModule,
+    private val bundleDependency: TaskDependency<PrepareMavenCentralBundleTask.Result>,
 ) : PublishTask<EmptyTaskResult> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
@@ -52,10 +55,7 @@ class MavenCentralPublishTask(
         // The 'publish' command checks this upfront to fail fast, but this task can also be run directly.
         module.checkNoPublishedLocalSwiftPackages(targetRepositoryId)
 
-        val zipBundle = dependenciesResult.filterIsInstance<PrepareMavenCentralBundleTask.Result>()
-            .singleOrNull()
-            ?.mavenCentralZipBundle
-            ?: error("Expected single MavenCentralPackageTask.Result from task dependencies")
+        val zipBundle = bundleDependency.result.mavenCentralZipBundle
 
         val publisherPortalClient = PublisherPortalClient(
             httpClient = amperHttpClient,

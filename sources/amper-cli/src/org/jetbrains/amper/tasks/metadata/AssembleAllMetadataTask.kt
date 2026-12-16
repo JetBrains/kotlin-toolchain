@@ -10,7 +10,9 @@ import org.jetbrains.amper.core.AmperUserCacheRoot
 import org.jetbrains.amper.engine.BuildTask
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.ModuleTaskName
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.frontend.dr.resolver.ModuleDependencies
@@ -41,7 +43,7 @@ import kotlin.io.path.exists
 typealias GradleVariant = org.jetbrains.gradle.module.metadata.format.Variant
 typealias KotlinProjectStructureVariant = org.jetbrains.kotlin.metadata.format.projectStructure.Variant
 
-class AssembleAllMetadataTask (
+internal class AssembleAllMetadataTask (
     override val taskName: Name,
     override val module: AmperModule,
     private val moduleDependencies: ModuleDependencies,
@@ -49,6 +51,8 @@ class AssembleAllMetadataTask (
     private val tempRoot: AmperProjectTempRoot,
     private val taskOutputRoot: TaskOutputRoot,
     private val incrementalCache: IncrementalCache,
+    private val metadataDependencies: List<TaskDependency<MetadataCompileTask.Result>>,
+    private val commonizedCinteropDependency: TaskDependency<CommonizeCInteropKlibsTask.Result>?,
 ): ArtifactTaskBase<AssembleAllMetadataTask.Result>(), BuildTask<AssembleAllMetadataTask.Result> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
@@ -73,8 +77,8 @@ class AssembleAllMetadataTask (
 
         // todo (AB): [AMPER-719] Wrap into incremental cache
 
-        val metadataCompilations = dependenciesResult.filterIsInstance<MetadataCompileTask.Result>()
-        val commonizedCinteropResult = dependenciesResult.filterIsInstance<CommonizeCInteropKlibsTask.Result>().singleOrNull()
+        val metadataCompilations = metadataDependencies.map { it.result }
+        val commonizedCinteropResult = commonizedCinteropDependency?.result
 
         val projectStructureFilePath = generateKotlinProjectDescriptor(module, taskOutputRoot.path, metadataCompilations)
 

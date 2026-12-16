@@ -21,7 +21,6 @@ import org.jetbrains.amper.tasks.AbstractJarTask
 import org.jetbrains.amper.tasks.ClasspathElementType
 import org.jetbrains.amper.tasks.ClasspathProvider
 import org.jetbrains.amper.tasks.TaskOutputRoot
-import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.util.BuildType
 import java.nio.file.Path
 import kotlin.io.path.Path
@@ -50,7 +49,7 @@ internal class JvmClassesJarTask(
     }
 
     context(_: TaskGraphExecutionContext)
-    override suspend fun assembleInputDirs(dependenciesResult: List<TaskResult>): List<ZipInput> =
+    override suspend fun assembleInputDirs(): List<ZipInput> =
         compile.result.classesOutputRoots.map { outputRoot ->
             // we merge classes from all output roots together,
             // it is not possible to have Java and Kotlin class files with equal names:

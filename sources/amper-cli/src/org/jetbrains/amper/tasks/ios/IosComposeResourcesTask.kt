@@ -15,7 +15,6 @@ import org.jetbrains.amper.frontend.LeafFragment
 import org.jetbrains.amper.frontend.dr.resolver.ModuleDependencies
 import org.jetbrains.amper.incrementalcache.IncrementalCache
 import org.jetbrains.amper.stdlib.io.path.clean
-import org.jetbrains.amper.tasks.EmptyTaskResult
 import org.jetbrains.amper.tasks.ResolveExternalDependenciesTask
 import org.jetbrains.amper.tasks.TaskOutputRoot
 import org.jetbrains.amper.tasks.TaskResult
@@ -42,7 +41,7 @@ class IosComposeResourcesTask(
     private val incrementalCache: IncrementalCache,
     private val userCacheRoot: AmperUserCacheRoot,
     private val externalDependencies: TaskDependency<ResolveExternalDependenciesTask.Result>,
-) : ArtifactTaskBase<TaskResult>() {
+) : ArtifactTaskBase<IosComposeResourcesTask.Result>() {
 
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
@@ -55,14 +54,14 @@ class IosComposeResourcesTask(
     )
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): TaskResult {
+    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
         val mergedDirs = dependenciesMerged.filter { it.path.isDirectory() }
         val moduleOrigins = mergedDirs.moduleComposeResources()
         val externalArchives = externalDependencies.result.kmpResourcesArchives
         val outputPath = taskOutputRoot.path / "merged"
         if (mergedDirs.isEmpty() && externalArchives.isEmpty()) {
             outputPath.deleteRecursively()
-            return EmptyTaskResult
+            return Result(composeResourcesDirectory = null)
         }
 
         incrementalCache.execute(
@@ -83,10 +82,10 @@ class IosComposeResourcesTask(
     }
 
     class Result(
-        val composeResourcesDirectory: Path,
+        val composeResourcesDirectory: Path?,
     ) : TaskResult
 
-    class Name(compilation: Compilation) : CompilationTaskName<TaskResult>(
+    class Name(compilation: Compilation) : CompilationTaskName<Result>(
         compilation = compilation,
         internalName = "prepareComposeResourcesForIos",
         operationMoniker = "preparing Compose resources for iOS",

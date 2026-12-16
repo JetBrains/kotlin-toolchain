@@ -22,29 +22,25 @@ fun ProjectTasksBuilder.setupAmperPluginTasks() {
 
     // We process unregistered plugins separately in a "global task", in batch, as it's more efficient.
     if (unregisteredPluginModules.isNotEmpty()) {
-        tasks.registerTask(
+        tasks.registerTask {
             PreProcessAmperPluginsTask(
                 projectRoot = context.projectRoot,
                 incrementalCache = context.incrementalCache,
                 processRunner = context.processRunner,
                 unregisteredPluginModules = unregisteredPluginModules,
             )
-        )
+        }
     }
 
     for (module in allPluginModules) {
         val isRegistered = module in registeredPluginModules
-        tasks.registerTask(
+        tasks.registerTask {
             BuildAmperPluginInfoTask(
                 projectContext = context.projectContext,
                 module = module,
                 isRegistered = isRegistered,
-            ),
-            dependsOn = buildList {
-                if (!isRegistered) {
-                    add(PreProcessAmperPluginsTask.TaskName)
-                }
-            }
-        )
+                preProcessDependency = if (!isRegistered) dependOn(PreProcessAmperPluginsTask.TaskName) else null,
+            )
+        }
     }
 }

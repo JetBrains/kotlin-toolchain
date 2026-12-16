@@ -13,7 +13,9 @@ import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.ModuleTaskName
 import org.jetbrains.amper.engine.Task
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.events.emitProgressUpdated
 import org.jetbrains.amper.events.payload.ProgressState
 import org.jetbrains.amper.events.sink.OperationEventSink
@@ -28,10 +30,11 @@ import org.slf4j.LoggerFactory
 import kotlin.io.path.Path
 import kotlin.time.Duration.Companion.seconds
 
-class PrepareIOSPlatformTask(
+internal class PrepareIOSPlatformTask(
     override val taskName: Name,
     private val module: AmperModule,
     private val terminal: Terminal,
+    private val xcodeEnvironmentDependency: TaskDependency<XcodeEnvironmentTask.Result>,
 ) : Task<PrepareIOSPlatformTask.Result> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
@@ -43,7 +46,7 @@ class PrepareIOSPlatformTask(
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(dependenciesResult: List<TaskResult>): Result = context(
         executionContext.eventSink,
-        dependenciesResult.xcodeEnvironment(),
+        xcodeEnvironmentDependency.result.environment,
     ) {
         var destinations: List<XcodeDestination> = operationEventScope("Querying Xcode project destinations") {
             listXcodeDestinations(

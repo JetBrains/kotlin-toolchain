@@ -25,7 +25,7 @@ abstract class AbstractJarTask<R : AbstractJarTask.Result>(
         get() = ExecutionPool.IoIntensive
 
     context(_: TaskGraphExecutionContext)
-    protected abstract suspend fun assembleInputDirs(dependenciesResult: List<TaskResult>): List<ZipInput>
+    protected abstract suspend fun assembleInputDirs(): List<ZipInput>
     protected abstract fun outputJarPath(): Path
     protected abstract fun jarConfig(): JarConfig
 
@@ -33,7 +33,7 @@ abstract class AbstractJarTask<R : AbstractJarTask.Result>(
 
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(dependenciesResult: List<TaskResult>): R {
-        val inputDirs = assembleInputDirs(dependenciesResult)
+        val inputDirs = assembleInputDirs()
         val outputJarPath = outputJarPath()
 
         val jarConfig = jarConfig()

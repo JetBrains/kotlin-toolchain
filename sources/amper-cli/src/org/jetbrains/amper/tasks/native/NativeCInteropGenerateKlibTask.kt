@@ -16,7 +16,9 @@ import org.jetbrains.amper.engine.Compilation
 import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.GenerateKlibsForIdeTask
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Fragment
 import org.jetbrains.amper.frontend.Platform
@@ -55,6 +57,7 @@ internal class NativeCInteropGenerateKlibTask(
     private val incrementalCache: IncrementalCache,
     private val processRunner: ProcessRunner,
     private val ignorePlatformFailures: Boolean,
+    private val nativeCompilerDependency: TaskDependency<ProvideKotlinNativeCompilerTask.Result>,
 ) : ArtifactTaskBase<TaskResult>(), BuildTask<TaskResult>, GenerateKlibsForIdeTask<TaskResult> {
     override val taskName: Name = Name(Compilation(module, platform))
 
@@ -135,7 +138,7 @@ internal class NativeCInteropGenerateKlibTask(
 
         val targetLeafFragment = module.leafFragments.single { it.platform == platform && !it.isTest }
         val kotlinCompilerVersion = targetLeafFragment.serializableKotlinSettings().compilerVersion
-        val nativeCompiler = dependenciesResult.requireKotlinNativeCompiler(kotlinCompilerVersion)
+        val nativeCompiler = nativeCompilerDependency.result.compiler
 
         val results = inputDefFiles.mapConcurrently { defFile ->
             val cinteropName = defFile.path.nameWithoutExtension

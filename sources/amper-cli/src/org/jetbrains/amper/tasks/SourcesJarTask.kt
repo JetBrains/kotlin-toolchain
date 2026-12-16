@@ -41,7 +41,7 @@ class SourcesJarTask(
     )
 
     context(_: TaskGraphExecutionContext)
-    override suspend fun assembleInputDirs(dependenciesResult: List<TaskResult>): List<ZipInput> {
+    override suspend fun assembleInputDirs(): List<ZipInput> {
         val generatedRootsByFragment = generatedSourceDirs.groupBy { it.fragment }
         return module.fragments
             .asSequence()

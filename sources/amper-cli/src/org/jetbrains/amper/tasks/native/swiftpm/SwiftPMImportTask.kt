@@ -13,8 +13,10 @@ import org.jetbrains.amper.cli.telemetry.setAmperModule
 import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.core.AmperUserCacheRoot
 import org.jetbrains.amper.engine.ExecutionPool
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.XcodebuildTaskName
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.LeafFragment
 import org.jetbrains.amper.frontend.Platform
@@ -35,8 +37,8 @@ import org.jetbrains.amper.tasks.artifacts.api.ArtifactType
 import org.jetbrains.amper.tasks.artifacts.api.Quantifier
 import org.jetbrains.amper.tasks.ios.XCRUN_EXECUTABLE
 import org.jetbrains.amper.tasks.ios.XcodeEnvironment
+import org.jetbrains.amper.tasks.ios.XcodeEnvironmentTask
 import org.jetbrains.amper.tasks.ios.runXcodebuildWithLogParsing
-import org.jetbrains.amper.tasks.ios.xcodeEnvironment
 import org.jetbrains.amper.tasks.native.NativeCInteropGenerateKlibTask
 import org.jetbrains.amper.tasks.native.swiftpm.GenerateSwiftPMImportPackageTask.Companion.SYNTHETIC_IMPORT_DYLIB
 import org.jetbrains.amper.tasks.native.swiftpm.GenerateSwiftPMImportPackageTask.Companion.SYNTHETIC_IMPORT_TARGET_MAGIC_NAME
@@ -85,6 +87,7 @@ internal class SwiftPMImportTask(
     private val buildOutputRoot: AmperBuildOutputRoot,
     private val userCacheRoot: AmperUserCacheRoot,
     private val terminal: Terminal,
+    private val xcodeEnvironmentDependency: TaskDependency<XcodeEnvironmentTask.Result>,
 ) : ArtifactTaskBase<EmptyTaskResult>() {
     override val taskName: Name = Name(module, platform)
 
@@ -271,7 +274,7 @@ internal class SwiftPMImportTask(
 
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(dependenciesResult: List<TaskResult>): EmptyTaskResult = context(
-        dependenciesResult.xcodeEnvironment(),
+        xcodeEnvironmentDependency.result.environment,
     ) {
         if (!fetchedPackage.path.exists()) {
             produces.forEach {

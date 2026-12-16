@@ -11,9 +11,10 @@ import org.jetbrains.amper.cli.context.ProjectCliContext
 import org.jetbrains.amper.cli.project.preparePluginsAndReadModel
 import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.cli.withBackend
+import org.jetbrains.amper.engine.TaskDependency
+import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
-import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.tasks.ios.IosConventions
 import org.jetbrains.amper.tasks.ios.IosPreBuildTask
 import org.jetbrains.amper.tasks.ios.ManageXCodeProjectTask
@@ -137,11 +138,12 @@ internal class XCodeIntegrationCommand : AmperProjectAwareCommand(name = "xcode-
         override fun getRequiredSetting(key: String) = requireXcodeVar(key)
         override fun getSetting(key: String) = env[key]
 
+        context(_: TaskGraphExecutionContext)
         override fun getResolver(
             buildType: BuildType,
-            dependencyResult: List<TaskResult>,
+            dependency: TaskDependency<ManageXCodeProjectTask.Result>?,
         ): XcodeBuildSettingsResolution.Resolver {
-            check(dependencyResult.filterIsInstance<ManageXCodeProjectTask.Result>().isEmpty()) {
+            check(dependency == null) {
                 "Dependency on `ManageXCodeProjectTask` is detected, but not permitted: " +
                         "we are already running under Xcode."
             }

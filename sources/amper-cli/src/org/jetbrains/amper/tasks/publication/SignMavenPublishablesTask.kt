@@ -20,7 +20,9 @@ import org.jetbrains.amper.crypto.pgp.SelectedKeyNotUsableException
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.ModuleTaskName
 import org.jetbrains.amper.engine.Task
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.incrementalcache.IncrementalCache
 import org.jetbrains.amper.incrementalcache.executeForSerializable
@@ -49,6 +51,7 @@ class SignMavenPublishablesTask(
     override val taskName: Name,
     private val taskOutputRoot: TaskOutputRoot,
     private val incrementalCache: IncrementalCache,
+    private val publishablesDependency: TaskDependency<PrepareMavenPublishablesTask.Result>,
 ) : Task<SignMavenPublishablesTask.Result> {
     override val executionPool: ExecutionPool
         // Signing is generally CPU-intensive
@@ -58,10 +61,7 @@ class SignMavenPublishablesTask(
 
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(dependenciesResult: List<TaskResult>): Result {
-        val publishables = dependenciesResult.filterIsInstance<PrepareMavenPublishablesTask.Result>()
-            .singleOrNull()
-            ?.publishables
-            ?: error("Expected single PrepareMavenPublishablesTask.Result from task dependencies")
+        val publishables = publishablesDependency.result.publishables
 
         // Checksums are not mandatory for the signature files themselves, and we want to limit the number
         // of published files, so we don't generate checksums for the signatures here.

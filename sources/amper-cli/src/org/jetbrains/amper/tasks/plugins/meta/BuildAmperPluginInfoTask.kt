@@ -8,8 +8,9 @@ import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.engine.BuildTask
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.ModuleTaskName
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.requireSingleDependency
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.frontend.aomBuilder.plugins.AmperPluginImpl
@@ -31,6 +32,7 @@ class BuildAmperPluginInfoTask(
      * Indicates whether the plugin is registered in the project
      */
     private val isRegistered: Boolean,
+    private val preProcessDependency: TaskDependency<PreProcessAmperPluginsTask.Result>?,
 ) : BuildTask<EmptyTaskResult> {
     override val taskName = Name(module)
     override val executionPool: ExecutionPool
@@ -52,7 +54,7 @@ class BuildAmperPluginInfoTask(
             return EmptyTaskResult
         }
 
-        val globalResult = dependenciesResult.requireSingleDependency<PreProcessAmperPluginsTask.Result>()
+        val globalResult = checkNotNull(preProcessDependency).result
         val modulePath = PluginData.Source.Local(module.source.moduleDir)
         val (pluginData, diagnostics) = globalResult.result.first { it.pluginData.source == modulePath }
 

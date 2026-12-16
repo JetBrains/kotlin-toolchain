@@ -53,7 +53,7 @@ private fun ProjectTasksBuilder.configureComposeResourcesGeneration() {
         }
 
         // Configure "global" tasks that generate common code (into rootFragment).
-        tasks.registerTask(
+        tasks.registerTask {
             GenerateResClassTask(
                 buildOutputRoot = context.buildOutputRoot,
                 incrementalCache = context.incrementalCache,
@@ -64,9 +64,9 @@ private fun ProjectTasksBuilder.configureComposeResourcesGeneration() {
                 shouldGenerateCode = shouldGenerateCode,
                 resClassName = resClassName,
             )
-        )
+        }
         if (shouldSeparateExpectActual) {
-            tasks.registerTask(
+            tasks.registerTask {
                 GenerateExpectResourceCollectorsTask(
                     buildOutputRoot = context.buildOutputRoot,
                     incrementalCache = context.incrementalCache,
@@ -76,7 +76,7 @@ private fun ProjectTasksBuilder.configureComposeResourcesGeneration() {
                     shouldGenerateCode = shouldGenerateCode,
                     resClassName = resClassName,
                 )
-            )
+            }
         }
 
         // Configure per-fragment tasks, as resources may reside in arbitrary fragments.
@@ -89,15 +89,15 @@ private fun ProjectTasksBuilder.configureComposeResourcesGeneration() {
                 )
             )
 
-            tasks.registerTask(
+            tasks.registerTask {
                 PrepareComposeResourcesTask(
                     buildOutputRoot = context.buildOutputRoot,
                     incrementalCache = context.incrementalCache,
                     fragment = fragment,
                     packagingDir = packagingDir,
                 )
-            )
-            tasks.registerTask(
+            }
+            tasks.registerTask {
                 GenerateResourceAccessorsTask(
                     buildOutputRoot = context.buildOutputRoot,
                     incrementalCache = context.incrementalCache,
@@ -107,12 +107,12 @@ private fun ProjectTasksBuilder.configureComposeResourcesGeneration() {
                     makeAccessorsPublic = makeAccessorsPublic,
                     resClassName = resClassName,
                 )
-            )
+            }
         }
 
         // Configure tasks that generate code into the leaf-fragments
         refinedLeafFragmentsDependingOn(rootFragment).forEach { fragment ->
-            tasks.registerTask(
+            tasks.registerTask {
                 GenerateActualResourceCollectorsTask(
                     buildOutputRoot = context.buildOutputRoot,
                     incrementalCache = context.incrementalCache,
@@ -123,27 +123,27 @@ private fun ProjectTasksBuilder.configureComposeResourcesGeneration() {
                     shouldGenerateCode = shouldGenerateCode,
                     resClassName = resClassName,
                 )
-            )
-            tasks.registerTask(
+            }
+            tasks.registerTask {
                 MergePreparedComposeResourcesTask(
                     buildOutputRoot = context.buildOutputRoot,
                     incrementalCache = context.incrementalCache,
                     fragment = fragment,
                 )
-            )
+            }
 
             // Platforms that can't pack the resources into their main artifact publish them in a dedicated archive.
             val archiveTaskName = module.composeResourcesArchiveTaskName(fragment.platform)
             if (archiveTaskName != null) {
-                tasks.registerTask(
+                tasks.registerTask {
                     ComposeResourcesArchiveTask(
                         taskName = archiveTaskName,
                         module = module,
                         fragment = fragment,
                         taskOutputRoot = context.getTaskOutputPath(archiveTaskName),
                         incrementalCache = context.incrementalCache,
-                    ),
-                )
+                    )
+                }
             }
         }
     }

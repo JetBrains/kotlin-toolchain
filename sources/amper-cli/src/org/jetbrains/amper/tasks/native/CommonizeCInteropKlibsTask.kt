@@ -14,7 +14,9 @@ import org.jetbrains.amper.core.AmperUserCacheRoot
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.GenerateKlibsForIdeTask
 import org.jetbrains.amper.engine.ModuleTaskName
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.frontend.commonizedCinteropLibrariesRoot
@@ -64,13 +66,14 @@ import kotlin.io.path.isDirectory
  * ```
  * Use [org.jetbrains.amper.kotlin.native.asCommonizerTarget] to get subdirectory names for the platform sets.
  */
-class CommonizeCInteropKlibsTask(
+internal class CommonizeCInteropKlibsTask(
     buildOutputRoot: AmperBuildOutputRoot,
     private val userCacheRoot: AmperUserCacheRoot,
     private val tempRoot: AmperProjectTempRoot,
     private val incrementalCache: IncrementalCache,
     private val processRunner: ProcessRunner,
     val module: AmperModule,
+    private val nativeCompilerDependency: TaskDependency<ProvideKotlinNativeCompilerTask.Result>,
 ) : ArtifactTaskBase<CommonizeCInteropKlibsTask.Result>(), GenerateKlibsForIdeTask<CommonizeCInteropKlibsTask.Result> {
     override val taskName: Name = Name(module)
 
@@ -122,7 +125,7 @@ class CommonizeCInteropKlibsTask(
         //  this way there is no benefit of not re-reading klibs (no shared klibs)
         //  and there might be a benefit of incremental granularity.
         val relevantOutputs = allKlibsFlat.takeIf { it.isNotEmpty() }
-            ?.let { commonize(it, dependenciesResult.requireKotlinNativeCompiler(kotlinVersion)) }
+            ?.let { commonize(it, nativeCompilerDependency.result.compiler) }
             .orEmpty()
 
         cleanDirectoryExcept(taskOutputRoot, keepPaths = relevantOutputs)

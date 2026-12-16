@@ -10,8 +10,9 @@ import org.jetbrains.amper.core.AmperUserCacheRoot
 import org.jetbrains.amper.engine.Compilation
 import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.ExecutionPool
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.requireSingleDependency
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.tasks.IpaPackageSettings
@@ -36,6 +37,9 @@ internal class IosArchiveTask(
     private val terminal: Terminal,
     private val buildSettingsResolution: XcodeBuildSettingsResolution,
     private val settings: IpaPackageSettings,
+    private val preBuildDependency: TaskDependency<IosPreBuildTask.Result>,
+    private val xcodeEnvironmentDependency: TaskDependency<XcodeEnvironmentTask.Result>,
+    private val buildSettingsDependency: TaskDependency<ManageXCodeProjectTask.Result>?,
 ) : ArtifactTaskBase<IosArchiveTask.Result>() {
 
     override val executionPool: ExecutionPool
@@ -44,11 +48,11 @@ internal class IosArchiveTask(
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(dependenciesResult: List<TaskResult>): Result = context(
         executionContext.eventSink,
-        dependenciesResult.xcodeEnvironment(),
+        xcodeEnvironmentDependency.result.environment,
     ) {
-        val prebuildResult = dependenciesResult.requireSingleDependency<IosPreBuildTask.Result>()
+        val prebuildResult = preBuildDependency.result
         resolveSigning(
-            buildSettingsResolution.getResolver(buildType, dependenciesResult),
+            buildSettingsResolution.getResolver(buildType, buildSettingsDependency),
             module.userReadableName,
             buildType,
             settings,

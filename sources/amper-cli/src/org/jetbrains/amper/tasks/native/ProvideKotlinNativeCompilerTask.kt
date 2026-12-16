@@ -52,9 +52,3 @@ internal class ProvideKotlinNativeCompilerTask(
         operationMoniker = "provisioning Kotlin/Native compiler ${kotlinVersion.notation}",
     )
 }
-
-internal fun List<TaskResult>.requireKotlinNativeCompiler(kotlinVersion: KotlinVersion): KotlinNativeCompiler =
-    filterIsInstance<ProvideKotlinNativeCompilerTask.Result>()
-        .singleOrNull { it.kotlinVersion == kotlinVersion }
-        ?.compiler
-        ?: error("Kotlin/Native compiler task result for version ${kotlinVersion.notation} is missing")

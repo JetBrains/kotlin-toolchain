@@ -38,8 +38,8 @@ fun ProjectTasksBuilder.setupNativeTasks(moduleDependenciesMap: Map<AmperModule,
     }
 
     allModules().alsoPlatforms(Platform.NATIVE).withEach {
-        tasks.registerTask(
-            task = NativeCInteropGenerateKlibTask(
+        tasks.registerTask {
+            NativeCInteropGenerateKlibTask(
                 module = module,
                 platform = platform,
                 fragments = module.fragmentsTargeting(platform, false),
@@ -47,9 +47,9 @@ fun ProjectTasksBuilder.setupNativeTasks(moduleDependenciesMap: Map<AmperModule,
                 incrementalCache = context.incrementalCache,
                 processRunner = context.processRunner,
                 ignorePlatformFailures = cinteropGenSettings.ignorePlatformFailures,
-            ),
-            dependsOn = [ProvideKotlinNativeCompilerTask.Name(module.kotlinVersion)],
-        )
+                nativeCompilerDependency = dependOn(ProvideKotlinNativeCompilerTask.Name(module.kotlinVersion)),
+            )
+        }
     }
 
     allModules().withEach {
@@ -57,7 +57,8 @@ fun ProjectTasksBuilder.setupNativeTasks(moduleDependenciesMap: Map<AmperModule,
             return@withEach
         }
 
-        tasks.registerTask(
+        tasks.registerTask {
+            val _ = dependOn(CommonizeNativeDistributionTask.Name)
             CommonizeCInteropKlibsTask(
                 buildOutputRoot = context.buildOutputRoot,
                 userCacheRoot = context.userCacheRoot,
@@ -65,12 +66,9 @@ fun ProjectTasksBuilder.setupNativeTasks(moduleDependenciesMap: Map<AmperModule,
                 processRunner = context.processRunner,
                 tempRoot = context.projectTempRoot,
                 module = module,
-            ),
-            dependsOn = [
-                CommonizeNativeDistributionTask.Name,
-                ProvideKotlinNativeCompilerTask.Name(module.kotlinVersion),
-            ],
-        )
+                nativeCompilerDependency = dependOn(ProvideKotlinNativeCompilerTask.Name(module.kotlinVersion)),
+            )
+        }
     }
 
     allModules()

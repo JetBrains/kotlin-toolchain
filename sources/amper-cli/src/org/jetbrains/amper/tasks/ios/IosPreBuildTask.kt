@@ -8,8 +8,9 @@ import kotlinx.serialization.Serializable
 import org.jetbrains.amper.engine.Compilation
 import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.ExecutionPool
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.requireSingleDependency
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.serialization.paths.SerializablePath
 import org.jetbrains.amper.tasks.TaskResult
@@ -18,9 +19,11 @@ import org.jetbrains.amper.tasks.native.NativeLinkTask
 import org.jetbrains.amper.tasks.native.swiftpm.XcodeWiredSwiftPMImportPackage
 import org.jetbrains.amper.tasks.native.swiftpm.generatedPackage
 
-class IosPreBuildTask(
+class IosPreBuildTask internal constructor(
     module: AmperModule,
     override val taskName: Name,
+    private val composeResourcesDependency: TaskDependency<IosComposeResourcesTask.Result>,
+    private val frameworkDependency: TaskDependency<NativeLinkTask.Result>,
 ) : ArtifactTaskBase<IosPreBuildTask.Result>() {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
@@ -30,12 +33,10 @@ class IosPreBuildTask(
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(dependenciesResult: List<TaskResult>): Result {
         val frameworkPath = checkNotNull(
-            dependenciesResult.requireSingleDependency<NativeLinkTask.Result>().linkedBinary
+            frameworkDependency.result.linkedBinary
         ) { "Framework must always be linked" }
 
-        val composeResourcesPath = dependenciesResult
-            .filterIsInstance<IosComposeResourcesTask.Result>()
-            .firstOrNull()?.composeResourcesDirectory
+        val composeResourcesPath = composeResourcesDependency.result.composeResourcesDirectory
 
         return Result(
             appFrameworkPath = frameworkPath,

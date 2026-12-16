@@ -9,8 +9,9 @@ import org.jetbrains.amper.ProcessRunner
 import org.jetbrains.amper.engine.Compilation
 import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.RunTask
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.requireSingleDependency
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.tasks.EmptyTaskResult
@@ -18,7 +19,7 @@ import org.jetbrains.amper.tasks.MobileRunSettings
 import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.util.BuildType
 
-class IosRunTask(
+class IosRunTask internal constructor(
     override val taskName: Name,
     override val platform: Platform,
     override val buildType: BuildType,
@@ -26,13 +27,15 @@ class IosRunTask(
     private val processRunner: ProcessRunner,
     private val terminal: Terminal,
     private val runSettings: MobileRunSettings,
+    private val preparedRunDependency: TaskDependency<IosPrepareDeviceForRunTask.Result>,
+    private val xcodeEnvironmentDependency: TaskDependency<XcodeEnvironmentTask.Result>,
 ) : RunTask<EmptyTaskResult> {
 
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(dependenciesResult: List<TaskResult>): EmptyTaskResult = context(
-        dependenciesResult.xcodeEnvironment(),
+        xcodeEnvironmentDependency.result.environment,
     ) {
-        val preparedRun = dependenciesResult.requireSingleDependency<IosPrepareDeviceForRunTask.Result>()
+        val preparedRun = preparedRunDependency.result
         val waitForDebugger = runSettings.waitForDebugger
         terminal.println(terminal.theme.success(
             if (waitForDebugger) "Starting the app, it will wait for a debugger to attach" else "Starting the app"

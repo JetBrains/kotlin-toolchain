@@ -27,8 +27,9 @@ import org.jetbrains.amper.dependency.resolution.dependencyPaths
 import org.jetbrains.amper.engine.BuildTask
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.FragmentTaskName
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.requireSingleDependency
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Fragment
 import org.jetbrains.amper.frontend.FragmentDependencyType
@@ -52,8 +53,8 @@ import org.jetbrains.amper.tasks.artifacts.KotlinJavaSourceDirArtifact
 import org.jetbrains.amper.tasks.artifacts.Selectors
 import org.jetbrains.amper.tasks.artifacts.api.Quantifier
 import org.jetbrains.amper.tasks.native.CommonizeCInteropKlibsTask
+import org.jetbrains.amper.tasks.native.ProvideKotlinNativeCompilerTask
 import org.jetbrains.amper.tasks.native.filterKLibs
-import org.jetbrains.amper.tasks.native.requireKotlinNativeCompiler
 import org.jetbrains.amper.telemetry.setListAttribute
 import org.jetbrains.amper.telemetry.spanBuilder
 import org.jetbrains.amper.telemetry.use
@@ -79,6 +80,11 @@ internal class MetadataCompileTask(
     private val taskOutputRoot: TaskOutputRoot,
     private val incrementalCache: IncrementalCache,
     private val processRunner: ProcessRunner,
+    private val compilerPluginsDependency: TaskDependency<DownloadCompilerPluginsTask.Result>,
+    private val nativeCompilerDependency: TaskDependency<ProvideKotlinNativeCompilerTask.Result>,
+    private val embeddableCompilerDependency: TaskDependency<ProvideEmbeddableKotlinCompilerTask.Result>?,
+    private val metadataDependencies: List<TaskDependency<Result>>,
+    private val cinteropDependencies: List<TaskDependency<CommonizeCInteropKlibsTask.Result>>,
 ): ArtifactTaskBase<MetadataCompileTask.Result>(), BuildTask<MetadataCompileTask.Result> {
     override val buildType: BuildType get() = BuildType.Debug
     override val platform: Platform = Platform.COMMON
@@ -125,7 +131,7 @@ internal class MetadataCompileTask(
                 ?: error("Expected single ${ModuleDependencyNode::class.simpleName}, found ${it.size}")
         }
 
-        val localDependencies = dependenciesResult.filterIsInstance<Result>()
+        val localDependencies = metadataDependencies.map { it.result }
 
         // includes this module's fragment dependencies and other source fragment deps from other local modules
         val localClasspath = localDependencies
@@ -139,7 +145,7 @@ internal class MetadataCompileTask(
             .flatMap { entry -> entry.value.sortedFromMostSpecificFragment { it.fragment } }
             .mapNotNull { it.metadataOutputRoot.takeIf { !it.isEmptyDirectory() } }
 
-        val cinteropDependencies = dependenciesResult.filterIsInstance<CommonizeCInteropKlibsTask.Result>()
+        val cinteropClasspath = cinteropDependencies.map { it.result }
             .mapNotNull {
                 val commonizedCInterops = it.path.listDirectoryEntriesIfExistsOrEmpty().associateBy { it.fileName.toString() }
                 val commonizerTarget = fragment.platforms.asCommonizerTarget()
@@ -147,7 +153,7 @@ internal class MetadataCompileTask(
                 commonizedCinteropsDir?.listDirectoryEntries()
             }.flatten()
 
-        val fragmentClasspath = localClasspath + cinteropDependencies + mavenClasspath.dependencyPaths().filterKLibs()
+        val fragmentClasspath = localClasspath + cinteropClasspath + mavenClasspath.dependencyPaths().filterKLibs()
 
         val refinesPaths = fragment
             .allFragmentDependencies(dependencyType = FragmentDependencyType.REFINE)
@@ -162,13 +168,13 @@ internal class MetadataCompileTask(
         val friendPaths =
             fragment.friends.map { localDependencies.findMetadataResultForFragment(it).metadataOutputRoot }
 
-        val nativeCompiler = dependenciesResult.requireKotlinNativeCompiler(kotlinSettings.compilerVersion)
-        val compilerPlugins = dependenciesResult.requireSingleDependency<DownloadCompilerPluginsTask.Result>().plugins
+        val nativeCompiler = nativeCompilerDependency.result.compiler
+        val compilerPlugins = compilerPluginsDependency.result.plugins
 
         return if (fragmentPlatforms.all { it.nativeTarget != null })   {
             compileNativeMetadata(fragmentClasspath, refinesPaths, friendPaths, kotlinSettings, fragmentPlatforms, nativeCompiler, compilerPlugins)
         } else {
-            val compiler = dependenciesResult.requireSingleDependency<ProvideEmbeddableKotlinCompilerTask.Result>().compiler
+            val compiler = checkNotNull(embeddableCompilerDependency).result.compiler
             compileCommonMetadata(fragmentClasspath, refinesPaths, friendPaths, kotlinSettings, fragmentPlatforms, nativeCompiler, compilerPlugins, compiler)
         }
     }

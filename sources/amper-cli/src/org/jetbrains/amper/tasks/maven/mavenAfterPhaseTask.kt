@@ -6,7 +6,9 @@ package org.jetbrains.amper.tasks.maven
 
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.ModuleTaskName
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Fragment
 import org.jetbrains.amper.frontend.Platform
@@ -57,6 +59,8 @@ class AfterMavenPhaseTask(
     override val taskName: Name,
     module: AmperModule,
     isTest: Boolean,
+    private val previousPhaseDependency: TaskDependency<MavenPhaseResult>?,
+    private val modelChanges: List<TaskDependency<ModelChange>>,
 ) : ArtifactTaskBase<MavenPhaseResult>() {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
@@ -70,17 +74,13 @@ class AfterMavenPhaseTask(
         dependenciesResult: List<TaskResult>,
     ): MavenPhaseResult {
         // Get the previous phase task result (should be exactly one)
-        val previousPhaseResult = dependenciesResult
-            .filterIsInstance<MavenPhaseResult>()
-            .singleOrNull()
-
+        val previousPhaseChanges = previousPhaseDependency?.result?.modelChanges.orEmpty()
         // Get model changes from mojos
-        val mojoExecutionsModelChanges = dependenciesResult
-            .filterIsInstance<ModelChange>()
+        val mojoExecutionsModelChanges = modelChanges.map { it.result }
 
         return MavenPhaseResult(
             fragment = targetFragment,
-            modelChanges = previousPhaseResult?.modelChanges.orEmpty() + mojoExecutionsModelChanges,
+            modelChanges = previousPhaseChanges + mojoExecutionsModelChanges,
         )
     }
 
