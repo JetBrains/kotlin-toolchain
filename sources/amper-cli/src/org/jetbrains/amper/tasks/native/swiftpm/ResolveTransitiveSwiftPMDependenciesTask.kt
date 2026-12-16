@@ -17,7 +17,6 @@ import org.jetbrains.amper.swiftpm.SwiftPMDependencies
 import org.jetbrains.amper.swiftpm.swiftPMJson
 import org.jetbrains.amper.tasks.EmptyTaskResult
 import org.jetbrains.amper.tasks.TaskOutputRoot
-import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.tasks.artifacts.ArtifactTaskBase
 import org.jetbrains.amper.tasks.artifacts.api.Artifact
 import org.jetbrains.amper.tasks.artifacts.api.ArtifactSelector
@@ -61,7 +60,7 @@ class ResolveTransitiveSwiftPMDependenciesTask(
     private val artifact by SwiftPMDependenciesArtifact(taskOutputRoot.path.resolve("swiftPMDependencies.json"), module)
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): EmptyTaskResult {
+    override suspend fun run(): EmptyTaskResult {
         val resolution = transitiveSwiftPMDependenciesResolver.resolve()
         val missingLocalPackages = resolution.localPackageDependencies.filter {
             it.absolutePath.notExists()

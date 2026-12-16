@@ -14,7 +14,6 @@ import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.plugins.TaskFromPluginDescription
 import org.jetbrains.amper.stdlib.collections.joinToString
 import org.jetbrains.amper.tasks.EmptyTaskResult
-import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.tasks.jvm.JvmClassesJarTask
 
 /**
@@ -30,9 +29,7 @@ internal class ResolveClasspathRequestTask(
         get() = ExecutionPool.IoIntensive
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(
-        dependenciesResult: List<TaskResult>,
-    ): EmptyTaskResult {
+    override suspend fun run(): EmptyTaskResult {
         val resolvedFiles = buildList {
             moduleJars.mapTo(this) { it.result.jarPath }
             addAll(externalDependencies.result.resolvedFiles)

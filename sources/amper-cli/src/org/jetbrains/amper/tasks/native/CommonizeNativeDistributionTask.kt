@@ -31,7 +31,6 @@ import org.jetbrains.amper.processes.output.ProcessOutputMode
 import org.jetbrains.amper.processes.runJava
 import org.jetbrains.amper.stdlib.collections.joinToString
 import org.jetbrains.amper.tasks.EmptyTaskResult
-import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.telemetry.setListAttribute
 import org.jetbrains.amper.telemetry.spanBuilder
 import org.jetbrains.amper.telemetry.use
@@ -59,7 +58,7 @@ internal class CommonizeNativeDistributionTask(
     private val kotlinDownloader = KotlinArtifactsDownloader(userCacheRoot, incrementalCache)
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): EmptyTaskResult {
+    override suspend fun run(): EmptyTaskResult {
         val sharedPlatformSetsByKotlinVersion = model.nativePlatformSetsToCommonizeByKotlinVersion()
         coroutineScope {
             sharedPlatformSetsByKotlinVersion.forEach { [kotlinVersion, sharedPlatformSets] ->

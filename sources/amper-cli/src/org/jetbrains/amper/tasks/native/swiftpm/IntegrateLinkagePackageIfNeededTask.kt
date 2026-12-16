@@ -12,7 +12,6 @@ import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.tasks.EmptyTaskResult
-import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.tasks.artifacts.ArtifactTaskBase
 import org.jetbrains.amper.tasks.ios.XcodeEnvironmentTask
 import org.jetbrains.amper.tasks.ios.xcodeProjectPath
@@ -34,7 +33,7 @@ class IntegrateLinkagePackageIfNeededTask internal constructor(
     private val generatedPackage by generatedPackage<XcodeWiredSwiftPMImportPackage>(module)
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): EmptyTaskResult = context(
+    override suspend fun run(): EmptyTaskResult = context(
         xcodeEnvironmentDependency.result.environment,
     ) {
         checkAndIntegrateXcodeProjectWithSwiftPMPackageIfNeeded(

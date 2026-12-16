@@ -12,7 +12,6 @@ import org.jetbrains.amper.engine.ModuleTaskName
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.tasks.EmptyTaskResult
-import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.tasks.artifacts.ArtifactTaskBase
 import kotlin.io.path.Path
 import kotlin.io.path.outputStream
@@ -28,7 +27,7 @@ class DumpSwiftPMDependencyResolutionTask(
     val swiftPMDependenciesArtifact by swiftPMDependenciesArtifact(module)
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): EmptyTaskResult {
+    override suspend fun run(): EmptyTaskResult {
         Path(System.getenv("SWIFTPM_RESOLUTION_DUMP_PATH")).outputStream().use {
             @OptIn(ExperimentalSerializationApi::class)
             json.encodeToStream(swiftPMDependenciesArtifact.swiftPMDependencies, it)

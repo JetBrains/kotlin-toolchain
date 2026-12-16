@@ -29,7 +29,7 @@ internal class DownloadCompilerPluginsTask(
     private val downloader = KotlinArtifactsDownloader(userCacheRoot, incrementalCache)
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): Result = Result(
+    override suspend fun run(): Result = Result(
         plugins = fragment.compilerPluginConfigs().mapConcurrently { config ->
             ResolvedCompilerPlugin(
                 config = config,

@@ -43,7 +43,7 @@ class GenerateResClassTask(
         conventionPath = rootFragment.composeResourcesGeneratedCommonResClassPath(buildOutputRoot.path),
     )
 
-    override suspend fun run(executionContext: TaskGraphExecutionContext) {
+    override suspend fun runIncrementally(executionContext: TaskGraphExecutionContext) {
         if (shouldGenerateCode) {
             generateResClass(
                 packageName = packageName,

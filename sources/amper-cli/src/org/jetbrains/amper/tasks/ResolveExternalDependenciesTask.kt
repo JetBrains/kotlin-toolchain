@@ -119,9 +119,7 @@ class ResolveExternalDependenciesTask(
     )
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(
-        dependenciesResult: List<TaskResult>,
-    ): Result {
+    override suspend fun run(): Result {
         // order in compileDependencies is important (classpath is generally (and unfortunately!) order-dependent),
         // but the current implementation requires a full review of it
 

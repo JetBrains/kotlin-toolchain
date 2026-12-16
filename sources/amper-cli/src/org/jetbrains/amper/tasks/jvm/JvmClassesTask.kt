@@ -29,7 +29,7 @@ internal class JvmClassesTask(
         get() = ExecutionPool.IoIntensive
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
+    override suspend fun run(): Result {
         return Result(compile.result.runtimeClasspath)
     }
 

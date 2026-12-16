@@ -41,7 +41,7 @@ class GenerateExpectResourceCollectorsTask(
         conventionPath = rootFragment.composeResourcesGeneratedCollectorsPath(buildOutputRoot.path),
     )
 
-    override suspend fun run(executionContext: TaskGraphExecutionContext) {
+    override suspend fun runIncrementally(executionContext: TaskGraphExecutionContext) {
         if (shouldGenerateCode) {
             generateExpectResourceCollectors(
                 packageName = packageName,

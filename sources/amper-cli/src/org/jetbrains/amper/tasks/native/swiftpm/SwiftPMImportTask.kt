@@ -28,7 +28,6 @@ import org.jetbrains.amper.stdlib.collections.joinToString
 import org.jetbrains.amper.swiftpm.swiftPMJson
 import org.jetbrains.amper.tasks.EmptyTaskResult
 import org.jetbrains.amper.tasks.TaskOutputRoot
-import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.tasks.artifacts.ArtifactTaskBase
 import org.jetbrains.amper.tasks.artifacts.CinteropDefFileArtifact
 import org.jetbrains.amper.tasks.artifacts.api.Artifact
@@ -273,7 +272,7 @@ internal class SwiftPMImportTask(
     }
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): EmptyTaskResult = context(
+    override suspend fun run(): EmptyTaskResult = context(
         xcodeEnvironmentDependency.result.environment,
     ) {
         if (!fetchedPackage.path.exists()) {

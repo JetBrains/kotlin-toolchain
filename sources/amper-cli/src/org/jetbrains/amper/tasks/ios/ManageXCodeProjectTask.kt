@@ -83,7 +83,7 @@ class ManageXCodeProjectTask(
     private val generatedPackage by generatedPackage<XcodeWiredSwiftPMImportPackage>(module)
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
+    override suspend fun run(): Result {
         val projectDir = module.xcodeProjectPath
         val baseDir = projectDir.parent
         val pbxProjectFilePath = projectDir / PBXProjectFile.PROJECT_FILE

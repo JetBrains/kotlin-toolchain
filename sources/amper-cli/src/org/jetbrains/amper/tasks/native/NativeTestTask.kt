@@ -19,7 +19,6 @@ import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.processes.output.ProcessOutputMode
 import org.jetbrains.amper.tasks.EmptyTaskResult
 import org.jetbrains.amper.tasks.NativeTestRunSettings
-import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.tasks.artifacts.ArtifactTaskBase
 import org.jetbrains.amper.tasks.native.swiftpm.parsedLdCallArtifact
 import org.jetbrains.amper.teamcity.events.TeamCityMessageProcessor
@@ -51,7 +50,7 @@ internal class NativeTestTask(
     private val logger = LoggerFactory.getLogger(javaClass)
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): EmptyTaskResult {
+    override suspend fun run(): EmptyTaskResult {
         if (!runSettings.testFilters.tagFiltersWouldMatchUntaggedTests()) {
             logger.debug("Skipping tests of module '${module.userReadableName}' for platform '${platform.pretty}' " +
                     "because Kotlin/Native tests are all untagged, and the given tag filters exclude untagged tests")

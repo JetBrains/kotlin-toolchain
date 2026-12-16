@@ -31,7 +31,6 @@ import org.jetbrains.amper.stdlib.io.path.clean
 import org.jetbrains.amper.tasks.EmptyTaskResult
 import org.jetbrains.amper.tasks.JvmTestRunSettings
 import org.jetbrains.amper.tasks.TaskOutputRoot
-import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.tasks.TestResultsFormat
 import org.jetbrains.amper.tasks.maven.MavenPhaseResult
 import org.jetbrains.amper.telemetry.setListAttribute
@@ -82,7 +81,7 @@ class JvmTestTask internal constructor(
     private val logger = LoggerFactory.getLogger(javaClass)
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): EmptyTaskResult {
+    override suspend fun run(): EmptyTaskResult {
         val jvmTestSettings = module.leafFragments.single { it.platform == platform && it.isTest }.settings.jvm.test
         // https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/1.10.1/junit-platform-console-standalone-1.10.1.jar
         val junitConsoleUrl = Downloader.getUriForMavenArtifact(

@@ -50,9 +50,7 @@ class AndroidComposeResourcesTask(
     )
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(
-        dependenciesResult: List<TaskResult>,
-    ): Result {
+    override suspend fun run(): Result {
         val mergedResourcesPath = mergedResources?.path
 
         return Result(

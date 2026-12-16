@@ -24,7 +24,6 @@ import org.jetbrains.amper.tasks.MavenPublishable
 import org.jetbrains.amper.tasks.MavenPublishablesResult
 import org.jetbrains.amper.tasks.PackageTaskResult
 import org.jetbrains.amper.tasks.TaskOutputRoot
-import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.tasks.mavenFileName
 import org.jetbrains.amper.util.BuildType
 import java.nio.file.Path
@@ -46,9 +45,7 @@ class PrepareMavenCentralBundleTask(
     override val buildType: BuildType? = null
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(
-        dependenciesResult: List<TaskResult>,
-    ): Result {
+    override suspend fun run(): Result {
         val allPublishables = publishablesDependency.result.publishables
 
         val zip = incrementalCache.executeForFiles(

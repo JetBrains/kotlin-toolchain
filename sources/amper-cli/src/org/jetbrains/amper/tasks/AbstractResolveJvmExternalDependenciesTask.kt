@@ -52,7 +52,7 @@ internal abstract class AbstractResolveJvmExternalDependenciesTask(
     protected open val incrementalCacheKey: String get() = taskName.id.value
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
+    override suspend fun run(): Result {
         val repositories = module.mavenResolveRepositories.map { it.toRepository() }.distinct()
         
         val externalUnscopedDependencies = getMavenCoordinatesToResolve()

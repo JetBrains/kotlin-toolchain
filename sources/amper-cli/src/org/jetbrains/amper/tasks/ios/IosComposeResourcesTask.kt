@@ -54,7 +54,7 @@ class IosComposeResourcesTask(
     )
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
+    override suspend fun run(): Result {
         val mergedDirs = dependenciesMerged.filter { it.path.isDirectory() }
         val moduleOrigins = mergedDirs.moduleComposeResources()
         val externalArchives = externalDependencies.result.kmpResourcesArchives

@@ -29,7 +29,7 @@ internal class ProvideKotlinNativeCompilerTask(
     override val taskName: Name = Name(kotlinVersion)
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
+    override suspend fun run(): Result {
         val jdk = compilerRuntime.result.jdk
         // TODO: Should we use KONAN_DATA_DIR here instead of Amper user cache folder? See AMPER-5319.
         val konanDistribution = context(executionContext.eventSink) {

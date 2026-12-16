@@ -44,7 +44,7 @@ interface TaskDependencyBuilder {
      * Creates a dependency of the task that is being registered on the task with the given [name].
      * The returned [TaskDependency] must only be used by the task that is being registered.
      *
-     * Called this repeatedly with the same [name] is allowed; returned dependency handles are equivalent.
+     * Calling this repeatedly with the same [name] is allowed; returned dependency handles are equivalent.
      *
      * @throws IllegalStateException if called after the registration has completed
      */

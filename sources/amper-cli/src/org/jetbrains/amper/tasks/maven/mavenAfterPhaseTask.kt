@@ -70,9 +70,7 @@ class AfterMavenPhaseTask(
     } ?: error("No relevant JVM fragment was found. This task should be created only for modules with JVM platform.")
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(
-        dependenciesResult: List<TaskResult>,
-    ): MavenPhaseResult {
+    override suspend fun run(): MavenPhaseResult {
         // Get the previous phase task result (should be exactly one)
         val previousPhaseChanges = previousPhaseDependency?.result?.modelChanges.orEmpty()
         // Get model changes from mojos

@@ -113,7 +113,7 @@ internal class MetadataCompileTask(
      * - commonized cinterop sources of all target platforms
      */
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
+    override suspend fun run(): Result {
         checkFragment()
 
         val kotlinSettings = fragment.serializableKotlinSettings()

@@ -98,9 +98,7 @@ internal abstract class WasmJsBuildTaskBase(
     abstract val nodeModulesPrefix: String
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(
-        dependenciesResult: List<TaskResult>,
-    ): Result {
+    override suspend fun run(): Result {
         val linkedDir = linkedExecutable.result.linkedBinary
             ?: return Result(appPath = null)
 

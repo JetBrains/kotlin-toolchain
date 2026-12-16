@@ -105,10 +105,10 @@ class TransformAarExternalDependenciesTaskTest {
         )
 
         aar.createZipWithClassesJar("old classes")
-        with(context) { task.run(listOf(resolved)) }
+        val _ = context(context) { task.run() }
 
         aar.createZipWithClassesJar("new classes, different size")
-        val result = with(context) { task.run(listOf(resolved)) }
+        val result = context(context) { task.run() }
 
         assertEquals(
             "new classes, different size",

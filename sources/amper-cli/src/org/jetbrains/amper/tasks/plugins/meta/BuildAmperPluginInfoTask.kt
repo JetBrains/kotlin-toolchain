@@ -21,7 +21,6 @@ import org.jetbrains.amper.problems.reporting.CollectingProblemReporter
 import org.jetbrains.amper.problems.reporting.anyErrorsReported
 import org.jetbrains.amper.problems.reporting.plus
 import org.jetbrains.amper.tasks.EmptyTaskResult
-import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.util.BuildType
 import org.slf4j.LoggerFactory
 
@@ -45,9 +44,7 @@ class BuildAmperPluginInfoTask(
     private val logger = LoggerFactory.getLogger(javaClass)
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(
-        dependenciesResult: List<TaskResult>,
-    ): EmptyTaskResult {
+    override suspend fun run(): EmptyTaskResult {
         if (isRegistered) {
             // Do nothing for now, as we don't know the "plugin binary format" yet.
             // TODO: fetch plugin data from the model

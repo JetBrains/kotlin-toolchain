@@ -65,7 +65,7 @@ internal class AndroidRunTask(
     private val logger = LoggerFactory.getLogger(javaClass)
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
+    override suspend fun run(): Result {
         val androidFragment = fragments.filterIsInstance<LeafFragment>().singleOrNull()
             ?: error("Only one $platform fragment is expected")
 

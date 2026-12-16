@@ -36,7 +36,7 @@ internal class JvmMergedClassesTask(
         get() = ExecutionPool.IoIntensive
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
+    override suspend fun run(): Result {
         val inputDirs = classes.result.runtimeClasspath.filter { it.exists() }
         val outputDir = taskOutputRoot.path
 

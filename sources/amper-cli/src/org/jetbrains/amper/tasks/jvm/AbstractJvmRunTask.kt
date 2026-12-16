@@ -28,7 +28,6 @@ import org.jetbrains.amper.processes.output.ProcessOutputMode
 import org.jetbrains.amper.processes.runJava
 import org.jetbrains.amper.tasks.EmptyTaskResult
 import org.jetbrains.amper.tasks.JvmMainRunSettings
-import org.jetbrains.amper.tasks.TaskResult
 import java.nio.file.Path
 
 internal abstract class AbstractJvmRunTask(
@@ -50,7 +49,7 @@ internal abstract class AbstractJvmRunTask(
     protected val fragments = module.fragments.filter { !it.isTest && it.platforms.contains(Platform.JVM) }
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): EmptyTaskResult {
+    override suspend fun run(): EmptyTaskResult {
         val result = processRunner.runJava(
             jdk = getJdk(),
             workingDir = runSettings.workingDir,

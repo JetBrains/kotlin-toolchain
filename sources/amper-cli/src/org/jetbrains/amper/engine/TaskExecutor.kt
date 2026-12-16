@@ -222,7 +222,6 @@ class TaskExecutor(
                     val mdcWithTaskName = MDCContext(MDC.getCopyOfContextMap() + ("amper-task-name" to taskId.value))
                     withContext(tasksDispatcher + mdcWithTaskName + CoroutineName("task:${taskId.value}")) {
                         task.run(
-                            dependenciesResult = dependencyResults.values.toList(),
                             executionContext = TaskGraphExecutionContext(
                                 // TODO: Introduce a scoped event-based problem reporter?
                                 problemReporter = problemReporter,

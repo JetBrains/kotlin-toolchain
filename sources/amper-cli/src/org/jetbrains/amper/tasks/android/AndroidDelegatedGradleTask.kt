@@ -69,7 +69,7 @@ internal abstract class AndroidDelegatedGradleTask<R : TaskResult>(
         get() = ExecutionPool.CpuIntensive
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): R {
+    override suspend fun run(): R {
         val runtimeClasspath = when (classpath) {
             is Classpath.ViaProviders -> classpath.classpathElements.flatMap { it.result.runtimeClasspath }
             is Classpath.ViaRuntimeClasspath -> classpath.runtimeClasspath.result.jvmRuntimeClasspath

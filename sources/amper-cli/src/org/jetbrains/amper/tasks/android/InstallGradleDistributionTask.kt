@@ -44,7 +44,7 @@ internal class InstallGradleDistributionTask(
     override val taskName: TaskName = TaskName
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
+    override suspend fun run(): Result {
         val currentGradleVersion = GradleVersion.current().version
         val distributionUrl = (System.getenv(GRADLE_DISTRIBUTION_URL_ENV)?.takeIf { it.isNotBlank() }
             ?: DEFAULT_GRADLE_DISTRIBUTION_URL)

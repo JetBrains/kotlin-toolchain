@@ -55,7 +55,7 @@ class IosBuildTask internal constructor(
         get() = false
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): Result = context(
+    override suspend fun run(): Result = context(
         xcodeEnvironmentDependency.result.environment,
     ) {
         val prebuildResult = preBuildDependency.result

@@ -137,7 +137,7 @@ internal class KspTask(
     )
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
+    override suspend fun run(): Result {
         val jdk = jdkDependency.result.jdk
 
         val kspVersion = fragments.singleLeafFragment().settings.kotlin.ksp.version

@@ -17,7 +17,5 @@ internal class NoopTask(override val taskName: TaskName<TaskResult>) : Task<Task
         get() = ExecutionPool.IoIntensive
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(
-        dependenciesResult: List<TaskResult>,
-    ): TaskResult = EmptyTaskResult
+    override suspend fun run(): TaskResult = EmptyTaskResult
 }

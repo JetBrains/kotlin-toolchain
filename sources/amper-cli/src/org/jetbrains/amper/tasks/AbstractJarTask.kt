@@ -32,7 +32,7 @@ abstract class AbstractJarTask<R : AbstractJarTask.Result>(
     protected abstract fun createResult(jarPath: Path): R
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): R {
+    override suspend fun run(): R {
         val inputDirs = assembleInputDirs()
         val outputJarPath = outputJarPath()
 

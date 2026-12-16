@@ -58,9 +58,7 @@ internal class AssembleAllMetadataTask (
         get() = ExecutionPool.IoIntensive
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(
-        dependenciesResult: List<TaskResult>,
-    ): Result {
+    override suspend fun run(): Result {
         check(module.isMultiplatformPublication()) {
             "Running the task ${taskName.id} for the module ${module.userReadableName} is not allowed"
         }

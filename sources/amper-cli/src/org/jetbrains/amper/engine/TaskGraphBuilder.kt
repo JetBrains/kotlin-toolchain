@@ -14,7 +14,7 @@ import org.jetbrains.amper.tasks.artifacts.api.Quantifier
 class TaskGraphBuilder {
     // do not give access to the graph while it's being built
     private val taskRegistry = mutableMapOf<TaskId, Task<*>>()
-    private val dependencies = mutableMapOf<TaskId, MutableSet<TaskId>>()
+    private val dependencies = mutableMapOf<TaskId, Set<TaskId>>()
     private val builtinArtifacts = mutableListOf<Artifact>()
 
     /**
@@ -25,27 +25,17 @@ class TaskGraphBuilder {
      *
      * @throws IllegalStateException if a task with the same name is already registered.
      */
-    internal fun <R : TaskResult> registerTask(create: TaskDependencyBuilder.() -> Task<R>): TaskName<R> {
+    fun <R : TaskResult> registerTask(create: TaskDependencyBuilder.() -> Task<R>): TaskName<R> {
         val dependencyBuilder = DependencyBuilderImpl()
         val task = dependencyBuilder.use {
             create(it)
         }
-        registerTaskImpl(task, dependencyBuilder.createdDependencies)
+        check(taskRegistry.put(task.id, task) == null) {
+            "Task '${task.id.value}' already exists"
+        }
+        dependencies[task.id] = dependencyBuilder.createdDependencies.toSet()
         return task.taskName
     }
-
-    fun registerTask(task: Task<*>, dependsOn: List<TaskName<*>> = []) =
-        registerTaskImpl(task, dependsOn.mapTo(mutableSetOf()) { it.id })
-
-    private fun registerTaskImpl(task: Task<*>, dependsOn: MutableSet<TaskId>) {
-        if (taskRegistry.contains(task.id)) {
-            error("Task '${task.id.value}' already exists")
-        }
-        taskRegistry[task.id] = task
-        dependencies[task.id] = dependsOn
-    }
-
-    fun registerTask(task: Task<*>, dependsOn: TaskName<*>) = registerTask(task = task, dependsOn = [dependsOn])
 
     /**
      * Registers a "builtin" artifact that is not built by any task but is expected to be already present
@@ -99,10 +89,7 @@ class TaskGraphBuilder {
                 }
             }
             artifactTask.injectConsumes(resolvedConsumes)
-            taskDependencies.mapTo(
-                destination = dependencies.getOrPut(artifactTask.id, ::mutableSetOf),
-                transform = ArtifactTask<*>::id,
-            )
+            dependencies[artifactTask.id] = dependencies[artifactTask.id].orEmpty() + taskDependencies.map { it.id }
         }
     }
 }
@@ -110,7 +97,7 @@ class TaskGraphBuilder {
 /**
  * The [DependencyResultProvider] of the running task, which provides the [results] of its typed dependencies.
  */
-class MapDependencyResultProvider(
+internal class MapDependencyResultProvider(
     private val results: Map<TaskId, TaskResult>,
 ) : DependencyResultProvider {
     override fun <R : TaskResult> resultOf(dependency: TaskDependency<R>): R {
@@ -121,7 +108,7 @@ class MapDependencyResultProvider(
     }
 }
 
-private class DependencyBuilderImpl : TaskDependencyBuilder, AutoCloseable {
+internal class DependencyBuilderImpl : TaskDependencyBuilder, AutoCloseable {
     private var closed = false
     val createdDependencies: MutableSet<TaskId> = []
 

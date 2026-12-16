@@ -94,7 +94,7 @@ internal class NativeCompileKlibTask(
     )
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
+    override suspend fun run(): Result {
         val leafFragment = module.leafFragments.single { it.platform == platform && it.isTest == isTest }
         val fragments = module.fragments.filter {
             it.platforms.contains(platform) && it.isTest == isTest

@@ -28,7 +28,7 @@ internal class KspProcessorClasspathTask(
         get() = ExecutionPool.IoIntensive
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): Result = Result(
+    override suspend fun run(): Result = Result(
         processorClasspath = buildRuntimeClasspath(),
         module = module,
         isTest = isTest,

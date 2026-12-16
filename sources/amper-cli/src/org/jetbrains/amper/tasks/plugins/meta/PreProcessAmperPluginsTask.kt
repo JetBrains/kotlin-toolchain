@@ -44,9 +44,7 @@ class PreProcessAmperPluginsTask(
         get() = ExecutionPool.CpuIntensive
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(
-        dependenciesResult: List<TaskResult>,
-    ): Result {
+    override suspend fun run(): Result {
         val plugins = unregisteredPluginModules.associate { module ->
             val pluginInfo = checkNotNull(module.commonModuleNode.pluginInfo) {
                 "Plugin info must be present for plugin module: ${module.userReadableName}"

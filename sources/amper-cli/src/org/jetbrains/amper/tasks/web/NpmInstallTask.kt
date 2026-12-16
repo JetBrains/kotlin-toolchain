@@ -56,7 +56,7 @@ class NpmInstallTask(
         get() = ExecutionPool.IoIntensive
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
+    override suspend fun run(): Result {
         val runtimeClasspath = externalDependencies.result.runtimeClasspath
             .distinct()
             .filterLoadableKLibs()

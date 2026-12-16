@@ -42,7 +42,7 @@ internal class TransformAarExternalDependenciesTask(
     private val logger = LoggerFactory.getLogger(javaClass)
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
+    override suspend fun run(): Result {
         val resolvedAndroidDependencies = externalDependencies.result.let { it.compileClasspath + it.runtimeClasspath }
 
         val executionResult = incrementalCache.execute(

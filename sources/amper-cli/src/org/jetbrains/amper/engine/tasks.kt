@@ -21,7 +21,7 @@ interface Task<out R : TaskResult> {
     val executionPool: ExecutionPool
 
     context(executionContext: TaskGraphExecutionContext)
-    suspend fun run(dependenciesResult: List<TaskResult>): R
+    suspend fun run(): R
 }
 
 /**
@@ -139,12 +139,6 @@ interface BuildTask<out R : TaskResult> : Task<R>, MaybeBuildTypeAware, Platform
  * @see org.jetbrains.amper.cli.AmperBackend.generateKlibsForIde
  */
 interface GenerateKlibsForIdeTask<out R : TaskResult> : Task<R>
-
-/**
- * Find a task dependency with a specified type.
- */
-inline fun <reified T : TaskResult> List<TaskResult>.requireSingleDependency() =
-    filterIsInstance<T>().firstOrNull() ?: error("Expected to have single \"${T::class.simpleName}\" as a dependency")
 
 /**
  * The paths of the packages of the [format] produced by the packaging task that returned this result.

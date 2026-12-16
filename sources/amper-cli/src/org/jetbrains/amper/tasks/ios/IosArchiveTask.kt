@@ -46,7 +46,7 @@ internal class IosArchiveTask(
         get() = ExecutionPool.CpuIntensive
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): Result = context(
+    override suspend fun run(): Result = context(
         executionContext.eventSink,
         xcodeEnvironmentDependency.result.environment,
     ) {

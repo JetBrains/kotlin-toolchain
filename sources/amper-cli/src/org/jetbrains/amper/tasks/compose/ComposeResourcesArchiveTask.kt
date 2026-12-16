@@ -65,7 +65,7 @@ class ComposeResourcesArchiveTask(
     )
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
+    override suspend fun run(): Result {
         val mergedDir = mergedResources?.path?.takeIf { it.isDirectory() }
         // Modules without any Compose resources have nothing to publish, and we don't want to publish empty archives.
         if (mergedDir == null || mergedDir.walk().none { it.isRegularFile() }) {

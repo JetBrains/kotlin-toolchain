@@ -48,7 +48,7 @@ internal class XcodeEnvironmentTask(
     override val taskName: Name = Name
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): Result =
+    override suspend fun run(): Result =
         Result(getXcodeEnvironment(processRunner))
 
     class Result(val environment: XcodeEnvironment) : TaskResult

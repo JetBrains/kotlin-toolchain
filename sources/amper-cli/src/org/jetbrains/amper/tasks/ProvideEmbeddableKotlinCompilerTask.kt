@@ -29,7 +29,7 @@ internal class ProvideEmbeddableKotlinCompilerTask(
     private val downloader = KotlinArtifactsDownloader(userCacheRoot, incrementalCache)
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
+    override suspend fun run(): Result {
         val jdk = compilerRuntime.result.jdk
         val compilerJars = downloader.downloadKotlinCompilerEmbeddable(version)
         return Result(KotlinCompiler(compilerJars, version, jdk))

@@ -48,7 +48,7 @@ internal class JvmComposeResourcesTask(
         fragment = fragment,
     )
 
-    override suspend fun run(executionContext: TaskGraphExecutionContext) {
+    override suspend fun runIncrementally(executionContext: TaskGraphExecutionContext) {
         // A compilation whose fragments declare no Compose resources has nothing merged, and so nothing to place on
         // the classpath. The output directory is cleaned before this runs, so there is nothing to remove either.
         val mergedDir = mergedResources?.path?.takeIf { it.isDirectory() } ?: return

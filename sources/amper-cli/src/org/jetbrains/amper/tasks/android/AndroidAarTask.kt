@@ -77,7 +77,7 @@ internal class AndroidAarTask(
         get() = Platform.ANDROID
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
+    override suspend fun run(): Result {
         val jarResult = jar.result
 
         // TODO: Implement picking up actual user-provided assets?

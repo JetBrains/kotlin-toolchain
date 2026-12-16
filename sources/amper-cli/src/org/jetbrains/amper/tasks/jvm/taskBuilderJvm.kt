@@ -174,21 +174,21 @@ fun ProjectTasksBuilder.setupJvmTasks(moduleDependenciesMap: Map<AmperModule, Mo
                 // The merge for main compilations is registered for every leaf platform by the Compose task builder.
                 // The JVM is the only platform that packages the resources of its test compilation as well, so the
                 // corresponding merge is only needed, and only registered, here.
-                tasks.registerTask(
-                    task = MergePreparedComposeResourcesTask(
+                tasks.registerTask {
+                    MergePreparedComposeResourcesTask(
                         buildOutputRoot = context.buildOutputRoot,
                         incrementalCache = context.incrementalCache,
                         fragment = fragment,
-                    ),
-                )
+                    )
+                }
             }
-            tasks.registerTask(
-                task = JvmComposeResourcesTask(
+            tasks.registerTask {
+                JvmComposeResourcesTask(
                     fragment = fragment,
                     buildOutputRoot = context.buildOutputRoot,
                     incrementalCache = context.incrementalCache,
-                ),
-            )
+                )
+            }
         }
     }
 

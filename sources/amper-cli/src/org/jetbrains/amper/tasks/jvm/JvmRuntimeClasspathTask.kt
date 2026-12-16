@@ -27,7 +27,7 @@ class JvmRuntimeClasspathTask(
         get() = ExecutionPool.IoIntensive
 
 context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
+    override suspend fun run(): Result {
         val classpathElementResults = classpathElements.map { it.result }
         check(classpathElementResults.isNotEmpty()) {
             "No ${ClasspathProvider::class.simpleName} results are found in task dependencies"

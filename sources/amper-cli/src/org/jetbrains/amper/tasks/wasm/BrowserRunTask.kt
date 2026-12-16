@@ -16,7 +16,6 @@ import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.tasks.EmptyTaskResult
-import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.tasks.WebRunSettings
 import org.jetbrains.amper.util.BuildType
 import org.jetbrains.amper.util.openBrowser
@@ -33,9 +32,7 @@ internal class BrowserRunTask(
     private val builtAppDependency: TaskDependency<WasmJsBuildTaskBase.Result>,
 ) : RunTask<EmptyTaskResult> {
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(
-        dependenciesResult: List<TaskResult>,
-    ): EmptyTaskResult {
+    override suspend fun run(): EmptyTaskResult {
         val port = runSettings.port ?: defaultWebBrowserRunPort
         val openBrowser = runSettings.openBrowser
         val builtApp = builtAppDependency.result.appPath

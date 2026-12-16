@@ -46,7 +46,7 @@ class PrepareComposeResourcesTask(
         conventionPath = fragment.preparedComposeResourcesConventionPath(buildOutputRoot.path),
     )
 
-    override suspend fun run(executionContext: TaskGraphExecutionContext) {
+    override suspend fun runIncrementally(executionContext: TaskGraphExecutionContext) {
         if (!sourceDirs.all { sourceDir -> sourceDir.path.walk().any { !it.isHidden() } }) {
             return
         }

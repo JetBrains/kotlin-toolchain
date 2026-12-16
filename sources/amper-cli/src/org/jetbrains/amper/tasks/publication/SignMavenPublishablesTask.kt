@@ -32,7 +32,6 @@ import org.jetbrains.amper.tasks.MavenPublishable
 import org.jetbrains.amper.tasks.MavenPublishablesResult
 import org.jetbrains.amper.tasks.PrepareMavenPublishablesTask
 import org.jetbrains.amper.tasks.TaskOutputRoot
-import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.tasks.mavenFileName
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -60,7 +59,7 @@ class SignMavenPublishablesTask(
     private val logger: Logger = LoggerFactory.getLogger(javaClass)
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
+    override suspend fun run(): Result {
         val publishables = publishablesDependency.result.publishables
 
         // Checksums are not mandatory for the signature files themselves, and we want to limit the number

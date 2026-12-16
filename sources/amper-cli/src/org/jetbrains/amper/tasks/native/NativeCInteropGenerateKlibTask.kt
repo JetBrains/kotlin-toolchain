@@ -103,9 +103,7 @@ internal class NativeCInteropGenerateKlibTask(
     )
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(
-        dependenciesResult: List<TaskResult>,
-    ): TaskResult {
+    override suspend fun run(): TaskResult {
         class InputDefFile(
             val path: Path,
             val recommendedKotlinCompilerVersionOnFailingCinterop: KotlinVersion? = null,

@@ -22,7 +22,6 @@ import org.jetbrains.amper.swiftpm.TransitiveSwiftPMMetadata
 import org.jetbrains.amper.swiftpm.swiftPMJson
 import org.jetbrains.amper.tasks.EmptyTaskResult
 import org.jetbrains.amper.tasks.TaskOutputRoot
-import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.tasks.artifacts.ArtifactTaskBase
 import org.jetbrains.amper.tasks.artifacts.api.Artifact
 import org.jetbrains.amper.tasks.artifacts.api.ArtifactSelector
@@ -150,7 +149,7 @@ abstract class GenerateSwiftPMImportPackageTask <T: GenerateSwiftPMImportPackage
     private val appleFragments = module.leafAppleFragments()
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): EmptyTaskResult {
+    override suspend fun run(): EmptyTaskResult {
         val swiftPMDependencies = swiftPMDependenciesArtifact.swiftPMDependencies
         if (!swiftPMDependencies.hasDirectOrTransitiveSwiftPMDependencies) {
             produces.single().path.deleteRecursively()

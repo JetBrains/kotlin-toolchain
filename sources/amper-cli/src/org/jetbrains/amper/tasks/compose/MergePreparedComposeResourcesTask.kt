@@ -38,7 +38,7 @@ class MergePreparedComposeResourcesTask(
         buildOutputRoot, module = fragment.module, platform = fragment.platform, isTest = fragment.isTest,
     )
 
-    override suspend fun run(executionContext: TaskGraphExecutionContext) {
+    override suspend fun runIncrementally(executionContext: TaskGraphExecutionContext) {
         packageComposeResourcesHierarchy(
             fragments = preparedDirs.fragmentComposeResources(),
             outputDir = mergedPreparedDir.path,

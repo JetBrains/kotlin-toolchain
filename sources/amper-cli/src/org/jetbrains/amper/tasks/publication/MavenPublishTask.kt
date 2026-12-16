@@ -80,7 +80,7 @@ class MavenPublishTask(
         get() = targetRepository.isMavenLocal
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
+    override suspend fun run(): Result {
         // The 'publish' command checks this upfront to fail fast, but this task can also be run directly.
         if (!publishesToLocalRepository) {
             module.checkNoPublishedLocalSwiftPackages(targetRepositoryId)

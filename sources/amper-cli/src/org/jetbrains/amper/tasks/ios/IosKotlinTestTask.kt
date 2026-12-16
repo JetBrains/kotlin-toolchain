@@ -20,7 +20,6 @@ import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.processes.output.ProcessOutputMode
 import org.jetbrains.amper.tasks.EmptyTaskResult
 import org.jetbrains.amper.tasks.NativeTestRunSettings
-import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.tasks.artifacts.ArtifactTaskBase
 import org.jetbrains.amper.tasks.native.NativeLinkTask
 import org.jetbrains.amper.tasks.native.StructuredNativeTestProcessOutputListener
@@ -52,7 +51,7 @@ internal class IosKotlinTestTask(
     )
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): EmptyTaskResult = context(
+    override suspend fun run(): EmptyTaskResult = context(
         xcodeEnvironmentDependency.result.environment,
     ) {
         if (!runSettings.testFilters.tagFiltersWouldMatchUntaggedTests()) {

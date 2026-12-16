@@ -341,9 +341,9 @@ fun ProjectTasksBuilder.setupAndroidTasks(moduleDependenciesMap: Map<AmperModule
     allModules().alsoPlatforms(Platform.ANDROID).withEach {
         if (isComposeEnabledFor(module)) {
             val fragment = module.leafFragments.single { it.platform == platform && !it.isTest }
-            tasks.registerTask(
-                task = AndroidComposeResourcesTask(fragment = fragment),
-            )
+            tasks.registerTask {
+                AndroidComposeResourcesTask(fragment = fragment)
+            }
         }
     }
 
@@ -433,8 +433,8 @@ private fun TaskGraphBuilder.setupAndroidPlatformTask(
 ) {
     val androidFragment = getAndroidFragment(module, isTest)
     val compileSdk = androidFragment?.settings?.android?.compileSdk ?: return
-    registerTask(
-        task = GetAndroidPlatformJarTask(
+    registerTask {
+        GetAndroidPlatformJarTask(
             packageRequest = AndroidSdkPackageRequest.Platform(
                 compileSdk.apiLevel.versionNumber,
                 compileSdk.minorApiLevel,
@@ -442,8 +442,8 @@ private fun TaskGraphBuilder.setupAndroidPlatformTask(
             ),
             androidSdkProvider = androidSdkProvider,
             taskName = GetAndroidPlatformJarTask.Name(Compilation(module, Platform.ANDROID, isTest)),
-        ),
-    )
+        )
+    }
 }
 
 private fun TaskGraphBuilder.setupDownloadBuildToolsTask(
@@ -453,15 +453,15 @@ private fun TaskGraphBuilder.setupDownloadBuildToolsTask(
 ) {
     val androidFragment = getAndroidFragment(module, isTest)
     val buildToolsVersion = androidFragment?.settings?.android?.buildToolsVersion ?: return
-    registerTask(
-        task = GetAndroidPlatformFileFromPackageTask(
+    registerTask {
+        GetAndroidPlatformFileFromPackageTask(
             packageRequest = AndroidSdkPackageRequest.BuildTools(buildToolsVersion),
             androidSdkProvider = androidSdkProvider,
             taskName = GetAndroidPlatformFileFromPackageTask.InstallBuildToolsTaskName(
                 Compilation(module, Platform.ANDROID, isTest),
             ),
-        ),
-    )
+        )
+    }
 }
 
 private fun TaskGraphBuilder.setupDownloadSystemImageTask(
@@ -476,7 +476,7 @@ private fun TaskGraphBuilder.setupDownloadSystemImageTask(
     } else {
         AndroidSdkPackageRequest.SystemImage.ImageAbi.Arm64V8A
     }
-    registerTask(
+    registerTask {
         GetAndroidPlatformFileFromPackageTask(
             AndroidSdkPackageRequest.SystemImage(
                 // By default, anything that is higher than target SDK is good enough to run the app with
@@ -486,8 +486,8 @@ private fun TaskGraphBuilder.setupDownloadSystemImageTask(
             ),
             androidSdkProvider,
             GetAndroidPlatformFileFromPackageTask.InstallSystemImageTaskName(Compilation(module, Platform.ANDROID, isTest)),
-        ),
-    )
+        )
+    }
 }
 
 private fun getAndroidFragment(module: AmperModule, isTest: Boolean): LeafFragment? = module

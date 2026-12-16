@@ -13,7 +13,6 @@ import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.incrementalcache.IncrementalCache
 import org.jetbrains.amper.stdlib.collections.joinToString
 import org.jetbrains.amper.tasks.EmptyTaskResult
-import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.tasks.artifacts.api.Artifact
 import org.jetbrains.amper.tasks.artifacts.api.ArtifactSelector
 import java.io.File
@@ -77,12 +76,10 @@ abstract class PureArtifactTaskBase(
             .flatten().distinct().map { it.path }.toList()
     }
 
-    abstract suspend fun run(executionContext: TaskGraphExecutionContext)
+    abstract suspend fun runIncrementally(executionContext: TaskGraphExecutionContext)
 
     context(executionContext: TaskGraphExecutionContext)
-    final override suspend fun run(
-        dependenciesResult: List<TaskResult>
-    ): EmptyTaskResult {
+    final override suspend fun run(): EmptyTaskResult {
         incrementalCache.execute(
             key = taskName.id.value,
             inputValues = extraInputs +
@@ -93,7 +90,7 @@ abstract class PureArtifactTaskBase(
                 path.createParentDirectories()
                 path.deleteRecursively()
             }
-            run(executionContext)
+            runIncrementally(executionContext)
             IncrementalCache.ExecutionResult(
                 outputFiles = produces.map { it.path }.filter { it.exists() },
             )

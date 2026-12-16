@@ -48,7 +48,7 @@ class GenerateResourceAccessorsTask(
         conventionPath = fragment.composeResourcesGeneratedAccessorsPath(buildOutputRoot.path),
     )
 
-    override suspend fun run(executionContext: TaskGraphExecutionContext) {
+    override suspend fun runIncrementally(executionContext: TaskGraphExecutionContext) {
         if (prepared.preparedPath.exists()) {
             generateResourceAccessors(
                 packageName = packageName,

@@ -21,7 +21,7 @@ internal class ProvideKotlinCompilerRuntimeTask(private val jdkProvider: JdkProv
 
     @OptIn(FreestandingJdkProvisioning::class)
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): Result = Result(
+    override suspend fun run(): Result = Result(
         context(executionContext.problemReporter, executionContext.eventSink) {
             jdkProvider.getDefaultJdk()
         }

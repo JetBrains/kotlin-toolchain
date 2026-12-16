@@ -25,7 +25,7 @@ internal class GetAndroidPlatformJarTask(
         get() = ExecutionPool.IoIntensive
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
+    override suspend fun run(): Result {
         val outputs = provisionAndroidPackage(packageRequest, androidSdkProvider)
         return Result(outputs.map { it.resolve("android.jar") })
     }

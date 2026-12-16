@@ -78,7 +78,7 @@ class PrepareMavenPublishablesTask(
         get() = ExecutionPool.CpuIntensive
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
+    override suspend fun run(): Result {
         val depsCoordinatesOverrides = externalDependencies
             .map { it.result.coordinateOverridesForPublishing }
             .merge()

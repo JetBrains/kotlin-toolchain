@@ -16,7 +16,6 @@ import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.tasks.EmptyTaskResult
 import org.jetbrains.amper.tasks.MobileRunSettings
-import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.util.BuildType
 
 class IosRunTask internal constructor(
@@ -32,7 +31,7 @@ class IosRunTask internal constructor(
 ) : RunTask<EmptyTaskResult> {
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): EmptyTaskResult = context(
+    override suspend fun run(): EmptyTaskResult = context(
         xcodeEnvironmentDependency.result.environment,
     ) {
         val preparedRun = preparedRunDependency.result

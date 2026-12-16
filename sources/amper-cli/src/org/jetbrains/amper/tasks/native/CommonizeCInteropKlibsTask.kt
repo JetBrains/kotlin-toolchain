@@ -105,9 +105,7 @@ internal class CommonizeCInteropKlibsTask(
     )
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(
-        dependenciesResult: List<TaskResult>,
-    ): Result {
+    override suspend fun run(): Result {
         // cinterop "name" -> all the corresponding klibs from all the leaf platforms.
         val allKlibsFlat = cinteropKlibs.flatMap { artifact ->
             artifact.path.listDirectoryEntriesIfExistsOrEmpty().map {

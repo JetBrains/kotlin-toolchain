@@ -30,7 +30,7 @@ internal class ProvideKotlinToolchainsTask(
     private val downloader = KotlinArtifactsDownloader(userCacheRoot, incrementalCache)
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): Result = Result(
+    override suspend fun run(): Result = Result(
         toolchains = KotlinToolchains.loadMaybeCachedImpl(kotlinVersion, downloader),
         // Toolchains instance is fully defined by its version.
         identity = kotlinVersion.notation,

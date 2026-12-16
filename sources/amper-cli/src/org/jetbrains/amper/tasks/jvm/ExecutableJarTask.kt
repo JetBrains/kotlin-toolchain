@@ -25,7 +25,6 @@ import org.jetbrains.amper.incrementalcache.executeForFiles
 import org.jetbrains.amper.run.ToolingArtifactsDownloader
 import org.jetbrains.amper.tasks.PackageTaskResult
 import org.jetbrains.amper.tasks.TaskOutputRoot
-import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.util.BuildType
 import java.nio.file.Path
 import kotlin.io.path.createParentDirectories
@@ -49,7 +48,7 @@ class ExecutableJarTask internal constructor(
     private val artifactsDownloader = ToolingArtifactsDownloader(userCacheRoot, incrementalCache)
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
+    override suspend fun run(): Result {
         check(module.type.isApplication()) { "Illegal module type for ${ExecutableJarTask::class.name}: ${module.type}" }
         val mainClass = context(FileContentProvider.FromDisk) {
             module.fragments.filter { !it.isTest }.findEffectiveJvmMainClass()

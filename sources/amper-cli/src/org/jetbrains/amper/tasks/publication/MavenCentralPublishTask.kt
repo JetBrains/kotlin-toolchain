@@ -25,7 +25,6 @@ import org.jetbrains.amper.mavencentral.PublishingType
 import org.jetbrains.amper.mavencentral.UserToken
 import org.jetbrains.amper.mavencentral.pollStatus
 import org.jetbrains.amper.tasks.EmptyTaskResult
-import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.tasks.native.swiftpm.checkNoPublishedLocalSwiftPackages
 import org.jetbrains.amper.telemetry.spanBuilder
 import org.jetbrains.amper.telemetry.use
@@ -49,9 +48,7 @@ class MavenCentralPublishTask(
     private val logger = LoggerFactory.getLogger(javaClass)
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(
-        dependenciesResult: List<TaskResult>,
-    ): EmptyTaskResult {
+    override suspend fun run(): EmptyTaskResult {
         // The 'publish' command checks this upfront to fail fast, but this task can also be run directly.
         module.checkNoPublishedLocalSwiftPackages(targetRepositoryId)
 

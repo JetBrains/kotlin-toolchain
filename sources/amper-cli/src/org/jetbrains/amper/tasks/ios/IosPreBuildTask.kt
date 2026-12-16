@@ -31,7 +31,7 @@ class IosPreBuildTask internal constructor(
     private val generatedPackage by generatedPackage<XcodeWiredSwiftPMImportPackage>(module)
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): Result {
+    override suspend fun run(): Result {
         val frameworkPath = checkNotNull(
             frameworkDependency.result.linkedBinary
         ) { "Framework must always be linked" }

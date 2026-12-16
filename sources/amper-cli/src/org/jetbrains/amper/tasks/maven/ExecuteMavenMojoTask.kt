@@ -48,7 +48,6 @@ import org.jetbrains.amper.maven.publish.createMavenExecutionRequest
 import org.jetbrains.amper.maven.publish.createRepositorySession
 import org.jetbrains.amper.maven.publish.mavenRepositorySystem
 import org.jetbrains.amper.tasks.TaskOutputRoot
-import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.telemetry.spanBuilder
 import org.jetbrains.amper.telemetry.use
 import java.io.File
@@ -87,9 +86,7 @@ class ExecuteMavenMojoTask(
         get() = ExecutionPool.CpuIntensive
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(
-        dependenciesResult: List<TaskResult>,
-    ): ModelChange {
+    override suspend fun run(): ModelChange {
         val localRepoPath = MavenLocalRepository.Default.repository
         val repoSession = plexus.createRepositorySession(localRepoPath)
         val request = plexus.mavenRepositorySystem.createMavenExecutionRequest(localRepoPath).apply request@{

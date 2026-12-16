@@ -23,7 +23,6 @@ import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.tasks.IpaPackageSettings
 import org.jetbrains.amper.tasks.PackageTaskResult
 import org.jetbrains.amper.tasks.TaskOutputRoot
-import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.util.BuildType
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
@@ -67,7 +66,7 @@ internal class IosPackageIpaTask(
         get() = PackageTask.Format.Ipa
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): Result = context(
+    override suspend fun run(): Result = context(
         executionContext.eventSink,
         xcodeEnvironmentDependency.result.environment,
     ) {

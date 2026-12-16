@@ -33,10 +33,10 @@ class TaskExecutorTest {
     @Test
     fun simpleTaskDependencies() = runTestWithMdc {
         val builder = TaskGraphBuilder()
-        builder.registerTask(TestTask("A"), listOf(testTaskName("B")))
-        builder.registerTask(TestTask("B"), listOf(testTaskName("C")))
-        builder.registerTask(TestTask("C"), listOf(testTaskName("D")))
-        builder.registerTask(TestTask("D"))
+        builder.registerTestTask("A", dependsOn = listOf(testTaskName("B")))
+        builder.registerTestTask("B", dependsOn = listOf(testTaskName("C")))
+        builder.registerTestTask("C", dependsOn = listOf(testTaskName("D")))
+        builder.registerTestTask("D")
         val graph = builder.build()
 
         val executor = TaskExecutor(graph, TaskExecutor.Mode.GREEDY)
@@ -57,10 +57,10 @@ class TaskExecutorTest {
     @Test
     fun diamondTaskDependencies() = runTestWithMdc {
         val builder = TaskGraphBuilder()
-        builder.registerTask(TestTask("A"), listOf(testTaskName("B"), testTaskName("C")))
-        builder.registerTask(TestTask("B"), listOf(testTaskName("D")))
-        builder.registerTask(TestTask("C"), listOf(testTaskName("D")))
-        builder.registerTask(TestTask("D"))
+        builder.registerTestTask("A", dependsOn = listOf(testTaskName("B"), testTaskName("C")))
+        builder.registerTestTask("B", dependsOn = listOf(testTaskName("D")))
+        builder.registerTestTask("C", dependsOn = listOf(testTaskName("D")))
+        builder.registerTestTask("D")
         val graph = builder.build()
 
         val executor = TaskExecutor(graph, TaskExecutor.Mode.GREEDY)
@@ -76,12 +76,12 @@ class TaskExecutorTest {
         executed.clear()
 
         val builder = TaskGraphBuilder()
-        builder.registerTask(TestTask("A"), dependsOn = listOf(testTaskName("B")))
-        builder.registerTask(TestTask("B"), dependsOn = listOf(testTaskName("C"), testTaskName("E")))
-        builder.registerTask(TestTask("C"), dependsOn = listOf(testTaskName("D"), testTaskName("E")))
-        builder.registerTask(TestTask("D"), dependsOn = listOf(testTaskName("F")))
-        builder.registerTask(TestTask("E"), dependsOn = listOf(testTaskName("F")))
-        builder.registerTask(TestTask("F"))
+        builder.registerTestTask("A", dependsOn = listOf(testTaskName("B")))
+        builder.registerTestTask("B", dependsOn = listOf(testTaskName("C"), testTaskName("E")))
+        builder.registerTestTask("C", dependsOn = listOf(testTaskName("D"), testTaskName("E")))
+        builder.registerTestTask("D", dependsOn = listOf(testTaskName("F")))
+        builder.registerTestTask("E", dependsOn = listOf(testTaskName("F")))
+        builder.registerTestTask("F")
         val graph = builder.build()
 
         val executor = TaskExecutor(graph, TaskExecutor.Mode.FAIL_FAST)
@@ -95,10 +95,10 @@ class TaskExecutorTest {
     @Test
     fun failedTaskCancelsDependentChain() = runTestWithMdc {
         val builder = TaskGraphBuilder()
-        builder.registerTask(TestTask("A"), listOf(testTaskName("B")))
-        builder.registerTask(TestTask("B"), listOf(testTaskName("C")))
-        builder.registerTask(TestTask("C") { error("test failure") }, listOf(testTaskName("D")))
-        builder.registerTask(TestTask("D"))
+        builder.registerTestTask("A", dependsOn = listOf(testTaskName("B")))
+        builder.registerTestTask("B", dependsOn = listOf(testTaskName("C")))
+        builder.registerTestTask("C", dependsOn = listOf(testTaskName("D"))) { error("test failure") }
+        builder.registerTestTask("D")
         val graph = builder.build()
 
         val executor = TaskExecutor(graph, TaskExecutor.Mode.GREEDY)
@@ -130,10 +130,10 @@ class TaskExecutorTest {
         // if D fails, B should be still executed
 
         val builder = TaskGraphBuilder()
-        builder.registerTask(TestTask("A"), listOf(testTaskName("B"), testTaskName("C")))
-        builder.registerTask(TestTask("B") { delay(500) }) // add enough time for D to cancel execution of itself
-        builder.registerTask(TestTask("C"), listOf(testTaskName("D")))
-        builder.registerTask(TestTask("D") { error("throw") })
+        builder.registerTestTask("A", dependsOn = listOf(testTaskName("B"), testTaskName("C")))
+        builder.registerTestTask("B") { delay(500) } // add enough time for D to cancel execution of itself
+        builder.registerTestTask("C", dependsOn = listOf(testTaskName("D")))
+        builder.registerTestTask("D") { error("throw") }
         val graph = builder.build()
 
         val executor = TaskExecutor(graph, TaskExecutor.Mode.GREEDY)
@@ -165,10 +165,10 @@ class TaskExecutorTest {
         // if D fails, B should not be still executed because of FAIL_FAST mode
 
         val builder = TaskGraphBuilder()
-        builder.registerTask(TestTask("A"), listOf(testTaskName("B"), testTaskName("C")))
-        builder.registerTask(TestTask("B") { delay(500.milliseconds) }) // add enough time for D to cancel execution of itself
-        builder.registerTask(TestTask("C"), listOf(testTaskName("D")))
-        builder.registerTask(TestTask("D") { error("throw") })
+        builder.registerTestTask("A", dependsOn = listOf(testTaskName("B"), testTaskName("C")))
+        builder.registerTestTask("B") { delay(500.milliseconds) } // add enough time for D to cancel execution of itself
+        builder.registerTestTask("C", dependsOn = listOf(testTaskName("D")))
+        builder.registerTestTask("D") { error("throw") }
         val graph = builder.build()
         val executor = TaskExecutor(graph, TaskExecutor.Mode.FAIL_FAST)
         val result = assertFailsWith(TaskExecutor.TaskExecutionFailed::class) {
@@ -187,10 +187,10 @@ class TaskExecutorTest {
         // it should fail
 
         val builder = TaskGraphBuilder()
-        builder.registerTask(TestTask("D"), listOf(testTaskName("C")))
-        builder.registerTask(TestTask("C"), listOf(testTaskName("B")))
-        builder.registerTask(TestTask("B"), listOf(testTaskName("A")))
-        builder.registerTask(TestTask("A"), listOf(testTaskName("D")))
+        builder.registerTestTask("D", dependsOn = listOf(testTaskName("C")))
+        builder.registerTestTask("C", dependsOn = listOf(testTaskName("B")))
+        builder.registerTestTask("B", dependsOn = listOf(testTaskName("A")))
+        builder.registerTestTask("A", dependsOn = listOf(testTaskName("D")))
         val error = assertThrows<UserReadableError> {
             builder.build()
         }
@@ -211,13 +211,11 @@ class TaskExecutorTest {
         val builder = TaskGraphBuilder()
         val parallelTasks = setOf("A", "B", "C")
         parallelTasks.forEach { name ->
-            builder.registerTask(TestTask(name) {
-                withTimeout(10.seconds) {
+            builder.registerTestTask(name) { withTimeout(10.seconds) {
                     while (maxParallelTasksCount.get() < parallelTasks.size) {
                         delay(10)
                     }
-                }
-            })
+                } }
         }
         val graph = builder.build()
         val executor = TaskExecutor(graph, TaskExecutor.Mode.FAIL_FAST)
@@ -228,8 +226,8 @@ class TaskExecutorTest {
     @Test
     fun directoryInUseFailureIsUserReadableInFailFastMode() = runTestWithMdc {
         val builder = TaskGraphBuilder()
-        builder.registerTask(TestTask("A"), listOf(testTaskName("B")))
-        builder.registerTask(TestTask("B") { throw directoryInUseException() })
+        builder.registerTestTask("A", dependsOn = listOf(testTaskName("B")))
+        builder.registerTestTask("B") { throw directoryInUseException() }
         val graph = builder.build()
 
         val executor = TaskExecutor(graph, TaskExecutor.Mode.FAIL_FAST)
@@ -242,8 +240,8 @@ class TaskExecutorTest {
     @Test
     fun directoryInUseFailureIsUserReadableInGreedyMode() = runTestWithMdc {
         val builder = TaskGraphBuilder()
-        builder.registerTask(TestTask("A"), listOf(testTaskName("B")))
-        builder.registerTask(TestTask("B") { throw directoryInUseException() })
+        builder.registerTestTask("A", dependsOn = listOf(testTaskName("B")))
+        builder.registerTestTask("B") { throw directoryInUseException() }
         val graph = builder.build()
 
         val executor = TaskExecutor(graph, TaskExecutor.Mode.GREEDY)
@@ -256,8 +254,8 @@ class TaskExecutorTest {
     @Test
     fun internalErrorIsNotHiddenByInUseFailureInGreedyMode() = runTestWithMdc {
         val builder = TaskGraphBuilder()
-        builder.registerTask(TestTask("A") { throw IllegalStateException("internal error") })
-        builder.registerTask(TestTask("B") { throw directoryInUseException() })
+        builder.registerTestTask("A") { throw IllegalStateException("internal error") }
+        builder.registerTestTask("B") { throw directoryInUseException() }
         val graph = builder.build()
 
         val executor = TaskExecutor(graph, TaskExecutor.Mode.GREEDY)
@@ -272,7 +270,7 @@ class TaskExecutorTest {
     @Test
     fun typedDependencyResultIsAvailableInRun() = runTestWithMdc {
         val builder = TaskGraphBuilder()
-        builder.registerTask(ConstantTask(ConstantTaskName("P"), value = 42))
+        builder.registerTask { ConstantTask(ConstantTaskName("P"), value = 42) }
         val sum = builder.registerTask {
             SumTask(SumTaskName("C"), operands = listOf(dependOn(ConstantTaskName("P"))))
         }
@@ -287,7 +285,7 @@ class TaskExecutorTest {
     @Test
     fun typedDependencyResultsAreDeliveredOnEveryRun() = runTestWithMdc {
         val builder = TaskGraphBuilder()
-        builder.registerTask(ConstantTask(ConstantTaskName("P"), value = 1))
+        builder.registerTask { ConstantTask(ConstantTaskName("P"), value = 1) }
         val sum = builder.registerTask {
             SumTask(SumTaskName("C"), operands = listOf(dependOn(ConstantTaskName("P"))))
         }
@@ -298,13 +296,16 @@ class TaskExecutorTest {
     }
 
     @Test
-    fun typedAndLegacyTasksCanDependOnEachOther() = runTestWithMdc {
+    fun typedAndOrderingOnlyDependenciesCanBeCombined() = runTestWithMdc {
         val builder = TaskGraphBuilder()
-        builder.registerTask(ConstantTask(ConstantTaskName("P"), value = 7))
+        builder.registerTask { ConstantTask(ConstantTaskName("P"), value = 7) }
         val sum = builder.registerTask {
             SumTask(SumTaskName("C"), operands = listOf(dependOn(ConstantTaskName("P"))))
         }
-        builder.registerTask(TestTask("L"), dependsOn = sum)
+        builder.registerTask {
+            val _ = dependOn(sum)
+            TestTask("L")
+        }
         val graph = builder.build()
 
         val results = TaskExecutor(graph, Mode.FAIL_FAST).run(setOf(testTaskName("L").id))
@@ -317,7 +318,7 @@ class TaskExecutorTest {
     fun typedDiamondRunsEachTaskOnce() = runTestWithMdc {
         val builder = TaskGraphBuilder()
         val d = ConstantTaskName("D")
-        builder.registerTask(ConstantTask(d, value = 1))
+        builder.registerTask { ConstantTask(d, value = 1) }
         val b = builder.registerTask { SumTask(SumTaskName("B"), listOf(dependOn(d))) }
         val c = builder.registerTask { SumTask(SumTaskName("C"), listOf(dependOn(d))) }
         val a = builder.registerTask {
@@ -334,7 +335,7 @@ class TaskExecutorTest {
     @Test
     fun registeringDuplicateTypedNameThrowsAfterCreatingTheTask() {
         val builder = TaskGraphBuilder()
-        builder.registerTask(ConstantTask(ConstantTaskName("P"), value = 1))
+        builder.registerTask { ConstantTask(ConstantTaskName("P"), value = 1) }
         var created = false
         val error = assertFailsWith<IllegalStateException> {
             builder.registerTask {
@@ -358,7 +359,7 @@ class TaskExecutorTest {
     @Test
     fun readingDependencyResultInAnotherExecutionContextThrows() = runTestWithMdc {
         val builder = TaskGraphBuilder()
-        builder.registerTask(ConstantTask(ConstantTaskName("P"), value = 1))
+        builder.registerTask { ConstantTask(ConstantTaskName("P"), value = 1) }
         lateinit var dependency: TaskDependency<NumberResult>
         val sum = builder.registerTask {
             dependency = dependOn(ConstantTaskName("P"))
@@ -377,7 +378,7 @@ class TaskExecutorTest {
     @Test
     fun readingDependencyLeakedToAnotherTaskThrows() = runTestWithMdc {
         val builder = TaskGraphBuilder()
-        builder.registerTask(ConstantTask(ConstantTaskName("P"), value = 1))
+        builder.registerTask { ConstantTask(ConstantTaskName("P"), value = 1) }
         lateinit var dependency: TaskDependency<NumberResult>
         builder.registerTask {
             dependency = dependOn(ConstantTaskName("P"))
@@ -396,7 +397,7 @@ class TaskExecutorTest {
     @Test
     fun creatingDependencyAfterRegistrationThrows() {
         val builder = TaskGraphBuilder()
-        builder.registerTask(ConstantTask(ConstantTaskName("P"), value = 1))
+        builder.registerTask { ConstantTask(ConstantTaskName("P"), value = 1) }
         lateinit var leakedBuilder: TaskDependencyBuilder
         builder.registerTask {
             leakedBuilder = contextOf<TaskDependencyBuilder>()
@@ -431,6 +432,15 @@ class TaskExecutorTest {
 
     private fun testTaskName(name: String) = TestTaskName(name)
 
+    private fun TaskGraphBuilder.registerTestTask(
+        name: String,
+        dependsOn: List<TestTaskName> = [],
+        action: suspend () -> Unit = {},
+    ): TaskName<TaskResult> = registerTask {
+        dependsOn.forEach { val _ = dependOn(it) }
+        TestTask(name, action)
+    }
+
     private class TestTaskName(name: String) : ProjectTaskName<TaskResult>(name, name)
 
     private inner class TestTask(
@@ -444,9 +454,7 @@ class TaskExecutorTest {
             get() = testTaskName(name)
 
         context(executionContext: TaskGraphExecutionContext)
-        override suspend fun run(
-            dependenciesResult: List<TaskResult>,
-        ): TaskResult {
+        override suspend fun run(): TaskResult {
             val currentTasksCount = runningTasksCount.incrementAndGet()
             maxParallelTasksCount.updateAndGet { max -> max(max, currentTasksCount) }
             try {
@@ -477,7 +485,7 @@ class TaskExecutorTest {
             get() = ExecutionPool.IoIntensive
 
         context(executionContext: TaskGraphExecutionContext)
-        override suspend fun run(dependenciesResult: List<TaskResult>): NumberResult {
+        override suspend fun run(): NumberResult {
             synchronized(executed) { executed.add(taskName.id.value) }
             return NumberResult(value)
         }
@@ -492,7 +500,7 @@ class TaskExecutorTest {
             get() = ExecutionPool.IoIntensive
 
         context(executionContext: TaskGraphExecutionContext)
-        override suspend fun run(dependenciesResult: List<TaskResult>): NumberResult {
+        override suspend fun run(): NumberResult {
             synchronized(executed) { executed.add(taskName.id.value) }
             return NumberResult(operands.sumOf { it.result.value })
         }

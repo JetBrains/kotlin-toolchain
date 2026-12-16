@@ -33,7 +33,7 @@ class GetAndroidPlatformFileFromPackageTask(
         get() = ExecutionPool.IoIntensive
 
     context(executionContext: TaskGraphExecutionContext)
-    override suspend fun run(dependenciesResult: List<TaskResult>): Result =
+    override suspend fun run(): Result =
         Result(provisionAndroidPackage(packageRequest, androidSdkProvider))
 
     data class Result(
