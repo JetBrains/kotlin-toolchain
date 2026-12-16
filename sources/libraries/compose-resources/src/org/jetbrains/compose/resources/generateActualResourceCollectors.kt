@@ -69,7 +69,9 @@ fun generateActualResourceCollectors(
             logger?.warn("Unknown file name: `$inputFile`")
             null
         }
-    }.groupBy({ it.first }, { it.second })
+    }
+        .groupBy({ it.first }, { it.second })
+        .mapValues { it.value.sorted() }
 
     getActualResourceCollectorsFileSpec(
         packageName = packageName,
