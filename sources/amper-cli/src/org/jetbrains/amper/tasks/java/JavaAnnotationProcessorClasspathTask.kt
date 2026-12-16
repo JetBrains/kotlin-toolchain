@@ -8,7 +8,9 @@ import org.jetbrains.amper.engine.Compilation
 import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.Task
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.tasks.AbstractResolveJvmExternalDependenciesTask
 import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.tasks.jvm.JvmRuntimeClasspathTask
@@ -16,6 +18,8 @@ import java.nio.file.Path
 
 internal class JavaAnnotationProcessorClasspathTask(
     override val taskName: Name,
+    private val externalDependencies: TaskDependency<AbstractResolveJvmExternalDependenciesTask.Result>,
+    private val runtimeClasspathDependencies: List<TaskDependency<JvmRuntimeClasspathTask.Result>>,
 ) : Task<JavaAnnotationProcessorClasspathTask.Result> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
@@ -24,20 +28,14 @@ internal class JavaAnnotationProcessorClasspathTask(
     override suspend fun run(
         dependenciesResult: List<TaskResult>
     ): Result = Result(
-        processorClasspath = buildRuntimeClasspath(dependenciesResult),
+        processorClasspath = buildRuntimeClasspath(),
     )
 
-    private fun buildRuntimeClasspath(dependenciesResult: List<TaskResult>): List<Path> {
-        val localProcessorsRuntimeClasspath = dependenciesResult.filterIsInstance<JvmRuntimeClasspathTask.Result>()
-            .flatMap { it.jvmRuntimeClasspath }
-        val externalProcessorDependencies =
-            dependenciesResult.filterIsInstance<AbstractResolveJvmExternalDependenciesTask.Result>()
-                .singleOrNull()
-                ?.externalJars
-                ?: error(
-                    "${ResolveJavaAnnotationProcessorDependenciesTask::class.simpleName} result is not found in " +
-                            "dependencies of ${JavaAnnotationProcessorClasspathTask::class.simpleName}"
-                )
+    context(_: TaskGraphExecutionContext)
+    private fun buildRuntimeClasspath(): List<Path> {
+        val localProcessorsRuntimeClasspath = runtimeClasspathDependencies
+            .flatMap { it.result.jvmRuntimeClasspath }
+        val externalProcessorDependencies = externalDependencies.result.externalJars
 
         return (localProcessorsRuntimeClasspath + externalProcessorDependencies).distinct()
     }

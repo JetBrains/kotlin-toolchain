@@ -28,7 +28,9 @@ import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.engine.Compilation
 import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.RunTask
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.LeafFragment
 import org.jetbrains.amper.frontend.Platform
@@ -45,13 +47,15 @@ import org.jetbrains.amper.frontend.schema.AndroidVersion as AmperAndroidVersion
 
 const val headlessEmulatorModePropertyName = "org.jetbrains.amper.android.emulator.headless"
 
-class AndroidRunTask(
+internal class AndroidRunTask(
     override val taskName: Name,
     override val module: AmperModule,
     override val buildType: BuildType,
     private val runSettings: MobileRunSettings,
     private val androidSdkPath: Path,
     private val avdPath: Path,
+    private val androidPlatformPackages: List<TaskDependency<GetAndroidPlatformFileFromPackageTask.Result>>,
+    private val androidBuild: TaskDependency<AndroidDelegatedGradleTask.Result>,
 ) : RunTask<AndroidRunTask.Result> {
     override val platform: Platform
         get() = Platform.ANDROID
@@ -65,9 +69,9 @@ class AndroidRunTask(
         val androidFragment = fragments.filterIsInstance<LeafFragment>().singleOrNull()
             ?: error("Only one $platform fragment is expected")
 
-        val emulatorExecutable = (dependenciesResult
-            .filterIsInstance<GetAndroidPlatformFileFromPackageTask.Result>()
-            .flatMap { it.outputs.filter { it.endsWith("emulator") } }.singleOrNull()
+        val emulatorExecutable = (androidPlatformPackages
+            .flatMap { it.result.outputs }
+            .singleOrNull { it.endsWith("emulator") }
             ?: error("Emulator not found")).resolve("emulator")
 
         val androidTools = AndroidTools(androidSdkPath, avdPath, emulatorExecutable)
@@ -81,8 +85,7 @@ class AndroidRunTask(
             userReadableError(message = e.message, cause = e.cause)
         }
 
-        val apk = dependenciesResult.filterIsInstance<AndroidDelegatedGradleTask.Result>()
-            .singleOrNull()?.artifacts?.firstOrNull() ?: error("Apk not found")
+        val apk = androidBuild.result.artifacts.firstOrNull() ?: error("Apk not found")
 
         // https://developer.android.com/about/versions/14/behavior-changes-all
         val unsupportedMinSdk = androidFragment.settings.android.minSdk <= AmperAndroidVersion(23)

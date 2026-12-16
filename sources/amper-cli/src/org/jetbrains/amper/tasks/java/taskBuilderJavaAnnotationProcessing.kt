@@ -21,36 +21,35 @@ fun ProjectTasksBuilder.setupJavaAnnotationProcessingTasks() {
                 return@withEach
             }
             val processorDRTaskName = ResolveJavaAnnotationProcessorDependenciesTask.Name(Compilation(module, platform, isTest))
-            tasks.registerTask(
-                task = ResolveJavaAnnotationProcessorDependenciesTask(
+            tasks.registerTask {
+                ResolveJavaAnnotationProcessorDependenciesTask(
                     taskName = processorDRTaskName,
                     module = module,
                     fragments = fragments,
                     userCacheRoot = context.userCacheRoot,
                     incrementalCache = context.incrementalCache,
                 )
-            )
+            }
 
             val processorModuleDepsPaths = fragments.flatMap { it.settings.java.annotationProcessing.processors }
                 .filterIsInstance<UnscopedModuleDependency>()
                 .map { it.path }
             val processorModuleDeps = model.modules.filter { it.source.moduleDir in processorModuleDepsPaths }
 
-            val processorClasspathTaskName = JavaAnnotationProcessorClasspathTask.Name(Compilation(module, platform, isTest))
-            tasks.registerTask(
-                task = JavaAnnotationProcessorClasspathTask(processorClasspathTaskName),
-                dependsOn = buildList {
-                    add(processorDRTaskName)
-                    addAll(processorModuleDeps.map { processorModuleDep ->
-                        JvmRuntimeClasspathTask.Name(
+            tasks.registerTask {
+                JavaAnnotationProcessorClasspathTask(
+                    taskName = JavaAnnotationProcessorClasspathTask.Name(Compilation(module, platform, isTest)),
+                    externalDependencies = dependOn(processorDRTaskName),
+                    runtimeClasspathDependencies = processorModuleDeps.map { processorModuleDep ->
+                        dependOn(JvmRuntimeClasspathTask.Name(
                             Compilation(
                                 module = processorModuleDep,
                                 platform = Platform.JVM,
                                 isTest = false,
                             )
-                        )
-                    })
-                }
-            )
+                        ))
+                    },
+                )
+            }
         }
 }

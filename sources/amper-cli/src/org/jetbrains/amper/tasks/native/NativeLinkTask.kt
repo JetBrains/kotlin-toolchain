@@ -23,11 +23,11 @@ import org.jetbrains.amper.engine.BuildTask
 import org.jetbrains.amper.engine.Compilation
 import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.ExecutionPool
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.requireSingleDependency
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
-import org.jetbrains.amper.frontend.TaskId
 import org.jetbrains.amper.frontend.dr.resolver.ModuleDependencies
 import org.jetbrains.amper.frontend.fragmentsTargeting
 import org.jetbrains.amper.frontend.isDescendantOf
@@ -70,15 +70,14 @@ internal class NativeLinkTask(
     override val isTest: Boolean,
     override val buildType: BuildType,
     val compilationType: KotlinCompilationType,
-    /**
-     * The name of the task that produces the klib for the sources of this module.
-     */
-    val compileKLibTaskId: TaskId,
-    /**
-     * Task names that produce klibs that need to be exposed as API in the resulting artifact.
-     */
-    val exportedKLibTaskIds: Set<TaskId>,
+    private val compileKLib: TaskDependency<NativeCompileKlibTask.Result>,
+    private val externalDependencies: TaskDependency<ResolveExternalDependenciesTask.Result>,
+    private val compileDependencies: List<TaskDependency<NativeCompileKlibTask.Result>>,
+    private val exportedDependencies: List<TaskDependency<NativeCompileKlibTask.Result>>,
     private val processRunner: ProcessRunner,
+    private val compilerPluginsDependency: TaskDependency<DownloadCompilerPluginsTask.Result>,
+    private val nativeCompilerDependency: TaskDependency<ProvideKotlinNativeCompilerTask.Result>,
+    private val xcodeBuildSettingsDependency: TaskDependency<TaskResult>?,
     private val xcodeBuildSettingsResolution: XcodeBuildSettingsResolution,
 ): ArtifactTaskBase<NativeLinkTask.Result>(), BuildTask<NativeLinkTask.Result> {
     init {
@@ -128,17 +127,12 @@ internal class NativeLinkTask(
             error("Zero fragments in module ${module.userReadableName} for platform $platform isTest=$isTest")
         }
 
-        val externalKLibs = dependenciesResult
-            .filterIsInstance<ResolveExternalDependenciesTask.Result>()
-            .flatMap { it.compileClasspath } // runtime dependencies including transitive
+        val externalKLibs = externalDependencies.result.compileClasspath // runtime dependencies including transitive
             .distinct()
             .filterKLibs()
             .toList()
 
-        val includeArtifactDependency = dependenciesResult
-            .filterIsInstance<NativeCompileKlibTask.Result>()
-            .firstOrNull { it.taskId == compileKLibTaskId }
-            ?: error("The result of the klib compilation task (${compileKLibTaskId.value}) was not found")
+        val includeArtifactDependency = compileKLib.result
         val includeArtifact = includeArtifactDependency.compiledKlib
         if (includeArtifact == null && isTest) {
             // We may skip linking for test specifically if there's no compiled code in the fragments.
@@ -149,13 +143,8 @@ internal class NativeLinkTask(
             )
         }
 
-        val compileKLibDependencies = dependenciesResult
-            .filterIsInstance<NativeCompileKlibTask.Result>()
-            .filter { it.taskId != compileKLibTaskId }
-
-        val exportedKLibDependencies = compileKLibDependencies
-            .filter { it.taskId in exportedKLibTaskIds }
-        check(exportedKLibDependencies.size == exportedKLibTaskIds.size)
+        val compileKLibDependencies = compileDependencies.map { it.result }
+        val exportedKLibDependencies = exportedDependencies.map { it.result }
 
         val compiledKLibs = compileKLibDependencies.mapNotNull { it.compiledKlib } +
                 cinteropKlibs.flatMap { it.allKlibs() }
@@ -176,7 +165,7 @@ internal class NativeLinkTask(
 
         val binaryOptions = if (compilationType == KotlinCompilationType.IOS_FRAMEWORK) {
             val appBundleId = xcodeBuildSettingsResolution
-                .getResolver(buildType, dependenciesResult).productBundleIdentifier
+                .getResolver(buildType, listOfNotNull(xcodeBuildSettingsDependency?.result)).productBundleIdentifier
             // Format framework's bundleId based on app's bundleId
             val frameworkBundleId = "$appBundleId.kotlin.framework"
             logger.debug("Using framework bundleId: `$frameworkBundleId`")
@@ -192,7 +181,7 @@ internal class NativeLinkTask(
             if (dependencyCacheRoots.isEmpty()) []
             else dependencyCacheRoots.map { it.pathString } + nativeIcCacheDir.pathString
 
-        val compilerPlugins = dependenciesResult.requireSingleDependency<DownloadCompilerPluginsTask.Result>().plugins
+        val compilerPlugins = compilerPluginsDependency.result.plugins
 
         val inputFiles = buildList {
             includeArtifact?.let(::add)
@@ -230,7 +219,7 @@ internal class NativeLinkTask(
 
             val artifactPath = taskOutputRoot.path.resolve(compilationType.outputFilename(module, platform, isTest))
 
-            val nativeCompiler = dependenciesResult.requireKotlinNativeCompiler(kotlinUserSettings.compilerVersion)
+            val nativeCompiler = nativeCompilerDependency.result.compiler
             val swiftPMLinkerOpts = swiftPMImportParsedLdCall?.parsedLdCall?.ldArgsForExecutable ?: emptyList()
 
             val nativeCaches = nativeCachesFor(

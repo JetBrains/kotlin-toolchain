@@ -46,7 +46,7 @@ class PluginsTest : CliTestBase() {
             assertStdoutContains("task :app1:generate-konfig@build-konfig -> :build-konfig-plugin:runtimeClasspathJvm")
             assertStdoutContains(
                 "task :app1:print-generated-sources@build-konfig -> " +
-                        ":build-konfig-plugin:runtimeClasspathJvm, :app1:generate-konfig@build-konfig"
+                        ":app1:generate-konfig@build-konfig, :build-konfig-plugin:runtimeClasspathJvm"
             )
         }
 

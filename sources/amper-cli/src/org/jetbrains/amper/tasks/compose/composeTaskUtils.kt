@@ -9,8 +9,6 @@ import org.jetbrains.amper.core.AmperUserCacheRoot
 import org.jetbrains.amper.core.extract.extractFileToCacheLocation
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.schema.effectiveArtifactId
-import org.jetbrains.amper.tasks.ResolveExternalDependenciesTask
-import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.tasks.rootFragment
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
@@ -80,14 +78,6 @@ private fun AmperModule.inferPackageNameFromModule(): List<String> = listOf(user
 private fun String.asUnderscoredIdentifier(): String =
     replace('-', '_')
         .let { if (it.isNotEmpty() && it.first().isDigit()) "_$it" else it }
-
-/**
- * The KMP resources archives published by the external dependencies, as resolved by the tasks we depend on.
- */
-internal fun List<TaskResult>.kmpResourcesArchives(): List<Path> = this
-    .filterIsInstance<ResolveExternalDependenciesTask.Result>()
-    .flatMap { it.kmpResourcesArchives }
-    .distinct()
 
 /**
  * The Compose resources of the modules that already merged theirs, one origin per module: they are kept apart to be

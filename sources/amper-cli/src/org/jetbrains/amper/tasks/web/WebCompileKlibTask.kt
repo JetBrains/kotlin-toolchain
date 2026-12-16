@@ -22,9 +22,10 @@ import org.jetbrains.amper.compilation.singleLeafFragment
 import org.jetbrains.amper.compilation.validSourceFileExtensions
 import org.jetbrains.amper.engine.BuildTask
 import org.jetbrains.amper.engine.ExecutionPool
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
-import org.jetbrains.amper.engine.requireSingleDependency
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Fragment
 import org.jetbrains.amper.frontend.Platform
@@ -68,6 +69,10 @@ internal abstract class WebCompileKlibTask(
     override val buildType: BuildType? = null,
     private val processRunner: ProcessRunner,
     private val terminal: Terminal,
+    private val externalDependencies: TaskDependency<ResolveExternalDependenciesTask.Result>,
+    private val compileDependencies: List<TaskDependency<Result>>,
+    private val compilerDependency: TaskDependency<ProvideEmbeddableKotlinCompilerTask.Result>,
+    private val compilerPluginsDependency: TaskDependency<DownloadCompilerPluginsTask.Result>,
 ) : ArtifactTaskBase<WebCompileKlibTask.Result>(), BuildTask<WebCompileKlibTask.Result> {
 
     abstract val expectedPlatform: Platform
@@ -102,9 +107,7 @@ internal abstract class WebCompileKlibTask(
         // Exported compile transitive dependencies only (aligned with what KGP does for JS/Wasm).
         // JS/Wasm KLIBs record no "depends" in their manifest (unlike Kotlin/Native ones),
         // and the compiler's KLIB loader never resolves transitive dependencies by itself.
-        val externalDependencies = dependenciesResult
-            .filterIsInstance<ResolveExternalDependenciesTask.Result>()
-            .flatMap { it.compileClasspath }
+        val externalClasspath = externalDependencies.result.compileClasspath
             .distinct()
             .filterLoadableKLibs()
             .toList()
@@ -112,11 +115,11 @@ internal abstract class WebCompileKlibTask(
         logger.debug(
             "" +
                     "${expectedPlatform.name} compile ${module.userReadableName} -- collected external dependencies" +
-                    if (externalDependencies.isNotEmpty()) "\n" else "" +
-                            externalDependencies.sorted().joinToString("\n").prependIndent("  ")
+                    if (externalClasspath.isNotEmpty()) "\n" else "" +
+                            externalClasspath.sorted().joinToString("\n").prependIndent("  ")
         )
 
-        val compileModuleDependencies = dependenciesResult.filterIsInstance<Result>()
+        val compileModuleDependencies = compileDependencies.map { it.result }
 
         val compiledKlibModuleDependencies = compileModuleDependencies
             .mapNotNull { it.compiledKlib }
@@ -124,9 +127,9 @@ internal abstract class WebCompileKlibTask(
 
         val kotlinUserSettings = fragments.singleLeafFragment().serializableKotlinSettings()
 
-        val compiler = dependenciesResult.requireSingleDependency<ProvideEmbeddableKotlinCompilerTask.Result>().compiler
+        val compiler = compilerDependency.result.compiler
 
-        val libraryPaths = compiledKlibModuleDependencies + externalDependencies
+        val libraryPaths = compiledKlibModuleDependencies + externalClasspath
 
         val additionalSources = additionalKotlinJavaSourceDirs.map { artifact ->
             SourceRoot(
@@ -141,7 +144,7 @@ internal abstract class WebCompileKlibTask(
         } else null
 
         val sources = fragments.flatMap { it.sourceRoots } + additionalSources.map { it.path }
-        val compilerPlugins = dependenciesResult.requireSingleDependency<DownloadCompilerPluginsTask.Result>().plugins
+        val compilerPlugins = compilerPluginsDependency.result.plugins
 
         val artifact = incrementalCache.execute(
             key = taskName.id.value,

@@ -85,8 +85,8 @@ fun ProjectTasksBuilder.setupIosTasks(moduleDependenciesMap: Map<AmperModule, Mo
         .filterModuleType { it == ProductType.IOS_APP }
         .withEach {
             val taskName = IosComposeResourcesTask.Name(Compilation(module, platform))
-            tasks.registerTask(
-                task = IosComposeResourcesTask(
+             tasks.registerTask(taskName) {
+                IosComposeResourcesTask(
                     taskName = taskName,
                     leafFragment = module.leafFragments.single {
                         it.platform == platform && !it.isTest
@@ -95,10 +95,9 @@ fun ProjectTasksBuilder.setupIosTasks(moduleDependenciesMap: Map<AmperModule, Mo
                     incrementalCache = context.incrementalCache,
                     taskOutputRoot = context.getTaskOutputPath(taskName),
                     userCacheRoot = context.userCacheRoot,
-                ),
-                // to get the archives with KMP resources of the external dependencies
-                dependsOn = [ResolveExternalDependenciesTask.Name(Compilation(module, platform, isTest = false))],
-            )
+                    externalDependencies = dependOn(ResolveExternalDependenciesTask.Name(Compilation(module, platform, isTest = false))),
+                )
+            }
         }
 
     allModules()

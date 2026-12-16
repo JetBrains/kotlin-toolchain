@@ -10,8 +10,10 @@ import org.jetbrains.amper.cli.telemetry.setAmperModule
 import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.engine.Compilation
 import org.jetbrains.amper.engine.CompilationTaskName
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TestTask
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.processes.output.ProcessOutputMode
@@ -29,12 +31,13 @@ import org.jetbrains.amper.util.BuildType
 import org.slf4j.LoggerFactory
 import kotlin.io.path.pathString
 
-class NativeTestTask(
+internal class NativeTestTask(
     override val module: AmperModule,
     private val runSettings: NativeTestRunSettings,
     override val platform: Platform,
     override val buildType: BuildType,
     private val processRunner: ProcessRunner,
+    private val linkedBinary: TaskDependency<NativeLinkTask.Result>,
 ) : ArtifactTaskBase<EmptyTaskResult>(), TestTask<EmptyTaskResult> {
     override val taskName: Name = Name(Compilation(module, platform, isTest = false, buildType))
 
@@ -55,10 +58,7 @@ class NativeTestTask(
             return EmptyTaskResult
         }
 
-        val compileTaskResult = dependenciesResult.filterIsInstance<NativeLinkTask.Result>().singleOrNull()
-            ?: error("Could not find a single compile task in dependencies of $taskName")
-
-        val executable = compileTaskResult.linkedBinary
+        val executable = linkedBinary.result.linkedBinary
         if (executable == null) {
             logger.debug("No test binary was found for ${platform.pretty}, skipping test run")
             return EmptyTaskResult

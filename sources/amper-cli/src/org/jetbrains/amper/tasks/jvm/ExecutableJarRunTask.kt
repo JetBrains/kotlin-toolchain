@@ -11,20 +11,22 @@ import org.jetbrains.amper.cli.context.AmperProjectTempRoot
 import org.jetbrains.amper.core.AmperUserCacheRoot
 import org.jetbrains.amper.engine.Compilation
 import org.jetbrains.amper.engine.CompilationTaskName
+  import org.jetbrains.amper.engine.TaskDependency
+import org.jetbrains.amper.engine.TaskGraphExecutionContext
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.incrementalcache.IncrementalCache
 import org.jetbrains.amper.jdk.provisioning.JdkProvider
 import org.jetbrains.amper.problems.reporting.ProblemReporter
 import org.jetbrains.amper.tasks.EmptyTaskResult
 import org.jetbrains.amper.tasks.JvmMainRunSettings
-import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.util.BuildType
 import java.nio.file.Path
 
 /**
  * Task that runs an executable JAR file created by [ExecutableJarTask]
  */
-class ExecutableJarRunTask(
+internal class ExecutableJarRunTask(
     taskName: Name,
     module: AmperModule,
     userCacheRoot: AmperUserCacheRoot,
@@ -35,6 +37,8 @@ class ExecutableJarRunTask(
     incrementalCache: IncrementalCache? = null,
     jdkProvider: JdkProvider,
     processRunner: ProcessRunner,
+    private val executableJarDependency: TaskDependency<ExecutableJarTask.Result>,
+    jdkDependency: TaskDependency<ProvideJdkTask.Result>,
 ) : AbstractJvmRunTask(
     taskName = taskName,
     module = module,
@@ -46,26 +50,27 @@ class ExecutableJarRunTask(
     incrementalCache = incrementalCache,
     jdkProvider = jdkProvider,
     processRunner = processRunner,
+    runtimeClasspathDependency = null,
+    jdkDependency = jdkDependency,
 ) {
     override val buildType get() = BuildType.Release
 
-    context(_: ProblemReporter)
-    override suspend fun getJvmArgs(dependenciesResult: List<TaskResult>): List<String> =
+    context(_: ProblemReporter, executionContext: TaskGraphExecutionContext)
+    override suspend fun getJvmArgs(): List<String> =
         // Add -jar and the jar path to JVM args
-        runSettings.userJvmArgs + listOf("-ea", "-jar", findExecutableJarPath(dependenciesResult).toString())
+        runSettings.userJvmArgs + listOf("-ea", "-jar", findExecutableJarPath().toString())
 
-    context(_: ProblemReporter)
-    override suspend fun getClasspath(dependenciesResult: List<TaskResult>): List<Path> =
+    context(executionContext: TaskGraphExecutionContext)
+    override suspend fun getClasspath(): List<Path> =
         // When using -jar, the classpath is ignored, so we return an empty list
         emptyList()
 
-    override suspend fun getMainClass(dependenciesResult: List<TaskResult>): String =
+    override suspend fun getMainClass(): String =
         // When using -jar, the main class is specified in the JAR manifest, so we return dummy
         "dummy"
 
-    private fun findExecutableJarPath(dependenciesResult: List<TaskResult>): Path =
-        dependenciesResult.filterIsInstance<ExecutableJarTask.Result>().singleOrNull()?.jarPath
-            ?: error("Could not find a suitable JAR task result in dependencies of ${taskName.id.value}")
+    context(_: TaskGraphExecutionContext)
+    private fun findExecutableJarPath(): Path = executableJarDependency.result.jarPath
 
     class Name(compilation: Compilation) : CompilationTaskName<EmptyTaskResult>(
         compilation = compilation,

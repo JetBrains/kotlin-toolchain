@@ -50,71 +50,82 @@ fun ProjectTasksBuilder.setupTasksFromPlugins(moduleDependenciesMap: Map<AmperMo
                         }
                 }
             }
-            for (request in taskDescription.requestedCompilationArtifacts) {
-                val compilation = Compilation(request.from, Platform.JVM)
-                taskDependencies += when (request.node.kind) {
-                    ShadowCompilationArtifactKind.Jar -> JvmClassesJarTask.Name(compilation)
-                    ShadowCompilationArtifactKind.Classes -> JvmMergedClassesTask.Name(compilation)
-                }
-            }
             taskDependencies += taskDescription.requestedClasspaths.map { classpathRequest ->
                 val resolutionScope = when(classpathRequest.node.scope) {
                     ShadowResolutionScope.Runtime -> ResolutionScope.RUNTIME
                     ShadowResolutionScope.Compile -> ResolutionScope.COMPILE
                 }
                 val taskName = ResolveClasspathRequestTask.Name(module, taskDescription, classpathRequest)
-                val task = ResolveClasspathRequestTask(
-                    taskName = taskName,
-                    classpathRequest = classpathRequest,
-                )
-                tasks.registerTask(
-                    task,
-                    dependsOn = buildList {
-                        if (resolutionScope != ResolutionScope.COMPILE) {
-                            classpathRequest.localDependencies.forEach { module ->
-                                add(JvmClassesJarTask.Name(Compilation(module, Platform.JVM)))
-                                val moduleDependencies = moduleDependenciesMap[module]!!
-                                moduleDependencies.getModuleDependencies(
-                                    isTest = false,
-                                    platform = Platform.JVM,
-                                    dependencyReason = resolutionScope,
-                                ).forEach {
-                                    add(JvmClassesJarTask.Name(Compilation(it, Platform.JVM)))
+                val resolveExternalTaskName =
+                    ResolveCustomExternalDependenciesTask.Name(module, taskName, classpathRequest)
+                tasks.registerTask(ResolveCustomExternalDependenciesTask(
+                    taskName = resolveExternalTaskName,
+                    module = module,
+                    incrementalCache = context.incrementalCache,
+                    userCacheRoot = context.userCacheRoot,
+                    resolutionScope = resolutionScope,
+                    localDependencies = classpathRequest.localDependencies,
+                    externalDependencies = classpathRequest.externalDependencies,
+                ))
+                tasks.registerTask {
+                    ResolveClasspathRequestTask(
+                        taskName = taskName,
+                        classpathRequest = classpathRequest,
+                        moduleJars = buildList {
+                            if (resolutionScope != ResolutionScope.COMPILE) {
+                                classpathRequest.localDependencies.forEach { module ->
+                                    add(dependOn(JvmClassesJarTask.Name(Compilation(module, Platform.JVM))))
+                                    val moduleDependencies = moduleDependenciesMap[module]!!
+                                    moduleDependencies.getModuleDependencies(
+                                        isTest = false,
+                                        platform = Platform.JVM,
+                                        dependencyReason = resolutionScope,
+                                    ).forEach {
+                                        add(dependOn(JvmClassesJarTask.Name(Compilation(it, Platform.JVM))))
+                                    }
                                 }
                             }
-                        }
-
-                        val resolveExternalTaskName =
-                            ResolveCustomExternalDependenciesTask.Name(module, taskName, classpathRequest)
-                        tasks.registerTask(ResolveCustomExternalDependenciesTask(
-                            taskName = resolveExternalTaskName,
-                            module = module,
-                            incrementalCache = context.incrementalCache,
-                            userCacheRoot = context.userCacheRoot,
-                            resolutionScope = resolutionScope,
-                            localDependencies = classpathRequest.localDependencies,
-                            externalDependencies = classpathRequest.externalDependencies,
-                        ))
-                        add(resolveExternalTaskName)
-                    }
-                )
+                        },
+                        externalDependencies = dependOn(resolveExternalTaskName),
+                    )
+                }
                 taskName
             }
-            val task = TaskFromPlugin(
-                taskName = TaskFromPlugin.Name(taskDescription),
-                module = module,
-                description = taskDescription,
-                buildOutputRoot = context.buildOutputRoot,
-                terminal = context.terminal,
-                incrementalCache = context.incrementalCache,
-            )
-            tasks.registerTask(
-                task, dependsOn = buildList {
-                    addAll(taskDependencies)
-                    add(JvmRuntimeClasspathTask.Name(Compilation(taskDescription.codeSource, Platform.JVM, isTest = false)))
-                    addAll(taskDescription.dependsOn.map { TaskFromPlugin.Name(it) })
+            tasks.registerTask {
+                for (name in taskDependencies) {
+                    val _ = dependOn(name)
                 }
-            )
+                for (it in taskDescription.dependsOn) {
+                    val _ = dependOn(TaskFromPlugin.Name(it))
+                }
+                TaskFromPlugin(
+                    module = module,
+                    description = taskDescription,
+                    buildOutputRoot = context.buildOutputRoot,
+                    terminal = context.terminal,
+                    incrementalCache = context.incrementalCache,
+                    compilationResults = buildMap {
+                        for (request in taskDescription.requestedCompilationArtifacts) {
+                            val compilation = Compilation(request.from, Platform.JVM)
+                            this[request.node] = when (request.node.kind) {
+                                ShadowCompilationArtifactKind.Jar ->
+                                    TaskFromPlugin.CompilationArtifactDependency.Jar(
+                                        dependOn(JvmClassesJarTask.Name(compilation)),
+                                    )
+                                ShadowCompilationArtifactKind.Classes ->
+                                    TaskFromPlugin.CompilationArtifactDependency.Classes(
+                                        dependOn(JvmMergedClassesTask.Name(compilation))
+                                    )
+                            }
+                        }
+                    },
+                    runtimeClasspathDependency = dependOn(
+                        JvmRuntimeClasspathTask.Name(
+                            Compilation(taskDescription.codeSource, Platform.JVM, isTest = false)
+                        )
+                    ),
+                )
+            }
         }
     }
 }

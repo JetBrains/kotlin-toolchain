@@ -19,9 +19,10 @@ import org.jetbrains.amper.ProcessRunner
 import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.engine.Compilation
 import org.jetbrains.amper.engine.CompilationTaskName
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TestTask
-import org.jetbrains.amper.engine.requireSingleDependency
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.nodejs.NodeJsDist
@@ -55,7 +56,7 @@ import kotlin.time.Duration.Companion.seconds
 
 private val TEST_RUN_TIMEOUT: Duration = 30.seconds
 
-class BrowserTestTask(
+internal class BrowserTestTask(
     override val taskName: Name,
     override val platform: Platform,
     override val buildType: BuildType,
@@ -65,6 +66,8 @@ class BrowserTestTask(
     private val nodeJsProvider: NodeJsProvider,
     private val pnpmProvider: PnpmProvider,
     private val taskOutputPath: TaskOutputRoot,
+    private val builtAppDependency: TaskDependency<WasmJsBuildTaskBase.Result>,
+    private val npmInstallDependency: TaskDependency<NpmInstallTask.Result>,
 ) : TestTask<EmptyTaskResult> {
 
     context(executionContext: TaskGraphExecutionContext)
@@ -76,9 +79,9 @@ class BrowserTestTask(
                     "because Kotlin/Wasm tests are all untagged, and the given tag filters exclude untagged tests")
             return EmptyTaskResult
         }
-        val builtApp = dependenciesResult.requireSingleDependency<WasmJsBuildTaskBase.Result>().appPath
+        val builtApp = builtAppDependency.result.appPath
             ?: return EmptyTaskResult
-        val nodeModulesPath = dependenciesResult.requireSingleDependency<NpmInstallTask.Result>().nodeModulesPath
+        val nodeModulesPath = npmInstallDependency.result.nodeModulesPath
 
         return coroutineScope {
             val server = setupServer(

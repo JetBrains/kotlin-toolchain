@@ -8,7 +8,9 @@ import org.jetbrains.amper.engine.Compilation
 import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.Task
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.tasks.ClasspathElementType
 import org.jetbrains.amper.tasks.ClasspathProvider
@@ -19,21 +21,22 @@ class JvmRuntimeClasspathTask(
     override val taskName: Name,
     private val module: AmperModule,
     private val isTest: Boolean,
+    private val classpathElements: List<TaskDependency<ClasspathProvider>>,
 ): Task<JvmRuntimeClasspathTask.Result> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
 context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(dependenciesResult: List<TaskResult>): Result {
-        val classpathElements = dependenciesResult.filterIsInstance<ClasspathProvider>()
-        check(classpathElements.isNotEmpty()) {
+        val classpathElementResults = classpathElements.map { it.result }
+        check(classpathElementResults.isNotEmpty()) {
             "No ${ClasspathProvider::class.simpleName} results are found in task dependencies"
         }
-        check(classpathElements.count { it.classpathElementType == ClasspathElementType.ExternalMavenDependencies } <= 1) {
+        check(classpathElementResults.count { it.classpathElementType == ClasspathElementType.ExternalMavenDependencies } <= 1) {
             "Only one classpath element bringing external Maven dependencies is allowed. All external dependencies " +
                     "should be resolved together so that conflict resolution can do its job properly."
         }
-        val classpath = classpathElements
+        val classpath = classpathElementResults
             .sortedBy { it.classpathElementType.order }
             .flatMap { it.runtimeClasspath }
             .distinct()

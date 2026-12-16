@@ -5,6 +5,7 @@
 package org.jetbrains.amper.tasks
 
 import org.jetbrains.amper.engine.Compilation
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskName
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
@@ -165,29 +166,38 @@ fun ProjectTasksBuilder.setupCommonTasks(moduleDependenciesMap: Map<AmperModule,
         .withEach {
             if (module.isPublishingEnabled()) {
                 val prepareMavenPublishablesTaskName = PrepareMavenPublishablesTask.Name(module)
-                tasks.registerTask(
+                tasks.registerTask {
+                    val externalDependencies: MutableList<TaskDependency<ResolveExternalDependenciesTask.Result>> = []
+                    // TODO: Make a sealed task result for this.
+                    val publishableDependencies: MutableList<TaskDependency<TaskResult>> = []
+                    module.leafPlatforms.forEach { platform ->
+                        tasksWithPlatformSpecificPublishablesFor(platform).forEach { publishableTaskName ->
+                            publishableDependencies += dependOn(publishableTaskName)
+                        }
+                        module.composeResourcesArchiveTaskName(platform)?.let { publishableTaskName ->
+                            publishableDependencies += dependOn(publishableTaskName)
+                        }
+                        if (module.shouldPublishSourcesJars()) {
+                            publishableDependencies += dependOn(SourcesJarTask.Name(Compilation(module, platform)))
+                        }
+                        publishableDependencies += dependOn(JavadocJarTask.Name(Compilation(module, platform)))
+                        // we need dependencies to get publication coordinate overrides (e.g. -jvm variant)
+                        externalDependencies += dependOn(
+                            ResolveExternalDependenciesTask.Name(Compilation(module, platform, isTest = false))
+                        )
+                    }
+                    if (module.isMultiplatformPublication()) {
+                        publishableDependencies += dependOn(AssembleAllMetadataTask.Name(module))
+                    }
                     PrepareMavenPublishablesTask(
                         taskName = prepareMavenPublishablesTaskName,
                         module = module,
                         taskOutputRoot = context.getTaskOutputPath(prepareMavenPublishablesTaskName),
                         incrementalCache = context.incrementalCache,
-                    ),
-                    dependsOn = buildList {
-                        module.leafPlatforms.forEach { platform ->
-                            addAll(tasksWithPlatformSpecificPublishablesFor(platform))
-                            module.composeResourcesArchiveTaskName(platform)?.let(::add)
-                            if (module.shouldPublishSourcesJars()) {
-                                add(SourcesJarTask.Name(Compilation(module, platform)))
-                            }
-                            add(JavadocJarTask.Name(Compilation(module, platform)))
-                            // we need dependencies to get publication coordinate overrides (e.g. -jvm variant)
-                            add(ResolveExternalDependenciesTask.Name(Compilation(module, platform, isTest = false)))
-                        }
-                        if (module.isMultiplatformPublication()) {
-                            add(AssembleAllMetadataTask.Name(module))
-                        }
-                    },
-                )
+                        externalDependencies = externalDependencies,
+                        publishableDependencies = publishableDependencies,
+                    )
+                }
                 val signingEnabled = module.isArtifactSigningEnabled()
                 val signMavenPublishablesTaskName = SignMavenPublishablesTask.Name(module)
                 if (signingEnabled) {

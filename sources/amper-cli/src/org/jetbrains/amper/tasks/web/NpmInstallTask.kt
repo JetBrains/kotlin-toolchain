@@ -12,7 +12,9 @@ import org.jetbrains.amper.engine.Compilation
 import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.Task
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.incrementalcache.IncrementalCache
@@ -48,15 +50,14 @@ class NpmInstallTask(
     private val incrementalCache: IncrementalCache,
     private val nodeJsProvider: NodeJsProvider,
     private val pnpmProvider: PnpmProvider,
+    private val externalDependencies: TaskDependency<ResolveExternalDependenciesTask.Result>,
 ) : Task<NpmInstallTask.Result> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
 
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(dependenciesResult: List<TaskResult>): Result {
-        val runtimeClasspath = dependenciesResult
-            .filterIsInstance<ResolveExternalDependenciesTask.Result>()
-            .flatMap { it.runtimeClasspath }
+        val runtimeClasspath = externalDependencies.result.runtimeClasspath
             .distinct()
             .filterLoadableKLibs()
 

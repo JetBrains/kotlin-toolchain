@@ -19,9 +19,10 @@ import org.jetbrains.amper.dependency.resolution.dependencyPaths
 import org.jetbrains.amper.dependency.resolution.distinctBfsSequence
 import org.jetbrains.amper.engine.BuildTask
 import org.jetbrains.amper.engine.ExecutionPool
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
-import org.jetbrains.amper.engine.requireSingleDependency
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.frontend.dr.resolver.ModuleDependencies
@@ -30,6 +31,7 @@ import org.jetbrains.amper.frontend.isDescendantOf
 import org.jetbrains.amper.incrementalcache.IncrementalCache
 import org.jetbrains.amper.incrementalcache.executeForFiles
 import org.jetbrains.amper.stdlib.io.path.clean
+import org.jetbrains.amper.tasks.ResolveExternalDependenciesTask
 import org.jetbrains.amper.tasks.TaskOutputRoot
 import org.jetbrains.amper.tasks.TaskResult
 import org.jetbrains.amper.tasks.artifacts.ArtifactTaskBase
@@ -37,7 +39,6 @@ import org.jetbrains.amper.tasks.artifacts.Selectors
 import org.jetbrains.amper.tasks.artifacts.api.Quantifier
 import org.jetbrains.amper.tasks.compose.MergedPreparedComposeResourcesDirArtifact
 import org.jetbrains.amper.tasks.compose.externalComposeResources
-import org.jetbrains.amper.tasks.compose.kmpResourcesArchives
 import org.jetbrains.amper.tasks.compose.moduleComposeResources
 import org.jetbrains.amper.tasks.compose.packageComposeResources
 import org.jetbrains.amper.tasks.web.NpmInstallTask
@@ -54,7 +55,7 @@ import kotlin.io.path.name
 import kotlin.io.path.relativeTo
 import kotlin.io.path.writeText
 
-abstract class WasmJsBuildTaskBase(
+internal abstract class WasmJsBuildTaskBase(
     override val platform: Platform,
     override val module: AmperModule,
     override val buildType: BuildType,
@@ -64,6 +65,9 @@ abstract class WasmJsBuildTaskBase(
     private val incrementalCache: IncrementalCache,
     private val userCacheRoot: AmperUserCacheRoot,
     private val moduleDependencies: ModuleDependencies,
+    private val externalDependencies: TaskDependency<ResolveExternalDependenciesTask.Result>,
+    private val linkedExecutable: TaskDependency<WebLinkTask.Result>,
+    private val npmInstall: TaskDependency<NpmInstallTask.Result>,
 ) : ArtifactTaskBase<WasmJsBuildTaskBase.Result>(), BuildTask<WasmJsBuildTaskBase.Result> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
@@ -97,14 +101,14 @@ abstract class WasmJsBuildTaskBase(
     override suspend fun run(
         dependenciesResult: List<TaskResult>,
     ): Result {
-        val linkedDir = dependenciesResult.requireSingleDependency<WebLinkTask.Result>().linkedBinary
+        val linkedDir = linkedExecutable.result.linkedBinary
             ?: return Result(appPath = null)
 
         val fragments = module.fragments.filter {
             it.platforms.contains(platform) && it.isTest == isTest
         }
 
-        val nodeModulesPath = dependenciesResult.requireSingleDependency<NpmInstallTask.Result>().nodeModulesPath
+        val nodeModulesPath = npmInstall.result.nodeModulesPath
         val importMap = nodeModulesPath
             ?.let(::generateImportMap) ?: emptyMap()
 
@@ -114,7 +118,7 @@ abstract class WasmJsBuildTaskBase(
 
         val composeResourcesMergedDirs = composeResources.filter { it.path.isDirectory() }
         val composeResourcesOrigins = composeResourcesMergedDirs.moduleComposeResources()
-        val externalComposeResourcesArchives = dependenciesResult.kmpResourcesArchives()
+        val externalComposeResourcesArchives = externalDependencies.result.kmpResourcesArchives
 
         val skikoWasmRuntime = getSkikoWasmRuntimeArtifact()
 

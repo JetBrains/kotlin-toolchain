@@ -19,13 +19,13 @@ import org.jetbrains.amper.compilation.serializableKotlinSettings
 import org.jetbrains.amper.compilation.singleLeafFragment
 import org.jetbrains.amper.engine.BuildTask
 import org.jetbrains.amper.engine.ExecutionPool
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
-import org.jetbrains.amper.engine.requireSingleDependency
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Fragment
 import org.jetbrains.amper.frontend.Platform
-import org.jetbrains.amper.frontend.TaskId
 import org.jetbrains.amper.frontend.isDescendantOf
 import org.jetbrains.amper.incrementalcache.CacheMiss
 import org.jetbrains.amper.incrementalcache.IncrementalCache
@@ -61,10 +61,11 @@ internal abstract class WebLinkTask(
     override val isTest: Boolean,
     override val buildType: BuildType,
     private val processRunner: ProcessRunner,
-    /**
-     * The name of the task that produces the klib for the sources of this module.
-     */
-    val compileKLibTaskId: TaskId,
+    private val compileKLib: TaskDependency<WebCompileKlibTask.Result>,
+    private val externalDependencies: TaskDependency<ResolveExternalDependenciesTask.Result>,
+    private val compileDependencies: List<TaskDependency<WebCompileKlibTask.Result>>,
+    private val compilerDependency: TaskDependency<ProvideEmbeddableKotlinCompilerTask.Result>,
+    private val compilerPluginsDependency: TaskDependency<DownloadCompilerPluginsTask.Result>,
 ) : ArtifactTaskBase<WebLinkTask.Result>(), BuildTask<WebLinkTask.Result> {
 
     abstract val expectedPlatform: Platform
@@ -99,17 +100,12 @@ internal abstract class WebLinkTask(
             error("Zero fragments in module ${module.userReadableName} for platform $platform isTest=$isTest")
         }
 
-        val externalKLibs = dependenciesResult
-            .filterIsInstance<ResolveExternalDependenciesTask.Result>()
-            .flatMap { it.runtimeClasspath } // runtime dependencies including transitive
+        val externalKLibs = externalDependencies.result.runtimeClasspath // runtime dependencies including transitive
             .distinct()
             .filterLoadableKLibs()
             .toList()
 
-        val includeArtifact = dependenciesResult
-            .filterIsInstance<WebCompileKlibTask.Result>()
-            .firstOrNull { it.taskId == compileKLibTaskId }
-            ?.compiledKlib
+        val includeArtifact = compileKLib.result.compiledKlib
 
         if (includeArtifact == null) {
             if (isTest) {
@@ -123,15 +119,13 @@ internal abstract class WebLinkTask(
                               "In `wasmJs/app` and `js/app` modules, the main() function has to be in the module's own sources – it cannot be provided by dependencies.")
         }
 
-        val compileKLibDependencies = dependenciesResult
-            .filterIsInstance<WebCompileKlibTask.Result>()
-            .filter { it.taskId != compileKLibTaskId }
+        val compileKLibDependencies = compileDependencies.map { it.result }
 
         val compiledKLibs = compileKLibDependencies.mapNotNull { it.compiledKlib }
 
         val kotlinUserSettings = fragments.singleLeafFragment().serializableKotlinSettings()
-        val compiler = dependenciesResult.requireSingleDependency<ProvideEmbeddableKotlinCompilerTask.Result>().compiler
-        val compilerPlugins = dependenciesResult.requireSingleDependency<DownloadCompilerPluginsTask.Result>().plugins
+        val compiler = compilerDependency.result.compiler
+        val compilerPlugins = compilerPluginsDependency.result.plugins
 
         logger.debug("${expectedPlatform.name} link '${module.userReadableName}' -- ${fragments.joinToString(" ") { it.name }}")
 

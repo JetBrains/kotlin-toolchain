@@ -15,9 +15,10 @@ import org.jetbrains.amper.core.downloader.Downloader
 import org.jetbrains.amper.dependency.resolution.MavenRepository
 import org.jetbrains.amper.engine.Compilation
 import org.jetbrains.amper.engine.CompilationTaskName
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TestTask
-import org.jetbrains.amper.engine.requireSingleDependency
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.events.sink.operationEventScope
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
@@ -54,7 +55,7 @@ import kotlin.io.path.pathString
  */
 private val FirstJUnitPlatformVersionWithDeprecatedVintageEngine = ComparableVersion("6.0.0")
 
-class JvmTestTask(
+class JvmTestTask internal constructor(
     private val userCacheRoot: AmperUserCacheRoot,
     private val taskOutputRoot: TaskOutputRoot,
     private val tempRoot: AmperProjectTempRoot,
@@ -66,6 +67,10 @@ class JvmTestTask(
     override val platform: Platform = Platform.JVM,
     override val buildType: BuildType? = null,
     private val processRunner: ProcessRunner,
+    private val compile: TaskDependency<JvmCompileTask.Result>,
+    private val runtimeClasspath: TaskDependency<JvmRuntimeClasspathTask.Result>,
+    private val jdkDependency: TaskDependency<ProvideJdkTask.Result>,
+    private val mavenPhaseResults: List<TaskDependency<MavenPhaseResult>>,
 ): TestTask<EmptyTaskResult> {
 
     init {
@@ -89,18 +94,14 @@ class JvmTestTask(
         ).toString()
 
         // test task depends on compile test task
-        val compileTask = dependenciesResult.filterIsInstance<JvmCompileTask.Result>().singleOrNull()
-            ?: error("${JvmCompileTask::class.simpleName} result is not found in dependencies")
+        val compileTask = compile.result
         if (compileTask.classesOutputRoots.all { it.listDirectoryEntries().isEmpty() }) {
             logger.debug("No test classes, skipping test execution for module '${module.userReadableName}'")
             return EmptyTaskResult
         }
 
         // test task depends on test jvm classpath task
-        val jvmRuntimeClasspathTask = dependenciesResult.filterIsInstance<JvmRuntimeClasspathTask.Result>().singleOrNull()
-            ?: error("${JvmRuntimeClasspathTask::class.simpleName} result is not found in dependencies")
-
-        val userTestRuntimeClasspath = jvmRuntimeClasspathTask.jvmRuntimeClasspath
+        val userTestRuntimeClasspath = runtimeClasspath.result.jvmRuntimeClasspath
 
         val junitConsole = operationEventScope(
             "downloading JUnit Console Launcher ${jvmTestSettings.junitPlatformVersion}",
@@ -112,7 +113,7 @@ class JvmTestTask(
         // TODO use maven instead of packing this in the distribution?
         val amperJUnitListenersJars = extractJUnitListenersClasspath()
 
-        val jdk = dependenciesResult.requireSingleDependency<ProvideJdkTask.Result>().jdk
+        val jdk = jdkDependency.result.jdk
 
         taskOutputRoot.path.clean()
 
@@ -153,9 +154,7 @@ class JvmTestTask(
             addAll(runSettings.userJvmArgs)
         }
 
-        val additionalJvmArgsFromMaven = dependenciesResult
-            .filterIsInstance<MavenPhaseResult>()
-            .flatMap { it.additionalTestJvmArgs }
+        val additionalJvmArgsFromMaven = mavenPhaseResults.flatMap { it.result.additionalTestJvmArgs }
         
         val finalJvmArgs = jvmArgs + additionalJvmArgsFromMaven
 

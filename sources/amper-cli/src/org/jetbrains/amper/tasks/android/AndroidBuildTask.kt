@@ -11,15 +11,18 @@ import org.jetbrains.amper.core.AmperUserCacheRoot
 import org.jetbrains.amper.engine.BuildTask
 import org.jetbrains.amper.engine.Compilation
 import org.jetbrains.amper.engine.CompilationTaskName
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Fragment
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.incrementalcache.IncrementalCache
 import org.jetbrains.amper.tasks.TaskOutputRoot
+import org.jetbrains.amper.tasks.jvm.JvmRuntimeClasspathTask
+import org.jetbrains.amper.tasks.jvm.ProvideJdkTask
 import org.jetbrains.amper.util.BuildType
 import java.nio.file.Path
 
-class AndroidBuildTask(
+internal class AndroidBuildTask(
     override val module: AmperModule,
     override val buildType: BuildType,
     override val isTest: Boolean,
@@ -31,6 +34,9 @@ class AndroidBuildTask(
     taskOutputPath: TaskOutputRoot,
     buildLogsRoot: AmperBuildLogsRoot,
     override val taskName: Name,
+    runtimeClasspathDependency: TaskDependency<JvmRuntimeClasspathTask.Result>,
+    jdkDependency: TaskDependency<ProvideJdkTask.Result>,
+    gradleDistributionDependency: TaskDependency<InstallGradleDistributionTask.Result>,
 ) : AndroidDelegatedGradleTask<AndroidDelegatedGradleTask.Result>(
     module,
     buildType,
@@ -42,6 +48,9 @@ class AndroidBuildTask(
     taskOutputPath,
     buildLogsRoot,
     taskName,
+    jdkDependency = jdkDependency,
+    gradleDistributionDependency = gradleDistributionDependency,
+    classpath = Classpath.ViaRuntimeClasspath(runtimeClasspathDependency),
 ), BuildTask<AndroidDelegatedGradleTask.Result> {
     override val platform: Platform
         get() = Platform.ANDROID

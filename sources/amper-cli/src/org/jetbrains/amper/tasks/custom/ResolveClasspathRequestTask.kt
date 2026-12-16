@@ -7,7 +7,9 @@ package org.jetbrains.amper.tasks.custom
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.ModuleTaskName
 import org.jetbrains.amper.engine.Task
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.plugins.TaskFromPluginDescription
 import org.jetbrains.amper.stdlib.collections.joinToString
@@ -21,6 +23,8 @@ import org.jetbrains.amper.tasks.jvm.JvmClassesJarTask
 internal class ResolveClasspathRequestTask(
     override val taskName: Name,
     private val classpathRequest: TaskFromPluginDescription.ClasspathRequest,
+    private val moduleJars: List<TaskDependency<JvmClassesJarTask.Result>>,
+    private val externalDependencies: TaskDependency<ResolveCustomExternalDependenciesTask.Result>,
 ) : Task<EmptyTaskResult> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
@@ -30,13 +34,8 @@ internal class ResolveClasspathRequestTask(
         dependenciesResult: List<TaskResult>,
     ): EmptyTaskResult {
         val resolvedFiles = buildList {
-            dependenciesResult.forEach { result ->
-                when(result) {
-                    is JvmClassesJarTask.Result -> add(result.jarPath)
-                    is ResolveCustomExternalDependenciesTask.Result -> addAll(result.resolvedFiles)
-                    else -> error("Unexpected dependency: $result")
-                }
-            }
+            moduleJars.mapTo(this) { it.result.jarPath }
+            addAll(externalDependencies.result.resolvedFiles)
         }
 
         // Complete resolution

@@ -13,10 +13,14 @@ import org.jetbrains.amper.compilation.ResolvedCompilerPlugin
 import org.jetbrains.amper.compilation.kotlinWasmCompilerArgs
 import org.jetbrains.amper.engine.Compilation
 import org.jetbrains.amper.engine.CompilationTaskName
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Fragment
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.incrementalcache.IncrementalCache
+import org.jetbrains.amper.tasks.DownloadCompilerPluginsTask
+import org.jetbrains.amper.tasks.ProvideEmbeddableKotlinCompilerTask
+import org.jetbrains.amper.tasks.ResolveExternalDependenciesTask
 import org.jetbrains.amper.tasks.SourceRoot
 import org.jetbrains.amper.tasks.TaskOutputRoot
 import org.jetbrains.amper.tasks.web.WebCompileKlibTask
@@ -33,6 +37,10 @@ internal class WasmJsCompileKlibTask(
     isTest: Boolean,
     processRunner: ProcessRunner,
     terminal: Terminal,
+    externalDependencies: TaskDependency<ResolveExternalDependenciesTask.Result>,
+    compileDependencies: List<TaskDependency<Result>>,
+    compilerDependency: TaskDependency<ProvideEmbeddableKotlinCompilerTask.Result>,
+    compilerPluginsDependency: TaskDependency<DownloadCompilerPluginsTask.Result>,
     buildType: BuildType? = null,
 ) : WebCompileKlibTask(
     module,
@@ -45,6 +53,10 @@ internal class WasmJsCompileKlibTask(
     buildType,
     processRunner,
     terminal,
+    externalDependencies,
+    compileDependencies,
+    compilerDependency,
+    compilerPluginsDependency,
 ) {
     override val expectedPlatform: Platform
         get() = Platform.WASM_JS

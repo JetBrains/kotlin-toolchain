@@ -9,12 +9,16 @@ import org.jetbrains.amper.cli.context.AmperProjectTempRoot
 import org.jetbrains.amper.core.AmperUserCacheRoot
 import org.jetbrains.amper.engine.Compilation
 import org.jetbrains.amper.engine.CompilationTaskName
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.frontend.dr.resolver.ModuleDependencies
 import org.jetbrains.amper.incrementalcache.IncrementalCache
+import org.jetbrains.amper.tasks.ResolveExternalDependenciesTask
 import org.jetbrains.amper.tasks.TaskOutputRoot
+import org.jetbrains.amper.tasks.web.NpmInstallTask
 import org.jetbrains.amper.tasks.web.VENDORS
+import org.jetbrains.amper.tasks.web.WebLinkTask
 import org.jetbrains.amper.util.BuildType
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
@@ -23,7 +27,7 @@ import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
 
-class WasmJsBuildTask(
+internal class WasmJsBuildTask(
     platform: Platform,
     module: AmperModule,
     buildType: BuildType,
@@ -33,6 +37,9 @@ class WasmJsBuildTask(
     incrementalCache: IncrementalCache,
     userCacheRoot: AmperUserCacheRoot,
     moduleDependencies: ModuleDependencies,
+    externalDependencies: TaskDependency<ResolveExternalDependenciesTask.Result>,
+    linkedExecutable: TaskDependency<WebLinkTask.Result>,
+    npmInstall: TaskDependency<NpmInstallTask.Result>,
 ) : WasmJsBuildTaskBase(
     platform,
     module,
@@ -43,6 +50,9 @@ class WasmJsBuildTask(
     incrementalCache,
     userCacheRoot,
     moduleDependencies,
+    externalDependencies,
+    linkedExecutable,
+    npmInstall,
 ) {
     override val isTest: Boolean
         get() = false

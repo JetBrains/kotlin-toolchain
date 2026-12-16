@@ -10,7 +10,9 @@ import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.engine.Compilation
 import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.RunTask
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.frontend.isDescendantOf
@@ -25,13 +27,14 @@ import org.jetbrains.amper.telemetry.use
 import org.jetbrains.amper.util.BuildType
 import kotlin.io.path.pathString
 
-class NativeRunTask(
+internal class NativeRunTask(
     override val module: AmperModule,
     override val platform: Platform,
     override val buildType: BuildType,
     private val runSettings: NativeDesktopRunSettings,
     private val terminal: Terminal,
     private val processRunner: ProcessRunner,
+    private val linkedBinary: TaskDependency<NativeLinkTask.Result>,
 ) : RunTask<EmptyTaskResult> {
     override val taskName: Name = Name(Compilation(module, platform, isTest = false, buildType))
 
@@ -42,10 +45,7 @@ class NativeRunTask(
 
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(dependenciesResult: List<TaskResult>): EmptyTaskResult {
-        val compileTaskResult = dependenciesResult.filterIsInstance<NativeLinkTask.Result>().singleOrNull()
-            ?: error("Could not find a single compile task in dependencies of $taskName")
-
-        val executable = checkNotNull(compileTaskResult.linkedBinary) { "Executable must always be linked" }
+        val executable = checkNotNull(linkedBinary.result.linkedBinary) { "Executable must always be linked" }
         val programArgs = runSettings.programArgs
 
         return spanBuilder("native-run")

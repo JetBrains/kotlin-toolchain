@@ -13,12 +13,16 @@ import org.jetbrains.amper.compilation.ResolvedCompilerPlugin
 import org.jetbrains.amper.compilation.kotlinJsCompilerArgs
 import org.jetbrains.amper.engine.Compilation
 import org.jetbrains.amper.engine.CompilationTaskName
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Fragment
 import org.jetbrains.amper.frontend.Platform
-import org.jetbrains.amper.frontend.TaskId
 import org.jetbrains.amper.incrementalcache.IncrementalCache
+import org.jetbrains.amper.tasks.DownloadCompilerPluginsTask
+import org.jetbrains.amper.tasks.ProvideEmbeddableKotlinCompilerTask
+import org.jetbrains.amper.tasks.ResolveExternalDependenciesTask
 import org.jetbrains.amper.tasks.SourceRoot
+import org.jetbrains.amper.tasks.web.WebCompileKlibTask
 import org.jetbrains.amper.tasks.web.WebLinkTask
 import org.jetbrains.amper.util.BuildType
 import java.nio.file.Path
@@ -33,7 +37,11 @@ internal class JsLinkTask(
     isTest: Boolean,
     processRunner: ProcessRunner,
     buildType: BuildType,
-    compileKLibTaskId: TaskId,
+    compileKLib: TaskDependency<WebCompileKlibTask.Result>,
+    externalDependencies: TaskDependency<ResolveExternalDependenciesTask.Result>,
+    compileDependencies: List<TaskDependency<WebCompileKlibTask.Result>>,
+    compilerDependency: TaskDependency<ProvideEmbeddableKotlinCompilerTask.Result>,
+    compilerPluginsDependency: TaskDependency<DownloadCompilerPluginsTask.Result>,
 ) : WebLinkTask(
     module,
     platform,
@@ -44,7 +52,11 @@ internal class JsLinkTask(
     isTest,
     buildType,
     processRunner,
-    compileKLibTaskId,
+    compileKLib,
+    externalDependencies,
+    compileDependencies,
+    compilerDependency,
+    compilerPluginsDependency,
 ) {
     override val expectedPlatform: Platform
         get() = Platform.JS

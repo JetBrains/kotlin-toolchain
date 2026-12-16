@@ -25,7 +25,7 @@ internal fun compilationTaskNameFor(
     platform: Platform,
     isTest: Boolean,
     buildType: BuildType,
-): TaskName<*> = when {
+): TaskName<TaskResult> = when {
     platform.isDescendantOf(Platform.ANDROID) -> JvmCompileTask.Name(
         Compilation(
             module = module,

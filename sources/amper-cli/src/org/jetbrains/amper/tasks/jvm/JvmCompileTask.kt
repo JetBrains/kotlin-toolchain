@@ -41,8 +41,9 @@ import org.jetbrains.amper.engine.BuildTask
 import org.jetbrains.amper.engine.Compilation
 import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.ExecutionPool
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
-import org.jetbrains.amper.engine.requireSingleDependency
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Fragment
 import org.jetbrains.amper.frontend.Platform
@@ -132,6 +133,12 @@ internal class JvmCompileTask(
     private val processRunner: ProcessRunner,
     private val terminal: Terminal,
     private val openTelemetry: OpenTelemetry,
+    private val classpathElements: List<TaskDependency<ClasspathProvider>>,
+    private val jdkDependency: TaskDependency<ProvideJdkTask.Result>,
+    private val kotlinToolchainsDependency: TaskDependency<ProvideKotlinToolchainsTask.Result>,
+    private val compilerPluginsDependency: TaskDependency<DownloadCompilerPluginsTask.Result>,
+    private val javaAnnotationProcessorClasspath: TaskDependency<JavaAnnotationProcessorClasspathTask.Result>?,
+    private val mavenPhaseResults: List<TaskDependency<MavenPhaseResult>>,
 ) : ArtifactTaskBase<JvmCompileTask.Result>(), BuildTask<JvmCompileTask.Result> {
 
     init {
@@ -180,12 +187,9 @@ internal class JvmCompileTask(
 
         logger.debug("compile ${module.userReadableName} -- ${fragments.userReadableList()}")
 
-        val compileModuleDependencies = dependenciesResult.filterIsInstance<Result>()
-        val javaAnnotationProcessorClasspath = dependenciesResult
-            .filterIsInstance<JavaAnnotationProcessorClasspathTask.Result>()
-            .singleOrNull()
-            ?.processorClasspath
-            ?: emptyList()
+        val classpathElementResults = classpathElements.map { it.result }
+        val compileModuleDependencies = classpathElementResults.filterIsInstance<Result>()
+        val javaAnnotationProcessorClasspath = javaAnnotationProcessorClasspath?.result?.processorClasspath.orEmpty()
 
         val productionJvmCompileResult = if (isTest) {
             compileModuleDependencies.firstOrNull { it.module == module && !it.isTest }
@@ -195,7 +199,7 @@ internal class JvmCompileTask(
         val userSettings = fragments.singleLeafFragment().serializableCompilationSettings()
 
         val localModulesClasspath = compileModuleDependencies.flatMap { it.classesOutputRoots }
-        val otherClasspath = dependenciesResult.filterIsInstance<ClasspathProvider>().flatMap { it.compileClasspath }
+        val otherClasspath = classpathElementResults.flatMap { it.compileClasspath }
         val classpath = localModulesClasspath + otherClasspath
 
         // Collect additional source roots.
@@ -205,9 +209,8 @@ internal class JvmCompileTask(
                 path = artifact.path,
             )
         }
-        val additionalSourceRootsFromMaven = dependenciesResult
-            .filterIsInstance<MavenPhaseResult>()
-            .flatMap { it.sourceRoots }
+        val additionalSourceRootsFromMaven = mavenPhaseResults
+            .flatMap { it.result.sourceRoots }
             .distinctBy { it.path } // Need to remove duplicates, because a same path can be provided by multiple providers.
 
         val additionalSources = additionalArtifactSources + additionalSourceRootsFromMaven
@@ -219,14 +222,13 @@ internal class JvmCompileTask(
             )
         }
 
-        val jdk = dependenciesResult.requireSingleDependency<ProvideJdkTask.Result>().jdk
+        val jdk = jdkDependency.result.jdk
 
         val javaAnnotationProcessorsGeneratedDir =
             fragments.singleLeafFragment().javaAnnotationProcessingGeneratedSourcesPath(buildOutputRoot.path)
 
-        val kotlinToolchainsResult = dependenciesResult.requireSingleDependency<ProvideKotlinToolchainsTask.Result>()
-        val compilerPlugins =
-            dependenciesResult.requireSingleDependency<DownloadCompilerPluginsTask.Result>().plugins
+        val kotlinToolchainsResult = kotlinToolchainsDependency.result
+        val compilerPlugins = compilerPluginsDependency.result.plugins
 
         val inputValues = mapOf(
             "jdk.version" to jdk.version,

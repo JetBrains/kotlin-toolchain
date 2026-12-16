@@ -11,7 +11,9 @@ import org.jetbrains.amper.engine.Compilation
 import org.jetbrains.amper.engine.CompilationTaskName
 import org.jetbrains.amper.engine.ExecutionPool
 import org.jetbrains.amper.engine.PackageTask
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.executablejar.writeExecutableJar
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.FileContentProvider
@@ -32,12 +34,14 @@ import kotlin.io.path.div
 /**
  * Task that creates an executable jar.
  */
-class ExecutableJarTask(
+class ExecutableJarTask internal constructor(
     override val taskName: Name,
     override val module: AmperModule,
     val incrementalCache: IncrementalCache,
     val userCacheRoot: AmperUserCacheRoot,
     private val taskOutputRoot: TaskOutputRoot,
+    private val compile: TaskDependency<JvmCompileTask.Result>,
+    private val runtimeClasspath: TaskDependency<JvmRuntimeClasspathTask.Result>,
 ) : PackageTask<ExecutableJarTask.Result> {
     override val executionPool: ExecutionPool
         get() = ExecutionPool.IoIntensive
@@ -51,13 +55,8 @@ class ExecutableJarTask(
             module.fragments.filter { !it.isTest }.findEffectiveJvmMainClass()
         }
 
-        val compiledClasses = dependenciesResult
-            .filterIsInstance<JvmCompileTask.Result>()
-            .flatMap { it.classesOutputRoots }
-
-        val runtimeDependencies = dependenciesResult
-            .filterIsInstance<JvmRuntimeClasspathTask.Result>()
-            .flatMap { it.jvmRuntimeClasspath }
+        val compiledClasses = compile.result.classesOutputRoots
+        val runtimeDependencies = runtimeClasspath.result.jvmRuntimeClasspath
 
         val jvmRelease = module.jvmSettings.let { it.release ?: it.jdk.version }
         val springBootLoaderJar = artifactsDownloader.downloadSpringBootLoader(jvmRelease)

@@ -10,6 +10,7 @@ import org.jetbrains.amper.cli.context.AmperProjectRoot
 import org.jetbrains.amper.core.AmperUserCacheRoot
 import org.jetbrains.amper.engine.Compilation
 import org.jetbrains.amper.engine.CompilationTaskName
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Fragment
 import org.jetbrains.amper.incrementalcache.IncrementalCache
@@ -17,6 +18,7 @@ import org.jetbrains.amper.tasks.ClasspathElementType
 import org.jetbrains.amper.tasks.ClasspathProvider
 import org.jetbrains.amper.tasks.TaskOutputRoot
 import org.jetbrains.amper.tasks.TaskResult
+import org.jetbrains.amper.tasks.jvm.ProvideJdkTask
 import org.jetbrains.amper.util.BuildType
 import java.nio.file.Path
 import kotlin.io.path.extension
@@ -32,6 +34,9 @@ internal class AndroidMockablePlatformJarTask(
     userCacheRoot: AmperUserCacheRoot,
     taskOutputRoot: TaskOutputRoot,
     buildLogsRoot: AmperBuildLogsRoot,
+    classpathElements: List<TaskDependency<ClasspathProvider>>,
+    jdkDependency: TaskDependency<ProvideJdkTask.Result>,
+    gradleDistributionDependency: TaskDependency<InstallGradleDistributionTask.Result>,
 ) : AndroidDelegatedGradleTask<AndroidMockablePlatformJarTask.Result>(
     module,
     buildType,
@@ -43,6 +48,9 @@ internal class AndroidMockablePlatformJarTask(
     taskOutputRoot,
     buildLogsRoot,
     taskName,
+    jdkDependency = jdkDependency,
+    gradleDistributionDependency = gradleDistributionDependency,
+    classpath = Classpath.ViaProviders(classpathElements),
 ) {
     override val phase: AndroidBuildRequest.Phase
         get() = AndroidBuildRequest.Phase.Test
@@ -50,9 +58,6 @@ internal class AndroidMockablePlatformJarTask(
     override fun outputFilterPredicate(path: Path): Boolean = path.extension == "jar"
     override fun result(artifacts: List<Path>): Result = Result(runtimeClasspath = artifacts)
 
-    override fun runtimeClasspath(dependenciesResult: List<TaskResult>): List<Path> {
-        return dependenciesResult.filterIsInstance<ClasspathProvider>().flatMap { it.runtimeClasspath }
-    }
 
     class Result(override val runtimeClasspath: List<Path>) : TaskResult, ClasspathProvider {
         override val classpathElementType: ClasspathElementType

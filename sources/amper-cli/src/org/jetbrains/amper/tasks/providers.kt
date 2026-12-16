@@ -9,7 +9,7 @@ import java.nio.file.Path
 /**
  * Provides JVM classes, jars, or directories to add to the compile or runtime classpath of the module.
  */
-internal interface ClasspathProvider {
+interface ClasspathProvider : TaskResult {
     /**
      * Paths to classes, jars, or directories containing compile dependencies.
      */

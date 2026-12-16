@@ -11,9 +11,10 @@ import org.jetbrains.amper.cli.context.AmperProjectTempRoot
 import org.jetbrains.amper.cli.userReadableError
 import org.jetbrains.amper.core.AmperUserCacheRoot
 import org.jetbrains.amper.engine.RunTask
+import org.jetbrains.amper.engine.TaskDependency
 import org.jetbrains.amper.engine.TaskGraphExecutionContext
 import org.jetbrains.amper.engine.TaskName
-import org.jetbrains.amper.engine.requireSingleDependency
+import org.jetbrains.amper.engine.result
 import org.jetbrains.amper.frontend.AmperModule
 import org.jetbrains.amper.frontend.Platform
 import org.jetbrains.amper.incrementalcache.IncrementalCache
@@ -30,7 +31,7 @@ import org.jetbrains.amper.tasks.JvmMainRunSettings
 import org.jetbrains.amper.tasks.TaskResult
 import java.nio.file.Path
 
-abstract class AbstractJvmRunTask(
+internal abstract class AbstractJvmRunTask(
     override val taskName: TaskName<EmptyTaskResult>,
     override val module: AmperModule,
     protected val userCacheRoot: AmperUserCacheRoot,
@@ -41,6 +42,9 @@ abstract class AbstractJvmRunTask(
     protected val incrementalCache: IncrementalCache?,
     protected val jdkProvider: JdkProvider,
     private val processRunner: ProcessRunner,
+    private val runtimeClasspathDependency: TaskDependency<JvmRuntimeClasspathTask.Result>?,
+    // TODO: For hot reload, extract the JBR provisioning into the task as well; this becomes non-null.
+    private val jdkDependency: TaskDependency<ProvideJdkTask.Result>?,
 ) : RunTask<EmptyTaskResult> {
     override val platform = Platform.JVM
     protected val fragments = module.fragments.filter { !it.isTest && it.platforms.contains(Platform.JVM) }
@@ -48,13 +52,13 @@ abstract class AbstractJvmRunTask(
     context(executionContext: TaskGraphExecutionContext)
     override suspend fun run(dependenciesResult: List<TaskResult>): EmptyTaskResult {
         val result = processRunner.runJava(
-            jdk = getJdk(dependenciesResult),
+            jdk = getJdk(),
             workingDir = runSettings.workingDir,
-            mainClass = getMainClass(dependenciesResult),
-            classpath = getClasspath(dependenciesResult),
+            mainClass = getMainClass(),
+            classpath = getClasspath(),
             programArgs = runSettings.programArgs,
             argsMode = ArgsMode.ArgFile(tempRoot = tempRoot),
-            jvmArgs = getJvmArgs(dependenciesResult),
+            jvmArgs = getJvmArgs(),
             outputMode = ProcessOutputMode.Inherit, // safe because the progress widget is hidden for run tasks
             input = ProcessInput.Inherit,
         )
@@ -70,11 +74,11 @@ abstract class AbstractJvmRunTask(
     }
 
     context(executionContext: TaskGraphExecutionContext)
-    protected open suspend fun getJdk(dependenciesResult: List<TaskResult>): Jdk =
-        dependenciesResult.requireSingleDependency<ProvideJdkTask.Result>().jdk
+    protected open suspend fun getJdk(): Jdk = jdkDependency?.result?.jdk
+        ?: error("Could not find a single ${ProvideJdkTask.Result::class.simpleName} in dependencies of ${taskName.id.value}")
 
-    context(_: ProblemReporter)
-    protected open suspend fun getJvmArgs(dependenciesResult: List<TaskResult>): List<String> = buildList {
+    context(_: ProblemReporter, executionContext: TaskGraphExecutionContext)
+    protected open suspend fun getJvmArgs(): List<String> = buildList {
         if (fragments.any { it.settings.ktor.enabled }) {
             add("-Dio.ktor.development=true")
         }
@@ -82,13 +86,10 @@ abstract class AbstractJvmRunTask(
         addAll(runSettings.userJvmArgs)
     }
 
-    context(_: ProblemReporter)
-    protected open suspend fun getClasspath(dependenciesResult: List<TaskResult>): List<Path> {
-        val runtimeClasspathTask = dependenciesResult.filterIsInstance<JvmRuntimeClasspathTask.Result>().singleOrNull()
-            ?: error("Could not find a single ${JvmRuntimeClasspathTask.Result::class.simpleName} in dependencies of ${taskName.id.value}")
-        return runtimeClasspathTask.jvmRuntimeClasspath
-    }
+    context(executionContext: TaskGraphExecutionContext)
+    protected open suspend fun getClasspath(): List<Path> = runtimeClasspathDependency?.result?.jvmRuntimeClasspath
+        ?: error("Could not find a single ${JvmRuntimeClasspathTask.Result::class.simpleName} in dependencies of ${taskName.id.value}")
 
-    protected open suspend fun getMainClass(dependenciesResult: List<TaskResult>): String =
+    protected open suspend fun getMainClass(): String =
         runSettings.userJvmMainClass ?: fragments.getEffectiveJvmMainClass()
 }

@@ -25,8 +25,8 @@ fun ProjectTasksBuilder.setupJsTasks() {
             val compileKLibTaskName = JsCompileKlibTask.Name(Compilation(module, platform, isTest))
             val leafFragment = module.leafFragments.single { it.platform == platform && it.isTest == isTest }
             val compilerPluginsTaskName = DownloadCompilerPluginsTask.Name(leafFragment)
-            tasks.registerTask(
-                task = JsCompileKlibTask(
+            tasks.registerTask {
+                JsCompileKlibTask(
                     module = module,
                     platform = platform,
                     taskOutputRoot = context.getTaskOutputPath(compileKLibTaskName),
@@ -36,57 +36,55 @@ fun ProjectTasksBuilder.setupJsTasks() {
                     isTest = isTest,
                     processRunner = context.processRunner,
                     terminal = context.terminal,
-                ),
-                dependsOn = buildList {
-                    add(compilerPluginsTaskName)
-                    add(ProvideEmbeddableKotlinCompilerTask.Name(leafFragment.settings.kotlin.version))
-                    add(ResolveExternalDependenciesTask.Name(Compilation(module, platform, isTest)))
-                    moduleDependencies.getModuleDependencies(
-                        isTest = isTest,
-                        platform = platform,
-                        dependencyReason = ResolutionScope.COMPILE,
-                    ).forEach { dependsOn ->
-                        add(JsCompileKlibTask.Name(Compilation(dependsOn, platform, isTest = false)))
-                    }
-                    if (isTest) {
-                        // todo (AB) : Check if this is required for test KLib compilation
-                        add(JsCompileKlibTask.Name(Compilation(module, platform, isTest = false)))
-                    }
-                },
-            )
+                    compilerDependency = dependOn(ProvideEmbeddableKotlinCompilerTask.Name(leafFragment.settings.kotlin.version)),
+                    compilerPluginsDependency = dependOn(compilerPluginsTaskName),
+                    externalDependencies = dependOn(ResolveExternalDependenciesTask.Name(Compilation(module, platform, isTest))),
+                    compileDependencies = buildList {
+                        moduleDependencies.getModuleDependencies(
+                            isTest = isTest,
+                            platform = platform,
+                            dependencyReason = ResolutionScope.COMPILE,
+                        ).forEach { dependsOn ->
+                            add(dependOn(JsCompileKlibTask.Name(Compilation(dependsOn, platform, isTest = false))))
+                        }
+                        if (isTest) {
+                            // todo (AB) : Check if this is required for test KLib compilation
+                            add(dependOn(JsCompileKlibTask.Name(Compilation(module, platform, isTest = false))))
+                        }
+                    },
+                )
+            }
 
             if (needsLinkedExecutable(module, isTest)) {
-                val linkAppTaskName = JsLinkTask.Name(Compilation(module, platform, isTest))
-                tasks.registerTask(
-                    task = JsLinkTask(
+                tasks.registerTask {
+                    JsLinkTask(
                         module = module,
                         platform = platform,
                         buildOutputRoot = context.buildOutputRoot,
                         incrementalCache = context.incrementalCache,
-                        taskName = linkAppTaskName,
+                        taskName = JsLinkTask.Name(Compilation(module, platform, isTest)),
                         tempRoot = context.projectTempRoot,
                         isTest = isTest,
-                        compileKLibTaskId = compileKLibTaskName.id,
+                        compileKLib = dependOn(compileKLibTaskName),
                         processRunner = context.processRunner,
                         buildType = BuildType.Release,
-                    ),
-                    dependsOn = buildList {
-                        add(compilerPluginsTaskName)
-                        add(ProvideEmbeddableKotlinCompilerTask.Name(leafFragment.settings.kotlin.version))
-                        add(compileKLibTaskName)
-                        add(ResolveExternalDependenciesTask.Name(Compilation(module, platform, isTest)))
-                        moduleDependencies.getModuleDependencies(
-                            isTest = isTest,
-                            platform = platform,
-                            dependencyReason = ResolutionScope.RUNTIME,
-                        ).forEach { dependsOn ->
-                            add(JsCompileKlibTask.Name(Compilation(dependsOn, platform, isTest = false)))
-                        }
-                        if (isTest) {
-                            add(JsCompileKlibTask.Name(Compilation(module, platform, isTest = false)))
-                        }
-                    }
-                )
+                        compilerDependency = dependOn(ProvideEmbeddableKotlinCompilerTask.Name(leafFragment.settings.kotlin.version)),
+                        compilerPluginsDependency = dependOn(compilerPluginsTaskName),
+                        externalDependencies = dependOn(ResolveExternalDependenciesTask.Name(Compilation(module, platform, isTest))),
+                        compileDependencies = buildList {
+                            moduleDependencies.getModuleDependencies(
+                                isTest = isTest,
+                                platform = platform,
+                                dependencyReason = ResolutionScope.RUNTIME,
+                            ).forEach { dependsOn ->
+                                add(dependOn(JsCompileKlibTask.Name(Compilation(dependsOn, platform, isTest = false))))
+                            }
+                            if (isTest) {
+                                add(dependOn(JsCompileKlibTask.Name(Compilation(module, platform, isTest = false))))
+                            }
+                        },
+                    )
+                }
             }
         }
 }
