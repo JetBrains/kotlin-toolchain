@@ -6,8 +6,8 @@ package org.jetbrains.compose.resources
 
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
-import kotlin.io.path.createDirectories
 import kotlin.io.path.createParentDirectories
+import kotlin.io.path.createTempDirectory
 import kotlin.io.path.div
 import kotlin.io.path.extension
 import kotlin.io.path.name
@@ -60,10 +60,16 @@ internal abstract class ResourcesGenerationTestBase {
     /**
      * Runs the [prepareResources] and [generateResourceAccessors] steps on the [resourcesDir] as the resources of the
      * given [sourceSetName], and returns the directory with the generated accessors.
+     *
+     * Each call generates the accessors from scratch into a new directory.
      */
-    protected fun generateAccessorsDir(sourceSetName: String = "commonMain", resClassName: String = "Res"): Path {
-        val preparedDir = (tempDir / "prepared" / sourceSetName).createDirectories()
-        val accessorsDir = (tempDir / "accessors" / sourceSetName).createDirectories()
+    protected fun generateAccessorsDir(
+        sourceSetName: String = "commonMain",
+        resClassName: String = "Res",
+        generateResourceContentHashAnnotation: Boolean = false,
+    ): Path {
+        val preparedDir = createTempDirectory(tempDir, "prepared-$sourceSetName")
+        val accessorsDir = createTempDirectory(tempDir, "accessors-$sourceSetName")
         prepareResources(
             qualifier = sourceSetName,
             originalResourcesDir = resourcesDir,
@@ -74,6 +80,7 @@ internal abstract class ResourcesGenerationTestBase {
             qualifier = sourceSetName,
             packagingDir = TEST_PACKAGING_DIR,
             makeAccessorsPublic = false,
+            generateResourceContentHashAnnotation = generateResourceContentHashAnnotation,
             preparedResourcesDirectory = preparedDir,
             outputSourceDirectory = accessorsDir,
             resClassName = resClassName,
@@ -85,8 +92,12 @@ internal abstract class ResourcesGenerationTestBase {
      * Runs the [prepareResources] and [generateResourceAccessors] steps on the [resourcesDir], and returns the
      * contents of the generated accessor files by file name.
      */
-    protected fun generateAccessors(sourceSetName: String = "commonMain", resClassName: String = "Res"): Map<String, String> =
-        generateAccessorsDir(sourceSetName, resClassName).readKotlinFiles()
+    protected fun generateAccessors(
+        sourceSetName: String = "commonMain",
+        resClassName: String = "Res",
+        generateResourceContentHashAnnotation: Boolean = false,
+    ): Map<String, String> =
+        generateAccessorsDir(sourceSetName, resClassName, generateResourceContentHashAnnotation).readKotlinFiles()
 
     /**
      * Returns the contents of the Kotlin files of this directory (at any depth) by file name.

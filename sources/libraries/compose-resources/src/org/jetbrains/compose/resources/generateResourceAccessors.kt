@@ -33,6 +33,9 @@ import kotlin.io.path.relativeTo
  * @param qualifier a source set specific string to be used in the converted resources file names
  *  internally. Must be consistent with the value passed to [prepareResources].
  * @param packagingDir is a relative path for resource packaging to be used to load resources at runtime.
+ * @param generateResourceContentHashAnnotation if `true` then the accessors are annotated with `@ResourceContentHash`,
+ *  which holds a hash of the content of the resource. A client such as Compose Hot Reload can use it to determine
+ *  whether the content of a resource has changed. The annotation is only available since Compose 1.10.0.
  * @param preparedResourcesDirectory the output directory of the [prepareResources] step.
  * @param outputSourceDirectory the generated source directory; the package directories hierarchy will be created in the
  *  directory if needed.
@@ -42,6 +45,7 @@ fun generateResourceAccessors(
     qualifier: String,
     packagingDir: String,
     makeAccessorsPublic: Boolean,
+    generateResourceContentHashAnnotation: Boolean,
     preparedResourcesDirectory: Path,
     outputSourceDirectory: Path,
     resClassName: String,
@@ -72,6 +76,7 @@ fun generateResourceAccessors(
         moduleDir = packagingDir,
         isPublic = makeAccessorsPublic,
         resClassName = resClassName,
+        generateResourceContentHashAnnotation = generateResourceContentHashAnnotation,
     ).forEach { it.writeTo(outputSourceDirectory) }
 }
 
@@ -93,6 +98,7 @@ private fun getAccessorsSpecs(
     moduleDir: String,
     isPublic: Boolean,
     resClassName: String,
+    generateResourceContentHashAnnotation: Boolean,
 ): List<FileSpec> {
     val resModifier = if (isPublic) KModifier.PUBLIC else KModifier.INTERNAL
     val files = mutableListOf<FileSpec>()
@@ -112,6 +118,7 @@ private fun getAccessorsSpecs(
                     resModifier,
                     idToResources.subMap(ids.first(), true, ids.last(), true),
                     resClassName,
+                    generateResourceContentHashAnnotation,
                 )
             )
         }
@@ -129,6 +136,7 @@ private fun getChunkFileSpec(
     resModifier: KModifier,
     idToResources: Map<String, List<ResourceItem>>,
     resClassName: String,
+    generateResourceContentHashAnnotation: Boolean,
 ): FileSpec {
     return FileSpec.builder(packageName, fileName).also { chunkFile ->
         chunkFile.addAnnotation(
@@ -166,11 +174,18 @@ private fun getChunkFileSpec(
                 .endControlFlow()
                 .build()
 
-            val accessor = PropertySpec.builder(resName, type.getClassName(), resModifier)
+            val accessorBuilder = PropertySpec.builder(resName, type.getClassName(), resModifier)
                 .receiver(ClassName(packageName, resClassName, type.accessorName))
                 .delegate(initializer)
-                .build()
-            chunkFile.addProperty(accessor)
+            if (generateResourceContentHashAnnotation) {
+                accessorBuilder.addAnnotation(
+                    AnnotationSpec.builder(resourceContentHashAnnotationClass)
+                        .useSiteTarget(AnnotationSpec.UseSiteTarget.DELEGATE)
+                        .addMember("%L", items.fold(0) { acc, item -> ((acc * 31) + item.contentHash) })
+                        .build()
+                )
+            }
+            chunkFile.addProperty(accessorBuilder.build())
         }
 
         //__collect${chunkClassName}Resources function
@@ -219,7 +234,15 @@ private fun File.fileToResourceItems(
     }
 
     val type = ResourceType.fromString(typeString) ?: error("Unknown resource type: '$typeString'.")
-    return listOf(ResourceItem(type, qualifiers, file.nameWithoutExtension.asUnderscoredIdentifier(), path))
+    return listOf(
+        ResourceItem(
+            type,
+            qualifiers,
+            file.nameWithoutExtension.asUnderscoredIdentifier(),
+            path,
+            file.resourceContentHash()
+        )
+    )
 }
 
 private fun getValueResourceItems(dataFile: File, qualifiers: List<String>, path: Path): List<ResourceItem> {
@@ -250,7 +273,15 @@ private fun getValueResourceItem(
     path: Path
 ): ResourceItem {
     val record = ValueResourceRecord.createFromString(recordString)
-    return ResourceItem(record.type, qualifiers, record.key.asUnderscoredIdentifier(), path, offset, size)
+    return ResourceItem(
+        record.type,
+        qualifiers,
+        record.key.asUnderscoredIdentifier(),
+        path,
+        record.content.hashCode(),
+        offset,
+        size
+    )
 }
 
 private fun sortResources(
@@ -275,6 +306,8 @@ private fun ResourceType.requiresKeyName() =
 private val resourceItemClass = ClassName("org.jetbrains.compose.resources", "ResourceItem")
 
 private val internalAnnotation = AnnotationSpec.builder(internalAnnotationClass).build()
+
+private val resourceContentHashAnnotationClass = ClassName("org.jetbrains.compose.resources", "ResourceContentHash")
 
 private fun CodeBlock.Builder.addQualifiers(resourceItem: ResourceItem): CodeBlock.Builder {
     val languageQualifier = ClassName("org.jetbrains.compose.resources", "LanguageQualifier")

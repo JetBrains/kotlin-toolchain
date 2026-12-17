@@ -1,5 +1,5 @@
 /*
- * Copyright 2000-2024 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license.
+ * Copyright 2000-2026 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license.
  */
 
 package org.jetbrains.compose.resources
@@ -11,6 +11,7 @@ internal data class ResourceItem(
     val qualifiers: List<String>,
     val name: String,
     val path: Path,
+    val contentHash: Int,
     val offset: Long = -1,
     val size: Long = -1,
 )

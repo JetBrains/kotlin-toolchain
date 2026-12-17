@@ -29,11 +29,13 @@ private fun ProjectTasksBuilder.configureComposeResourcesGeneration() {
         }
 
         val rootFragment = module.rootFragment
-        val config = rootFragment.settings.compose.resources
+        val composeSettings = rootFragment.settings.compose
+        val config = composeSettings.resources
         val packageName = module.composeResourcesPackageName()
         val makeAccessorsPublic = config.exposedAccessors
         val resClassName = config.nameOfResClass
         val packagingDir = module.composeResourcesPackagingDir()
+        val generateResourceContentHashAnnotation = isResourceContentHashSupported(composeSettings.version)
 
         // `expect` is generated in `common` only, while `actual` are generated in the refined fragments.
         //  do not separate `expect`/`actual` if the module only contains a single main fragment.
@@ -105,6 +107,7 @@ private fun ProjectTasksBuilder.configureComposeResourcesGeneration() {
                     packageName = packageName,
                     packagingDir = packagingDir,
                     makeAccessorsPublic = makeAccessorsPublic,
+                    generateResourceContentHashAnnotation = generateResourceContentHashAnnotation,
                     resClassName = resClassName,
                 )
             }

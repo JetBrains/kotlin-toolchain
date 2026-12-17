@@ -4,6 +4,7 @@
 
 package org.jetbrains.amper.tasks.compose
 
+import org.apache.maven.artifact.versioning.ComparableVersion
 import org.jetbrains.amper.BuildPrimitives
 import org.jetbrains.amper.core.AmperUserCacheRoot
 import org.jetbrains.amper.core.extract.extractFileToCacheLocation
@@ -25,6 +26,22 @@ internal const val COMPOSE_RESOURCES_DIR = "composeResources"
 // TODO Fix that with new frontend!
 internal fun isComposeEnabledFor(module: AmperModule) =
     module.commonSettings.compose.enabled
+
+/**
+ * The first version of Compose Multiplatform that provides the `@ResourceContentHash` annotation in its resources
+ * library.
+ */
+private val FirstComposeVersionWithResourceContentHash = ComparableVersion("1.10.0-alpha01")
+
+/**
+ * Whether the resource accessors can be annotated with `@ResourceContentHash` when using the given [composeVersion].
+ *
+ * Compose Hot Reload relies on this annotation to find out which resources changed. The Compose Multiplatform Gradle
+ * plugin always generates it, because it is released together with the library that declares the annotation, but we
+ * support older versions of Compose as well, in which the generated code would not compile.
+ */
+internal fun isResourceContentHashSupported(composeVersion: String): Boolean =
+    ComparableVersion(composeVersion) >= FirstComposeVersionWithResourceContentHash
 
 /**
  * The package of the generated `Res` class of this module, which is also the name of the directory the resources of

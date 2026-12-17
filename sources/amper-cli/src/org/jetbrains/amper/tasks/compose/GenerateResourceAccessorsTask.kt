@@ -27,6 +27,7 @@ class GenerateResourceAccessorsTask(
     packageName: String,
     packagingDir: String,
     makeAccessorsPublic: Boolean,
+    generateResourceContentHashAnnotation: Boolean,
     resClassName: String,
 ) : PureArtifactTaskBase(buildOutputRoot, incrementalCache, "compose resources > generating code > accessors") {
     override val executionPool: ExecutionPool
@@ -34,6 +35,7 @@ class GenerateResourceAccessorsTask(
 
     private val packageName by extraInput(packageName)
     private val makeAccessorsPublic by extraInput(makeAccessorsPublic)
+    private val generateResourceContentHashAnnotation by extraInput(generateResourceContentHashAnnotation)
     private val packagingDir by extraInput(packagingDir)
     private val resClassName by extraInput(resClassName)
 
@@ -54,6 +56,7 @@ class GenerateResourceAccessorsTask(
                 packageName = packageName,
                 qualifier = prepared.fragmentName,
                 makeAccessorsPublic = makeAccessorsPublic,
+                generateResourceContentHashAnnotation = generateResourceContentHashAnnotation,
                 packagingDir = packagingDir,
                 preparedResourcesDirectory = prepared.preparedPath,
                 outputSourceDirectory = codeDir.path.createDirectory(),
