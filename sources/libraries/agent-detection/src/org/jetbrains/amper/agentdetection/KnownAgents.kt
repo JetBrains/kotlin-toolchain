@@ -97,7 +97,7 @@ private val agentEnvPrefixMappings = Agent.entries
 
 /**
  * Returns the agent that declared itself with the given [AI_AGENT][aiAgentEnvValue] value,
- * or [Agent.Other] if unknown.
+ * or [Agent.Other] if unknown. Prefix matching handles version suffixes such as `@1.2.3` and `_2-1-240_agent`.
  */
 internal fun agentByDeclaredName(aiAgentEnvValue: String): Agent {
     val sanitizedValue = aiAgentEnvValue.lowercase()

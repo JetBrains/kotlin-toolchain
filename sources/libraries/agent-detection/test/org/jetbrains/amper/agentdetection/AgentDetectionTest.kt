@@ -178,11 +178,14 @@ class AgentDetectionTest {
     @Test
     fun `detectAgent - known AI_AGENT names are recognized despite a version suffix`() {
         assertEquals(Agent.ClaudeCode, detectAgent("AI_AGENT" to "claude-code_2-1-240_agent", "CLAUDECODE" to "1"))
+        assertEquals(Agent.ClaudeCode, detectAgent("AI_AGENT" to "claude_code@1.2.3"))
+        assertEquals(Agent.GeminiCli, detectAgent("AI_AGENT" to "Gemini-CLI@0.1"))
     }
 
     @Test
     fun `detectAgent - unknown AI_AGENT names are Other`() {
         assertEquals(Agent.Other, detectAgent("AI_AGENT" to "custom-agent"))
+        assertEquals(Agent.Other, detectAgent("AI_AGENT" to "unknown-agent@1.0"))
     }
 
     @Test
