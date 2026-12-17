@@ -148,8 +148,8 @@ internal class Bcp47QualifiersTest : ResourcesGenerationTestBase() {
             // BCP 47 subtags must follow language -> script -> region order
             arguments("values-b+sr+RS+Latn", "BCP 47 subtags must follow language -> script -> region order"),
             // Standalone script qualifiers (without b+) are not supported
-            arguments("values-sr-Latn", "Script qualifier 'Latn' must be inside a BCP 47"),
-            arguments("values-sr-rRS-Latn", "Script qualifier 'Latn' must be inside a BCP 47"),
+            arguments("values-sr-Latn", "contains unknown qualifier: 'Latn'"),
+            arguments("values-sr-rRS-Latn", "contains unknown qualifier: 'Latn'"),
         )
     }
 }
