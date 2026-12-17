@@ -17,7 +17,9 @@ dependencies:
   - $libs.android.gradle.plugin
   - $libs.google.services.gradle.plugin: runtime-only
   - $libs.gradle.api: compile-only
+  # gradle-api dependencies that should be exposed transitively
   - $libs.javax.inject: compile-only
+  - $libs.jspecify: compile-only
 
 settings:
   kotlin:

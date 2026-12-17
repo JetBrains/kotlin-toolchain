@@ -13,8 +13,7 @@ clikt = "5.1.0"
 compose-hot-reload-version = "1.3.0" # AUTO-UPDATED by 'do syncVersions' - DO NOT RENAME NOR UPDATE HERE
 eclipse-jgit = "7.8.0.202609011348-r"
 google-services = "4.5.0"
-gradle-api = "8.11.1" # TODO align with gradle-toolingApi once we confirm this works fine
-gradle-toolingApi = "9.8.0"
+gradle = "9.8.0"
 intellij-async-profiler = "4.5-0"
 intellij-fastutil = "8.5.18-jb1" # aligned with IntelliJ platform - see https://code.jetbrains.team/p/ij/repositories/ultimate/files/261.26222/community/.idea/libraries/fastutil_min.xml
 intellij-parsing = "0.3.154"
@@ -24,6 +23,7 @@ javax-inject = "1"
 jetbrains-annotations = "26.1.0"
 jetbrains-fus = "2.0.253"
 jna = "5.19.1"
+jspecify = "1.0.1"
 junit-jupiter = "6.1.3" # The one used for Amper's own tests, not for users, so we can bump
 junit5-platform = "1.14.3" # AUTO-UPDATED by 'do syncVersions' - DO NOT RENAME NOR UPDATE HERE
 kaml = "0.104.0"
@@ -75,8 +75,8 @@ google-services-gradle-plugin =  { module = "com.google.gms:google-services", ve
 # The artifact published by Gradle themselves is experimental, discouraged, and requires Gradle capabilities support:
 # https://github.com/gradle/gradle/issues/29483#issuecomment-2791668178
 # So we use the one published by the IntelliJ team.
-gradle-api =  { module = "org.jetbrains.intellij.deps:gradle-api", version.ref = "gradle-api" }
-gradle-toolingApi = { module = "org.gradle:gradle-tooling-api", version.ref = "gradle-toolingApi" }
+gradle-api =  { module = "org.jetbrains.intellij.deps:gradle-api", version.ref = "gradle" }
+gradle-toolingApi = { module = "org.gradle:gradle-tooling-api", version.ref = "gradle" }
 intellij-amper-xcodemodel = { module = "com.jetbrains.intellij.amper:amper-deps-proprietary-xcode-model-squashed", version.ref = "intellij-xcodemodel" }
 intellij-deps-asyncProfiler = { module = "org.jetbrains.intellij.deps:async-profiler", version.ref = "intellij-async-profiler" }
 intellij-deps-fastutil = { module = "org.jetbrains.intellij.deps.fastutil:intellij-deps-fastutil", version.ref = "intellij-fastutil" }
@@ -95,6 +95,7 @@ jetbrains-fus-serialization-kotlin = { module = "com.jetbrains.fus.reporting:ser
 jetbrains-fus-validation = { module = "com.jetbrains.fus.reporting:ap-validation-all", version.ref = "jetbrains-fus" }
 jna = { module = "net.java.dev.jna:jna", version.ref = "jna" }
 jna-platform = { module = "net.java.dev.jna:jna-platform", version.ref = "jna" }
+jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
 junit-jupiter-api = { module = "org.junit.jupiter:junit-jupiter-api", version.ref = "junit-jupiter" }
 junit-jupiter-params = { module = "org.junit.jupiter:junit-jupiter-params", version.ref = "junit-jupiter" }
 junit5-platform-engine = { module = "org.junit.platform:junit-platform-engine", version.ref = "junit5-platform" }
