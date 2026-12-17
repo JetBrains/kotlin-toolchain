@@ -20,6 +20,10 @@ dependencies:
   # gradle-api dependencies that should be exposed transitively
   - $libs.javax.inject: compile-only
   - $libs.jspecify: compile-only
+  # AGP embeds an old KGP version that uses deprecated Gradle features, and we don't want these warnings or errors.
+  # It shouldn't be a problem to bump KGP there, because that's what happens when users actually use the recent KGP
+  # in their regular Gradle build. If it works for them, it should work for us.
+  - $libs.kotlin.gradle.plugin
 
 settings:
   kotlin:
