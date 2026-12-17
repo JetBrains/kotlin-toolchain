@@ -27,6 +27,7 @@ val TreeDiagnosticFactories = [
     IncorrectSettingsSectionFactory,
     JdkVersionTooLowFactory,
     KotlinCompilerVersionDiagnosticsFactory,
+    KspProcessorOptionsDiagnosticsFactory,
     ObsoleteLibProductTypeDiagnosticsFactory,
     TemplateNameWithoutPostfix,
     UnknownQualifiers,

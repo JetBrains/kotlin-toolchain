@@ -1,0 +1,7 @@
+product: jvm/app
+
+settings:
+  kotlin:
+    ksp:
+      processorOptions:
+        <![Error] KSP processor option name `my:option` must not contain `:`. Due to a limitation of the KSP CLI (https://github.com/google/ksp/issues/3363), `:` cannot be supported on macOS and Linux.!>my:option<!>: <![Error] KSP processor option value `some:value` must not contain `:`. Due to a limitation of the KSP CLI (https://github.com/google/ksp/issues/3363), `:` cannot be supported on macOS and Linux.!>some:value<!>

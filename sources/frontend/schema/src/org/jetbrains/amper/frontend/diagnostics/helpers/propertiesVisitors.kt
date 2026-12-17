@@ -96,6 +96,15 @@ inline fun <reified T : SchemaNode> TreeNode.visitListProperties(
 ) = visitProperties<T, ListNode>(*properties, visitSelected = visitSelected)
 
 /**
+ * Visits the given map [properties] in all instances of [T] within this [TreeNode] and its descendants.
+ * Properties with values that are not nodes of type [MappingNode] are skipped.
+ */
+inline fun <reified T : SchemaNode> TreeNode.visitMapProperties(
+    vararg properties: KProperty1<T, *>,
+    noinline visitSelected: (MappingNode) -> Unit,
+) = visitProperties<T, MappingNode>(*properties) { _, mapNode -> visitSelected(mapNode) }
+
+/**
  * Visits the given [properties] in all instances of [T] within the given [TreeNode]'s descendants.
  * Properties with values that are not nodes of type [VN] are skipped.
  */

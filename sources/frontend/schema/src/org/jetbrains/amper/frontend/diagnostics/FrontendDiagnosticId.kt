@@ -30,6 +30,7 @@ enum class FrontendDiagnosticId : DiagnosticId {
     DependencyResolutionProblem,
     DependencyVersionIsOverridden,
     IncorrectSettingsSection,
+    InvalidKspProcessorOption,
     InvalidKotlinCompilerVersion,
     InvalidXmlForPlexusConfiguration,
     JavaIncrementalCompilationRequiresJava16,

@@ -1,0 +1,9 @@
+product: jvm/app
+
+settings:
+  kotlin:
+    ksp:
+      processorOptions:
+        <![Error] KSP processor option name `my;option` must not contain `;`. Due to a limitation of the KSP CLI (https://github.com/google/ksp/issues/3363), `;` cannot be supported on Windows.!>my;option<!>: value
+        good.option: <![Error] KSP processor option value `some;value` must not contain `;`. Due to a limitation of the KSP CLI (https://github.com/google/ksp/issues/3363), `;` cannot be supported on Windows.!>some;value<!>
+        <![Error] KSP processor option name `bad:option;both` must not contain `:`. Due to a limitation of the KSP CLI (https://github.com/google/ksp/issues/3363), `:` cannot be supported on macOS and Linux.!><![Error] KSP processor option name `bad:option;both` must not contain `;`. Due to a limitation of the KSP CLI (https://github.com/google/ksp/issues/3363), `;` cannot be supported on Windows.!>bad:option;both<!><!>: value
