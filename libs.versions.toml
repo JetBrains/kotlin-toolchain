@@ -13,13 +13,14 @@ clikt = "5.1.0"
 compose-hot-reload-version = "1.3.0" # AUTO-UPDATED by 'do syncVersions' - DO NOT RENAME NOR UPDATE HERE
 eclipse-jgit = "7.8.0.202609011348-r"
 google-services = "4.5.0"
+gradle-api = "8.11.1" # TODO align with gradle-toolingApi once we confirm this works fine
 gradle-toolingApi = "9.8.0"
-gradleplugins-gradle-api = "8.11.1" # Limited by https://mvnrepository.com/artifact/dev.gradleplugins/gradle-api
 intellij-async-profiler = "4.5-0"
 intellij-fastutil = "8.5.18-jb1" # aligned with IntelliJ platform - see https://code.jetbrains.team/p/ij/repositories/ultimate/files/261.26222/community/.idea/libraries/fastutil_min.xml
 intellij-parsing = "0.3.154"
 intellij-platform = "261.26222.65"
 intellij-xcodemodel = "241.14980"
+javax-inject = "1"
 jetbrains-annotations = "26.1.0"
 jetbrains-fus = "2.0.253"
 jna = "5.19.1"
@@ -71,7 +72,10 @@ clikt-markdown = { module = "com.github.ajalt.clikt:clikt-markdown", version.ref
 compose-hot-reload-core = { module = "org.jetbrains.compose.hot-reload:hot-reload-core", version.ref = "compose-hot-reload-version" }
 compose-hot-reload-orchestration = { module = "org.jetbrains.compose.hot-reload:hot-reload-orchestration", version.ref = "compose-hot-reload-version" }
 google-services-gradle-plugin =  { module = "com.google.gms:google-services", version.ref = "google-services" }
-gradle-api =  { module = "dev.gradleplugins:gradle-api", version.ref = "gradleplugins-gradle-api" }
+# The artifact published by Gradle themselves is experimental, discouraged, and requires Gradle capabilities support:
+# https://github.com/gradle/gradle/issues/29483#issuecomment-2791668178
+# So we use the one published by the IntelliJ team.
+gradle-api =  { module = "org.jetbrains.intellij.deps:gradle-api", version.ref = "gradle-api" }
 gradle-toolingApi = { module = "org.gradle:gradle-tooling-api", version.ref = "gradle-toolingApi" }
 intellij-amper-xcodemodel = { module = "com.jetbrains.intellij.amper:amper-deps-proprietary-xcode-model-squashed", version.ref = "intellij-xcodemodel" }
 intellij-deps-asyncProfiler = { module = "org.jetbrains.intellij.deps:async-profiler", version.ref = "intellij-async-profiler" }
@@ -83,6 +87,7 @@ intellij-platform-core = { module = "com.jetbrains.intellij.platform:core", vers
 intellij-platform-coreImpl = { module = "com.jetbrains.intellij.platform:core-impl", version.ref = "intellij-platform" }
 intellij-platform-util = { module = "com.jetbrains.intellij.platform:util", version.ref = "intellij-platform" }
 intellij-platform-utilEx = { module = "com.jetbrains.intellij.platform:util-ex", version.ref = "intellij-platform" }
+javax-inject = { module = "javax.inject:javax.inject", version.ref = "javax-inject" }
 jetbrains-annotations = { module = "org.jetbrains:annotations", version.ref = "jetbrains-annotations" }
 jetbrains-fus-api = { module = "com.jetbrains.fus.reporting:fus-api", version.ref = "jetbrains-fus" }
 jetbrains-fus-scheme = { module = "com.jetbrains.fus.reporting:scheme", version.ref = "jetbrains-fus" }
