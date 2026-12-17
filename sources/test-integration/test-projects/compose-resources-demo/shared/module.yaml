@@ -29,3 +29,5 @@ dependencies@jvm:
 
 test-dependencies@jvm:
   - $compose.uiTest
+  # reading the system environment (locale, theme) of the resources needs the native part of Skiko on some OSes
+  - $compose.desktop.currentOs
