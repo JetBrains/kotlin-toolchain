@@ -4,7 +4,8 @@ description: |
   Compose Resources code generation library.
   
   The logic is copied mostly "as is" from compose-multiplatform Gradle Plugin's 
-  [resources handling code](https://github.com/JetBrains/compose-multiplatform/tree/e3a78f3f90b4cb9293dfe3bc1d2e7b94ce317fdf/gradle-plugins/compose/src/main/kotlin/org/jetbrains/compose/resources)
+  [resources handling code](https://github.com/JetBrains/compose-multiplatform/tree/f8863e8b885bdba657382d653f5a868bf8b99113/gradle-plugins/compose/src/main/kotlin/org/jetbrains/compose/resources)
+  (the link points to the last revision it was synchronized with)
   and should be kept in sync until this library is published and shared.
   
   This is a library that is _temporarily_ a part of the Amper project,
