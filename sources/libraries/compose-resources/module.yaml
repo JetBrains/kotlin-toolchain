@@ -19,3 +19,6 @@ dependencies:
   # WARNING: No dependencies on amper-specific modules are permitted here!
   - $libs.kotlin.poet
   - $libs.slf4j.api
+
+test-dependencies:
+  - $libs.junit.jupiter.params
