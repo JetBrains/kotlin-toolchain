@@ -106,6 +106,17 @@ class AgentDetectionTest {
     }
 
     @Test
+    fun `Codex markers take precedence over Claude markers`() {
+        assertEquals(Agent.Codex, detectAgent("CODEX_THREAD_ID" to "abc", "CLAUDE_CODE_CHILD_SESSION" to "1"))
+    }
+
+    @Test
+    fun `Pi is detected by its process marker and not by a PATH entry`() {
+        assertNull(detectAgent("PATH" to "/home/user/.pi/agent/bin"))
+        assertEquals(Agent.Pi, detectAgent("PI_CODING_AGENT" to "1"))
+    }
+
+    @Test
     fun `kiro is only detected without a terminal`() {
         assertTrue(detect("TERM_PROGRAM" to "kiro", stdoutIsTerminal = false))
         assertFalse(detect("TERM_PROGRAM" to "kiro", stdoutIsTerminal = true))

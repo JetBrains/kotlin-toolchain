@@ -111,29 +111,30 @@ internal fun agentByDeclaredName(aiAgentEnvValue: String): Agent {
  * Keep in sync with [agents.json](https://github.com/vercel/detect-agent/blob/main/agents.json).
  */
 internal fun AgentDetectionEnvironment.detectAgentByMarkers(): Agent? = when {
+    // Check the most common agents first.
     isAnySet("CODEX_SANDBOX", "CODEX_CI", "CODEX_THREAD_ID", "CODEX_SANDBOX_NETWORK_DISABLED") -> Agent.Codex
     // Claude Code (and Claude Cowork, which also sets these markers)
     isAnySet("CLAUDECODE", "CLAUDE_CODE", "CLAUDE_CODE_CHILD_SESSION") -> Agent.ClaudeCode
+    isAnySet("JUNIE_DATA", "JUNIE_SHIM_PATH", "MATTERHORN_TASK", "MATTERHORN_SESSION_ID") -> Agent.Junie
+    isAnySet("COPILOT_MODEL", "COPILOT_ALLOW_ALL", "COPILOT_GITHUB_TOKEN") -> Agent.GitHubCopilot
     isAnySet("CURSOR_TRACE_ID") -> Agent.Cursor
     isAnySet("CURSOR_AGENT") || getEnv("CURSOR_EXTENSION_HOST_ROLE") == "agent-exec" -> Agent.CursorCli
+    isAnySet("GEMINI_CLI") -> Agent.GeminiCli
+    isAnySet("CLINE_ACTIVE") -> Agent.Cline
     // KIMI_CODE_HOME may be configured outside an active session, so we rely on the plugin-scoped marker
     isAnySet("KIMI_PLUGIN_ROOT") -> Agent.Kimi
     isAnySet("GROK_PLUGIN_ROOT", "GROK_PLUGIN_DATA") -> Agent.Grok
-    isAnySet("GEMINI_CLI") -> Agent.GeminiCli
-    isAnySet("CLINE_ACTIVE") -> Agent.Cline
     isAnySet("ANTIGRAVITY_AGENT", "ANTIGRAVITY_CLI_ALIAS") -> Agent.Antigravity
     isAnySet("AUGMENT_AGENT") -> Agent.AugmentCli
     isAnySet("OPENCODE_CLIENT", "OPENCODE") -> Agent.OpenCode
     isAnySet("GOOSE_PROVIDER") -> Agent.Goose
-    isAnySet("JUNIE_DATA", "JUNIE_SHIM_PATH", "MATTERHORN_TASK", "MATTERHORN_SESSION_ID") -> Agent.Junie
     // https://docs.pi.dev/latest/environment-variables?utm_source=chatgpt.com#process-marker
     isAnySet("PI_CODING_AGENT") -> Agent.Pi
     isAnySet("REPL_ID") -> Agent.Replit
-    isAnySet("COPILOT_MODEL", "COPILOT_ALLOW_ALL", "COPILOT_GITHUB_TOKEN") -> Agent.GitHubCopilot
+    isAnySet("OPENCLAW_SHELL") -> Agent.OpenClaw
     // TERM_PROGRAM=kiro is set by both the IDE terminal and the CLI agent, so we also require no TTY to avoid
     // detecting a human using the integrated terminal
     "kiro" in getEnv("TERM_PROGRAM").orEmpty() && !isStdoutTerminal() -> Agent.Kiro
-    isAnySet("OPENCLAW_SHELL") -> Agent.OpenClaw
     else -> null
 }
 
