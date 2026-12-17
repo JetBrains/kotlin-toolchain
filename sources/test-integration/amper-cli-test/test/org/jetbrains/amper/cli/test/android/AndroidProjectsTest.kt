@@ -180,6 +180,17 @@ class AndroidProjectsTest : CliTestBase() {
     }
 
     @Test
+    fun `AAR dependencies are not passed to the Kotlin compiler classpath`() = runSlowTest {
+        val result = runCli(
+            projectDir = testProject("android/appcompat"),
+            "task", ":appcompat:compileAndroidDebug",
+            configureAndroidHome = true,
+        )
+        val aarSnapshotWarnings = result.debugLogs.map { it.message }.filter { "for classpath snapshotting" in it }
+        assertEquals(emptyList(), aarSnapshotWarnings)
+    }
+
+    @Test
     fun `it's possible to use AppCompat theme from appcompat library in AndroidManifest`() = runSlowTest {
         val taskName = ":appcompat:buildAndroidDebug"
         val result = runCli(

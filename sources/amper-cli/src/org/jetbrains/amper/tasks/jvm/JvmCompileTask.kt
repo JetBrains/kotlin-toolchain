@@ -200,6 +200,7 @@ internal class JvmCompileTask(
 
         val localModulesClasspath = compileModuleDependencies.flatMap { it.classesOutputRoots }
         val otherClasspath = classpathElementResults.flatMap { it.compileClasspath }
+            .filter { it.extension != "aar" } // we get the extracted classes instead
         val classpath = localModulesClasspath + otherClasspath
 
         // Collect additional source roots.
