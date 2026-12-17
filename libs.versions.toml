@@ -1,11 +1,11 @@
 [versions]
 # The version of AGP used in Amper to delegate Android builds to Gradle.
 # Kept in sync with android-tools below (sdklib/repository version = AGP version + 23): AGP 9.2.1 <-> tools 32.2.1.
-agp = "9.3.1"
+agp = "9.5.3"
 # Must include the repository2 schema version that the installed cmdline-tools write into package.xml
 # (e.g. repository2/04 needs sdklib >= 32.x, which ships sdk-repository-04.xsd). An older sdklib makes
 # SchemaModuleUtil warn "only understands SDK XML versions up to N but ... version N+1 was encountered".
-android-tools = "32.3.1"
+android-tools = "32.5.3"
 apache-commons = "1.28.0"
 asm = "9.10.1"
 bouncycastle = "1.86"
