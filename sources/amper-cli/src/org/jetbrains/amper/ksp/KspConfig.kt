@@ -146,6 +146,11 @@ internal sealed interface KspConfig {
 private fun MutableList<String>.addList(argName: String, values: List<String>, legacyListMode: Boolean) {
     if (values.isNotEmpty()) {
         val sep = if (legacyListMode) ":" else File.pathSeparator
+        val invalidValues = values.filter { sep in it }
+        if (invalidValues.any()) {
+            error("KSP argument values $invalidValues contain '$sep', which is not supported by the KSP " +
+                    "CLI option '$argName' on this OS. See https://github.com/google/ksp/issues/3363.")
+        }
         add("$argName=${values.joinToString(sep)}")
     }
 }
