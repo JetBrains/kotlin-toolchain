@@ -18,6 +18,7 @@ dependencies:
   - //sources/libraries/jgit-extended
   - //sources/libraries/youtrack-client
   - $libs.kotlinx.coroutines.core
+  - $libs.maven.artifact
   - $libs.ktor.client.java
   - $libs.org.eclipse.jgit
   - $libs.slf4j.simple: runtime-only

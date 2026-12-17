@@ -4,6 +4,11 @@ tasks:
       amperRootDir: ${project.rootDir}
       versions: ${pluginSettings.versions}
 
+  updateKtorCatalog:
+    action: !updateKtorCatalog
+      amperRootDir: ${project.rootDir}
+      versions: ${pluginSettings.versions}
+
   syncVersions:
     action: !syncVersions
       amperRootDir: ${project.rootDir}
@@ -15,5 +20,6 @@ tasks:
 
 commands:
   - updateGoldFiles
+  - updateKtorCatalog
   - syncVersions
   - updateYouTrackForNewDevVersion
