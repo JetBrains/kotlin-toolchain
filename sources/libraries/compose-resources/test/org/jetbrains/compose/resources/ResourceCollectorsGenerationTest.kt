@@ -6,8 +6,11 @@ package org.jetbrains.compose.resources
 
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
+import kotlin.io.path.createTempDirectory
 import kotlin.io.path.div
+import kotlin.io.path.writeText
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 internal class ResourceCollectorsGenerationTest : ResourcesGenerationTestBase() {
 
@@ -100,8 +103,53 @@ internal class ResourceCollectorsGenerationTest : ResourcesGenerationTestBase() 
         )
     }
 
+    /**
+     * The order in which the files of a directory are listed depends on the file system, and the generated code must
+     * not, so that the builds are reproducible.
+     */
+    @Test
+    fun `actual collectors do not depend on the order in which the accessors are found`() {
+        val commonAccessorsDir = fakeAccessorsDir("commonMain", "String1", "Drawable0", "String0", "String10", "String2")
+        val jvmAccessorsDir = fakeAccessorsDir("jvmMain", "String0", "Font0")
+
+        val collectors = generateActualCollectors(jvmAccessorsDir, commonAccessorsDir)
+
+        assertEquals(
+            expected = listOf(
+                "_collectCommonMainDrawable0Resources",
+                "_collectCommonMainString0Resources",
+                "_collectCommonMainString10Resources",
+                "_collectCommonMainString1Resources",
+                "_collectCommonMainString2Resources",
+                "_collectJvmMainString0Resources",
+                "_collectJvmMainFont0Resources",
+            ),
+            actual = collectors.collectorFunctionCalls(),
+        )
+        assertEquals(collectors, generateActualCollectors(commonAccessorsDir, jvmAccessorsDir))
+    }
+
+    /**
+     * Creates a directory with one accessors file per given chunk (e.g. `String0`) for the given [sourceSetName].
+     * The files only contain what the collectors generation looks at, which is the name of the collector function.
+     */
+    private fun fakeAccessorsDir(sourceSetName: String, vararg chunkNames: String): Path {
+        val accessorsDir = createTempDirectory(tempDir, "accessors-$sourceSetName")
+        chunkNames.forEach { chunkName ->
+            val collectorFunctionName = "_collect${sourceSetName.replaceFirstChar { it.uppercase() }}${chunkName}Resources"
+            (accessorsDir / "$chunkName.$sourceSetName.kt").writeText("internal fun $collectorFunctionName(map: Any) {}")
+        }
+        return accessorsDir
+    }
+
+    /**
+     * Returns the names of the collector functions that this code of the collectors calls, in order.
+     */
+    private fun String.collectorFunctionCalls(): List<String> =
+        Regex("""^\s+(_collect\w+)\(map\)$""", RegexOption.MULTILINE).findAll(this).map { it.groupValues[1] }.toList()
+
     private fun generateActualCollectors(vararg accessorDirectories: Path): String {
-        val outputDir = (tempDir / "actualCollectors").createDirectories()
+        val outputDir = createTempDirectory(tempDir, "actualCollectors")
         generateActualResourceCollectors(
             packageName = TEST_PACKAGE,
             makeAccessorsPublic = false,
