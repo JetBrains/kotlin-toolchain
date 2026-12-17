@@ -25,12 +25,17 @@ internal class ResClassGenerationTest : ResourcesGenerationTestBase() {
         assertGeneratedCodeEquals(
             expected = """
                 @file:OptIn(org.jetbrains.compose.resources.InternalResourceApi::class)
+                @file:Suppress(
+                  "RedundantVisibilityModifier",
+                  "REDUNDANT_VISIBILITY_MODIFIER",
+                )
 
                 package com.example.gen
 
                 import kotlin.ByteArray
                 import kotlin.OptIn
                 import kotlin.String
+                import kotlin.Suppress
                 import org.jetbrains.compose.resources.getResourceUri
                 import org.jetbrains.compose.resources.readResourceBytes
 
