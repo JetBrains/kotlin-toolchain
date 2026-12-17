@@ -39,19 +39,19 @@ class AmperVersionsCatalogTest {
     }
 
     @Test
-    fun kotlinBtaVersionAtLeastAsHighAsKotlinDefault() {
+    fun kotlinToolsVersionAtLeastAsHighAsKotlinDefault() {
         val versions = readCatalog().parsedVersions
 
         @OptIn(DiscouragedDirectDefaultVersionAccess::class)
         val defaultKotlinVersion = DefaultVersions.kotlin
-        val kotlinBtaVersion = versions.getValue("kotlin-bta")
+        val kotlinToolsVersion = versions.getValue("kotlin-tools")
         assertTrue(
-            actual = ComparableVersion(kotlinBtaVersion) >= ComparableVersion(defaultKotlinVersion),
-            message = "`kotlin-bta` version ($kotlinBtaVersion) in libs.versions.toml must be at least as high as " +
+            actual = ComparableVersion(kotlinToolsVersion) >= ComparableVersion(defaultKotlinVersion),
+            message = "`kotlin-tools` version ($kotlinToolsVersion) in libs.versions.toml must be at least as high as " +
                     "the default Kotlin version for users ($defaultKotlinVersion) " +
-                    "defined in build-sources/project-commands/module.yaml. This guarantees that Build Tools API is" +
-                    "aware of the compiler version used by default in users' projects and doesn't rely on forward" +
-                    "compatibility.",
+                    "defined in build-sources/project-commands/module.yaml. This guarantees that the Kotlin tools we " +
+                    "use, like Build Tools API and Analysis API are aware of the compiler version used by default in " +
+                    "users' projects and doesn't rely on forward compatibility.",
         )
     }
 
