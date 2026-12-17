@@ -22,7 +22,7 @@ import kotlin.io.path.readText
 private const val mavenCentralUrl = "https://repo.maven.apache.org/maven2"
 private const val generatedKtorCatalogStart = "// BEGIN GENERATED KTOR CATALOG"
 private const val generatedKtorCatalogEnd = "// END GENERATED KTOR CATALOG"
-private const val ktorCatalogIndent = "            "
+private const val ktorCatalogIndent = "    "
 private const val ktor300 = "3.0.0"
 private const val firstPublishedKtorCatalogMinor = 2
 private val ktorGuardVersionRegex =
@@ -32,6 +32,9 @@ private val ktorCatalogKeyRegex = Regex("""put\("(ktor\.[^"]+)"""")
 /**
  * Adds the libraries introduced in Ktor catalogs released after the latest version guard of the generated Ktor catalog
  * region, up to the default Ktor version. Existing entries and guards are left untouched.
+ *
+ * Libraries are only considered new if they are absent from the Ktor catalog of the latest guard version, so entries
+ * that were manually pruned from the generated region are not added back.
  */
 @TaskAction(ExecutionAvoidance.Disabled)
 fun updateKtorCatalog(
@@ -39,7 +42,7 @@ fun updateKtorCatalog(
     versions: Versions,
 ) {
     val targetVersion = versions.defaultsForUsers.ktor
-    val catalogFile = amperRootDir / "sources/frontend/schema/src/org/jetbrains/amper/frontend/catalogs/catalog.kt"
+    val catalogFile = amperRootDir / "sources/frontend/schema/src/org/jetbrains/amper/frontend/catalogs/ktorCatalog.kt"
     val region = generatedKtorCatalogRegion(catalogFile.readText())
     val existingKeys = ktorCatalogKeys(region)
     check(existingKeys.isNotEmpty()) { "The generated Ktor catalog region in $catalogFile has no entries" }
@@ -51,9 +54,14 @@ fun updateKtorCatalog(
         return
     }
 
-    println("Fetching Ktor catalogs: ${versionsToFetch.joinToString()}")
-    val catalogs = runBlocking { fetchKtorCatalogs(versionsToFetch) }
-    val newLibraries = newKtorLibrariesByVersion(existingKeys, catalogs)
+    val catalogVersions = [latestGuardVersion] + versionsToFetch
+    println("Fetching Ktor catalogs: ${catalogVersions.joinToString()}")
+    val catalogs = runBlocking { fetchKtorCatalogs(catalogVersions) }
+    val newLibraries = newKtorLibrariesByVersion(
+        existingKeys = existingKeys,
+        baselineCatalog = catalogs.first().second,
+        catalogs = catalogs.drop(1),
+    )
     if (newLibraries.isEmpty()) {
         println("No new Ktor libraries since $latestGuardVersion")
         return
@@ -98,12 +106,11 @@ internal fun latestKtorGuardVersion(region: String): String =
 internal fun ktorCatalogVersionsToFetch(latestGuardVersion: String, targetVersion: String): List<String> {
     val guard = majorAndMinor(latestGuardVersion)
     val target = majorAndMinor(targetVersion)
-    check(guard.first == 3 && target.first == 3 && target.second >= firstPublishedKtorCatalogMinor) {
-        "Unsupported Ktor versions $latestGuardVersion..$targetVersion: " +
-                "expected 3.x versions, with a target of 3.$firstPublishedKtorCatalogMinor.0 or later"
+    check(guard.first == 3 && target.first == 3 && guard.second >= firstPublishedKtorCatalogMinor) {
+        "Unsupported Ktor versions $latestGuardVersion..$targetVersion: expected 3.x versions, with a latest guard of " +
+                "3.$firstPublishedKtorCatalogMinor.0 or later (the first version with a published catalog)"
     }
-    val firstMinor = maxOf(guard.second + 1, firstPublishedKtorCatalogMinor)
-    val minorReleases = (firstMinor..target.second).map { "3.$it.0" }
+    val minorReleases = (guard.second + 1..target.second).map { "3.$it.0" }
     return (minorReleases + targetVersion)
         .distinct()
         .filter { ComparableVersion(it) > ComparableVersion(latestGuardVersion) }
@@ -115,15 +122,18 @@ private fun majorAndMinor(version: String): Pair<Int, Int> {
 }
 
 /**
- * Groups the libraries that are not in [existingKeys] by the oldest of the [catalogs] (sorted in ascending version
- * order) that contains them. Versions without new libraries are omitted.
+ * Groups the libraries that are neither in [existingKeys] nor in the [baselineCatalog] (the catalog of the latest guard
+ * version) by the oldest of the [catalogs] (sorted in ascending version order) that contains them.
+ * Versions without new libraries are omitted.
  */
 internal fun newKtorLibrariesByVersion(
     existingKeys: Set<String>,
+    baselineCatalog: List<KtorCatalogLibrary>,
     catalogs: List<Pair<String, List<KtorCatalogLibrary>>>,
 ): List<Pair<String, List<KtorCatalogLibrary>>> =
     catalogs.mapIndexed { index, catalog ->
-        val knownKeys = existingKeys + catalogs.take(index).flatMap { it.second }.map { it.key }
+        val previousLibraries = baselineCatalog + catalogs.take(index).flatMap { it.second }
+        val knownKeys = existingKeys + previousLibraries.map { it.key }
         catalog.first to catalog.second.filter { it.key !in knownKeys }
     }.filter { it.second.isNotEmpty() }
 
