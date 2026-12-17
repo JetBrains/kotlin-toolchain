@@ -50,7 +50,7 @@ private fun getResFileSpec(
     return FileSpec.builder(packageName, resClassName).also { file ->
         file.addAnnotation(
             AnnotationSpec.builder(ClassName("kotlin", "OptIn"))
-                .addMember("org.jetbrains.compose.resources.InternalResourceApi::class")
+                .addMember("%T::class", internalAnnotationClass)
                 .build()
         )
         file.addAnnotation(

@@ -20,8 +20,8 @@ internal class ResourceAccessorsGenerationTest : ResourcesGenerationTestBase() {
 
         assertEquals(setOf("String0.commonMain.kt"), accessors.keys)
         assertGeneratedCodeEquals(
-            expected = """
-                @file:OptIn(org.jetbrains.compose.resources.InternalResourceApi::class)
+            expected = $$"""
+                @file:OptIn(InternalResourceApi::class)
 
                 package com.example.gen
 
@@ -29,42 +29,30 @@ internal class ResourceAccessorsGenerationTest : ResourcesGenerationTestBase() {
                 import kotlin.String
                 import kotlin.collections.MutableMap
                 import org.jetbrains.compose.resources.InternalResourceApi
+                import org.jetbrains.compose.resources.LanguageQualifier
+                import org.jetbrains.compose.resources.ResourceItem
                 import org.jetbrains.compose.resources.StringResource
 
-                private object CommonMainString0 {
-                  public val app_name: StringResource by
-                      lazy { init_app_name() }
+                private const val MD: String = "composeResources/com.example.gen/"
 
-                  public val hello: StringResource by
-                      lazy { init_hello() }
-                }
+                internal val Res.string.app_name: StringResource by lazy {
+                      StringResource("string:app_name", "app_name", setOf(
+                        ResourceItem(setOf(), "${MD}values/strings.commonMain.cvr", 10, 24),
+                      ))
+                    }
+
+                internal val Res.string.hello: StringResource by lazy {
+                      StringResource("string:hello", "hello", setOf(
+                        ResourceItem(setOf(LanguageQualifier("fr"), ), "${MD}values-fr/strings.commonMain.cvr", 10, 25),
+                        ResourceItem(setOf(), "${MD}values/strings.commonMain.cvr", 35, 21),
+                      ))
+                    }
 
                 @InternalResourceApi
                 internal fun _collectCommonMainString0Resources(map: MutableMap<String, StringResource>) {
-                  map.put("app_name", CommonMainString0.app_name)
-                  map.put("hello", CommonMainString0.hello)
+                  map.put("app_name", Res.string.app_name)
+                  map.put("hello", Res.string.hello)
                 }
-
-                internal val Res.string.app_name: StringResource
-                  get() = CommonMainString0.app_name
-
-                private fun init_app_name(): StringResource = org.jetbrains.compose.resources.StringResource(
-                  "string:app_name", "app_name",
-                    setOf(
-                      org.jetbrains.compose.resources.ResourceItem(setOf(), "composeResources/com.example.gen/values/strings.commonMain.cvr", 10, 24),
-                    )
-                )
-
-                internal val Res.string.hello: StringResource
-                  get() = CommonMainString0.hello
-
-                private fun init_hello(): StringResource = org.jetbrains.compose.resources.StringResource(
-                  "string:hello", "hello",
-                    setOf(
-                      org.jetbrains.compose.resources.ResourceItem(setOf(org.jetbrains.compose.resources.LanguageQualifier("fr"), ), "composeResources/com.example.gen/values-fr/strings.commonMain.cvr", 10, 25),
-                      org.jetbrains.compose.resources.ResourceItem(setOf(), "composeResources/com.example.gen/values/strings.commonMain.cvr", 35, 21),
-                    )
-                )
             """.trimIndent(),
             actual = accessors.getValue("String0.commonMain.kt"),
         )
@@ -83,38 +71,36 @@ internal class ResourceAccessorsGenerationTest : ResourcesGenerationTestBase() {
 
         assertEquals(setOf("Drawable0.commonMain.kt", "Font0.commonMain.kt"), accessors.keys)
         assertGeneratedCodeEquals(
-            expected = """
-                @file:OptIn(org.jetbrains.compose.resources.InternalResourceApi::class)
+            expected = $$"""
+                @file:OptIn(InternalResourceApi::class)
 
                 package com.example.gen
 
                 import kotlin.OptIn
                 import kotlin.String
                 import kotlin.collections.MutableMap
+                import org.jetbrains.compose.resources.DensityQualifier
                 import org.jetbrains.compose.resources.DrawableResource
                 import org.jetbrains.compose.resources.InternalResourceApi
+                import org.jetbrains.compose.resources.LanguageQualifier
+                import org.jetbrains.compose.resources.RegionQualifier
+                import org.jetbrains.compose.resources.ResourceItem
+                import org.jetbrains.compose.resources.ThemeQualifier
 
-                private object CommonMainDrawable0 {
-                  public val icon: DrawableResource by
-                      lazy { init_icon() }
-                }
+                private const val MD: String = "composeResources/com.example.gen/"
+
+                internal val Res.drawable.icon: DrawableResource by lazy {
+                      DrawableResource("drawable:icon", setOf(
+                        ResourceItem(setOf(ThemeQualifier.DARK, DensityQualifier.XHDPI, ), "${MD}drawable-dark-xhdpi/icon.png", -1, -1),
+                        ResourceItem(setOf(DensityQualifier.MDPI, LanguageQualifier("en"), RegionQualifier("US"), ), "${MD}drawable-en-rUS-mdpi/icon.png", -1, -1),
+                        ResourceItem(setOf(), "${MD}drawable/icon.png", -1, -1),
+                      ))
+                    }
 
                 @InternalResourceApi
                 internal fun _collectCommonMainDrawable0Resources(map: MutableMap<String, DrawableResource>) {
-                  map.put("icon", CommonMainDrawable0.icon)
+                  map.put("icon", Res.drawable.icon)
                 }
-
-                internal val Res.drawable.icon: DrawableResource
-                  get() = CommonMainDrawable0.icon
-
-                private fun init_icon(): DrawableResource = org.jetbrains.compose.resources.DrawableResource(
-                  "drawable:icon",
-                    setOf(
-                      org.jetbrains.compose.resources.ResourceItem(setOf(org.jetbrains.compose.resources.ThemeQualifier.DARK, org.jetbrains.compose.resources.DensityQualifier.XHDPI, ), "composeResources/com.example.gen/drawable-dark-xhdpi/icon.png", -1, -1),
-                      org.jetbrains.compose.resources.ResourceItem(setOf(org.jetbrains.compose.resources.DensityQualifier.MDPI, org.jetbrains.compose.resources.LanguageQualifier("en"), org.jetbrains.compose.resources.RegionQualifier("US"), ), "composeResources/com.example.gen/drawable-en-rUS-mdpi/icon.png", -1, -1),
-                      org.jetbrains.compose.resources.ResourceItem(setOf(), "composeResources/com.example.gen/drawable/icon.png", -1, -1),
-                    )
-                )
             """.trimIndent(),
             actual = accessors.getValue("Drawable0.commonMain.kt"),
         )
@@ -129,6 +115,20 @@ internal class ResourceAccessorsGenerationTest : ResourcesGenerationTestBase() {
         val accessors = generateAccessors(resClassName = "MyRes").getValue("String0.commonMain.kt")
 
         assertContains(accessors, "internal val MyRes.string.hello: StringResource")
+        assertContains(accessors, """map.put("hello", MyRes.string.hello)""")
+    }
+
+    @Test
+    fun `splits accessors into small files`() {
+        // big generated files break the code insight in the IDE
+        val strings = (1..101).map { "string_%03d".format(it) to "value" }
+        stringsFile("values", *strings.toTypedArray())
+
+        val accessors = generateAccessors()
+
+        assertEquals(setOf("String0.commonMain.kt", "String1.commonMain.kt"), accessors.keys)
+        assertContains(accessors.getValue("String0.commonMain.kt"), "Res.string.string_100: StringResource")
+        assertContains(accessors.getValue("String1.commonMain.kt"), "Res.string.string_101: StringResource")
     }
 
     @Test
