@@ -18,6 +18,7 @@ import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutio
 import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutionDiagnostics.UnableToParsePom
 import org.jetbrains.amper.dependency.resolution.diagnostics.DiagnosticReporter
 import org.jetbrains.amper.dependency.resolution.diagnostics.asMessage
+import org.jetbrains.amper.dependency.resolution.isValidPathOnThisHost
 import org.jetbrains.amper.dependency.resolution.mavenCoordinatesTrimmed
 import org.jetbrains.amper.dependency.resolution.metadata.xml.ActivationFile
 import org.jetbrains.amper.dependency.resolution.metadata.xml.ActivationOS
@@ -37,6 +38,7 @@ import org.jetbrains.amper.dependency.resolution.metadata.xml.parsePom
 import org.jetbrains.amper.dependency.resolution.metadata.xml.plus
 import org.jetbrains.amper.dependency.resolution.metadata.xml.systemPropertyOrEnvironmentVariable
 import org.jetbrains.amper.dependency.resolution.resolveSingleVersion
+import org.jetbrains.amper.dependency.resolution.validateCoordinates
 import org.jetbrains.amper.incrementalcache.DynamicInputs
 import org.jetbrains.amper.incrementalcache.getDynamicInputs
 import org.slf4j.LoggerFactory
@@ -94,7 +96,7 @@ private suspend fun Project.resolve(
     }
     val parentProject = parent
         ?.let { context.createOrReuseDependency(it.coordinates, isBom = false) }
-        ?.takeIf { it.pom.isDownloadedOrDownload(resolutionLevel, context, diagnosticsReporter) }
+        ?.takeIf { it.validateCoordinates(diagnosticsReporter) && it.pom.isDownloadedOrDownload(resolutionLevel, context, diagnosticsReporter) }
         ?.let {
             val text = it.pom.readText()
             it.parsePom(text).resolve(context, resolutionLevel, diagnosticsReporter, depth + 1, origin)
@@ -229,7 +231,7 @@ private suspend fun Project.resolveImportedDependencyManagement(
         ?.mapNotNull {
             if (it.scope == "import" && it.version != null) {
                 val dependency = context.createOrReuseDependency(it.coordinates, isBom = true)
-                if (dependency.pom.isDownloadedOrDownload(resolutionLevel, context, diagnosticsReporter)) {
+                if (dependency.validateCoordinates(diagnosticsReporter) && dependency.pom.isDownloadedOrDownload(resolutionLevel, context, diagnosticsReporter)) {
                     val text = dependency.pom.readText()
                     val dependencyProject =
                         dependency.parsePom(text).resolve(context, resolutionLevel, diagnosticsReporter, depth + 1)
@@ -463,7 +465,8 @@ private fun ActivationFile.isActive(project: Project, dynamicInputs: DynamicInpu
         .takeIf { !it.contains($$"${basedir}") }
         ?.expandTemplate(project, dynamicInputs)
         // the path is presented but can't be parsed
-        ?.toPath()
+        ?.takeIf { it.isValidPathOnThisHost() }
+        ?.let { Path(it) }
         // a relative path could only be resolved against the project directory, and an external library pom has none
         ?.takeIf { it.isAbsolute }
         ?: return false
@@ -505,14 +508,6 @@ private fun ActivationProperty.isActive(dynamicInputs: DynamicInputs): Boolean {
             }
         }
     }
-}
-
-private fun String.toPath() = try {
-    Path(this)
-} catch (e: CancellationException) {
-    throw e
-} catch (_: Exception) {
-    null
 }
 
 private fun String.isRange(): Boolean {

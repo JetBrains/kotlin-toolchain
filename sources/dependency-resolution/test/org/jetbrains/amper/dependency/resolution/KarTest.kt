@@ -7,24 +7,34 @@ package org.jetbrains.amper.dependency.resolution
 import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutionDiagnostics
 import org.jetbrains.amper.dependency.resolution.diagnostics.Severity
 import org.jetbrains.amper.dependency.resolution.diagnostics.SimpleMessage
+import org.jetbrains.amper.dependency.resolution.files.extractedFileLine
 import org.jetbrains.amper.test.TempDirTestClassExtension
 import org.jetbrains.amper.test.dr.toMavenNode
+import org.jetbrains.kotlin.archive.KotlinArchive
+import org.jetbrains.kotlin.archive.KotlinArchiveLayout
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
 import java.util.*
+import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
 import kotlin.io.path.copyToRecursively
 import kotlin.io.path.createDirectories
 import kotlin.io.path.deleteExisting
 import kotlin.io.path.div
 import kotlin.io.path.exists
+import kotlin.io.path.invariantSeparatorsPathString
+import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
+import kotlin.io.path.outputStream
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -438,6 +448,82 @@ class KarTest : BaseDRTest() {
     }
 
     /**
+     * DR extracts the files of the archive into a directory named after the sha1 hash of the archive.
+     * DR ignores a sha1 in the module metadata that isn't a hex string, for example, a path outside of the cache.
+     */
+    @Test
+    fun `archive with non-hex sha1 is extracted into cache`() = runDrTest {
+        val outside = tmpDir / "outside of the cache with a name longer than a sha1 hash"
+        val platformDirectory = (outside / "1/mingwX64").createDirectories()
+        (platformDirectory / "marker.txt").writeText("marker")
+        val root = rootOfKarPublication(
+            "org.jetbrains.amper.test:kar-sample:1.2.0",
+            setOf(ResolutionPlatform.MINGW_X64),
+            mutateModuleMetadata = { it.withEverySha1ReplacedWith(outside.invariantSeparatorsPathString) },
+        )
+
+        doTest(root, verifyMessages = false, transitive = false)
+        downloadAndAssertFiles(
+            [
+                "kar-sample-1.2.0-mingwX64-kar-sample-cinterop-answer.klib",
+                "kar-sample-1.2.0-mingwX64.klib",
+                "kar-sample-1.2.0-mingwX64.kotlin_resources.zip",
+            ],
+            root,
+        )
+        assertEquals(["marker.txt"], platformDirectory.listDirectoryEntries().map { it.name })
+    }
+
+    /**
+     * DR names a repacked source set file after the source set.
+     */
+    @Test
+    fun `source set name leading outside of cache is rejected`() = runDrTest {
+        // In the path of the repacked file, `kar-sample-desktopMain` is 7 levels below the cache root.
+        // 8 levels up is the parent of the cache root.
+        val escapingName = "desktopMain/" + "../".repeat(8) + "outside/desktopMain"
+        val root = rootOfKarPublication(
+            "org.jetbrains.amper.test:kar-sample:1.2.0",
+            setOf(ResolutionPlatform.LINUX_X64, ResolutionPlatform.MINGW_X64),
+            mutateRepository = { repository ->
+                repository.resolve("org/jetbrains/amper/test/kar-sample/1.2.0/kar-sample-1.2.0.kar.xz")
+                    .renameMetadataDirectory("desktopMain", escapingName)
+            },
+        )
+
+        doTest(root, verifyMessages = false, transitive = false)
+
+        val message = assertTheOnlyNonInfoMessage(root, DependencyResolutionDiagnostics.InvalidValueInMetadata)
+        assertContains(message.message, "'$escapingName'")
+        assertFalse((tmpDir / "outside").exists(), "Nothing must be written outside of the cache")
+    }
+
+    /**
+     * DR names a repacked cinterop file after its directory in the archive.
+     */
+    @Test
+    fun `cinterop directory name leading outside of cache is rejected`() = runDrTest {
+        // On Windows, `\` separates the segments of a path.
+        // In the path of the repacked file, the directory of the cinterop files is 7 levels below the cache root.
+        // The name adds 1 level, so 9 levels up is the parent of the cache root.
+        val escapingName = "cinterop" + "\\..".repeat(9) + "\\outside\\cinterop"
+        val root = rootOfKarPublication(
+            "org.jetbrains.amper.test:kar-sample:1.2.0",
+            setOf(ResolutionPlatform.LINUX_X64, ResolutionPlatform.MINGW_X64),
+            mutateRepository = { repository ->
+                repository.resolve("org/jetbrains/amper/test/kar-sample/1.2.0/kar-sample-1.2.0.kar.xz")
+                    .renameMetadataDirectory("org.jetbrains.amper.test_kar-sample-cinterop-answer", escapingName)
+            },
+        )
+
+        doTest(root, verifyMessages = false, transitive = false)
+
+        val message = assertTheOnlyNonInfoMessage(root, DependencyResolutionDiagnostics.InvalidValueInMetadata)
+        assertContains(message.message, "'$escapingName'")
+        assertFalse((tmpDir / "outside").exists(), "Nothing must be written outside of the cache")
+    }
+
+    /**
      * In the multiplatform context, the source sets of the library are repacked from the `metadata/`
      * directory of the archive: the source sets shared by the requested platforms, with the cinterop
      * metadata directory.
@@ -821,6 +907,40 @@ class KarTest : BaseDRTest() {
         val fileEntry = substring(filesOpen + 1, filesClose)
         require(fileEntry.contains("kar-sample-1.2.0.kar.xz")) { "No archive entry in the variant $variantName" }
         return substring(0, filesClose) + ",$fileEntry" + substring(filesClose)
+    }
+
+    private fun String.withEverySha1ReplacedWith(value: String): String =
+        replace(Regex("\"sha1\": \"[0-9a-fA-F]+\""), "\"sha1\": \"$value\"")
+
+    /**
+     * Renames the directory [directoryName] to [newDirectoryName] in the decompressed copy of the compressed archive
+     * at this path.
+     * The rename changes the paths of the entries in the directory and the names in the project structure metadata.
+     * DR reads the decompressed copy instead of the compressed archive while the `.info` file next to the copy
+     * matches it.
+     */
+    private fun Path.renameMetadataDirectory(directoryName: String, newDirectoryName: String) {
+        val original = resolveSibling("original.kar")
+        KotlinArchive.decompressKarXz(this, original)
+        val kar = resolveSibling(name.removeSuffix(".xz"))
+        ZipFile(original.toFile()).use { zip ->
+            ZipOutputStream(kar.outputStream()).use { output ->
+                for (entry in zip.entries()) {
+                    val content = zip.getInputStream(entry).use { it.readBytes() }
+                    output.putNextEntry(ZipEntry(entry.name.replace("/$directoryName/", "/$newDirectoryName/")))
+                    if (entry.name == KotlinArchiveLayout.PROJECT_STRUCTURE_METADATA_PATH) {
+                        val jsonName = newDirectoryName.replace("\\", "\\\\")
+                        val metadata = content.decodeToString().replace("\"$directoryName\"", "\"$jsonName\"")
+                        output.write(metadata.encodeToByteArray())
+                    } else {
+                        output.write(content)
+                    }
+                    output.closeEntry()
+                }
+            }
+        }
+        original.deleteExisting()
+        kar.resolveSibling("${kar.name}.info").writeText(kar.extractedFileLine())
     }
 
     private fun Path.entryNames(): Set<String> =

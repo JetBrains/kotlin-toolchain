@@ -38,6 +38,7 @@ import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutio
 import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutionDiagnostics.FailedRepackagingKMPLibrary
 import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutionDiagnostics.IncompleteKotlinArchive
 import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutionDiagnostics.InvalidKotlinArchive
+import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutionDiagnostics.InvalidValueInMetadata
 import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutionDiagnostics.KotlinMetadataHashNotResolved
 import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutionDiagnostics.KotlinMetadataMissing
 import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutionDiagnostics.KotlinMetadataNotResolved
@@ -874,12 +875,13 @@ class MavenDependencyImpl internal constructor(
         private set
 
     internal var metadataResolutionFailureMessage: Message? = null
+    private var invalidCoordinatesMessage: Message? = null
 
     override val messages: List<Message>
         get() = if (version == null) {
             listOf(DependencyResolutionDiagnostics.UnspecifiedDependencyVersion.asMessage("$group:$module"))
         } else {
-            metadataResolutionFailureMessage
+            (invalidCoordinatesMessage ?: metadataResolutionFailureMessage)
                 ?.let { listOf(it) }
                 ?: (pom.diagnosticsReporter.getMessages() +
                         moduleFile.diagnosticsReporter.getMessages() +
@@ -1165,7 +1167,7 @@ class MavenDependencyImpl internal constructor(
             return
         }
         try {
-            if (version == null)
+            if (version == null || !validateCoordinates())
                 return
 
             resetMetadataDiagnostics()
@@ -1241,8 +1243,14 @@ class MavenDependencyImpl internal constructor(
 
     private fun resetMetadataDiagnostics() {
         metadataResolutionFailureMessage = null
+        invalidCoordinatesMessage = null
         pom.diagnosticsReporter.reset()
         moduleFile.diagnosticsReporter.reset()
+    }
+
+    internal fun validateCoordinates(): Boolean {
+        coordinates.invalidCoordinatesMessage()?.also { invalidCoordinatesMessage = it }
+        return invalidCoordinatesMessage == null
     }
 
     private fun List<Variant>.filterWithFallbackScope(scope: ResolutionScope): List<Variant> {
@@ -1803,8 +1811,8 @@ class MavenDependencyImpl internal constructor(
         if (skipIsDownloadedCheck || moduleFile.isDownloadedOrDownload(level, context, diagnosticReporter)) {
             try {
                 return computeIfAbsentInResolutionCache(context, "parsedMetadata") {
-                    moduleFile.readText().parseMetadata()
-                }
+                    moduleFile.readText().parseMetadata().withHexHashesOnly()
+                }?.takeIf { validateVariantFiles(it, diagnosticReporter) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -2132,6 +2140,10 @@ class MavenDependencyImpl internal constructor(
         level: ResolutionLevel,
         diagnosticsReporter: DiagnosticReporter,
     ): List<DependencyFileImpl>? {
+        if (!sourceSetName.isValidPathSegment()) {
+            diagnosticsReporter.addMessage(InvalidValueInMetadata.asMessage(kmpLibraryFile.fileName, "source set name", sourceSetName))
+            return null
+        }
         val group = kmpLibraryFile.dependency.group
         val module = kmpLibraryFile.dependency.module
         val version = kmpLibraryFile.dependency.version
@@ -2211,6 +2223,11 @@ class MavenDependencyImpl internal constructor(
             // cinterop sourceSet
             val cinteropDirectoryName = "${kmpLibraryFile.dependency.module}-$sourceSetName$sourcesSuffix"
             val topLevelDirectories = getNestedDirectories(kmpLibraryWithSourceSet, Path(sourceSetsArchive.sourceSetEntry(sourceSetName)))
+            topLevelDirectories.firstOrNull { !it.isValidPathSegment() }
+                ?.also {
+                    diagnosticsReporter.addMessage(InvalidValueInMetadata.asMessage(kmpLibraryFile.fileName, "cinterop directory", it))
+                    return null
+                }
 
             topLevelDirectories.map { cinteropName ->
                 repackageSourceSet(
@@ -2398,6 +2415,7 @@ class MavenDependencyImpl internal constructor(
                     .`available-at`
                     ?.asDependency()
                     ?.toMavenDependency(context, diagnosticsReporter)
+                    ?.takeIf { it.validateCoordinates(diagnosticsReporter) }
                     ?.let { dependency ->
                         val depModuleMetadata = dependency.parseModuleMetadata(context, level, diagnosticsReporter)
                         depModuleMetadata?.let {
@@ -2757,7 +2775,9 @@ class MavenDependencyImpl internal constructor(
         transitive: Boolean,
         diagnosticsReporter: DiagnosticReporter,
     ) {
-        val project = resolvePom(text, context, level, diagnosticsReporter) ?: return
+        val project = resolvePom(text, context, level, diagnosticsReporter)
+            ?.takeIf { validatePackaging(it, diagnosticsReporter) }
+            ?: return
 
         if (isBom) {
             dependencyConstraints = project.resolveDependenciesConstraints(context)

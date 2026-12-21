@@ -53,6 +53,7 @@ object DependencyResolutionDiagnostics {
     val HashesMismatch = SimpleDiagnosticDescriptor("hashes.mismatch", Severity.ERROR)
     val IncompleteKotlinArchive = SimpleDiagnosticDescriptor("incomplete.kotlin.archive", Severity.ERROR)
     val InvalidKotlinArchive = SimpleDiagnosticDescriptor("invalid.kotlin.archive", Severity.ERROR)
+    val InvalidValueInMetadata = SimpleDiagnosticDescriptor("invalid.value.in.metadata", Severity.ERROR)
     val KotlinMetadataHashNotResolved = SimpleDiagnosticDescriptor("kotlin.metadata.hash.not.resolved", Severity.ERROR)
     val KotlinMetadataMissing = SimpleDiagnosticDescriptor("kotlin.metadata.missing", Severity.ERROR)
     val KotlinMetadataNotResolved = SimpleDiagnosticDescriptor("kotlin.metadata.not.resolved", Severity.ERROR)
