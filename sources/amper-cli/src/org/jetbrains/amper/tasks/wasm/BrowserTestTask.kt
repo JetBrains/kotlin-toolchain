@@ -39,7 +39,7 @@ import org.jetbrains.amper.tasks.web.NpmInstallTask
 import org.jetbrains.amper.tasks.web.PLAYWRIGHT_VERSION
 import org.jetbrains.amper.tasks.web.PNPM_VERSION
 import org.jetbrains.amper.tasks.web.VENDORS
-import org.jetbrains.amper.tasks.web.disablePnpmUpdateNotifier
+import org.jetbrains.amper.tasks.web.configurePnpmProject
 import org.jetbrains.amper.teamcity.events.TeamCityMessageProcessor
 import org.jetbrains.amper.telemetry.spanBuilder
 import org.jetbrains.amper.telemetry.use
@@ -143,12 +143,7 @@ internal class BrowserTestTask(
                     it.createDirectories()
                 }
 
-                processRunner.disablePnpmUpdateNotifier(
-                    workingDir = playwright,
-                    pnpm = pnpm,
-                    logger = logger,
-                    span = span,
-                )
+                playwright.configurePnpmProject()
 
                 val installResult = processRunner.runProcess(
                     workingDir = playwright,

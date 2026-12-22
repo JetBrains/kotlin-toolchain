@@ -302,6 +302,54 @@ class WasmJsProjectsTest : CliTestBase() {
     }
 
     @Test
+    fun `wasm js app tests don't touch a package json in a parent directory`() = runSlowTest {
+        checkPlaywrightIsInstalledInTaskDirectory(
+            parentFiles = mapOf("package.json" to """{ "name": "parent", "private": true }"""),
+        )
+    }
+
+    @Test
+    fun `wasm js app tests don't touch a pnpm workspace in a parent directory`() = runSlowTest {
+        checkPlaywrightIsInstalledInTaskDirectory(
+            parentFiles = mapOf(
+                "package.json" to """{ "name": "parent", "private": true }""",
+                "pnpm-workspace.yaml" to "packages:\n  - \".\"\n",
+            ),
+        )
+    }
+
+    /**
+     * Runs the tests of a Wasm app with the given [parentFiles] located in a common parent directory of the project and
+     * of the build directory, and checks that Playwright is installed without affecting that parent directory.
+     */
+    private suspend fun checkPlaywrightIsInstalledInTaskDirectory(parentFiles: Map<String, String>) {
+        parentFiles.forEach { [name, content] -> (tempRoot / name).writeText(content) }
+
+        val result = runCli(
+            projectDir = testProject("wasm-js-app"),
+            "test",
+            // the project has a test that fails on purpose
+            expectedExitCode = 1,
+            assertEmptyStdErr = false,
+        )
+        // ensures that the browser was installed, and that the tests were actually run in it
+        result.assertStderrContains("Kotlin/Wasm WASM_JS tests failed for module 'wasm-js-app'")
+
+        val playwrightProject = result.getTaskOutputPath(":wasm-js-app:testWasmJsDebug") / "playwright-project"
+        assertFileExists(playwrightProject / "node_modules" / "playwright" / "cli.js")
+
+        parentFiles.forEach { [name, content] ->
+            assertEquals(content, (tempRoot / name).readText(), "$name of the parent directory must not be modified")
+        }
+        val pnpmFiles = ["package.json", "pnpm-workspace.yaml", "pnpm-lock.yaml", "node_modules"]
+        assertEquals(
+            expected = parentFiles.keys,
+            actual = pnpmFiles.filter { (tempRoot / it).exists() }.toSet(),
+            message = "pnpm must not create files in the parent directory",
+        )
+    }
+
+    @Test
     fun `wasm js app without sources`() = runSlowTest {
         val projectDir = newEmptyProjectDir(setupWrappers = true)
         (projectDir / "module.yaml").writeText(

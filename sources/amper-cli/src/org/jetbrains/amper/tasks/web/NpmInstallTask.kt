@@ -101,14 +101,9 @@ class NpmInstallTask(
                     pnpmProvider.downloadPnpm(PNPM_VERSION)
                 }
 
-                spanBuilder("pnpm install").use {
-                    processRunner.disablePnpmUpdateNotifier(
-                        workingDir = outputDir,
-                        pnpm = pnpm,
-                        logger = logger,
-                        span = it,
-                    )
+                outputDir.configurePnpmProject()
 
+                spanBuilder("pnpm install").use {
                     // TODO maybe we could use --reporter=ndjson and parse events to report some progress
                     val result = processRunner.runProcess(
                         workingDir = outputDir,
