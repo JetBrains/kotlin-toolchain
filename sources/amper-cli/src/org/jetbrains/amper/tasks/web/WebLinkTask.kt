@@ -113,7 +113,8 @@ internal abstract class WebLinkTask(
                 )
             }
 
-            userReadableError("Unable to link WASM application: there are no sources in ${fragments.identificationPhrase()}.\n" +
+            val applicationKind = if (expectedPlatform == Platform.JS) "JS" else "WASM"
+            userReadableError("Unable to link $applicationKind application: there are no sources in ${fragments.identificationPhrase()}.\n" +
                               "In `wasmJs/app` and `js/app` modules, the main() function has to be in the module's own sources – it cannot be provided by dependencies.")
         }
 

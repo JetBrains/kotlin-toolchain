@@ -750,6 +750,18 @@ class AmperBuildTest : CliTestBase() {
         )
     }
 
+    @Test
+    fun `js app without sources fails with a readable error`() = runSlowTest {
+        val projectDir = newEmptyProjectDir(setupWrappers = true)
+        (projectDir / "module.yaml").writeText("product: js/app")
+
+        val result = runCli(projectDir = projectDir, "build", expectedExitCode = 1, assertEmptyStdErr = false)
+
+        result.assertStderrContains(
+            "Unable to link JS application: there are no sources in fragments [common, js, web] of module 'new'."
+        )
+    }
+
     private val AmperCliResult.jsAppDebugOutputDir: Path
         get() = buildDir / "artifacts/CompiledWebArtifact/js-appjsdebug/kotlin-output"
 
