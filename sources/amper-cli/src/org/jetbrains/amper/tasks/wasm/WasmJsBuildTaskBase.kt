@@ -11,7 +11,6 @@ import org.jetbrains.amper.cli.context.AmperProjectTempRoot
 import org.jetbrains.amper.compilation.KotlinCompilationType
 import org.jetbrains.amper.core.AmperUserCacheRoot
 import org.jetbrains.amper.core.extract.extractFileToLocation
-import org.jetbrains.amper.dependency.resolution.DependencyNode
 import org.jetbrains.amper.dependency.resolution.MavenDependencyNode
 import org.jetbrains.amper.dependency.resolution.ResolutionPlatform
 import org.jetbrains.amper.dependency.resolution.ResolutionScope
@@ -47,11 +46,13 @@ import org.jetbrains.amper.tasks.web.WebLinkTask
 import org.jetbrains.amper.tasks.web.generateImportMap
 import org.jetbrains.amper.util.BuildType
 import java.nio.file.Path
+import kotlin.io.path.div
 import kotlin.io.path.exists
 import kotlin.io.path.invariantSeparatorsPathString
 import kotlin.io.path.isDirectory
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
+import kotlin.io.path.nameWithoutExtension
 import kotlin.io.path.relativeTo
 import kotlin.io.path.writeText
 
@@ -118,12 +119,12 @@ internal abstract class WasmJsBuildTaskBase(
         val composeResourcesOrigins = composeResourcesMergedDirs.moduleComposeResources()
         val externalComposeResourcesArchives = externalDependencies.result.kmpResourcesArchives
 
-        val skikoWasmRuntime = getSkikoWasmRuntimeArtifact()
+        val skikoRuntimeArchives = resolveSkikoRuntimeArchives()
 
         incrementalCache.executeForFiles(
             taskName.id.value,
             inputValues = importMap.mapValues { it.value.invariantSeparatorsPathString },
-            inputFiles = listOfNotNull(linkedDir, skikoWasmRuntime) +
+            inputFiles = [linkedDir] + skikoRuntimeArchives +
                     resourcesPaths + composeResourcesMergedDirs.map { it.path } +
                     externalComposeResourcesArchives,
         ) {
@@ -156,9 +157,7 @@ internal abstract class WasmJsBuildTaskBase(
 
             processNodeModulesWithImportMap(importMap, nodeModulesPath)
 
-            if (skikoWasmRuntime != null) {
-                copySkikoWasmRuntime(skikoWasmRuntime)
-            }
+            skikoRuntimeArchives.forEach { copySkikoRuntime(it) }
 
             listOf(taskOutputPath.path)
         }
@@ -166,8 +165,14 @@ internal abstract class WasmJsBuildTaskBase(
         return Result(taskOutputPath.path)
     }
 
+    /**
+     * Returns the archives with the runtime files (`.mjs` and `.wasm`) of all the Skiko modules this module depends on.
+     *
+     * Skiko consists of the core module and extension modules (e.g., Skottie), and each of them publishes its own archive.
+     * The set of extension modules differs between Skiko versions, so they are discovered in the dependency graph.
+     */
     context(executionContext: TaskGraphExecutionContext)
-    private suspend fun getSkikoWasmRuntimeArtifact(): Path? {
+    private suspend fun resolveSkikoRuntimeArchives(): List<Path> {
         val resolvedGraph =
             mavenResolver.resolve(moduleDependencies = moduleDependencies, isTest = isTest, leafPlatformsOnly = true)
 
@@ -177,27 +182,29 @@ internal abstract class WasmJsBuildTaskBase(
             .distinctBy { it.dependency.coordinates.artifactId }
             .toList()
 
-        val skiko = skikoArtifacts
-            .singleOrNull { it.dependency.coordinates.artifactId == SKIKO_WASM_JS_ARTIFACT }
-            ?: return null
+        val skikoModules = skikoArtifacts
+            .map { it.dependency.coordinates }
+            .filter { it.artifactId.endsWith(SKIKO_WASM_JS_ARTIFACT_SUFFIX) }
+            .takeIf { it.isNotEmpty() }
+            ?: return []
 
-        val skikoCoordinates = skiko.dependency.coordinates
+        val modulesWithRuntimeClassifier = skikoModules
+            .filter { ComparableVersion(it.version) >= SKIKO_CLASSIFIER_LAYOUT_VERSION }
 
-        val skikoRuntimeDependencyNode: DependencyNode =
-            if (ComparableVersion(skikoCoordinates.version) >= SKIKO_CLASSIFIER_LAYOUT_VERSION) {
-                mavenResolver.resolve(
-                    coordinates = [skikoCoordinates.copy(classifier = SKIKO_RUNTIME_CLASSIFIER)],
-                    repositories = module.mavenResolveRepositories.map { it.toRepository() },
-                    scope = ResolutionScope.RUNTIME,
-                    platform = ResolutionPlatform.WASM_JS,
-                    resolveSourceMoniker = "Skiko runtime: $skikoCoordinates",
-                    transitive = false,
-                ).root
-            } else {
-                skikoArtifacts.single { it.dependency.coordinates.artifactId == SKIKO_WASM_RUNTIME }
-            }
-
-        return skikoRuntimeDependencyNode.dependencyPaths().single()
+        return if (modulesWithRuntimeClassifier.isEmpty()) {
+            skikoArtifacts
+                .single { it.dependency.coordinates.artifactId == SKIKO_LEGACY_RUNTIME_ARTIFACT }
+                .dependencyPaths()
+        } else {
+            mavenResolver.resolve(
+                coordinates = modulesWithRuntimeClassifier.map { it.copy(classifier = SKIKO_RUNTIME_CLASSIFIER) },
+                repositories = module.mavenResolveRepositories.map { it.toRepository() },
+                scope = ResolutionScope.RUNTIME,
+                platform = ResolutionPlatform.WASM_JS,
+                resolveSourceMoniker = "Skiko runtime: ${modulesWithRuntimeClassifier.joinToString()}",
+                transitive = false,
+            ).root.dependencyPaths()
+        }
     }
 
     internal open suspend fun processNodeModulesWithImportMap(
@@ -227,17 +234,15 @@ internal abstract class WasmJsBuildTaskBase(
         )
     }
 
-    private suspend fun copySkikoWasmRuntime(skikoWasmRuntime: Path) {
-        val skikoWasmRuntimeExtracted = tempRoot.path.resolve(SKIKO_WASM_RUNTIME)
+    private suspend fun copySkikoRuntime(skikoRuntimeArchive: Path) {
+        // The extraction cleans the target directory, so each archive needs its own one
+        val extractedRuntime = tempRoot.path / "skiko-runtime" / skikoRuntimeArchive.nameWithoutExtension
 
-        extractFileToLocation(
-            skikoWasmRuntime,
-            skikoWasmRuntimeExtracted,
-        )
+        extractFileToLocation(skikoRuntimeArchive, extractedRuntime)
 
-        skikoWasmRuntimeExtracted
+        extractedRuntime
             .listDirectoryEntries()
-            .filter { it.name in SKIKO_WASM_RUNTIME_FILES }
+            .filterNot { isUnusedSkikoRuntimeEntry(it.name) }
             .forEach {
                 BuildPrimitives.copy(
                     from = it,
@@ -280,16 +285,28 @@ internal abstract class WasmJsBuildTaskBase(
 }
 
 private const val SKIKO_GROUP = "org.jetbrains.skiko"
-private const val SKIKO_WASM_RUNTIME = "skiko-js-wasm-runtime"
-private const val SKIKO_WASM_JS_ARTIFACT = "skiko-wasm-js"
+private const val SKIKO_WASM_JS_ARTIFACT_SUFFIX = "-wasm-js"
 private const val SKIKO_RUNTIME_CLASSIFIER = "skiko-runtime"
 
-private const val SKIKO_MJS = "skiko.mjs"
-private const val SKIKO_WASM = "skiko.wasm"
+/**
+ * The separate artifact with the Skiko runtime files, published before [SKIKO_CLASSIFIER_LAYOUT_VERSION].
+ */
+private const val SKIKO_LEGACY_RUNTIME_ARTIFACT = "skiko-js-wasm-runtime"
 
+/**
+ * The first Skiko version where each module publishes its runtime files under the [SKIKO_RUNTIME_CLASSIFIER] classifier.
+ */
 private val SKIKO_CLASSIFIER_LAYOUT_VERSION = ComparableVersion("0.151.0")
 
-internal val SKIKO_WASM_RUNTIME_FILES = setOf(
-    SKIKO_MJS,
-    SKIKO_WASM,
-)
+/**
+ * Whether the top-level entry [name] of a Skiko runtime archive is useless for a Wasm app running in a browser.
+ *
+ * Only known entries are excluded, so that the files added in future Skiko versions are not lost.
+ */
+private fun isUnusedSkikoRuntimeEntry(name: String): Boolean =
+    name == "META-INF" ||
+            // the loader for the D8 shell
+            name == "skikod8.mjs" ||
+            // Kotlin/JS accesses Skiko via global symbols, while Kotlin/Wasm imports the .mjs files directly.
+            // These are `js-reexport-symbols.mjs` before Skiko 0.151.0, and `js-<module>-reexport-symbols.mjs` after.
+            (name.startsWith("js-") && name.endsWith("reexport-symbols.mjs"))

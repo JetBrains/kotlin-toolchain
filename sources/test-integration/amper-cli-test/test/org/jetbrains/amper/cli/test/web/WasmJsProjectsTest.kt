@@ -15,11 +15,14 @@ import org.jetbrains.amper.test.AmperCliResult
 import org.jetbrains.amper.test.spans.spansNamed
 import org.junit.jupiter.api.Tag
 import java.io.File
+import java.nio.file.Path
 import kotlin.io.path.createParentDirectories
 import kotlin.io.path.div
 import kotlin.io.path.exists
 import kotlin.io.path.extension
 import kotlin.io.path.fileSize
+import kotlin.io.path.listDirectoryEntries
+import kotlin.io.path.name
 import kotlin.io.path.readText
 import kotlin.io.path.walk
 import kotlin.io.path.writeText
@@ -289,6 +292,36 @@ class WasmJsProjectsTest : CliTestBase() {
     }
 
     @Test
+    fun `wasm js app gets the runtime files of skiko extension modules`() = runSlowTest {
+        val projectDir = testProject("wasm-js-app")
+
+        // skiko-platform brings skiko-ganesh transitively, and its own runtime archive has no runtime files
+        (projectDir / "module.yaml").writeText(
+            """
+            product: wasm-js/app
+
+            dependencies:
+              - org.jetbrains.skiko:skiko-skottie-wasm-js:0.158.0
+              - org.jetbrains.skiko:skiko-platform-wasm-js:0.158.0
+            """.trimIndent()
+        )
+
+        val result = runCli(projectDir = projectDir, "build")
+
+        assertSkikoRuntimeFiles(
+            appOutput = result.getTaskOutputPath(":wasm-js-app:buildWasmJsAppWasmJsDebug"),
+            expectedFiles = [
+                "skiko.mjs",
+                "skiko.wasm",
+                "skiko-ganesh.mjs",
+                "skiko-ganesh.wasm",
+                "skiko-skottie.mjs",
+                "skiko-skottie.wasm",
+            ],
+        )
+    }
+
+    @Test
     fun `wasm js app tests should fail on a page error`() = runSlowTest {
         val result = runCli(
             projectDir = testProject("wasm-js-app-with-page-error"),
@@ -399,6 +432,18 @@ class WasmJsProjectsTest : CliTestBase() {
         assertFalse(testReports.exists(), "Expected no test reports when tests are skipped, but found: $testReports")
     }
 
+    /**
+     * Asserts that [appOutput] contains exactly the [expectedFiles] of the Skiko runtime, without the files of the Skiko
+     * archives that Wasm apps don't use (the D8 loader and the symbols re-exported for Kotlin/JS).
+     */
+    private fun assertSkikoRuntimeFiles(appOutput: Path, expectedFiles: Set<String>) {
+        val actualFiles = appOutput.listDirectoryEntries()
+            .map { it.name }
+            .filter { "skiko" in it || "reexport" in it || it == "META-INF" }
+            .toSortedSet()
+        assertEquals(expectedFiles.toSortedSet(), actualFiles, "Unexpected set of Skiko runtime files in $appOutput")
+    }
+
     private fun AmperCliResult.checkComposeApplication() {
 
         val buildWasmJs = getTaskOutputPath(":wasm-js-app-with-compose:buildWasmJsAppWasmJsDebug")
@@ -410,8 +455,6 @@ class WasmJsProjectsTest : CliTestBase() {
         val importObjectMjsFile = buildWasmJs / "$baseName.import-object.mjs"
         val jsBuiltinsMjs = buildWasmJs / "$baseName.js-builtins.mjs"
         val indexHtml = buildWasmJs / "index.html"
-        val skikoMjs = buildWasmJs / "skiko.mjs"
-        val skikoWasm = buildWasmJs / "skiko.wasm"
 
         assertFileExists(wasmFile)
         assertFileExists(mainMjsFile)
@@ -432,8 +475,7 @@ class WasmJsProjectsTest : CliTestBase() {
             "    <script src=\"wasm-js-app-with-compose.mjs\" type=\"module\"></script>"
         )
 
-        assertFileExists(skikoMjs)
-        assertFileExists(skikoWasm)
+        assertSkikoRuntimeFiles(appOutput = buildWasmJs, expectedFiles = ["skiko.mjs", "skiko.wasm"])
 
         val vendors = buildWasmJs / "vendors"
 
