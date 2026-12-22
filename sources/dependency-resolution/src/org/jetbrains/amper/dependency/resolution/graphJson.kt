@@ -18,7 +18,7 @@ object GraphJson {
     val json = Json {
         ignoreUnknownKeys = true
         isLenient = true
-        prettyPrint = true
+        prettyPrint = false
         allowStructuredMapKeys = true
 
         serializersModule = SerializersModule {
