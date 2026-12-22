@@ -6,15 +6,19 @@ package org.jetbrains.amper.dependency.resolution
 
 import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutionDiagnostics.HashesMismatch
 import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutionDiagnostics.SuccessfulDownload
+import org.jetbrains.amper.dependency.resolution.diagnostics.DependencyResolutionDiagnostics.UnableToReachURL
+import org.jetbrains.amper.dependency.resolution.diagnostics.Message
 import org.jetbrains.amper.dependency.resolution.diagnostics.Severity
 import org.jetbrains.amper.dependency.resolution.diagnostics.SimpleMessage
 import org.jetbrains.amper.dependency.resolution.diagnostics.UnableToDownloadFile
 import org.jetbrains.amper.dependency.resolution.diagnostics.UnableToResolveDependency
+import org.jetbrains.amper.dependency.resolution.diagnostics.WithChildMessages
 import org.jetbrains.amper.test.dr.toMavenCoordinates
 import org.junit.jupiter.api.TestInfo
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
-import java.util.UUID
+import java.util.*
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.io.path.createDirectories
 import kotlin.io.path.div
@@ -143,6 +147,44 @@ class DownloadTest: BaseDRTest() {
         assertEquals(1, metadataRequests.get())
     }
 
+    /**
+     * A repository (e.g., Maven Central) answers 429 when it throttles a client. The user must be told about the rate limit,
+     * and the requests must not be repeated right away, because that only prolongs the throttling.
+     */
+    @Test
+    fun `rate limit of a repository is reported and declined requests are not retried`() = runDrTest {
+        val requestCounts = ConcurrentHashMap<String, AtomicInteger>()
+        val graph = withRepository({ exchange ->
+            val request = "${exchange.requestMethod} ${exchange.requestURI.path}"
+            requestCounts.computeIfAbsent(request) { AtomicInteger() }.incrementAndGet()
+            exchange.sendResponseHeaders(429, -1)
+        }) { repository ->
+            resolve("org.example:lib:1.0", repository)
+        }
+
+        val error = assertTheOnlyNonInfoMessage<UnableToResolveDependency>(graph, Severity.ERROR)
+        val unreachableUrlMessages = error.withNestedMessages()
+            .filterIsInstance<SimpleMessage>()
+            .filter { it.id == UnableToReachURL.id }
+            .toList()
+        assertTrue(unreachableUrlMessages.isNotEmpty(), "Declined requests should be reported")
+        assertEquals(
+            ["Request was declined due to rate limit reached, response code is 429"],
+            unreachableUrlMessages.map { it.extra }.distinct(),
+        )
+
+        assertTrue(requestCounts.isNotEmpty(), "The local server should have received requests")
+        val repeatedRequests = requestCounts.mapValues { it.value.get() }.filterValues { it > 1 }
+        assertEquals(emptyMap(), repeatedRequests, "Requests declined with 429 should not be retried")
+    }
+
+    private fun Message.withNestedMessages(): Sequence<Message> = sequence {
+        yield(this@withNestedMessages)
+        if (this@withNestedMessages is WithChildMessages) {
+            childMessages.forEach { yieldAll(it.withNestedMessages()) }
+        }
+    }
+    
     /**
      * A LOCAL resolution of a fresh graph picks up the artifacts of a previous full resolution from the
      * local storage: the file paths are resolved to the downloaded artifacts, and no repository is contacted.

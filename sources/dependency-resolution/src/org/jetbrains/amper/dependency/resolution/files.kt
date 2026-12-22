@@ -942,7 +942,7 @@ open class DependencyFileImpl internal constructor(
 
         try {
             downloadHashTask.await()
-        } catch (e: CancellationException) {
+        } catch (_: CancellationException) {
             // Only the cancellation of the checksum download means that the artifact is missing,
             // the cancellation of the caller should be propagated.
             ensureActive()
@@ -1129,10 +1129,7 @@ open class DependencyFileImpl internal constructor(
                     false
                 }
 
-                else -> throw IOException(
-                    "Unexpected response code for $url. " +
-                            "Expected: 200, actual: $status"
-                )
+                else -> throw UnexpectedHttpResponseCodeException(status, url)
             }
         }
     } ?: false
@@ -1201,6 +1198,7 @@ open class DependencyFileImpl internal constructor(
                 retryCount = attempts,
                 retryOnException = { e ->
                     e is IOException
+                            || e is UnexpectedHttpResponseCodeException && e.code != 429
                 }
             ) { attempt ->
                 spanBuilderSource("${action}Attempt")
@@ -1229,10 +1227,17 @@ open class DependencyFileImpl internal constructor(
             throw e
         } catch (e: Exception) {
             logger.debug("{}: Failed to {} {}", repository, action, url, e)
+            val extra = when {
+                e is UnexpectedHttpResponseCodeException
+                        && e.code == 429 ->
+                    DependencyResolutionBundle.message("extra.http.response.429")
+                else ->
+                    DependencyResolutionBundle.message("extra.exception", e)
+            }
             diagnosticsReporter.addMessage(
                 UnableToReachURL.asMessage(
                     url,
-                    extra = DependencyResolutionBundle.message("extra.exception", e),
+                    extra = extra,
                     exception = e,
                     preventCaching = true,
                 )
@@ -1786,6 +1791,9 @@ internal inline fun <T> resolveSafeOrNull(block: () -> T?): T? {
         null
     }
 }
+
+class UnexpectedHttpResponseCodeException(val code: Int, var url: String, cause: Throwable? = null):
+    Exception("Unexpected response code for $url. Expected: 200, actual: $code", cause)
 
 /**
  * This is a way to inject custom HttpClient via resolution [Context].
