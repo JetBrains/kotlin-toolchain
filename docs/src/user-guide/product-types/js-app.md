@@ -63,7 +63,8 @@ To run your application, you need to:
 You can use the `build` command to compile your code to a JavaScript module file (`.mjs`) for your application.
 It cannot be run directly by the Kotlin CLI, but you can run it using Node.js or in a browser via an HTML page.
 
-The `.mjs` file is produced in the `build/tasks/_<module-name>_linkJs` folder at the moment, but this is subject to 
-change.
+The `<module-name>.mjs` file is produced in the 
+`build/artifacts/CompiledWebArtifact/<module-name>js<debug|release>/kotlin-output` folder at the moment, but this is 
+subject to change. The `debug` variant is built by default, use `kotlin build -v release` to build the `release` one.
 
 There is no extra packaging facilities at the moment, and the `package` command is not supported for this product type.

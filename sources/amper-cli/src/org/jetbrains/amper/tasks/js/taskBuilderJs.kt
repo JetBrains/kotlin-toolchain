@@ -14,7 +14,6 @@ import org.jetbrains.amper.tasks.ProjectTasksBuilder.Companion.getTaskOutputPath
 import org.jetbrains.amper.tasks.ProvideEmbeddableKotlinCompilerTask
 import org.jetbrains.amper.tasks.ResolveExternalDependenciesTask
 import org.jetbrains.amper.tasks.getModuleDependencies
-import org.jetbrains.amper.util.BuildType
 
 fun ProjectTasksBuilder.setupJsTasks() {
 
@@ -54,6 +53,16 @@ fun ProjectTasksBuilder.setupJsTasks() {
                     },
                 )
             }
+        }
+
+    allModules()
+        .alsoPlatforms(Platform.JS)
+        .alsoTests()
+        .alsoBuildTypes()
+        .withEach {
+            val compileKLibTaskName = JsCompileKlibTask.Name(Compilation(module, platform, isTest))
+            val leafFragment = module.leafFragments.single { it.platform == platform && it.isTest == isTest }
+            val compilerPluginsTaskName = DownloadCompilerPluginsTask.Name(leafFragment)
 
             if (needsLinkedExecutable(module, isTest)) {
                 tasks.registerTask {
@@ -62,12 +71,12 @@ fun ProjectTasksBuilder.setupJsTasks() {
                         platform = platform,
                         buildOutputRoot = context.buildOutputRoot,
                         incrementalCache = context.incrementalCache,
-                        taskName = JsLinkTask.Name(Compilation(module, platform, isTest)),
+                        taskName = JsLinkTask.Name(Compilation(module, platform, isTest, buildType)),
                         tempRoot = context.projectTempRoot,
                         isTest = isTest,
                         compileKLib = dependOn(compileKLibTaskName),
                         processRunner = context.processRunner,
-                        buildType = BuildType.Release,
+                        buildType = buildType,
                         compilerDependency = dependOn(ProvideEmbeddableKotlinCompilerTask.Name(leafFragment.settings.kotlin.version)),
                         compilerPluginsDependency = dependOn(compilerPluginsTaskName),
                         externalDependencies = dependOn(ResolveExternalDependenciesTask.Name(Compilation(module, platform, isTest))),
@@ -89,5 +98,5 @@ fun ProjectTasksBuilder.setupJsTasks() {
         }
 }
 
-private fun needsLinkedExecutable(module: AmperModule, isTest: Boolean) =
+internal fun needsLinkedExecutable(module: AmperModule, isTest: Boolean) =
     module.type.isApplication() || isTest

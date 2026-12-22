@@ -21,6 +21,7 @@ import kotlin.io.path.nameWithoutExtension
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -61,9 +62,14 @@ class KlibNamingTest : CliTestBase() {
 
         val jsKlibManifest = (result.getTaskOutputPath(":lib:compileJs") / "lib.klib").readKlibManifest()
         assertEquals("org.example:lib", jsKlibManifest.getProperty("unique_name"))
+        // The 'jsOutputName' is not qualified with the group, so the output files of libraries with the same name but
+        // different groups could clash when linked into the same application. It must not be set for libraries.
+        assertNull(jsKlibManifest.getProperty("jsOutputName"))
 
         val jsTestKlibManifest = (result.getTaskOutputPath(":lib:compileJsTest") / "lib_test.klib").readKlibManifest()
         assertEquals("org.example:lib_test", jsTestKlibManifest.getProperty("unique_name"))
+        // test klibs are linked into an executable, which must keep its name in incremental builds (KTC-6203)
+        assertEquals("lib_test", jsTestKlibManifest.getProperty("jsOutputName"))
 
         // common 'lib_commonMain' metadata klib, compiled by the common metadata compiler (mixed platforms)
         val commonMetadataManifest = result.getTaskOutputPath(":lib:compileMetadataCommon").readKlibManifest()

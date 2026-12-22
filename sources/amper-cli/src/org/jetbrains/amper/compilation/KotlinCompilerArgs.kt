@@ -504,6 +504,7 @@ internal fun kotlinJsCompilerArgs(
     include: Path?,
     cacheDirectory: Path? = null,
     klibUniqueName: String? = null,
+    perModuleOutputName: String? = null,
 ): List<String> = buildList {
     add("-Xir-per-file")
     add("-Xir-minimized-member-names")
@@ -514,6 +515,17 @@ internal fun kotlinJsCompilerArgs(
     add("-Xes-long-as-bigint")
     add("-target=es2015")
     add("-module-kind=es")
+
+    // The value is stored in the klib manifest and used at link time to name the output files of this module.
+    // For the module that provides the entry point, it must match '-ir-output-name' (like in KGP), otherwise the entry
+    // file is renamed by incremental linking: since Kotlin 2.4.20, the compiler names an entry file reused from its
+    // cache after this value.
+    // As with '-Xir-module-name', the flag is not set if the user passes their own, to avoid a duplicate argument warning.
+    if (perModuleOutputName != null &&
+        kotlinUserSettings.freeCompilerArgs.none { it.startsWith("-Xir-per-module-output-name") }
+    ) {
+        add("-Xir-per-module-output-name=$perModuleOutputName")
+    }
 
     addAll(
         kotlinWebCompilerArgs(

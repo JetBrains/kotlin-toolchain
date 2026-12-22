@@ -66,7 +66,6 @@ internal abstract class WebCompileKlibTask(
     override val taskName: TaskName<Result>,
     private val tempRoot: AmperProjectTempRoot,
     override val isTest: Boolean,
-    override val buildType: BuildType? = null,
     private val processRunner: ProcessRunner,
     private val terminal: Terminal,
     private val externalDependencies: TaskDependency<ResolveExternalDependenciesTask.Result>,
@@ -76,6 +75,8 @@ internal abstract class WebCompileKlibTask(
 ) : ArtifactTaskBase<WebCompileKlibTask.Result>(), BuildTask<WebCompileKlibTask.Result> {
 
     abstract val expectedPlatform: Platform
+
+    override val buildType: BuildType? get() = null
 
     init {
         require(platform.isLeaf)

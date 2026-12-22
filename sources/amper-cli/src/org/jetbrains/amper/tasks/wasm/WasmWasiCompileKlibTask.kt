@@ -24,7 +24,6 @@ import org.jetbrains.amper.tasks.ResolveExternalDependenciesTask
 import org.jetbrains.amper.tasks.SourceRoot
 import org.jetbrains.amper.tasks.TaskOutputRoot
 import org.jetbrains.amper.tasks.web.WebCompileKlibTask
-import org.jetbrains.amper.util.BuildType
 import java.nio.file.Path
 
 internal class WasmWasiCompileKlibTask(
@@ -41,7 +40,6 @@ internal class WasmWasiCompileKlibTask(
     compileDependencies: List<TaskDependency<Result>>,
     compilerDependency: TaskDependency<ProvideEmbeddableKotlinCompilerTask.Result>,
     compilerPluginsDependency: TaskDependency<DownloadCompilerPluginsTask.Result>,
-    buildType: BuildType? = null,
 ) : WebCompileKlibTask(
     module,
     platform,
@@ -50,7 +48,6 @@ internal class WasmWasiCompileKlibTask(
     taskName,
     tempRoot,
     isTest,
-    buildType,
     processRunner,
     terminal,
     externalDependencies,

@@ -720,6 +720,39 @@ class AmperBuildTest : CliTestBase() {
         }
     }
 
+    // KTC-6203
+    @Test
+    fun `js app build links js executable`() = runSlowTest {
+        val result = runCli(projectDir = testProject("js-app"), "build")
+
+        val entryFile = result.jsAppDebugOutputDir / "js-app.mjs"
+        assertTrue(entryFile.exists(), "'build' must link the js/app executable, but $entryFile was not found")
+    }
+
+    // KTC-6203
+    @Test
+    fun `js app rebuild after a source change keeps the entry file name`() = runSlowTest {
+        val projectDir = testProject("js-app")
+        runCli(projectDir = projectDir, "build")
+
+        val mainFile = projectDir / "src/main.kt"
+        mainFile.writeText(mainFile.readText().replace("Hello, world!", "Hello, edited!"))
+        val result = runCli(projectDir = projectDir, "build")
+
+        val outputDir = result.jsAppDebugOutputDir
+        assertTrue(
+            (outputDir / "js-app.mjs").exists(),
+            "js-app.mjs must still be there after a rebuild, but only found ${outputDir.listDirectoryEntries().map { it.name }}",
+        )
+        assertTrue(
+            outputDir.walk().any { it.name == "main.mjs" && "Hello, edited!" in it.readText() },
+            "The rebuilt executable must contain the updated code",
+        )
+    }
+
+    private val AmperCliResult.jsAppDebugOutputDir: Path
+        get() = buildDir / "artifacts/CompiledWebArtifact/js-appjsdebug/kotlin-output"
+
     // JIC doesn't have the same lowest JDK, so this is not redundant with the other "lowest JDK for JVM" test
     @Test
     fun `build Java incrementally works with lowest supported JDK`() = runSlowTest {

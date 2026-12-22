@@ -24,7 +24,6 @@ import org.jetbrains.amper.tasks.ResolveExternalDependenciesTask
 import org.jetbrains.amper.tasks.SourceRoot
 import org.jetbrains.amper.tasks.TaskOutputRoot
 import org.jetbrains.amper.tasks.web.WebCompileKlibTask
-import org.jetbrains.amper.util.BuildType
 import java.nio.file.Path
 
 internal class JsCompileKlibTask(
@@ -36,7 +35,6 @@ internal class JsCompileKlibTask(
     tempRoot: AmperProjectTempRoot,
     isTest: Boolean,
     processRunner: ProcessRunner,
-    buildType: BuildType? = null,
     terminal: Terminal,
     externalDependencies: TaskDependency<ResolveExternalDependenciesTask.Result>,
     compileDependencies: List<TaskDependency<Result>>,
@@ -50,7 +48,6 @@ internal class JsCompileKlibTask(
     taskName,
     tempRoot,
     isTest,
-    buildType,
     processRunner,
     terminal,
     externalDependencies,
@@ -88,6 +85,9 @@ internal class JsCompileKlibTask(
         buildType,
         include,
         klibUniqueName = klibUniqueName,
+        // Not set for libraries: this name is not qualified with the group, so the output files of libraries with
+        // the same name but different groups could clash when linked into the same application.
+        perModuleOutputName = moduleName.takeIf { needsLinkedExecutable(module, isTest) },
     )
 
     class Name(compilation: Compilation) : CompilationTaskName<Result>(
