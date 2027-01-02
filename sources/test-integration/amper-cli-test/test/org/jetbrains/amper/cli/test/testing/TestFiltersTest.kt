@@ -287,6 +287,23 @@ class TestFiltersTest : CliTestBase() {
                 "error line 2 in JvmIntegrationTest.integrationTest",
             ), r.stderr.trim().lines())
         }
+
+        @Test
+        fun `exclude specific class (native)`() = runSlowTest {
+            val r = runCli(
+                projectDir = testProject("multiplatform-tests"),
+                "test",
+                "-m",
+                "shared",
+                "--platform=${SystemInfo.CurrentHost.nativePlatformName()}",
+                "--exclude-classes=com.example.shared.SharedIntegrationTest",
+            )
+            r.assertStdoutContainsLine("running WorldTest.doTest")
+            r.assertStdoutContainsLine("running EnclosingClass.enclosingClassTest")
+            r.assertStdoutContainsLine("running EnclosingClass.NestedClass1.myNestedTest")
+            r.assertStdoutContainsLine("running EnclosingClass.NestedClass2.myNestedTest")
+            r.assertStdoutDoesNotContain("running SharedIntegrationTest.integrationTest")
+        }
     }
 
     @Nested

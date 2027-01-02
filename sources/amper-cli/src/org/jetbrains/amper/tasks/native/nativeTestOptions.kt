@@ -30,7 +30,10 @@ private fun List<TestFilter>.toTestFilterArg(): String? {
     if (nativeFilters.isEmpty()) {
         return null
     }
-    val includeFilters = nativeFilters.filter { it.mode == FilterMode.Include }.joinToString(":") { it.pattern }
+    // An empty positive part matches nothing in the Kotlin/Native test runner, so we include everything by default
+    val includeFilters = nativeFilters.filter { it.mode == FilterMode.Include }
+        .joinToString(":") { it.pattern }
+        .ifEmpty { "*" }
     val excludeFilters = nativeFilters.filter { it.mode == FilterMode.Exclude }.joinToString(":") { it.pattern }
 
     val filterArgValue = when {

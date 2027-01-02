@@ -32,6 +32,16 @@ class NativeTestOptionsTest {
     }
 
     @Test
+    fun `exclude-only suite patterns include everything else`() {
+        assertEquals(
+            listOf("--ktest_logger=teamcity", "--ktest_filter=*-com.example.OtherTest.*"),
+            nativeArgsWithFilters(
+                TestFilter.includeOrExcludeSuite(pattern = "com.example.OtherTest", mode = FilterMode.Exclude),
+            ),
+        )
+    }
+
+    @Test
     fun `tag filters are not translated to ktest_filter`() {
         assertEquals(
             listOf("--ktest_logger=teamcity"),
